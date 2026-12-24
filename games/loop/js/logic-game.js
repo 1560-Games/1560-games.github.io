@@ -17,7 +17,10 @@
       variant:  behind the Variants button instead of on the start screen itself
       about:    the key of its description
       rule:     the key of an extra rule, for the page with the rules
-      levels:   for each level the id of the puzzle: its size and how hard it is, in Simon Tatham's notation
+      levels:   for each level the id of the puzzle: its size and how hard it is, in Simon Tatham's notation.
+                It can also be one fixed board, or a function that makes a board: see puzzleId() in logic-board.js
+      describe: a function (level, id) that gives the words below a level, instead of its size
+      points:   true if you play for the highest score. The game is then over when there are no moves left
   - INPUT and LOOK: how the board reacts and looks, see logic-screen.js.
 */
 
@@ -42,7 +45,10 @@ function saveGame() {
     game.board = saveBoard();
     game.moves = engine.moveNumber() - 1;
   }
-  if (game.finished) countGame(game, { won: true, seconds: game.seconds, help: game.hints > 0 });
+  if (game.finished) {
+    const points = MODES[game.mode].points ? { score: game.score } : {};
+    countGame(game, { won: !game.stuck, seconds: game.seconds, help: game.hints > 0, ...points });
+  }
   save(saveKey(game.mode), game);
 }
 
@@ -59,7 +65,7 @@ function readSavedGame(mode) {
 // `date` is only there for the Daily puzzle. It is the seed then, so everybody gets the same puzzle.
 function startGame(mode, level, date) {
   const seed = date ?? Math.floor(Math.random() * 1e15);
-  makeBoard(`${MODES[mode].levels[level]}#${seed}`);
+  makeBoard(puzzleId(MODES[mode].levels[level], seed));
   game = { mode, level, date, board: '', moves: 0, hints: 0, seconds: 0, finished: false };
   saveGame();
 }
@@ -75,9 +81,19 @@ function openGame(saved) {
 
 // Call this after everything that may have changed the board.
 function afterMove() {
-  if (!game.finished) game.finished = Boolean(engine.isSolved());
+  if (!game.finished) {
+    game.finished = Boolean(engine.isSolved());
+    if (MODES[game.mode].points) {
+      game.score = engine.countNow();
+      game.stuck = isStuck();                      // the end of the game, but the board is not cleared
+      game.finished ||= game.stuck;
+    }
+  }
   saveGame();
 }
+
+// No moves left, although the puzzle is not solved? Most puzzles never have this.
+const isStuck = () => Boolean(engine.isStuck());
 
 // One second of playing has passed.
 function tick() {
@@ -89,13 +105,21 @@ function tick() {
 
 // Looks for the next step. Returns null if there is none, or:
 //   mistake: true if this step takes back something wrong
+//   back:    how many moves it takes back, because the puzzle cannot be solved any more from here. Usually 0
 //   place:   [x, y, width, height] on the picture, in its own pixels
 function askEngineForHint() {
   const found = engine.findHint();
   if (!found) return null;
   game.hints++;
-  const start = engine.hintPlace();
-  return { mistake: found === 2, place: [...new Int32Array(engine.memory.buffer, start, 4)] };
+  return { mistake: found === 2, back: engine.movesBack(), place: readHintPlace() };
+}
+
+const readHintPlace = () => [...new Int32Array(engine.memory.buffer, engine.hintPlace(), 4)];
+
+// The same hint after the board got another size
+function placeOfHint() {
+  engine.findHint();
+  return readHintPlace();
 }
 
 /* ---------- Best times ---------- */
@@ -112,13 +136,20 @@ function updateBest() {
   return best[key];
 }
 
+// The highest score so far, for a mode with points. It comes from the statistics.
+const bestScoreOf = (mode, level) => Math.max(0, ...readStatistics()
+  .filter(played => played.mode === mode && played.level === level).map(({ score }) => score));
+
 /* ---------- Statistics ----------
    What the statistics page shows, see statistics-page.js. Clearing it also forgets the best times,
    because they are on that page too. */
 
 const makeStatistics = () => ({
   facts: puzzleFacts(),
-  tables: modeTables({ columnsOf: () => ['solved', 'bestTime', 'averageTime'], bestOf: bestTimeOf })
+  tables: modeTables({
+    columnsOf: mode => (MODES[mode].points ? ['played', 'bestScore', 'averageScore'] : ['solved', 'bestTime', 'averageTime']),
+    bestOf: bestTimeOf
+  })
     .filter(({ rows }) => rows.length)
 });
 

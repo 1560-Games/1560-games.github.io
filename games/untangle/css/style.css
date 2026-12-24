@@ -1,0 +1,15 @@
+/*
+  Untangle, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --rope: light-dark(#4a3d74, #b9abdf);
+  --knot: light-dark(#6a3fd0, #bda4ff);
+  --held: light-dark(#ffffff, #ffffff);
+  --linked: light-dark(#e07b00, #ffb84d);
+}
+.board { --crossed: var(--rope); }
+.board.crossings { --crossed: light-dark(#e0566b, #ff7d90); }      /* the option "Colour the lines that cross" */

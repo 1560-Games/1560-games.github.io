@@ -7,11 +7,35 @@
 
 /* A hint is one step towards the solution. */
 typedef struct {
-    char move[200];         /* the step, in the puzzle's own notation */
+    char move[1200];        /* the step, in the puzzle's own notation */
     bool mistake;           /* true if the step corrects something that is wrong */
+    bool dead_end;          /* true if there is no way to go on from here: some moves must be taken back */
     int x, y, w, h;         /* the place on the picture, in pixels */
 } hint_step;
 
 /* Every file in puzzles/ has this function. It compares the board with the solution, and fills in
-   the best next step. It returns false if there is nothing left to do. */
+   the best next step. It returns false if there is nothing left to do, or no way to go on.
+   `solution` is NULL if Simon Tatham's code cannot solve the puzzle itself. */
 bool find_hint(const game_state *now, const game_state *solution, const game_drawstate *ds, hint_step *hint);
+
+/* Only puzzles that need them have these two. engine.c has an answer for the others. */
+bool is_stuck(const game_state *now);       /* are there no moves left, although it is not solved? */
+int count_of(const game_state *now);        /* the number above the board, such as the score */
+
+/* ---------- search.c, for puzzles where a hint has to look many moves ahead ---------- */
+
+#define LARGEST_BOARD 256   /* squares */
+#define LONGEST_PATH 160    /* moves */
+#define MOST_MOVES 256      /* that are possible on one board */
+
+/* A board is a row of bytes. The puzzle explains its rules with three functions: */
+typedef struct {
+    int size;                                                   /* the number of bytes */
+    int (*moves)(const unsigned char *board, int *list);        /* fills in all moves, and returns how many */
+    void (*apply)(unsigned char *board, int move);
+    int (*cost)(const unsigned char *board);                    /* 0 is solved, -1 is hopeless, lower is better */
+} search_rules;
+
+/* Gives the next move towards a solved board, or -1 if none was found. It keeps at most `widest` boards
+   per move, so it can miss a way. */
+int find_next_move(const search_rules *rules, const unsigned char *board, int widest);

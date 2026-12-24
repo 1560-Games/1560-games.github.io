@@ -1,0 +1,14 @@
+/*
+  Flip, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --seam: light-dark(#ffffff, #191031);
+  --off: light-dark(#4a3785, #43327a);
+  --on: light-dark(#ffd95a, #f0c040);
+  --sign: light-dark(#8d78b8, #8a74b0);
+  --alarm: #ff6b7d;
+}

@@ -1,6 +1,6 @@
 # The engine of the logic puzzles
 
-Bridges, Light Up, Loop, Tents and Towers are puzzles from
+Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game and Untangle are puzzles from
 [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), forty small
 puzzles in the language C with the MIT licence. This folder turns them into something a web page can use.
 You do not need it to play or to change the pages.
@@ -10,6 +10,7 @@ You do not need it to play or to change the pages.
 ```
 upstream/*.c     Simon Tatham's code, not changed in any way (version 20230410.71cf891, from Ubuntu's sgt-puzzles)
 puzzles/*.c      for each puzzle: which step does a hint give?
+search.c         looks many moves ahead, for the hints of Pegs and Same Game
 engine.c         connects the two with our page: drawing, touching, saving, undo
 small-libc.c     short versions of four functions of C itself. Without these every puzzle is about 40% bigger
 build.sh         translates all this to WebAssembly, and writes it as text in js/puzzle.js of each game
@@ -34,8 +35,17 @@ belongs to it, so dark mode and the themes of the app just work.
    and run both.
 6. Follow `../playfield-app/README.md` to put it in the app.
 
-What the shared files cannot do yet: puzzles that move or show something in the line of text below the board
-(`js_status`), puzzles you can lose, and typing letters.
+A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` and `logic-game.js`:
+
+- a number above the board, such as the score: `count_of()` in `puzzles/<name>.c` and `LOOK.count`. Same Game has one;
+- a board without moves left: `is_stuck()`, and the pop-up `stuck-dialog` in `index.html`. Pegs has one;
+- hints for a puzzle that Simon Tatham's code cannot solve itself: `search.c`. If it finds no way, the hint takes
+  moves back to the last board where it does;
+- boards made by our own code or fixed boards: a level can be a function, see `puzzleId()` in `logic-board.js`.
+  Fifteen, Flip and Pegs have those;
+- its own way to draw squares: `LOOK.rect`. Fifteen and Same Game have one.
+
+What the shared files cannot do yet: typing letters.
 
 Leave out the folder `kaios` of the collection: it has code for ads.
 

@@ -14,11 +14,21 @@
   INPUT.edges     [left, top, right, bottom]: how wide the edge around the squares is, counted in squares. A drag
                   that goes past the squares then stops at the last one. Without it, letting go there cancels the drag.
   INPUT.afterTap  keys to press after every tap (only Towers needs this)
+  INPUT.oneButton true if a puzzle only knows one button: a long press is then an ordinary tap
+  INPUT.swipe     true if a short swipe counts as a tap on the square where it started
+  INPUT.pick      true if you can also tap a square and then the square to go to, instead of dragging
+  INPUT.dragOnly  true if a tap does nothing
   INPUT.numbers   gives how many number buttons there are, for a puzzle where you fill in numbers
   LOOK.colours    the colours of the puzzle, in the order of its own list (COL_... in the C code)
   LOOK.smallest   a board with smaller squares than this can be enlarged, in pixels. 0 is never: an enlarged board
                   moves along with your finger, so you cannot drag from square to square on it
-  LOOK.options    choices for the player: { name: { env, on, off } }. The C code reads `env`.
+  LOOK.options    choices for the player: { name: { env, on, off, standard } }. The C code reads `env`. Without
+                  an env the board gets the name as a class, for style.css.
+  LOOK.count      what stands above the board: 'moves', or the text for the number of count_of() in the C code
+  LOOK.unit       how many pixels of the page one pixel of the puzzle is. Usually the puzzle draws in the real pixels
+                  of the screen. Untangle needs this, because its points have a fixed size.
+  LOOK.textScale  makes the texts on the board larger or smaller
+  LOOK.rect       draws a rectangle its own way: (context, x, y, width, height, colour) => true, or false for the usual way
 */
 
 const find = id => document.getElementById(id);
@@ -40,6 +50,7 @@ let notes = false;       // do the number buttons write small notes?
 /* ---------- The picture ---------- */
 
 let pixelsPerPoint = 1;  // a sharp screen has 2 or 3 real pixels for every pixel of the page
+let puzzlePixel = 1;     // how big one pixel of the puzzle is on the page, see LOOK.unit
 
 // The colours are names from the CSS, such as var(--paper). A canvas does not know those, so the browser
 // works them out for us on an invisible element. Returns true if a colour changed, for example to dark mode.
@@ -61,22 +72,29 @@ function drawSize() {
   const width = stage.clientWidth, height = stage.clientHeight;
   if (making || !game || !width || !height) return;
   pixelsPerPoint = Math.min(3, window.devicePixelRatio || 1);
+  puzzlePixel = LOOK.unit ?? 1 / pixelsPerPoint;
   const fit = scale => {
-    const size = engine.fitPuzzle(Math.floor(width * pixelsPerPoint * scale), Math.floor(height * pixelsPerPoint * scale));
+    const size = engine.fitPuzzle(Math.floor(width / puzzlePixel * scale), Math.floor(height / puzzlePixel * scale));
     return [size >> 16, size & 0xFFFF];
   };
   let size = fit(1);
-  const fitting = engine.squareSize() / pixelsPerPoint;
+  const fitting = engine.squareSize() * puzzlePixel;
   if (!LOOK.smallest) pinchedHere = false;        // see zoom.js
   setCellSize(fitting, LOOK.smallest);
   if (isZoomed()) size = fit(cellSize / fitting);
   // Setting the size also wipes the picture
-  [picture.width, picture.height] = size;
-  find('board').style.width = size[0] / pixelsPerPoint + 'px';
-  find('board').style.height = size[1] / pixelsPerPoint + 'px';
+  const sharpness = puzzlePixel * pixelsPerPoint;
+  [picture.width, picture.height] = size.map(pixels => Math.round(pixels * sharpness));
+  paper.context.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+  find('board').style.width = size[0] * puzzlePixel + 'px';
+  find('board').style.height = size[1] * puzzlePixel + 'px';
   readColours();
-  dropHint();                 // the place of the hint has moved
+  dropPicked();
   engine.drawPuzzle();
+  if (hint && !hint.back) {   // the place of the hint has moved
+    hint.place = placeOfHint();
+    placeRing(find('hint-ring'), hint.place);
+  }
 }
 
 // Things that move or flash: the puzzle asks for time to pass, until it says that it is ready.
@@ -110,14 +128,17 @@ function draw() {
   drawNumbers();
   if (making) {
     find('level-text').textContent = find('time-text').textContent = '';
+    if (LOOK.count) find('count-text').textContent = '';
     return;
   }
   if (readColours()) engine.drawPuzzle();
   find('undo-button').disabled = game.finished || !engine.canUndo();
   find('hint-button').disabled = game.finished;
+  find('hint-button').hidden = Boolean(MODES[view].points);     // a hint shows how to clear the board, not how to score
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
   find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
   find('level-text').textContent = t(game.level);
+  if (LOOK.count) find('count-text').textContent = t(LOOK.count, { n: LOOK.count === 'moves' ? engine.moveNumber() - 1 : engine.countNow() });
   drawTime();
 }
 
@@ -206,9 +227,11 @@ function play(work) {
   work();
   if (engine.moveNumber() === before) return;       // only a square was picked, or a drag is still going on
   dropHint();
+  dropPicked();
   afterMove();
   draw();
   if (game.finished) setTimeout(showResult, 700);   // first a look at the finished board
+  else if (isStuck()) setTimeout(showStuck, 700);
 }
 
 const press = (x, y, button) => engine.press(Math.round(x), Math.round(y), button);
@@ -219,14 +242,22 @@ function askHint() {
   if (!canPlay()) return;
   if (hint) return play(() => engine.doHint());
   hint = askEngineForHint();
-  if (!hint) return;
+  if (!hint) return say(t('noHint'));
   saveGame();
-  const [x, y, width, height] = hint.place.map(pixels => pixels / pixelsPerPoint);
-  Object.assign(find('hint-ring').style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
-  find('hint-ring').hidden = false;
-  showInMiddle(find('hint-ring'));
-  say(t(hint.mistake ? 'hintMistake' : 'hintStep'), true);
+  dropPicked();
+  if (!hint.back) {
+    placeRing(find('hint-ring'), hint.place);
+    showInMiddle(find('hint-ring'));
+  }
+  say(hint.back ? t('hintBack', { n: hint.back }) : t(hint.mistake ? 'hintMistake' : 'hintStep'), true);
   draw();
+}
+
+// Puts a ring around a place on the picture, given in pixels of the puzzle
+function placeRing(ring, place) {
+  const [left, top, width, height] = place.map(pixels => pixels * puzzlePixel + 'px');
+  Object.assign(ring.style, { left, top, width, height });
+  ring.hidden = false;
 }
 
 function undoMove() {
@@ -243,19 +274,26 @@ async function prepare(mode, work) {
   // A short wait gives the browser time to show the text first.
   await Promise.all([startEngine(), new Promise(resolve => setTimeout(resolve, 50))]);
   if (myNumber !== makeNumber) return;              // the player went back in the meantime
-  for (const [name, { env, on, off }] of Object.entries(LOOK.options ?? {})) setEngineOption(env, settings[name] ? on : off);
+  for (const name of Object.keys(LOOK.options ?? {})) useOption(name);
   const done = work();
   making = false;
   if (done === false) return show('home');
   draw();                                           // makes the place for the board visible
   drawSize();
   draw();
+  if (!game.finished && isStuck()) showStuck();
 }
 
 const makeAndStart = (mode, level, date) => prepare(mode, () => startGame(mode, level, date));
 
 function setEngineOption(name, value) {
   giveText(name, first => giveText(value, second => engine.setOption(first, second)));
+}
+
+function useOption(name) {
+  const { env, on, off } = LOOK.options[name];
+  if (env) setEngineOption(env, settings[name] ? on : off);
+  else find('board').classList.toggle(name, settings[name]);
 }
 
 let dialogMode;  // the mode the New game pop-up is open for
@@ -267,8 +305,10 @@ const ABOUT_LEVEL = { easy: 'aboutEasy', medium: 'aboutMedium', hard: 'aboutHard
 function openNewDialog(mode) {
   dialogMode = mode;
   find('new-title').textContent = t('newGameIn', { name: t(mode) });
-  find('level-list').innerHTML = Object.entries(MODES[mode].levels).map(([level, id]) =>
-    `<button data-level="${level}"><b>${t(level)}</b><small>${MODES[mode].noSize ? '' : sizeOf(id) + ', '}${t(ABOUT_LEVEL[level])}</small></button>`).join('');
+  const { levels, noSize, describe } = MODES[mode];
+  const aboutLevel = (level, id) => (describe ? describe(level, id) : (noSize ? '' : sizeOf(id) + ', ') + t(ABOUT_LEVEL[level]));
+  find('level-list').innerHTML = Object.entries(levels).map(([level, id]) =>
+    `<button data-level="${level}"><b>${t(level)}</b><small>${aboutLevel(level, id)}</small></button>`).join('');
   // Only warn when there is something to lose
   const old = readSavedGame(mode);
   find('new-warning').hidden = !old || old.finished || !old.moves;
@@ -277,14 +317,28 @@ function openNewDialog(mode) {
 
 function showResult() {
   if (view !== game?.mode || !game.finished || document.querySelector('dialog[open]')) return;
-  const best = updateBest(), { daily } = MODES[game.mode];
+  const { daily, points } = MODES[game.mode];
+  find('again-button').textContent = t(daily ? 'backToStart' : 'playAnother');
+  find('win-title').textContent = t(game.stuck ? 'stuck' : 'solved');
+  if (points) {
+    const best = bestScoreOf(game.mode, game.level);
+    find('win-text').textContent = t('levelScore', { level: t(game.level), n: game.score }) + ' ' +
+      (game.score >= best ? t('bestScore') : t('yourBestScore', { n: best }));
+    return find('win-dialog').showModal();
+  }
+  const best = updateBest();
   let text = t('levelInTime', { level: t(game.level), time: formatTime(game.seconds) }) +
     (game.hints ? `, ${t('hints', { n: game.hints })}.` : '.') + (daily ? ' ' + t('newPuzzleTomorrow') : '');
   if (best === game.seconds && !game.hints) text += ' ' + t('yourBestTime');
   else if (best !== undefined) text += ' ' + t('yourBest', { time: formatTime(best) });
   find('win-text').textContent = text;
-  find('again-button').textContent = t(daily ? 'backToStart' : 'playAnother');
   find('win-dialog').showModal();
+}
+
+// No moves left, but not solved. Only for puzzles that have a pop-up for this.
+function showStuck() {
+  if (view !== game?.mode || making || game.finished || !isStuck() || document.querySelector('dialog[open]')) return;
+  find('stuck-dialog').showModal();
 }
 
 /* ---------- Going from screen to screen ----------
@@ -347,8 +401,8 @@ let touch = null;        // { x, y, id, timer, buttons } while a finger or a mou
 
 // From a place on the screen to a place on the picture
 function onPicture(x, y) {
-  const box = find('picture').getBoundingClientRect(), { width } = find('picture');
-  return [(x - box.left) / box.width * width, (y - box.top) / box.width * width];
+  const box = find('picture').getBoundingClientRect();
+  return [(x - box.left) / puzzlePixel, (y - box.top) / puzzlePixel];
 }
 
 const pressAt = (x, y, button) => press(...onPicture(x, y), button);
@@ -356,7 +410,8 @@ const pressAt = (x, y, button) => press(...onPicture(x, y), button);
 // The same while dragging, but never outside the squares, see INPUT.edges
 function dragTo(x, y, button) {
   if (!INPUT.edges) return pressAt(x, y, button);
-  const { width, height } = find('picture'), square = engine.squareSize();
+  const square = engine.squareSize(), box = find('picture').getBoundingClientRect();
+  const width = box.width / puzzlePixel, height = box.height / puzzlePixel;
   const [left, top, right, bottom] = INPUT.edges.map(part => part * square + 2);
   const [pictureX, pictureY] = onPicture(x, y);
   press(Math.max(left, Math.min(width - right, pictureX)), Math.max(top, Math.min(height - bottom, pictureY)), button);
@@ -387,20 +442,50 @@ function cancelTouch() {
   touch = null;
 }
 
+/* Tapping a square and then the square to go to, only with INPUT.pick. For the puzzle this is an ordinary drag. */
+
+let picked = null;       // the place on the screen of the first tap, or null
+
+function dropPicked() {
+  picked = null;
+  if (find('pick-ring')) find('pick-ring').hidden = true;
+}
+
+function pickSquare(x, y) {
+  if (picked) {
+    const from = picked, before = engine.moveNumber();
+    play(() => {
+      pressAt(from.x, from.y, BUTTONS.main.down);
+      pressAt(x, y, BUTTONS.main.drag);
+      pressAt(x, y, BUTTONS.main.up);
+    });
+    dropPicked();
+    if (engine.moveNumber() !== before) return;
+  }
+  // Not a move, so this may be the first tap. The puzzle only answers if there is something to pick up.
+  const works = pressAt(x, y, BUTTONS.main.down);
+  if (!works) return;
+  pressAt(x, y, BUTTONS.main.up);
+  picked = { x, y };
+  const square = engine.squareSize(), [left, top] = onPicture(x, y).map(place => (Math.floor(place / square - .5) + .5) * square);
+  placeRing(find('pick-ring'), [left, top, square, square]);
+}
+
 find('picture').addEventListener('pointerdown', event => {
   if (!event.isPrimary) return cancelTouch();       // a second finger: this is no tap
   cancelTouch();
-  if (!canPlay() || event.button > 2) return;
+  if (!canPlay() || event.button > (INPUT.oneButton ? 0 : 2)) return;
   touch = { x: event.clientX, y: event.clientY, id: event.pointerId };
   if (event.button === 2) decide(BUTTONS.second);
-  else touch.timer = setTimeout(() => decide(BUTTONS.second), LONG_PRESS);
+  else if (!INPUT.oneButton) touch.timer = setTimeout(() => decide(BUTTONS.second), LONG_PRESS);
 });
 
 window.addEventListener('pointermove', event => {
   if (!touch || event.pointerId !== touch.id || !canPlay()) return;
   if (!touch.buttons) {
     if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < STILL) return;
-    if (!INPUT.drag) { if (event.pointerType !== 'mouse') cancelTouch(); return; }
+    if (!INPUT.drag) { if (event.pointerType !== 'mouse' && !INPUT.swipe) cancelTouch(); return; }
+    dropPicked();
     decide(BUTTONS.main);
   }
   touch.moved = true;
@@ -410,6 +495,11 @@ window.addEventListener('pointermove', event => {
 window.addEventListener('pointerup', event => {
   if (!touch || event.pointerId !== touch.id) return;
   if (!canPlay()) { touch = null; return; }
+  if (!touch.buttons && (INPUT.pick || INPUT.dragOnly)) {
+    touch = null;
+    if (INPUT.pick) pickSquare(event.clientX, event.clientY);
+    return;
+  }
   // With notes on, a tap picks a square for notes. That is what the second button does.
   if (!touch.buttons) decide(notes ? BUTTONS.second : BUTTONS.main);
   if (!touch) return;
@@ -484,6 +574,13 @@ function tapHome(event) {
 find('home').addEventListener('click', tapHome);
 find('variant-list').addEventListener('click', tapHome);
 
+// The pop-up for when there are no moves left
+find('stuck-undo')?.addEventListener('click', () => { find('stuck-dialog').close(); undoMove(); });
+find('stuck-restart')?.addEventListener('click', () => {
+  find('stuck-dialog').close();
+  play(() => engine.restartPuzzle());               // one move, so Undo brings it all back
+});
+
 // This throws work away, so it asks for a second tap. The clock goes on, so it is no trick for a best time.
 find('restart-button').addEventListener('click', () => {
   const button = find('restart-button'), question = t('clearSure');
@@ -503,8 +600,7 @@ for (const [name, { standard }] of Object.entries(LOOK.options ?? {})) {
   box.addEventListener('change', () => {
     settings[name] = box.checked;
     save(SETTINGS_KEY, settings);
-    const { env, on, off } = LOOK.options[name];
-    setEngineOption(env, box.checked ? on : off);
+    useOption(name);
     drawSize();                                     // the puzzle looks at its options when the size is set
   });
   find('option-list').append(label);
@@ -543,6 +639,9 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- Start ---------- */
 
 paper.context = find('picture').getContext('2d');
+paper.textScale = LOOK.textScale ?? 1;
+paper.paintRect = LOOK.rect ?? null;
+if (INPUT.pick) find('hint-ring').insertAdjacentHTML('afterend', '<div id="pick-ring" hidden></div>');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 document.fonts.addEventListener('loadingdone', () => { if (view !== 'home') drawSize(); });
 // Two fingers and the zoom button, see zoom.js

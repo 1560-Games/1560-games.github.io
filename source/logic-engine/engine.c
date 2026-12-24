@@ -102,8 +102,13 @@ const char *FOR_JS(newPuzzle)(const char *id)
     const char *error;
     if (!me) me = midend_new(&fe, &thegame, &our_drawing, NULL);
     error = midend_game_id(me, id);
-    if (!error) midend_new_game(me);
-    return error;
+    if (error) return error;
+    midend_new_game(me);
+    /* The midend also remembers which kind of puzzle comes next, but only the size of it. For Pegs that can be a
+       board that does not exist, and then the saved game cannot be opened. So we give it the whole kind. */
+    me->ourgame->free_params(me->params);
+    me->params = me->ourgame->dup_params(me->curparams);
+    return NULL;
 }
 
 /* Saving gives the whole game, with all moves for undo, as a text. */
@@ -164,27 +169,57 @@ int FOR_JS(canUndo)(void) { return midend_can_undo(me); }
 int FOR_JS(canRedo)(void) { return midend_can_redo(me); }
 int FOR_JS(moveNumber)(void) { return me->statepos; }
 
+/* Most puzzles always have a move left, and nothing to count. The others have their own version of these two. */
+__attribute__((weak)) bool is_stuck(const game_state *now) { return false; }
+__attribute__((weak)) int count_of(const game_state *now) { return 0; }
+int FOR_JS(isStuck)(void) { return is_stuck(me->states[me->statepos - 1].state); }
+int FOR_JS(countNow)(void) { return count_of(me->states[me->statepos - 1].state); }
+
 /* ---------- Hints ---------- */
 
 static hint_step hint;
-static int place[4];
+static int place[4], moves_back;        /* moves_back: how many moves the hint takes back, usually 0 */
 
-/* Looks for a step. Returns 0 if there is none, 1 for a step and 2 if it corrects a mistake. */
+/* Looks for a step from the board after `number` moves. */
+static bool find_hint_at(int number, const game_state *solution)
+{
+    memset(&hint, 0, sizeof(hint));
+    return find_hint(me->states[number].state, solution, me->drawstate, &hint);
+}
+
+/* Looks for a step. Returns 0 if there is none, 1 for a step, 2 if it corrects a mistake, and 3 if the puzzle
+   cannot be solved any more from here, so that moves must be taken back. */
 int FOR_JS(findHint)(void)
 {
     const game *g = me->ourgame;
-    game_state *start = me->states[0].state, *solution;
+    game_state *start = me->states[0].state, *solution = NULL;
     const char *error = NULL;
-    char *moves = g->solve(start, start, me->aux_info, &error);
+    int now = me->statepos - 1;
     bool found;
-    if (!moves) return 0;
-    solution = g->execute_move(start, moves);
-    sfree(moves);
-    if (!solution) return 0;
-    found = find_hint(me->states[me->statepos - 1].state, solution, me->drawstate, &hint);
-    g->free_game(solution);
-    return !found ? 0 : hint.mistake ? 2 : 1;
+    moves_back = 0;
+    if (midend_status(me) > 0) return 0;
+    if (g->can_solve) {
+        char *moves = g->solve(start, start, me->aux_info, &error);
+        if (!moves) return 0;
+        solution = g->execute_move(start, moves);
+        sfree(moves);
+        if (!solution) return 0;
+    }
+    found = find_hint_at(now, solution);
+    if (!found && hint.dead_end && now > 0) {
+        /* Which was the last board that could still be solved? Once it is too late it stays too late, so we
+           can look halfway each time. */
+        int good = 0, bad = now;
+        while (bad - good > 1) {
+            int half = (good + bad) / 2;
+            if (find_hint_at(half, solution)) good = half; else bad = half;
+        }
+        if (good > 0 || find_hint_at(0, solution)) moves_back = now - good;
+    }
+    if (solution) g->free_game(solution);
+    return moves_back ? 3 : !found ? 0 : hint.mistake ? 2 : 1;
 }
+int FOR_JS(movesBack)(void) { return moves_back; }
 /* Four numbers: x, y, width and height of the place on the picture */
 int *FOR_JS(hintPlace)(void)
 {
@@ -197,6 +232,14 @@ void FOR_JS(doHint)(void)
 {
     game_state *old, *next;
     midend_stop_anim(me);
+    if (moves_back) {                   /* stay on the board that can still be solved; Redo brings the moves back */
+        while (moves_back) { midend_undo(me); moves_back--; }
+        me->anim_time = me->anim_pos = 0;
+        midend_finish_move(me);
+        midend_redraw(me);
+        midend_set_timer(me);
+        return;
+    }
     old = me->states[me->statepos - 1].state;
     next = me->ourgame->execute_move(old, hint.move);
     if (!next) return;

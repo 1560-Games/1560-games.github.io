@@ -1,0 +1,65 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  arcade.css: how the arcade games look around their board. The page loads it after common.css and before
+  the game's own css/style.css. The original is in games/shared/, every game has a copy in css/. Change only
+  the original, and then run "node shared/check-texts.js --copy" in the games folder.
+*/
+body { overscroll-behavior: none; }           /* swiping down must not reload the page */
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(110px, 24vh, 340px); }
+
+/* ---------- While playing ---------- */
+.top h1 { font-size: 26px; }                  /* four things in this bar, so the names are smaller */
+.game { min-height: 420px; user-select: none; -webkit-user-select: none; }
+.status { gap: 8px; }
+#status-middle { font-size: 28px; line-height: 1; font-weight: 800; min-height: 28px; }
+
+/* A finger here plays the game, it never scrolls. On a very low screen it still can, outside the board. */
+.stage { grid-area: stage; position: relative; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+@media (min-height: 420px) { .game { touch-action: none; } }
+/* absolute, so that the canvas never makes the stage larger */
+#board { position: absolute; inset: 0; margin: auto; display: block; border-radius: 12px; }
+
+/* The game waits for you. A finger goes straight through this text to the board. */
+.wait-text { position: relative; align-self: end; margin-bottom: 22%; z-index: 1; max-width: 90%; padding: 12px 22px; border-radius: 26px; background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 800; text-align: center; pointer-events: none; box-shadow: 0 4px 18px rgb(12 6 32 / .4); }
+
+.controls { padding-top: 10px; }
+.arrows { display: grid; grid-template: "left up right" 1fr "left down right" 1fr / 1fr 1fr 1fr; gap: 8px; height: 116px; }
+.arrows button { display: grid; place-items: center; padding: 0; background: var(--ground-deep); border-radius: 14px; touch-action: none; }
+.arrows [data-way="up"] { grid-area: up; }
+.arrows [data-way="down"] { grid-area: down; }
+.arrows [data-way="left"] { grid-area: left; }
+.arrows [data-way="right"] { grid-area: right; }
+.arrows button:active { background: var(--accent); color: var(--on-accent); }
+.round:disabled { opacity: .4; }
+
+#colour-probe { position: absolute; visibility: hidden; }
+
+/* ---------- Pop-ups ---------- */
+#end-dialog { text-align: center; }
+.big-score { font-size: 32px; line-height: 1.1; font-weight: 800; }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 3vh, 32px);
+  }
+  .controls { align-self: end; }
+}
+@media (min-width: 700px) and (max-height: 430px) { .home h1 { font-size: 36px; } }
+/* Very narrow phones: room for the longer words of some languages */
+@media (max-width: 340px) {
+  .mode { gap: 8px; padding: 10px; }
+  .mode h2 { font-size: 18px; }
+  .mode .new { padding: 0 10px; font-size: 14px; }
+  .top h1 { font-size: 22px; }
+}

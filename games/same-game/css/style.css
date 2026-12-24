@@ -1,0 +1,20 @@
+/*
+  Same Game, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --floor: light-dark(#f1ebfb, #191031);
+  --edge: light-dark(#cbbfe4, #4a3d74);
+  --chosen: light-dark(#231744, #ffffff);            /* around the group you tapped */
+  --mark: rgb(255 255 255 / .6);                     /* the shapes, also in js/levels.js */
+  --one: #2f6fe0;
+  --two: #1f8f4e;
+  --three: #d93a3f;
+  --four: #c98a00;
+  --five: #8e44d6;
+  --six: #0e8f9e;
+  --seven: #c2408c;
+}

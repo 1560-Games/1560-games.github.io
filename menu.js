@@ -188,7 +188,7 @@ myGamesDialog.addEventListener('close', () => { draw(); scrollTo(0, 0); });
    look.js knows the choices and applies them. Here we only show them in the pop-up. */
 function drawLookChoices() {
   const look = readLook();
-  for (const [part, names] of Object.entries(LOOKS)) {
+  for (const [part, names] of Object.entries(LOOK_CHOICES)) {
     document.getElementById(part + '-choice').innerHTML = names.map(name => `
       <label class="${part}-${name}"><input type="radio" name="${part}" value="${name}" ${look[part] === name ? 'checked' : ''}>
         ${part === 'color' ? `<i></i>${t(name)}` : `<span>${t(name)}</span>`}</label>`).join('');

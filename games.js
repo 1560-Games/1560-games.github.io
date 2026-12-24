@@ -14,7 +14,8 @@ const APP_NAME = '1560 Games';
 const GROUPS = {
   puzzles: { en: 'Puzzles', nl: 'Puzzels', fr: 'Puzzles', de: 'Rätsel' },
   cardGames: { en: 'Card games', nl: 'Kaartspellen', fr: 'Jeux de cartes', de: 'Kartenspiele' },
-  boardGames: { en: 'Board games', nl: 'Bordspellen', fr: 'Jeux de société', de: 'Brettspiele' }
+  boardGames: { en: 'Board games', nl: 'Bordspellen', fr: 'Jeux de société', de: 'Brettspiele' },
+  action: { en: 'Action and arcade', nl: 'Actie en arcade', fr: 'Action et arcade', de: 'Action und Arcade' }
 };
 
 // id:    the name of the game's folder, and of its picture
@@ -66,6 +67,21 @@ const GAMES = [
   { id: 'towers', group: 'puzzles', quick: true, daily: 'towers.game.daily',
     name: { en: 'Towers', nl: 'Torens', fr: 'Tours', de: 'Türme' },
     about: { en: 'Which towers can you see?', nl: 'Welke torens zie je?', fr: 'Quelles tours voyez-vous ?', de: 'Welche Türme siehst du?' } },
+  { id: 'fifteen', group: 'puzzles', quick: true, daily: 'fifteen.game.daily',
+    name: { en: 'Fifteen', nl: 'Schuif\u00ADpuzzel', fr: 'Taquin', de: 'Schiebe\u00ADpuzzle' },
+    about: { en: 'Slide the tiles in order', nl: 'Schuif de tegels op volgorde', fr: 'Remettez les pièces en ordre', de: 'Schiebe die Steine in Ordnung' } },
+  { id: 'flip', group: 'puzzles', quick: true, daily: 'flip.game.daily',
+    name: { en: 'Flip', nl: 'Omdraaien', fr: 'Retourner', de: 'Umdrehen' },
+    about: { en: 'Turn squares until all are light', nl: 'Draai vakjes om tot alles licht is', fr: 'Retournez tout du côté clair', de: 'Drehe um, bis alles hell ist' } },
+  { id: 'pegs', group: 'puzzles', quick: true, daily: 'pegs.game.daily',
+    name: { en: 'Pegs', nl: 'Solitaire', fr: 'Solitaire', de: 'Solitär' },
+    about: { en: 'Jump until one peg is left', nl: 'Spring tot er één pin over is', fr: 'Sautez jusqu’au dernier pion', de: 'Springe, bis ein Stift übrig ist' } },
+  { id: 'same-game', group: 'puzzles', quick: true, daily: 'samegame.game.daily',
+    name: { en: 'Same Game', nl: 'Zelfde kleur', fr: 'Même couleur', de: 'Gleiche Farbe' },
+    about: { en: 'Clear groups of one colour', nl: 'Speel groepen van één kleur weg', fr: 'Videz les groupes d’une couleur', de: 'Räume Gruppen einer Farbe' } },
+  { id: 'untangle', group: 'puzzles', quick: true, daily: 'untangle.game.daily',
+    name: { en: 'Untangle', nl: 'Ontwarren', fr: 'Démêler', de: 'Entwirren' },
+    about: { en: 'Drag until no lines cross', nl: 'Sleep tot er geen lijnen kruisen', fr: 'Déplacez, plus rien ne se croise', de: 'Ziehe, bis sich nichts kreuzt' } },
   { id: 'physics', group: 'puzzles', quick: true, daily: 'physics.game.daily',
     name: { en: 'Physics lab', nl: 'Fysicalab', fr: 'Labo de physique', de: 'Physik\u00ADlabor' },
     about: { en: 'Work it out, then test it', nl: 'Bereken het en test het', fr: 'Calculez, puis testez', de: 'Berechne es und teste es' } },
@@ -113,7 +129,16 @@ const GAMES = [
     about: { en: 'Close in discs and turn them', nl: 'Sluit schijven in en draai ze om', fr: 'Encadrez les pions et retournez-les', de: 'Steine einschließen und umdrehen' } },
   { id: 'army', group: 'boardGames', friend: true, daily: 'army.game.daily',
     name: { en: 'Pike and Powder', nl: 'Piek en kruit', fr: 'Piques et poudre', de: 'Pike und Pulver' },
-    about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } }
+    about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } },
+  { id: 'snake', group: 'action', quick: true, daily: 'snake.game.daily',
+    name: { en: 'Snake', nl: 'Snake', fr: 'Snake', de: 'Snake' },
+    about: { en: 'Eat apples and grow', nl: 'Eet appels en groei', fr: 'Mangez des pommes et grandissez', de: 'Friss Äpfel und wachse' } },
+  { id: 'rebound', group: 'action', quick: true, friend: true,
+    name: { en: 'Rebound', nl: 'Stuiter', fr: 'Rebond', de: 'Abprall' },
+    about: { en: 'Two bats, one ball, first to seven', nl: 'Twee batjes, één bal, tot zeven', fr: 'Deux raquettes, une balle, en sept points', de: 'Zwei Schläger, ein Ball, bis sieben' } },
+  { id: 'hedgehog', group: 'action', quick: true, daily: 'hedgehog.game.daily',
+    name: { en: 'Hedgehog Walk', nl: 'Egel op stap', fr: 'Hérisson en route', de: 'Igel unterwegs' },
+    about: { en: 'Across the road and the river', nl: 'Over de weg en het water', fr: 'Traversez la route et la rivière', de: 'Über die Straße und den Fluss' } }
 ];
 
 // The other words on the start screen. language.js expects them under the name TEXTS.

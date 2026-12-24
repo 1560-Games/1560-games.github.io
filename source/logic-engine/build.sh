@@ -14,6 +14,11 @@ lightup   light-up   combi.c
 loopy     loop       grid.c loopgen.c penrose.c hat.c findloop.c dsf.c tree234.c
 tents     tents      matching.c dsf.c findloop.c
 towers    towers     latin.c matching.c tree234.c
+fifteen   fifteen
+flip      flip       tree234.c
+pegs      pegs       tree234.c ../search.c
+samegame  same-game  ../search.c
+untangle  untangle   tree234.c
 "
 ALWAYS="drawing.c misc.c malloc.c random.c sort.c version.c"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

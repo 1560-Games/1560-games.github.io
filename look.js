@@ -13,7 +13,7 @@
 */
 
 // The first of each list is what you get without choosing. The names are in look.css too.
-const LOOKS = {
+const LOOK_CHOICES = {
   color: ['violet', 'blue', 'green', 'coffee', 'graphite'],
   theme: ['phone', 'light', 'dark'],               // phone = follow the phone's dark mode
   font: ['standard', 'round', 'book', 'clear']
@@ -25,7 +25,7 @@ function readLook() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LOOK_KEY)); } catch { /* use the standard look */ }
   const look = {};
-  for (const [part, names] of Object.entries(LOOKS)) look[part] = names.includes(saved?.[part]) ? saved[part] : names[0];
+  for (const [part, names] of Object.entries(LOOK_CHOICES)) look[part] = names.includes(saved?.[part]) ? saved[part] : names[0];
   return look;
 }
 
@@ -33,7 +33,7 @@ function applyLook() {
   const root = document.documentElement;
   if ('ownLook' in root.dataset) return;
   for (const [part, name] of Object.entries(readLook())) {
-    if (name === LOOKS[part][0]) delete root.dataset[part];
+    if (name === LOOK_CHOICES[part][0]) delete root.dataset[part];
     else root.dataset[part] = name;
   }
 }

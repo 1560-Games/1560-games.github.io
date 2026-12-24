@@ -101,7 +101,7 @@ int sprintf(char *to, const char *format, ...)
     return length;
 }
 
-/* Knows %d, %x and %n, with a width such as %2x. Returns how many numbers it found. */
+/* Knows %d, %ld, %x and %n, with a width such as %2x. (In WebAssembly a long is as big as an int.) Returns how many numbers it found. */
 int sscanf(const char *text, const char *format, ...)
 {
     const char *start = text;
@@ -119,6 +119,7 @@ int sscanf(const char *text, const char *format, ...)
         }
         format++;
         while (*format >= '0' && *format <= '9') width = width * 10 + *format++ - '0';
+        if (*format == 'l') format++;
         place = va_arg(places, int *);
         if (*format == 'n') { *place = text - start; continue; }
         if (*format == 'x') base = 16;

@@ -1,0 +1,14 @@
+/*
+  Pegs, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --wood: light-dark(#ecd2a4, #4b3426);
+  --light: light-dark(#fff3da, #6d4f3b);
+  --hole: light-dark(#b98d55, #2a1a11);
+  --peg: light-dark(#d2470f, #ff9550);
+  --picked: light-dark(#6a3fd0, #bda4ff);
+}
