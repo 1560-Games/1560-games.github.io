@@ -1,0 +1,152 @@
+/*
+  Minesweeper, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as Sudoku and Lone Queens: deep violet, with bright mint for whatever is most important.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds or changes. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  --line: rgb(35 23 68 / .22);                  /* thin lines between squares */
+  --line-strong: light-dark(#231744, #0e0820);  /* thick lines between areas */
+
+  /* Colours of this game. The closed squares are mixed from the shared colours, so they follow
+     the theme that the player picks. The others mean something and stay the same. */
+  --tile: color-mix(in srgb, var(--own) 42%, var(--paper));
+  --flag: light-dark(#b00f38, #ffc2cb);
+  --hit: #c01530;                               /* the mine you opened */
+  --number-1: light-dark(#1552c4, #8fbcff);
+  --number-2: light-dark(#1b6e35, #86dd9c);
+  --number-3: light-dark(#c01530, #ff9aa8);
+  --number-4: light-dark(#5a2ba8, #cdb4ff);
+  --number-5: light-dark(#8f4100, #ffbd80);
+  --number-6: light-dark(#08686b, #7fdfe0);
+  --number-7: light-dark(#a0177f, #ff9fe2);
+  --number-8: light-dark(#454054, #d5d0e2);
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(150px, 38vh, 340px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .paper { fill: var(--paper); }
+.picture .thin { fill: none; stroke: var(--line); stroke-width: .02; }
+.picture .tile { fill: var(--tile); }
+.picture text { font-size: .74px; font-weight: 800; text-anchor: middle; }
+.picture use { color: var(--ink); }
+
+/* The flag and the mine, see <symbol> in index.html */
+.cloth { fill: var(--flag); }
+.pole { fill: var(--ink); }
+
+/* The colours of the numbers, for the field and the picture */
+.picture .number-1, .board .number-1 { color: var(--number-1); fill: var(--number-1); }
+.picture .number-2, .board .number-2 { color: var(--number-2); fill: var(--number-2); }
+.picture .number-3, .board .number-3 { color: var(--number-3); fill: var(--number-3); }
+.picture .number-4, .board .number-4 { color: var(--number-4); fill: var(--number-4); }
+.picture .number-5, .board .number-5 { color: var(--number-5); fill: var(--number-5); }
+.picture .number-6, .board .number-6 { color: var(--number-6); fill: var(--number-6); }
+.picture .number-7, .board .number-7 { color: var(--number-7); fill: var(--number-7); }
+.picture .number-8, .board .number-8 { color: var(--number-8); fill: var(--number-8); }
+
+/* ---------- Around the board ---------- */
+/* Two fingers enlarge the field and not the page, so the buttons always stay in view (see screen.js) */
+.game, .game * { touch-action: pan-x pan-y; }
+#mines-text { display: inline-flex; align-items: center; gap: 6px; }
+#mines-text svg { width: 20px; height: 20px; }
+
+/* ---------- Field ----------
+   The stage is the place on the screen. The field in it can be bigger; you then move it with a finger.
+   screen.js sets --cell, the size of one square, and the number of rows and columns. */
+.stage { grid-area: stage; display: grid; overflow: hidden; border-radius: 8px; }
+.board, .cover { grid-area: 1 / 1; margin: auto; }   /* auto: in the middle, or at the edge when it does not fit */
+.board {
+  display: grid;
+  grid-template: repeat(var(--rows), var(--cell)) / repeat(var(--columns), var(--cell));
+  border-radius: 8px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.board.turned { grid-auto-flow: column; }     /* a wide screen shows a tall field on its side */
+.board button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0 solid var(--line);
+  border-width: 0 1px 1px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: calc(var(--cell) * .66);
+  line-height: 1;
+  font-weight: 800;
+  -webkit-touch-callout: none;
+}
+/* A closed square is a raised tile, drawn just inside its square */
+.board .closed::before { content: ""; position: absolute; inset: 4%; border-radius: 14%; background: var(--tile); box-shadow: inset 0 calc(var(--cell) * -.07) 0 rgb(20 8 60 / .2); }
+.board .closed:active::before { filter: brightness(.88); }
+.board button svg { position: relative; width: calc(var(--cell) * .7); height: calc(var(--cell) * .7); fill: currentColor; stroke: none; }
+.board .flag svg { animation: arrive .18s ease-out; }
+@keyframes arrive { from { transform: scale(.4); } }
+
+/* No edges: the ring around the field shows the opposite side. It is faded, so the real field stands out. */
+.board .copy { opacity: .45; }
+
+/* After a mine */
+.board .hit { background: var(--hit); color: #fff; }
+.board .wrong::after { content: ""; position: absolute; inset: 0; background: linear-gradient(45deg, transparent 46%, var(--flag) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--flag) 46% 54%, transparent 54%); }
+
+/* A hint: dashes around the numbers that prove it, solid mint for the squares it is about */
+.board .because::after, .board .target::after { content: ""; position: absolute; inset: 1px; border: max(2px, calc(var(--cell) * .07)) dashed var(--ink); border-radius: 14%; pointer-events: none; }
+.board .target::before { background: var(--accent); }
+.board .target::after { border-style: solid; border-color: var(--on-accent); }
+.board .target .pole { fill: var(--on-accent); }
+.board .target .cloth { fill: #b00f38; }
+.board :focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+.board.solved .flag svg { animation: hop .45s ease-in-out 2 alternate; }
+@keyframes hop { to { transform: translateY(-14%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .board .flag svg, .board.solved .flag svg { animation: none; } }
+
+.cover { width: 100%; height: 100%; border-radius: 8px; display: grid; place-content: center; text-align: center; background: var(--paper); color: var(--ink); font-size: 24px; font-weight: 700; }
+
+/* ---------- Controls ---------- */
+/* Room for a hint of three lines, so the field does not jump */
+.message { min-height: 78px; padding: 8px 0; display: grid; place-content: center; text-align: center; font-size: 16px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.legend { display: flex; justify-content: center; gap: 4px 18px; flex-wrap: wrap; font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- Pop-ups ---------- */
+#win-dialog, #mine-dialog { text-align: center; }
+#mine-picture { width: 84px; display: block; margin: 4px auto 14px; color: var(--ink); }
+#win-picture { width: 104px; display: block; margin: 4px auto 14px; }
+#win-picture rect { fill: var(--accent); }
+#win-picture { --flag: #b00f38; --ink: var(--on-accent); }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .message { min-height: 64px; padding: 0; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) { .top h1 { font-size: 26px; } .tools button { font-size: 13px; } }
+
+/* Very narrow phones: the name of the game is one long word */
+@media (max-width: 340px) { .home h1 { font-size: 44px; } }

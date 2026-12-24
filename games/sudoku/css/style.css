@@ -1,0 +1,264 @@
+/*
+  Sudoku, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Sudoku. The look: a white board on deep violet,
+   with bright mint for whatever is selected or most important.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds or changes. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  --line: light-dark(#cdc5e2, #463968);
+  --line-strong: light-dark(#231744, #a999d4);
+  --same: light-dark(#d4c6f7, #594492);
+  --tint-1: light-dark(#fdeccb, #473c2e);       /* box colours in Chaos; the first one is --paper */
+  --tint-2: light-dark(#d3ecf8, #1d4152);
+  --tint-3: light-dark(#fbdcea, #532c4b);
+  --wrong: light-dark(#c01530, #ff9aa8);
+  --wrong-paper: light-dark(#fde3e6, #5a1f33);
+}
+
+html { touch-action: pan-x pan-y; }            /* two fingers zoom only the board, see Zoom in screen.js */
+button { touch-action: auto; }                 /* so this counts for the buttons too */
+
+/* ---------- Start screen ---------- */
+.home { gap: 12px; }
+
+/* The question mark in a circle, for everything that opens the rules */
+.rules-button i, #title-button i, #explain-button i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; font: 800 14px/1 system-ui, sans-serif; letter-spacing: 0; }
+.rules-button { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px 0 11px; border-radius: 22px; background: var(--ground-deep); color: var(--on-ground); font-size: 15px; }
+
+.picture { display: block; width: 100%; height: clamp(120px, 24vh, 240px); overflow: visible; }
+.board-shadow { fill: #0c0620; opacity: .3; }
+.board-paper { fill: var(--paper); }
+.board-line { fill: none; stroke: var(--line-strong); stroke-width: 4; }
+.board-digits { font: 700 56px system-ui, sans-serif; text-anchor: middle; fill: var(--ink); }
+.board-digits .own { fill: var(--own); }
+.picture .middle { fill: var(--accent); }
+.board-digits .on-middle { fill: var(--on-accent); }
+
+.mode { position: relative; }
+.mode h3 { font-size: 20px; line-height: 1.2; }
+/* Stretches the play button invisibly over the whole row, so a tap anywhere on it plays */
+.mode .play::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
+.mode .new { position: relative; z-index: 1; }
+
+/* ---------- Around the board ---------- */
+.game { position: relative; }
+.top h1 { font-size: clamp(20px, 6.2vw, 30px); }
+/* On a big board the extra rule stands small below the size */
+.top h1 small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.1; font-weight: 600; letter-spacing: 0; color: inherit; }
+#title-button { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; padding: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; }
+
+.status { align-items: normal; padding-top: 6px; font-variant-numeric: normal; }
+.status span:last-child { font-variant-numeric: tabular-nums; }
+
+/* Lives in Endless: a mint heart for each life left, a faint one for each one lost */
+.lives { display: inline-flex; gap: 5px; align-items: center; height: 22px; }
+.lives svg { width: 19px; height: 19px; fill: var(--accent); }
+.lives .lost { fill: currentColor; opacity: .3; }
+
+/* The clock in Timed. It turns mint for the last 30 seconds. */
+.countdown { min-width: 76px; margin: -5px 0; padding: 0 10px; border-radius: 16px; text-align: center; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.countdown.hurry { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Board ----------
+   container-type lets the board use cqw/cqh: percentages of the stage's width and height.
+   The smaller of the two keeps it square on every screen. */
+/* The stage runs to the edges of the screen, so that an enlarged board has all the room there is */
+.stage { grid-area: stage; margin-inline: -16px; padding-inline: 16px; container-type: size; display: grid; place-items: center; }
+.board, .cover { grid-area: 1 / 1; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); border-radius: 6px; }
+.stage.zoomed { padding-inline: 0; overflow: auto; overscroll-behavior: contain; place-items: safe center; }   /* enlarged: move it with a finger */
+.zoomed .board { width: var(--zoomed-size); height: var(--zoomed-size); }
+.board {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template: repeat(var(--size), minmax(0, 1fr)) / repeat(var(--size), minmax(0, 1fr)); /* --size: 4 to 16, set by screen.js */
+  background: var(--paper);
+  border: 2px solid var(--line-strong);
+  overflow: hidden;
+}
+.board button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--paper);
+  color: var(--own);
+  border: 0 solid var(--line);
+  border-width: 0 1px 1px 0;
+  border-radius: 0;
+  font-size: calc(59cqw / var(--size));
+  line-height: 1;
+  font-weight: 500;
+}
+.board.big button { font-size: calc(52cqw / var(--size)); letter-spacing: -.04em; }
+/* Thick lines between the boxes; screen.js works out where they go */
+.board .line-right { border-right: 2px solid var(--line-strong); }
+.board .line-below { border-bottom: 2px solid var(--line-strong); }
+
+/* Boards with coloured squares: Chaos, Diagonal and Windows.
+   --tint is the colour of a square; .peer below mixes it with violet. */
+.board.tinted button { --tint: var(--paper); background: var(--tint); }
+.board.tinted .tint-1 { --tint: var(--tint-1); }
+.board.tinted .tint-2 { --tint: var(--tint-2); }
+.board.tinted .tint-3 { --tint: var(--tint-3); }
+/* Chaos also has thicker lines */
+.irregular .line-right { border-right-width: 3px; }
+.irregular .line-below { border-bottom-width: 3px; }
+
+/* Even/odd: a shaded block behind the digit. It is see-through, so the
+   colour of a selected or wrong square still shows. */
+.board .even { position: relative; isolation: isolate; }
+.board .even::before { content: ""; position: absolute; inset: 9%; border-radius: 18%; background: var(--ink); opacity: .17; z-index: -1; }
+
+.signs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }   /* taps go through to the squares */
+.signs path { fill: none; stroke: var(--own); stroke-width: .055; stroke-linecap: round; stroke-linejoin: round; }
+.signs .under path { stroke: var(--paper); stroke-width: .15; }
+.signs circle { stroke: #231744; stroke-width: .03; }
+.signs .white-dot { fill: #ffffff; }
+.signs .black-dot { fill: #000000; stroke: light-dark(#ffffff, #f5f2fd); }
+
+/* Killer: dashed lines around the groups, and their totals. The digits make some room for those. */
+.signs.cages path { stroke: var(--ink-soft); stroke-width: .03; stroke-dasharray: .09 .07; stroke-linecap: butt; }
+.cages text { font: 700 .27px system-ui, sans-serif; letter-spacing: -.01px; fill: var(--ink); }
+.cages .on-selected { fill: var(--on-accent); }
+.board:has(.cages) button { padding-top: calc(12cqw / var(--size)); font-size: calc(54cqw / var(--size)); }
+
+/* Thermo: grey lines with a round start. The blend mode puts them behind the digits: in light mode the
+   darkest colour wins on every spot, in dark mode the lightest. */
+.signs.lines { mix-blend-mode: darken; --thermo: light-dark(#cfc8df, #4d4369); }
+.signs.lines path { stroke: var(--thermo); stroke-width: .34; }
+.signs.lines circle { stroke: none; fill: var(--thermo); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .signs.lines { mix-blend-mode: lighten; } }
+:root[data-theme="dark"] .signs.lines { mix-blend-mode: lighten; }
+
+/* The order of these rules matters: a later one wins */
+.board .given { color: var(--ink); font-weight: 750; }
+.board .peer { background: var(--peer); }
+.board.tinted .peer { background: color-mix(in srgb, var(--tint), var(--own) 17%); }
+.board .same, .board.tinted .same { background: var(--same); }
+.board .wrong, .board.tinted .wrong { background: var(--wrong-paper); color: var(--wrong); text-decoration: underline; text-decoration-thickness: 2px; }
+.board .selected, .board.tinted .selected { background: var(--accent); color: var(--on-accent); }
+.board .selected.wrong { color: #a80f28; }
+.board :focus-visible { outline: 3px solid var(--on-accent); outline-offset: -4px; }
+
+/* Notes sit in rows that fill the cell; screen.js gives each digit its own fixed place */
+.board button:has(.note) { grid-template: repeat(var(--note-rows), 1fr) / repeat(var(--note-columns), 1fr); place-items: stretch; padding: 3%; }
+.note { display: grid; place-items: center; font: 600 calc(29cqw / var(--size))/1 system-ui, sans-serif; color: var(--ink-soft); }
+.big .note { font-size: calc(20cqw / var(--size)); letter-spacing: -.05em; }
+/* With signs on the edges, the notes stay clear of them */
+.board:has(.signs) button:has(.note) { padding: 11%; }
+.board:has(.signs) .note { font-size: calc(24cqw / var(--size)); }
+.board.big:has(.signs) .note { font-size: calc(17.5cqw / var(--size)); }
+.board:has(.cages) button:has(.note) { padding: calc(24cqw / var(--size)) 11% 7%; }
+.board:has(.cages) .note { font-size: calc(23cqw / var(--size)); }
+.selected .note { color: var(--on-accent); }
+
+.cover { z-index: 1; display: grid; place-content: center; justify-items: center; gap: 16px; background: var(--paper); color: var(--ink); border: 2px solid var(--line-strong); font-size: 24px; font-weight: 700; }
+
+/* ---------- Controls ---------- */
+.message { min-height: 30px; padding: 4px 0; text-align: center; font-size: 15px; font-weight: 600; }
+.keypad { display: grid; gap: 8px; }
+.tools { margin: 0 0 10px; }
+
+.keypad { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.keypad[data-size="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.keypad:is([data-size="6"], [data-size="7"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* 6 and 8 digits leave a gap at the end, so the erase key is twice as wide */
+.keypad:is([data-size="6"], [data-size="8"]) button:last-child { grid-column: span 2; }
+.keypad[data-size="10"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.keypad[data-size="12"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.keypad:is([data-size="15"], [data-size="16"]) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.keypad:is([data-size="10"], [data-size="12"], [data-size="16"]) button:last-child { grid-column: span 2; }
+.keypad[data-size="15"] button:last-child { grid-column: span 3; }
+.keypad button { height: clamp(54px, 8vh, 68px); padding: 0; display: grid; place-content: center; justify-items: center; background: var(--paper); color: var(--ink); border-radius: 10px; }
+.keypad b { font-size: 26px; line-height: 1.05; font-weight: 700; }
+.keypad small { font-size: 13px; line-height: 1.1; color: var(--ink-soft); }
+.keypad:is([data-size="15"], [data-size="16"]) button { height: 46px; }   /* three rows, so lower */
+.keypad:is([data-size="12"], [data-size="15"], [data-size="16"]) b { font-size: 22px; }
+.keypad button:active { background: var(--same); }
+.keypad .done { background: var(--ground-deep); color: var(--on-ground); }
+.keypad .done small { color: inherit; }
+.keypad.notes b { font-size: 18px; color: var(--own); }        /* small digits = notes are on */
+.keypad.notes .done b { color: inherit; }
+
+/* ---------- Pop-ups ---------- */
+/* The choices for a new game */
+fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+legend, .rule-choice span, #level-label { padding: 0; margin-bottom: 4px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.size-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.size-list label { position: relative; cursor: pointer; }
+.size-list input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }   /* the span shows the choice */
+.size-list span { display: grid; place-items: center; min-height: 46px; border-radius: 10px; background: var(--peer); font-size: clamp(13px, 4.2vw, 16px); font-weight: 700; }
+.size-list :checked + span { background: var(--own); color: var(--paper); }
+.size-list :focus-visible + span { outline: 3px solid var(--own); outline-offset: 2px; }
+.rule-choice { display: grid; }
+.rule-choice select { width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--peer); color: var(--ink); font: 700 16px system-ui, sans-serif; cursor: pointer; }
+#rule-about { margin: 4px 0 12px; color: var(--ink-soft); font-size: 14px; }
+#explain-button { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 12px; }
+#go-on-button { margin-bottom: 12px; }
+#new-warning { font-size: 14px; }
+
+/* The rules, each with a small example */
+#rules-list h2 { margin: 20px 0 10px; }
+.rule { display: flow-root; margin-bottom: 14px; }
+.rule h3 { font-size: 18px; line-height: 1.2; margin-bottom: 6px; }
+.rule p { margin: 0; }
+.example { float: left; width: 104px; margin: 3px 14px 6px 0; }
+.example rect { fill: var(--paper); stroke: var(--line); stroke-width: var(--line-width); }
+.example .tint-1 { fill: var(--tint-1); }
+.example .tint-2 { fill: var(--tint-2); }
+.example .tint-3 { fill: var(--tint-3); }
+.example .shade { fill: var(--ink); fill-opacity: .17; stroke: none; }
+.example text { font: 700 .6px system-ui, sans-serif; text-anchor: middle; fill: var(--ink); }
+.example .cages text { font-size: .27px; text-anchor: start; }
+.example > path { fill: none; stroke: var(--line-strong); stroke-width: calc(var(--line-width) * 2.5); }
+.example .cross { stroke: var(--wrong); stroke-width: .1; stroke-linecap: round; }
+
+#win-dialog { text-align: center; }
+#win-picture { width: 104px; display: block; margin: 4px auto 14px; animation: bounce .55s cubic-bezier(.3, 0, .7, 1) 4 alternate; }
+#win-picture rect { fill: var(--accent); }
+#win-picture path { fill: none; stroke: var(--on-accent); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+#win-picture.still { animation: none; }
+@keyframes bounce { to { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { #win-picture { animation: none; } }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+}
+/* Room for two columns of modes */
+@media (min-width: 1000px) and (orientation: landscape) {
+  .home { max-width: 1160px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .mode-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .stage { margin-inline: 0; padding-inline: 0; }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .picture { align-self: start; position: sticky; top: 24px; }   /* stays in view while the list scrolls */
+  .message { min-height: 24px; padding: 0; }
+  .keypad button { height: 48px; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) {
+  .tools button { font-size: 13px; }
+  .top { gap: 5px; }
+  .top h1 { font-size: 19px; }
+  .top h1 small { font-size: 13px; }
+}

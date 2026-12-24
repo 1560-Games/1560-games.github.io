@@ -1,0 +1,173 @@
+/*
+  Block puzzle, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as Sudoku: a white board on deep violet, with bright mint for
+   whatever is selected or most important. The shapes add violet, blue and pink.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds or changes. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  --line: light-dark(#dfd9ee, #3a2e5c);
+  --line-strong: light-dark(#231744, #a999d4);
+  --shape-0: light-dark(#7a4fe0, #9b7cf5);      /* the left, middle and right shape */
+  --shape-1: light-dark(#2b95d6, #55b4ee);
+  --shape-2: light-dark(#e2598f, #f07fae);
+  --shape-start: light-dark(#a79dc4, #6d5f96);  /* squares that are there from the start, in Clear */
+  --landing: light-dark(#2fc593, #c4ffe8);      /* stands out next to the accent */
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(110px, 25vh, 340px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .piece.shadow { stroke: #0c0620; }
+.picture .paper { fill: var(--paper); }
+.picture .grid { fill: none; stroke: var(--line); stroke-width: .03; }
+.picture .piece { stroke-width: .18; stroke-linejoin: round; }
+.picture .p0 { fill: var(--shape-0); stroke: var(--shape-0); }
+.picture .p1 { fill: var(--shape-1); stroke: var(--shape-1); }
+.picture .p2 { fill: var(--shape-2); stroke: var(--shape-2); }
+.picture .lifted { fill: var(--accent); stroke: var(--accent); }
+
+/* ---------- Around the board ---------- */
+.round:disabled { opacity: 1; }                /* the pause button keeps its colour after the end */
+
+/* The clock in Timed. It turns mint for the last 15 seconds. */
+.status .hurry { padding: 2px 10px; border-radius: 16px; background: var(--accent); color: var(--on-accent); }
+.status .score { font-size: 28px; line-height: 1; font-weight: 800; }
+
+/* ---------- Tiles ----------
+   One square of a shape, on the board or below it. The colour is drawn by ::before.
+   A tile leaves a small gap on every side, except where the same shape goes on
+   (.join-top and so on, set by screen.js). That makes a shape look like one piece. */
+.tile { position: relative; }
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: var(--top, 5%) var(--right, 5%) var(--bottom, 5%) var(--left, 5%);
+  border-radius: var(--corner-1, 24%) var(--corner-2, 24%) var(--corner-3, 24%) var(--corner-4, 24%);
+  background: var(--colour);
+  /* Cuts a small notch out of a corner, but only where .notch-1 to .notch-4 ask for it */
+  clip-path: polygon(
+    var(--notch-1, 0%) 0, calc(100% - var(--notch-2, 0%)) 0, calc(100% - var(--notch-2, 0%)) var(--notch-2, 0%),
+    100% var(--notch-2, 0%), 100% calc(100% - var(--notch-3, 0%)), calc(100% - var(--notch-3, 0%)) calc(100% - var(--notch-3, 0%)),
+    calc(100% - var(--notch-3, 0%)) 100%, var(--notch-4, 0%) 100%, var(--notch-4, 0%) calc(100% - var(--notch-4, 0%)),
+    0 calc(100% - var(--notch-4, 0%)), 0 var(--notch-1, 0%), var(--notch-1, 0%) var(--notch-1, 0%));
+}
+/* Joined tiles overlap by half a pixel, otherwise a thin line can show between them */
+.join-top    { --top: -.5px;    --corner-1: 0; --corner-2: 0; }
+.join-right  { --right: -.5px;  --corner-2: 0; --corner-3: 0; }
+.join-bottom { --bottom: -.5px; --corner-3: 0; --corner-4: 0; }
+.join-left   { --left: -.5px;   --corner-4: 0; --corner-1: 0; }
+.notch-1 { --notch-1: 5.5%; }
+.notch-2 { --notch-2: 5.5%; }
+.notch-3 { --notch-3: 5.5%; }
+.notch-4 { --notch-4: 5.5%; }
+.colour-0 { --colour: var(--shape-0); }
+.colour-1 { --colour: var(--shape-1); }
+.colour-2 { --colour: var(--shape-2); }
+.colour-start { --colour: var(--shape-start); }
+/* Dig: a grey tile with a padlock. With two locks it is darker, and has two small ones. */
+.locked { --colour: light-dark(#8b819f, #6d6385); }
+.locked.double { --colour: light-dark(#4a4160, #a39ab8); }
+.locked::after { content: ""; position: absolute; inset: 14%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3Crect x='5.5' y='11' width='13' height='9.5' rx='2' fill='%23fff'/%3E%3C/svg%3E") center / 80% no-repeat; }
+.locked.double::after { background-size: 50%; background-repeat: repeat-x; background-position: 0 50%; }
+
+/* ---------- Board ----------
+   container-type lets the board use cqw/cqh: percentages of the stage's width and height.
+   The smaller of the two keeps it square on every screen. */
+.stage { grid-area: stage; container-type: size; display: grid; place-items: center; }
+.board {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  display: grid;
+  grid-template: repeat(var(--size), minmax(0, 1fr)) / repeat(var(--size), minmax(0, 1fr)); /* --size is set by screen.js */
+  background: var(--paper);
+  border: 2px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.board button { padding: 0; border-radius: 0; background: none; box-shadow: inset -1px -1px var(--line); cursor: default; }
+.board .shaded { background: var(--peer); }                       /* Boxes: every other box */
+/* Odd boards: only the squares that are part of the board have paper */
+.board.odd { background: none; border-color: transparent; }
+.board.odd button { background: var(--paper); }
+.board.odd .outside { background: none; box-shadow: none; }
+
+.board.placing button { cursor: pointer; }
+.board :focus-visible { outline: 3px solid var(--own); outline-offset: -4px; z-index: 1; position: relative; }
+
+.board .clears { --colour: var(--accent); }                       /* this line will disappear */
+.board .preview { --colour: var(--landing); }                     /* the shape will land here */
+
+/* Copies of cleared tiles, which shrink away (see showCleared() in screen.js) */
+.vanishing { position: absolute; width: calc(100% / var(--size)); height: calc(100% / var(--size)); --colour: var(--accent); pointer-events: none; }
+
+.board, .cover { grid-area: 1 / 1; }
+.cover { z-index: 1; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); display: grid; place-content: center; justify-items: center; gap: 16px; background: var(--paper); color: var(--ink); border: 2px solid var(--line-strong); border-radius: 8px; font-size: 24px; font-weight: 700; }
+.paused .shape { visibility: hidden; }
+
+/* ---------- Controls ---------- */
+.message { min-height: 30px; padding: 4px 0; text-align: center; font-size: 15px; font-weight: 600; }
+
+/* The shapes. One tile is 17% of a card's width, so five in a row still fit.
+   A tall shape gets smaller tiles if the card is too low; screen.js sets --rows. */
+.tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.card {
+  container-type: size;
+  height: clamp(88px, 15vh, 130px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--paper);
+  border-radius: 14px;
+  touch-action: none;                           /* a finger here drags the shape, it never scrolls */
+}
+.tray.many .card { height: clamp(56px, 10vh, 90px); }   /* four to six shapes: two rows */
+.card[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--accent); }
+.card.used { background: var(--ground-deep); }
+.card.no-fit .shape { opacity: .3; }
+.card.dragging .shape { visibility: hidden; }
+.shape { display: grid; grid-auto-rows: var(--tile); grid-auto-columns: var(--tile); --tile: min(17cqw, 88cqh / var(--rows)); pointer-events: none; }
+.carried { position: fixed; left: 0; top: 0; z-index: 5; filter: drop-shadow(0 6px 8px rgb(12 6 32 / .35)); }
+
+/* ---------- Pop-ups ---------- */
+/* Odd boards: a picture next to the name of each board */
+.boards button { display: flex; align-items: center; justify-content: space-between; }
+.mini { width: 44px; height: 44px; fill: var(--own); stroke: none; }
+#end-dialog { text-align: center; }
+#end-picture { width: 104px; display: block; margin: 4px auto 14px; }
+#end-picture rect { fill: var(--accent); }
+#end-picture path { fill: var(--on-accent); stroke: var(--on-accent); stroke-width: 6; stroke-linejoin: round; }
+.big-score { font-size: 48px; line-height: 1; font-weight: 800; }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .message { min-height: 24px; padding: 0; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) {
+  .tools button { font-size: 13px; }
+  .mode { gap: 8px; padding: 10px; }
+  .mode h2 { font-size: 18px; }
+  .mode .new { padding: 0 10px; font-size: 14px; }
+}

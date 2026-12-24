@@ -1,0 +1,18 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  ages.css: how the age picker looks, see ages.js. Load it after common.css.
+  Change it only in games/shared/, and then run "node shared/check-texts.js --copy".
+*/
+.ages { border: 0; padding: 0; }
+.ages legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.ages div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 14px; background: var(--ground-deep); }
+.ages label { position: relative; cursor: pointer; }
+/* The radio button itself is invisible and lies over the whole field, so it still works with the keyboard */
+.ages input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ages span { display: grid; place-items: center; min-height: 44px; border-radius: 11px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ages input:checked + span { background: var(--accent); color: var(--on-accent); }
+.ages input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ages small { display: block; margin-top: 6px; color: inherit; opacity: .85; }
+@media (max-width: 340px) { .ages span { font-size: 14px; } }

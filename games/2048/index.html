@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!--
+  2048, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>2048</title>
+  <meta name="claude:search" content="A playable 2048 number puzzle for phones and computers. Swipe or use the arrow keys to slide all tiles; two equal numbers merge into their double. Play Classic on a 5 by 5, 4 by 4 or 3 by 3 board, or a Daily game with the same new tiles for everyone. With undo and best scores. Lavender, blue, violet and pink tiles on deep violet, with a mint 2048 tile. Also known as a sliding tile or number merging game. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- A row of tiles that slide together into 2048. One square is 10 by 10 in this drawing. -->
+    <svg class="picture" viewBox="-3 -5 46 41" aria-hidden="true">
+      <g transform="rotate(-7 20 15)">
+        <rect class="shadow" x="-.4" y=".8" width="41" height="31" rx="2"/>
+        <rect class="paper" x="-1" y="-1" width="42" height="32" rx="2"/>
+        <path class="slot" d="M2 2H8V8H2ZM12 2H18V8H12ZM22 2H28V8H22ZM32 2H38V8H32ZM2 12H8V18H2ZM12 12H18V18H12ZM22 12H28V18H22ZM32 12H38V18H32ZM2 22H8V28H2ZM12 22H18V28H12ZM22 22H28V28H22ZM32 22H38V28H32Z"/>
+        <path class="t4" d="M12 2H18V8H12Z"/><text x="15" y="6.5">4</text>
+        <path class="t2" d="M2 22H8V28H2Z"/><text x="5" y="26.5">2</text>
+        <path class="t16" d="M32 22H38V28H32Z"/><text class="wide" x="35" y="26.2">16</text>
+        <path class="t8" d="M22 22H28V28H22Z"/><text x="25" y="26.5">8</text>
+        <path class="t64" d="M2 12H8V18H2Z"/><text class="wide light" x="5" y="16.2">64</text>
+        <g transform="rotate(7 27 10)">
+          <path class="shadow big" d="M20.5 5.5H33.5V18.5H20.5Z"/>
+          <path class="goal big" d="M20 4H33V17H20Z"/><text class="large" x="26.5" y="12.2">2048</text>
+        </g>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="goal-text"></span>
+      <span id="score-text" class="score"></span>
+      <span id="best-text"></span>
+    </p>
+
+    <!-- game.js decides what is on the board, drawBoard() in screen.js puts the tiles in here -->
+    <div id="stage" class="stage">
+      <div id="board" class="board" role="img"></div>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <!-- Only there when the option "Show arrow buttons" is on -->
+      <div id="arrows" class="arrows" role="group" data-label="arrows" hidden>
+        <button data-direction="left" data-label="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button data-direction="up" data-label="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        <button data-direction="down" data-label="down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <button data-direction="right" data-label="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevel"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="show-arrows">
+      <span><span data-text="showArrows"></span><small data-text="showArrowsInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="slideRule"></p>
+    <p id="merge-rule"></p>
+    <p id="stone-rule" data-text="stoneRule"></p>
+    <p id="goal-rule"></p>
+    <p id="daily-rule" data-text="dailyRule"></p>
+    <p data-text="undoRule"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <!-- Your highest tile -->
+    <div class="end-picture" aria-hidden="true"><div id="end-tile"></div></div>
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button id="end-undo-button" class="plain-button" data-text="undoLast"></button>
+    <button id="look-button" class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

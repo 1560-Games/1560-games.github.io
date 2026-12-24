@@ -1,0 +1,143 @@
+/*
+  1560 Games Reversi, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as the other games: deep violet, with bright mint for whatever is most important.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  --field: light-dark(#a48bdb, #7a62b3);        /* the board, the same violet as the chessboard */
+  --edge: light-dark(#231744, #0e0820);
+  --black: #1b1136;                             /* the discs, the same in every theme */
+  --black-rim: #4b3a7d;
+  --white: #ffffff;
+  --white-rim: #cbbfe6;
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(150px, 38vh, 340px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .ground { fill: var(--field); }
+.picture .lines { fill: none; stroke: var(--edge); stroke-width: .03; opacity: .6; }
+.picture .edge { fill: none; stroke: var(--edge); stroke-width: .07; }
+.picture .black { fill: var(--black); stroke: var(--black-rim); }
+.picture .white { fill: var(--white); stroke: var(--white-rim); }
+.picture .black, .picture .white { stroke-width: .06; }
+.picture .goal { fill: none; stroke: var(--accent); stroke-width: .09; }
+
+/* ---------- Layout ----------
+   A column: header, player, board, player, controls. The board takes the space that is left. */
+.game {
+  grid-template: "top" auto "player1" auto "stage" minmax(0, 1fr) "player2" auto "controls" auto / minmax(0, 1fr);
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+.top h1 { font-size: 28px; }
+
+.player { display: flex; align-items: center; gap: 10px; height: 48px; font-size: 18px; }
+.player-top { grid-area: player1; }
+.player-bottom { grid-area: player2; }
+.player b { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player .disc { width: 28px; height: 28px; }
+.count { min-width: 54px; padding: 2px 10px; border-radius: 10px; background: var(--ground-deep); text-align: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.on-turn .count { background: var(--accent); color: var(--on-accent); }
+/* When the phone lies between two players, the top line faces the other player */
+@media (orientation: portrait) { .turned .player-top { rotate: 180deg; } }
+
+/* ---------- Board ----------
+   container-type lets the board use cqw/cqh: percentages of the stage's width and height.
+   The smaller of the two keeps it square on every screen. screen.js sets --count, the squares per row. */
+.stage { grid-area: stage; container-type: size; display: grid; place-items: center; }
+.board {
+  --size: min(100cqw - 6px, 100cqh - 6px);
+  width: var(--size); height: var(--size);
+  display: grid;
+  grid-template: repeat(var(--count), minmax(0, 1fr)) / repeat(var(--count), minmax(0, 1fr));
+  gap: 1px;
+  background: var(--edge);                      /* shows through the gaps, as the lines */
+  border-radius: 4px;
+  outline: 3px solid var(--edge);
+}
+.board button { position: relative; padding: 0; display: grid; place-items: center; background: var(--field); }
+.board .hole { background: none; }
+
+.disc { display: block; border-radius: 50%; }
+.disc.black { background: var(--black); box-shadow: inset 0 0 0 2px var(--black-rim); }
+.disc.white { background: var(--white); box-shadow: inset 0 0 0 2px var(--white-rim); }
+.board .disc { grid-area: 1 / 1; width: 84%; height: 84%; pointer-events: none; }
+
+/* The last disc that was played */
+.board .last::after { content: ""; grid-area: 1 / 1; z-index: 1; width: 24%; height: 24%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px #231744; }
+/* Where you can play */
+.board .goal::after { content: ""; grid-area: 1 / 1; width: 40%; height: 40%; border-radius: 50%; border: 3px solid #231744; opacity: .6; }
+@media (hover: hover) { .board .goal:hover { background: color-mix(in srgb, var(--accent) 45%, var(--field)); } }
+/* A hint */
+.board .target { background: var(--accent); box-shadow: inset 0 0 0 3px #231744; }
+.board :focus-visible { outline: 3px solid #231744; outline-offset: -4px; }
+
+/* ---------- Controls ---------- */
+.message { min-height: 48px; padding: 4px; display: grid; place-content: center; text-align: center; font-weight: 600; text-wrap: balance; line-height: 1.25; }
+.variant { text-align: center; font-size: 14px; line-height: 1.3; opacity: .85; }
+
+/* ---------- Pop-ups ---------- */
+.level-list { gap: 6px; }
+.level-list button { padding-block: 5px; }
+.end-button { margin: 0 0 18px; background: var(--peer); }
+#new-dialog { padding-block: 16px; }
+
+/* A few buttons next to each other, of which one is chosen */
+.choice { display: flex; gap: 6px; padding: 0; margin: 0 0 14px; border: 0; }
+.choice legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.choice label { flex: 1; position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; height: 100%; min-height: 44px; padding: 2px 4px; border-radius: 10px; background: var(--peer); text-align: center; font-weight: 600; font-size: 15px; line-height: 1.15; }
+.choice :checked + span { background: var(--accent); color: var(--on-accent); }
+.choice :focus-visible + span { outline: 3px solid var(--own); outline-offset: 2px; }
+
+/* The variants, folded in until you tap the line */
+.variants { margin-bottom: 14px; border: 2px solid var(--peer); border-radius: 10px; }
+.variants summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: 8px; cursor: pointer; list-style: none; line-height: 1.25; }
+.variants summary::-webkit-details-marker { display: none; }
+.variants summary small { display: block; }
+.variants summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--own); border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -2px; }
+.variants[open] summary::after { rotate: 225deg; translate: 0 3px; }
+#variant-choices { padding: 6px 12px 0; }
+
+/* ---------- The end ---------- */
+#end-dialog { text-align: center; }
+.end-bar { display: flex; height: 52px; margin: 4px 0 16px; border-radius: 12px; overflow: hidden; border: 2px solid var(--black-rim); font-size: 22px; font-variant-numeric: tabular-nums; }
+.end-bar b { display: grid; place-items: center; min-width: 44px; }
+.end-bar .black { background: var(--black); color: #fff; }
+.end-bar .white { background: var(--white); color: #231744; }
+
+/* ---------- Statistics ----------
+   The numbers and tables themselves are in common.css */
+dialog h3 { font-size: 18px; line-height: 1.2; margin: 18px 0 8px; }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage player1" auto "stage player2" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+}
+/* A very narrow phone: long words such as "Willekeurig" need all the room */
+@media (max-width: 340px) {
+  .choice span { padding-inline: 1px; font-size: 13.5px; }
+  .facts div { padding-inline: 6px; }
+  .facts dt { font-size: 12px; }
+}

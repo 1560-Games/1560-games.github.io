@@ -1,0 +1,149 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  games.js: the name of the app and the list of games.
+  To add a game, add a line here and a picture in pictures/<id>.svg.
+  build.sh reads this file too, so keep `id: '...'` in this form.
+*/
+
+// Shown on the start screen and under the icon on the phone.
+const APP_NAME = '1560 Games';
+
+// The headings on the start screen
+const GROUPS = {
+  puzzles: { en: 'Puzzles', nl: 'Puzzels', fr: 'Puzzles', de: 'Rätsel' },
+  cardGames: { en: 'Card games', nl: 'Kaartspellen', fr: 'Jeux de cartes', de: 'Kartenspiele' },
+  boardGames: { en: 'Board games', nl: 'Bordspellen', fr: 'Jeux de société', de: 'Brettspiele' }
+};
+
+// id:    the name of the game's folder, and of its picture
+// group: under which heading it stands, see GROUPS
+// daily: the name under which the game saves its puzzle of the day, for the "Today" row. Leave it
+//        out if the game has none. The saved game needs a date (such as 20261223) and finished.
+// quick: true when a game takes about five minutes on a middle level. friend: true when two people
+//        can play on one phone. The filters on the start screen use both.
+// name, about: in four languages, see language.js. Keep about short: the cards are small.
+//        \u00AD in a long word is an invisible place where it may be broken off with a hyphen.
+// Dutch: waiting for a check by a native speaker. French and German: NOT CHECKED yet by a speaker.
+const GAMES = [
+  { id: 'sudoku', group: 'puzzles', daily: 'playfield.sudoku.daily',
+    name: { en: 'Sudoku', nl: 'Sudoku', fr: 'Sudoku', de: 'Sudoku' },
+    about: { en: 'Fill the grid, many ways to play', nl: 'Vul het bord, op veel manieren', fr: 'Remplissez la grille, de mille façons', de: 'Fülle das Gitter, in vielen Varianten' } },
+  { id: 'block-puzzle', group: 'puzzles', daily: 'blockpuzzle.game.daily',
+    name: { en: 'Block puzzle', nl: 'Blokpuzzel', fr: 'Puzzle de blocs', de: 'Blockpuzzle' },
+    about: { en: 'Fit the shapes, clear the lines', nl: 'Pas de vormen, speel lijnen weg', fr: 'Placez les formes, effacez les lignes', de: 'Lege die Formen, räume die Reihen' } },
+  { id: 'queens', group: 'puzzles', quick: true, daily: 'lonequeens.game.daily',
+    name: { en: 'Lone Queens', nl: 'Lone Queens', fr: 'Lone Queens', de: 'Lone Queens' },
+    about: { en: 'One queen per row, column and colour', nl: 'Eén dame per rij, kolom en kleur', fr: 'Une reine par ligne, colonne et couleur', de: 'Eine Dame pro Zeile, Spalte und Farbe' } },
+  { id: '2048', group: 'puzzles', daily: 'game2048.game.daily',
+    name: { en: '2048', nl: '2048', fr: '2048', de: '2048' },
+    about: { en: 'Slide and double the numbers', nl: 'Schuif en verdubbel de getallen', fr: 'Glissez et doublez les nombres', de: 'Schiebe und verdopple die Zahlen' } },
+  { id: 'minesweeper', group: 'puzzles', quick: true, daily: 'minesweeper.game.daily',
+    name: { en: 'Mine\u00ADsweeper', nl: 'Mijnen\u00ADveger', fr: 'Démineur', de: 'Mine\u00ADsweeper' },
+    about: { en: 'Clear the field, no guessing', nl: 'Maak het veld vrij, zonder gokken', fr: 'Dégagez le terrain, sans deviner', de: 'Räume das Feld, ohne zu raten' } },
+  { id: 'water-sort', group: 'puzzles', quick: true, daily: 'watersort.game.daily',
+    name: { en: 'Test Tubes', nl: 'Reageer\u00ADbuisjes', fr: 'Éprouvettes', de: 'Reagenz\u00ADgläser' },
+    about: { en: 'One colour in every tube', nl: 'Eén kleur in elk buisje', fr: 'Une seule couleur par tube', de: 'Eine Farbe in jedem Röhrchen' } },
+  { id: 'binary-puzzle', group: 'puzzles', daily: 'binarypuzzle.game.daily',
+    name: { en: 'Binary puzzle', nl: 'Binaire puzzel', fr: 'Puzzle binaire', de: 'Binär\u00ADrätsel' },
+    about: { en: 'Fill the grid with 0 and 1', nl: 'Vul het bord met 0 en 1', fr: 'Remplissez la grille de 0 et de 1', de: 'Fülle das Gitter mit 0 und 1' } },
+  { id: 'arrow-puzzle', group: 'puzzles', quick: true, daily: 'arrowpuzzle.game.daily',
+    name: { en: 'Arrow puzzle', nl: 'Pijlenpuzzel', fr: 'Puzzle de flèches', de: 'Pfeilpuzzle' },
+    about: { en: 'Tap the arrows off the board', nl: 'Tik alle pijlen van het bord', fr: 'Faites sortir toutes les flèches', de: 'Tippe alle Pfeile vom Feld' } },
+  { id: 'physics', group: 'puzzles', quick: true, daily: 'physics.game.daily',
+    name: { en: 'Physics lab', nl: 'Fysicalab', fr: 'Labo de physique', de: 'Physik\u00ADlabor' },
+    about: { en: 'Work it out, then test it', nl: 'Bereken het en test het', fr: 'Calculez, puis testez', de: 'Berechne es und teste es' } },
+  { id: 'target-number', group: 'puzzles', quick: true, daily: 'targetnumber.game.daily',
+    name: { en: 'Target number', nl: 'Doelgetal', fr: 'Nombre cible', de: 'Zielzahl' },
+    about: { en: 'Reach the target, for every age', nl: 'Reken naar het doel, voor elke leeftijd', fr: 'Atteignez la cible, à tout âge', de: 'Rechne zum Ziel, für jedes Alter' } },
+  { id: 'klondike', group: 'cardGames', daily: 'klondike.game.daily',
+    name: { en: 'Klondike', nl: 'Klondike', fr: 'Klondike', de: 'Klondike' },
+    about: { en: 'The classic solitaire', nl: 'De klassieke patience', fr: 'La réussite classique', de: 'Die klassische Patience' } },
+  { id: 'spider', group: 'cardGames', daily: 'spider.game.daily',
+    name: { en: 'Spider', nl: 'Spider', fr: 'Spider', de: 'Spider' },
+    about: { en: 'Build rows from king to ace', nl: 'Bouw rijen van heer tot aas', fr: 'Formez des suites du roi à l’as', de: 'Baue Reihen vom König bis zum Ass' } },
+  { id: 'freecell', group: 'cardGames', daily: 'freecell.game.daily',
+    name: { en: 'FreeCell', nl: 'FreeCell', fr: 'FreeCell', de: 'FreeCell' },
+    about: { en: 'All cards open, so think ahead', nl: 'Alle kaarten open, dus denk vooruit', fr: 'Toutes les cartes sont visibles', de: 'Alle Karten offen, also denk voraus' } },
+  { id: 'chess', group: 'boardGames', friend: true,
+    name: { en: 'Chess', nl: 'Schaken', fr: 'Échecs', de: 'Schach' },
+    about: { en: 'Against the computer or a friend', nl: 'Tegen de computer of een vriend', fr: 'Contre l’ordinateur ou un ami', de: 'Gegen den Computer oder einen Freund' } },
+  { id: 'checkers', group: 'boardGames', friend: true,
+    name: { en: 'Checkers', nl: 'Dammen', fr: 'Jeu de dames', de: 'Dame' },
+    about: { en: 'Five sets of rules, 10×10 and 8×8', nl: 'Vijf soorten regels, 10×10 en 8×8', fr: 'Cinq règles au choix, 10×10 et 8×8', de: 'Fünf Regelarten, 10×10 und 8×8' } },
+  { id: 'four-in-a-row', group: 'boardGames', friend: true, quick: true,
+    name: { en: 'Four in a Row', nl: 'Vier op een rij', fr: 'Quatre en ligne', de: 'Vier in einer Reihe' },
+    about: { en: 'Drop your discs, seven ways to play', nl: 'Laat schijven vallen, zeven varianten', fr: 'Lâchez vos jetons, sept variantes', de: 'Lass Scheiben fallen, sieben Varianten' } },
+  { id: 'tic-tac-toe', group: 'boardGames', friend: true, quick: true,
+    name: { en: 'Tic-tac-toe', nl: 'OXO', fr: 'Morpion', de: 'Tic-Tac-Toe' },
+    about: { en: 'Three in a row, in seven variants', nl: 'Drie op een rij, in zeven varianten', fr: 'Trois à la suite, en sept variantes', de: 'Drei in einer Reihe, in sieben Varianten' } },
+  { id: 'reversi', group: 'boardGames', friend: true,
+    name: { en: 'Reversi', nl: 'Reversi', fr: 'Reversi', de: 'Reversi' },
+    about: { en: 'Close in discs and turn them', nl: 'Sluit schijven in en draai ze om', fr: 'Encadrez les pions et retournez-les', de: 'Steine einschließen und umdrehen' } }
+];
+
+// The other words on the start screen. language.js expects them under the name TEXTS.
+const TEXTS = {
+  gameName: { en: APP_NAME, nl: APP_NAME, fr: APP_NAME, de: APP_NAME },
+  continuePlaying: { en: 'Continue playing', nl: 'Verder spelen', fr: 'Continuer', de: 'Weiterspielen' },
+  todaysPuzzles: { en: 'Today', nl: 'Vandaag', fr: 'Aujourd’hui', de: 'Heute' },
+  finishedToday: { en: 'finished', nl: 'klaar', fr: 'terminé', de: 'fertig' },
+  // The filters
+  showOnly: { en: 'Show only', nl: 'Alleen tonen', fr: 'Afficher seulement', de: 'Nur anzeigen' },
+  allOfThem: { en: 'All', nl: 'Alles', fr: 'Tous', de: 'Alle' },
+  quick: { en: 'About 5 minutes', nl: 'Zo’n 5 minuten', fr: 'Environ 5 minutes', de: 'Etwa 5 Minuten' },
+  friend: { en: 'With a friend', nl: 'Met een vriend', fr: 'Avec un ami', de: 'Mit einem Freund' },
+  favourites: { en: 'Favourites', nl: 'Favorieten', fr: 'Favoris', de: 'Favoriten' },
+  addFavourite: { en: 'Add {name} to your favourites', nl: '{name} bij je favorieten zetten', fr: 'Ajouter aux favoris : {name}', de: '{name} zu den Favoriten hinzufügen' },
+  removeFavourite: { en: 'Remove {name} from your favourites', nl: '{name} uit je favorieten halen', fr: 'Retirer des favoris : {name}', de: '{name} aus den Favoriten entfernen' },
+
+  // The pop-up for colours and fonts, see look.js
+  look: { en: 'Colours and font', nl: 'Kleuren en lettertype', fr: 'Couleurs et police', de: 'Farben und Schrift' },
+  lookAbout: { en: 'Your choice counts for all games.', nl: 'Je keuze geldt voor alle spellen.', fr: 'Votre choix vaut pour tous les jeux.', de: 'Deine Wahl gilt für alle Spiele.' },
+  colors: { en: 'Colours', nl: 'Kleuren', fr: 'Couleurs', de: 'Farben' },
+  violet: { en: 'Violet', nl: 'Paars', fr: 'Violet', de: 'Violett' },
+  blue: { en: 'Blue', nl: 'Blauw', fr: 'Bleu', de: 'Blau' },
+  green: { en: 'Green', nl: 'Groen', fr: 'Vert', de: 'Grün' },
+  coffee: { en: 'Coffee', nl: 'Koffie', fr: 'Café', de: 'Kaffee' },
+  graphite: { en: 'Grey', nl: 'Grijs', fr: 'Gris', de: 'Grau' },
+  lightOrDark: { en: 'Light or dark', nl: 'Licht of donker', fr: 'Clair ou sombre', de: 'Hell oder dunkel' },
+  phone: { en: 'As phone', nl: 'Als telefoon', fr: 'Auto', de: 'Wie Handy' },
+  light: { en: 'Light', nl: 'Licht', fr: 'Clair', de: 'Hell' },
+  dark: { en: 'Dark', nl: 'Donker', fr: 'Sombre', de: 'Dunkel' },
+  font: { en: 'Font', nl: 'Lettertype', fr: 'Police', de: 'Schrift' },
+  standard: { en: 'Standard', nl: 'Standaard', fr: 'Standard', de: 'Standard' },
+  round: { en: 'Round', nl: 'Rond', fr: 'Ronde', de: 'Rund' },
+  book: { en: 'Book', nl: 'Boek', fr: 'Livre', de: 'Buch' },
+  clear: { en: 'Extra clear', nl: 'Extra duidelijk', fr: 'Très lisible', de: 'Extra klar' },
+  done: { en: 'Done', nl: 'Klaar', fr: 'Terminé', de: 'Fertig' },
+
+  // The pop-up for a copy of all saved games, see backup.js
+  backup: { en: 'Back up your progress', nl: 'Je voortgang bewaren', fr: 'Sauvegarder vos parties', de: 'Spielstände sichern' },
+  backupAbout: {
+    en: 'Save all your games, scores and settings in one file. With that file you can go on after a reset or on another phone.',
+    nl: 'Bewaar al je spellen, scores en instellingen in één bestand. Daarmee speel je verder na een reset of op een andere telefoon.',
+    fr: 'Enregistrez toutes vos parties, vos scores et vos réglages dans un fichier. Il vous permet de continuer après une réinitialisation ou sur un autre téléphone.',
+    de: 'Sichere alle Spiele, Punkte und Einstellungen in einer Datei. Damit spielst du nach einem Zurücksetzen oder auf einem anderen Handy weiter.'
+  },
+  saveBackup: { en: 'Save to a file', nl: 'In een bestand bewaren', fr: 'Enregistrer dans un fichier', de: 'In einer Datei sichern' },
+  openBackup: { en: 'Restore from a file', nl: 'Uit een bestand terugzetten', fr: 'Restaurer depuis un fichier', de: 'Aus einer Datei laden' },
+  backupSaved: { en: 'Your progress is saved in the file.', nl: 'Je voortgang staat in het bestand.', fr: 'Vos parties sont dans le fichier.', de: 'Deine Spielstände sind in der Datei.' },
+  backupFailed: { en: 'That did not work. Nothing has changed.', nl: 'Dat is niet gelukt. Er is niets veranderd.', fr: 'Cela n’a pas fonctionné. Rien n’a changé.', de: 'Das hat nicht geklappt. Es wurde nichts geändert.' },
+  notABackup: { en: 'This file is not a copy of your progress. Nothing has changed.', nl: 'Dit bestand is geen kopie van je voortgang. Er is niets veranderd.', fr: 'Ce fichier n’est pas une copie de vos parties. Rien n’a changé.', de: 'Diese Datei ist keine Kopie deiner Spielstände. Es wurde nichts geändert.' },
+  replaceSure: {
+    en: 'This copy is from {date}. It replaces everything that is in the app now.',
+    nl: 'Deze kopie is van {date}. Ze vervangt alles wat nu in de app staat.',
+    fr: 'Cette copie date du {date}. Elle remplace tout ce qui se trouve dans l’appli.',
+    de: 'Diese Kopie ist vom {date}. Sie ersetzt alles, was jetzt in der App ist.'
+  },
+  replace: { en: 'Replace', nl: 'Vervangen', fr: 'Remplacer', de: 'Ersetzen' },
+  close: { en: 'Close', nl: 'Sluiten', fr: 'Fermer', de: 'Schließen' },
+
+  promise: {
+    en: 'Free and open source. No ads, no purchases, no tracking. Your games are saved only on this device.',
+    nl: 'Gratis en open source. Geen reclame, geen aankopen, geen tracking. Je spellen worden alleen op dit toestel bewaard.',
+    fr: 'Gratuit et open source. Sans publicité, sans achats, sans pistage. Vos parties sont enregistrées uniquement sur cet appareil.',
+    de: 'Kostenlos und Open Source. Keine Werbung, keine Käufe, kein Tracking. Deine Spiele werden nur auf diesem Gerät gespeichert.'
+  }
+};

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<!--
+  Minesweeper, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Minesweeper</title>
+  <meta name="claude:search" content="A playable minesweeper puzzle for phones and computers. Open every safe square and flag the mines, using the numbers as clues. No field ever needs a guess. Play a daily field or Classic at four levels, from 8 by 10 to 16 by 30. Big fields can be enlarged while the buttons stay in view, and hints explain the next step. White and lavender squares on deep violet, with bright mint highlights. Also known as Mines or Démineur. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- The flag and the mine are drawn once here. Everywhere else, <use href="#flag"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="flag" viewBox="0 0 24 24">
+      <path class="cloth" d="M8 3.2L19 8.2L8 13.2Z"/>
+      <path class="pole" d="M6.4 2.6H8.4V18H11.5C12.6 18 13.4 18.8 13.4 20V21H3.6V20C3.6 18.8 4.4 18 5.5 18H6.4Z"/>
+    </symbol>
+    <symbol id="mine" viewBox="0 0 24 24">
+      <path d="M12 2V22M2 12H22M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="6.6" fill="currentColor"/>
+      <circle cx="9.7" cy="9.7" r="1.7" fill="#fff"/>
+    </symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- A small field, half cleared. One square is 1 by 1 in this drawing. -->
+    <svg class="picture" viewBox="-.5 -.45 6 4.9" aria-hidden="true">
+      <g transform="rotate(-7 2.5 2)">
+        <rect class="shadow" x="0" y=".08" width="5.12" height="4.12" rx=".16"/>
+        <rect class="paper" width="5" height="4" rx=".14"/>
+        <path class="thin" d="M1 0V4M2 0V4M3 0V4M4 0V4M0 1H5M0 2H5M0 3H5"/>
+        <path class="tile" d="M3.14 0.05h.72q.09 0 .09 .09v.72q0 .09-.09 .09h-.72q-.09 0-.09-.09v-.72q0-.09 .09-.09zM4.14 0.05h.72q.09 0 .09 .09v.72q0 .09-.09 .09h-.72q-.09 0-.09-.09v-.72q0-.09 .09-.09zM4.14 1.05h.72q.09 0 .09 .09v.72q0 .09-.09 .09h-.72q-.09 0-.09-.09v-.72q0-.09 .09-.09zM0.14 2.05h.72q.09 0 .09 .09v.72q0 .09-.09 .09h-.72q-.09 0-.09-.09v-.72q0-.09 .09-.09zM0.14 3.05h.72q.09 0 .09 .09v.72q0 .09-.09 .09h-.72q-.09 0-.09-.09v-.72q0-.09 .09-.09zM4.14 3.05h.72q.09 0 .09 .09v.72q0 .09-.09 .09h-.72q-.09 0-.09-.09v-.72q0-.09 .09-.09z"/>
+        <text class="number-1" x="2.5" y="0.76">1</text>
+        <text class="number-1" x="0.5" y="1.76">1</text>
+        <text class="number-1" x="1.5" y="1.76">1</text>
+        <text class="number-1" x="2.5" y="1.76">1</text>
+        <text class="number-2" x="3.5" y="1.76">2</text>
+        <text class="number-1" x="1.5" y="2.76">1</text>
+        <text class="number-1" x="3.5" y="2.76">1</text>
+        <text class="number-1" x="1.5" y="3.76">1</text>
+        <text class="number-1" x="3.5" y="3.76">1</text>
+        <use href="#flag" x="0.16" y="2.14" width=".72" height=".72"/>
+        <use href="#flag" x="3.16" y="0.14" width=".72" height=".72"/>
+        <use href="#mine" x="4.13" y="2.13" width=".74" height=".74"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <!-- Only there when the squares are small on this screen -->
+      <button id="zoom-button" class="round" data-label="zoom" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16l5 5M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM10.5 7.5v6M7.5 10.5h6"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="mines-text"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mine"/></svg><b id="mines-number"></b></span>
+      <span id="time-text"></span>
+    </p>
+
+    <!-- game.js decides what is in the squares, screen.js puts the buttons in here -->
+    <div id="stage" class="stage">
+      <div id="board" class="board" role="group" data-label="board"></div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <p class="legend" aria-hidden="true"><span id="tap-text"></span><span id="hold-text"></span></p>
+
+      <div class="tools">
+        <button id="flag-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4l11 5-11 5"/></svg><span data-text="flags"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <!-- Takes the place of the hint button after a mine -->
+        <button id="back-button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="takeBack"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="open-around">
+      <span><span data-text="openAround"></span><small data-text="openAroundInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="mainRule"></p>
+    <p id="edge-rule" data-text="edgeRule"></p>
+    <p data-text="tapRule"></p>
+    <p data-text="zoomRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg id="win-picture" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="6" y="6" width="88" height="88" rx="16"/>
+      <use href="#flag" x="20" y="18" width="64" height="64"/>
+    </svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <dialog id="mine-dialog" aria-labelledby="mine-title">
+    <svg id="mine-picture" viewBox="0 0 24 24" aria-hidden="true"><use href="#mine"/></svg>
+    <h2 id="mine-title" data-text="hitMine"></h2>
+    <p data-text="hitMineInfo"></p>
+    <button id="take-back-button" class="main-button" data-text="takeBack"></button>
+    <button id="restart-lost-button" class="plain-button" data-text="restartPuzzle"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

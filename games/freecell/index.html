@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!--
+  FreeCell, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FreeCell</title>
+  <meta name="claude:search" content="FreeCell, the solitaire card game for phones and computers where all cards are open and free cells help you sort them. A daily deal, two to five free cells, the famous numbered deals 1 to 32000, and the variants Baker’s Game, Eight Off and Sea Towers. Undo and hints are free. White cards on deep violet, with mint highlights. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/solitaire.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. solitaire-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="10 0 300 186" aria-hidden="true">
+      <rect x="20" y="8" width="62" height="86" rx="8" fill="#fff" fill-opacity=".1" stroke="#7ff0c4" stroke-width="3"/>
+      <rect x="93" y="8" width="62" height="86" rx="8" fill="#fff" fill-opacity=".1" stroke="#7ff0c4" stroke-width="3"/>
+      <rect x="166" y="8" width="62" height="86" rx="8" fill="#fff" fill-opacity=".1" stroke="#7ff0c4" stroke-width="3"/>
+      <rect x="239" y="8" width="62" height="86" rx="8" fill="#fff" fill-opacity=".1" stroke="#7ff0c4" stroke-width="3"/><g transform="translate(51 51) rotate(0) scale(.74)">
+      <g transform="translate(0 0) rotate(0)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">K</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g></g></g><g transform="translate(197 51) rotate(0) scale(.74)">
+      <g transform="translate(0 0) rotate(0)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#1d1533"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">7</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1.5A5 5 0 0 1 16.2 9.2A5 5 0 1 1 13.3 16.5C13.5 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.5 19.5 10.7 16.5A5 5 0 1 1 7.8 9.2A5 5 0 0 1 12 1.5Z"/></g><g transform="translate(-26.4 -8) scale(2.2)"><path d="M12 1.5A5 5 0 0 1 16.2 9.2A5 5 0 1 1 13.3 16.5C13.5 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.5 19.5 10.7 16.5A5 5 0 1 1 7.8 9.2A5 5 0 0 1 12 1.5Z"/></g></g></g></g><g transform="translate(136 130) rotate(-12) scale(.74)">
+      <g transform="translate(0 0) rotate(0)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#1d1533"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">A</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1.5C14 6 22 9.5 22 14.5A4.8 4.8 0 0 1 13.4 17.5C13.6 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.4 19.5 10.6 17.5A4.8 4.8 0 0 1 2 14.5C2 9.5 10 6 12 1.5Z"/></g><g transform="translate(-26.4 -8) scale(2.2)"><path d="M12 1.5C14 6 22 9.5 22 14.5A4.8 4.8 0 0 1 13.4 17.5C13.6 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.4 19.5 10.6 17.5A4.8 4.8 0 0 1 2 14.5C2 9.5 10 6 12 1.5Z"/></g></g></g></g><g transform="translate(258 132) rotate(10) scale(.74)">
+      <g transform="translate(0 0) rotate(0)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">Q</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1L21 12L12 23L3 12Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M4 13L2 5L8 9L12 3L16 9L22 5L20 13Z"/><circle cx="2" cy="4" r="1.7"/><circle cx="12" cy="2" r="1.9"/><circle cx="22" cy="4" r="1.7"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 1L21 12L12 23L3 12Z"/></g></g></g></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in solitaire-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="moves-text"></span>
+      <span id="time-text"></span>
+    </p>
+
+    <!-- solitaire-screen.js puts the cards on the table -->
+    <div id="stage" class="stage">
+      <div id="table" class="table" role="group" data-label="table"></div>
+      <span id="stock-count" class="stock-count" aria-hidden="true" hidden></span>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <button id="finish-button" class="finish" data-text="finish" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. solitaire-screen.js opens it with showModal(). -->
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickDeal"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <!-- The famous numbered deals, see byNumber in games.js -->
+    <form id="number-form" class="number-form">
+      <label for="number-field" data-text="playNumber"></label>
+      <input id="number-field" type="number" inputmode="numeric" min="1" max="32000" step="1" value="1" required>
+      <button data-text="playDeal"></button>
+    </form>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="one-tap">
+      <span><span data-text="oneTap"></span><small data-text="oneTapInfo"></small></span>
+    </label>
+    <label class="option" id="auto-up-option">
+      <input type="checkbox" id="auto-up">
+      <span><span data-text="autoUp"></span><small data-text="autoUpInfo"></small></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="four-colours">
+      <span><span data-text="fourColours"></span><small data-text="fourColoursInfo"></small></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="mirror">
+      <span><span data-text="mirror"></span><small data-text="mirrorInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 id="rules-title"></h2>
+    <!-- The rules of the game you are playing, see help in games.js -->
+    <div id="rules-list"></div>
+    <p data-text="tapOrDrag"></p>
+    <p data-text="hintRule"></p>
+    <p id="deal-number" class="deal-number"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg id="win-picture" viewBox="20 24 280 160" aria-hidden="true">
+      <g transform="translate(70 112) rotate(-24)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#1d1533"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">K</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1.5C14 6 22 9.5 22 14.5A4.8 4.8 0 0 1 13.4 17.5C13.6 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.4 19.5 10.6 17.5A4.8 4.8 0 0 1 2 14.5C2 9.5 10 6 12 1.5Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 1.5C14 6 22 9.5 22 14.5A4.8 4.8 0 0 1 13.4 17.5C13.6 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.4 19.5 10.6 17.5A4.8 4.8 0 0 1 2 14.5C2 9.5 10 6 12 1.5Z"/></g></g></g>
+      <g transform="translate(126 92) rotate(-8)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">K</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g></g>
+      <g transform="translate(188 92) rotate(8)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#1d1533"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">K</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1.5A5 5 0 0 1 16.2 9.2A5 5 0 1 1 13.3 16.5C13.5 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.5 19.5 10.7 16.5A5 5 0 1 1 7.8 9.2A5 5 0 0 1 12 1.5Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 1.5A5 5 0 0 1 16.2 9.2A5 5 0 1 1 13.3 16.5C13.5 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.5 19.5 10.7 16.5A5 5 0 1 1 7.8 9.2A5 5 0 0 1 12 1.5Z"/></g></g></g>
+      <g transform="translate(246 112) rotate(24)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">K</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1L21 12L12 23L3 12Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 1L21 12L12 23L3 12Z"/></g></g></g>
+    </svg>
+    <h2 id="win-title" data-text="won"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtTable"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it. Only texts.js, games.js and
+       deals.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/card-texts.js"></script>
+  <script src="js/solitaire-texts.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/solitaire-rules.js"></script>
+  <script src="js/solitaire-solver.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/deals.js"></script>
+  <script src="js/solitaire-game.js"></script>
+  <script src="js/solitaire-screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

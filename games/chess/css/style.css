@@ -1,0 +1,156 @@
+/*
+  1560 Games Chess, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as Sudoku: deep violet, with bright mint for whatever is most important.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds or changes. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  --light: light-dark(#f3effd, #c3b7e2);        /* the squares of the board */
+  --dark: light-dark(#a48bdb, #7a62b3);
+  --edge: light-dark(#231744, #0e0820);
+  --alarm: #ff5c74;                             /* the king is in check */
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(150px, 38vh, 340px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .light { fill: var(--light); }
+.picture .dark { fill: var(--dark); }
+.picture .last { fill: var(--accent); }
+.picture .edge { fill: none; stroke: var(--edge); stroke-width: .07; stroke-linejoin: round; }
+
+.language { padding-left: 10px; }
+.language svg { width: 24px; height: 24px; stroke-width: 2; }
+.language:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Layout ----------
+   A column: header, player, board, player, controls. The board takes the space that is left. */
+.game {
+  grid-template: "top" auto "player1" auto "stage" minmax(0, 1fr) "player2" auto "controls" auto / minmax(0, 1fr);
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+.top h1 { font-size: 28px; }
+
+.player { display: flex; align-items: center; gap: 8px; height: 36px; }
+.player-top { grid-area: player1; }
+.player-bottom { grid-area: player2; }
+.player b { white-space: nowrap; }
+.player b::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; border: 2px solid transparent; }
+.player.on-turn b::before { background: var(--accent); }
+.captured { flex: 1; display: flex; justify-content: flex-end; }
+/* The captured pieces overlap a little, so that all fifteen fit */
+.captured svg { flex: 0 1 22px; height: 22px; }
+.captured .black { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 .5px #fff); }
+.ahead { font-weight: 700; font-variant-numeric: tabular-nums; }
+.clock { min-width: 66px; padding: 2px 8px; border-radius: 8px; background: var(--ground-deep); text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.on-turn .clock { background: var(--accent); color: var(--on-accent); }
+.on-turn .hurry { background: var(--alarm); color: #231744; }
+
+/* ---------- Board ----------
+   container-type lets the board use cqw/cqh: percentages of the stage's width and height.
+   The smaller of the two keeps it square on every screen. */
+.stage { grid-area: stage; container-type: size; display: grid; place-items: center; }
+.board {
+  --size: min(100cqw, 100cqh);
+  width: var(--size); height: var(--size);
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  border-radius: 4px;
+  outline: 3px solid var(--edge);
+  touch-action: none;                           /* a drag moves a piece, not the page */
+}
+.board button { position: relative; padding: 0; display: grid; place-items: center; background: var(--square); color: #231744; touch-action: none; }
+.board .light-square { --square: var(--light); }
+.board .dark-square { --square: var(--dark); }
+.board .last { background: color-mix(in srgb, var(--accent) 55%, var(--square)); }
+.board .selected, .board .target { background: var(--accent); }
+.board .check { background: radial-gradient(circle, var(--alarm) 35%, var(--square) 80%); }
+/* A hint: thick lines around the two squares */
+.board .target { box-shadow: inset 0 0 0 4px #231744; }
+
+/* The drawings bring their own lines and colours, so we undo the icon style of the buttons here */
+.piece { width: 100%; height: 100%; display: block; fill: #000; stroke: none; stroke-width: 1; stroke-linecap: butt; stroke-linejoin: miter; }
+.board .piece { grid-area: 1 / 1; width: 94%; height: 94%; pointer-events: none; }
+/* When the phone lies between two players, the pieces at the far side face the other player */
+.turned .board .black { rotate: 180deg; }
+@media (orientation: portrait) { .turned .player-top { rotate: 180deg; } }
+.board .dragged { z-index: 2; }
+.board .dragged .piece { scale: 1.5; }
+
+/* Where the chosen piece can go: a dot, or a ring around a piece it can capture */
+.board .goal::after { content: ""; grid-area: 1 / 1; width: 30%; height: 30%; border-radius: 50%; background: #231744; opacity: .55; }
+.board .goal.full::after { width: 92%; height: 92%; background: none; border: 4px solid #231744; opacity: .7; }
+
+/* The letters and numbers at the edge */
+.board [data-row]::before { position: absolute; font-size: clamp(10px, calc(var(--size) / 34), 14px); line-height: 1; font-weight: 700; }
+.board [data-row]::before { content: attr(data-row); top: 3px; left: 3px; }
+.board i { position: absolute; bottom: 3px; right: 3px; font: 700 clamp(10px, calc(var(--size) / 34), 14px)/1 system-ui, sans-serif; }
+.board :focus-visible { outline: 3px solid #231744; outline-offset: -4px; }
+
+/* ---------- Controls ---------- */
+/* One line that you can push sideways */
+.move-list { list-style: none; display: flex; gap: 10px; height: 34px; align-items: center; padding: 0 12px; overflow-x: auto; scrollbar-width: none; border-radius: 10px; background: var(--ground-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.move-list li { flex: none; }
+.move-list b { color: var(--accent); }
+.message { min-height: 40px; padding: 4px; display: grid; place-content: center; text-align: center; font-weight: 600; text-wrap: balance; line-height: 1.25; }
+
+/* ---------- Pop-ups ---------- */
+.level-list { gap: 6px; }
+.level-list button { padding-block: 5px; }
+
+.end-button { margin: 0 0 10px; background: var(--peer); }
+#resign-button { margin-bottom: 18px; }
+
+/* White, black or random: three buttons next to each other */
+.choice { display: flex; gap: 6px; padding: 0; margin: 0 0 14px; border: 0; }
+.choice legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.choice label { flex: 1; position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 44px; border-radius: 10px; background: var(--peer); font-weight: 600; font-size: 15px; }
+#clock-choice { margin-bottom: 4px; }
+#clock-choice label { flex: 1 1 auto; }
+#clock-choice span { padding: 0 6px; white-space: nowrap; }
+.clock-about { margin-bottom: 8px; }
+#new-dialog { padding-block: 16px; }
+.choice :checked + span { background: var(--accent); color: var(--on-accent); }
+.choice :focus-visible + span { outline: 3px solid var(--own); outline-offset: 2px; }
+
+/* ---------- Statistics ----------
+   The numbers and tables themselves are in common.css */
+dialog h3 { font-size: 18px; line-height: 1.2; margin: 18px 0 8px; }
+.rating { margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); }
+.rating h3 { margin: 0; font-size: 16px; }
+.rating b { font-size: 34px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.rating p { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
+#end-rating { font-weight: 700; }
+
+.promote-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.promote-list button { padding: 6px 2px; border-radius: 10px; background: var(--light); color: #231744; font-size: 14px; font-weight: 600; }
+.promote-list .piece { height: auto; }
+
+#end-dialog { text-align: center; }
+.end-picture { width: 104px; padding: 8px; margin: 4px auto 14px; border-radius: 16px; background: var(--accent); }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage player1" auto "stage player2" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+}

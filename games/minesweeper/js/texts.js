@@ -1,0 +1,153 @@
+/*
+  Minesweeper, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  texts.js: all words of this game, in four languages.
+  Texts that every game uses, such as New and Easy, are in language.js.
+  {n}, {time} and so on are filled in by the game: keep them as they are.
+  A pair [..., ...] is the text for one and the text for more.
+
+  Dutch: waiting for a check by a native speaker. French and German: NOT CHECKED yet by a speaker.
+*/
+const TEXTS = {
+  gameName: { en: 'Minesweeper', nl: 'Mijnenveger', fr: 'Démineur', de: 'Minesweeper' },
+
+  // The modes. Their names, Daily and Classic, are in language.js.
+  aboutClassic: { en: 'Clear the field, no guessing', nl: 'Maak het veld vrij, zonder gokken', fr: 'Dégagez le terrain, sans deviner', de: 'Räume das Feld, ohne zu raten' },
+  noEdges: { en: 'No edges', nl: 'Zonder randen', fr: 'Sans bords', de: 'Ohne Ränder' },
+  aboutNoEdges: { en: 'The left joins the right, the top joins the bottom', nl: 'Links sluit aan op rechts, boven op onder', fr: 'La gauche rejoint la droite, le haut rejoint le bas', de: 'Links grenzt an rechts, oben an unten' },
+
+  // One line about each level. {field} is "8 × 10, 10 mines", from the text below.
+  fieldSize: { en: '{width} × {height}, {n} mines', nl: '{width} × {height}, {n} mijnen', fr: '{width} × {height}, {n} mines', de: '{width} × {height}, {n} Minen' },
+  oneNumber: { en: '{field}. Look at one number at a time', nl: '{field}. Kijk naar één getal tegelijk', fr: '{field}. Un chiffre à la fois', de: '{field}. Eine Zahl nach der anderen' },
+  twoNumbers: { en: '{field}. Compare two numbers', nl: '{field}. Vergelijk twee getallen', fr: '{field}. Comparez deux chiffres', de: '{field}. Vergleiche zwei Zahlen' },
+  thinkAhead: { en: '{field}. Think a few steps ahead', nl: '{field}. Denk een paar stappen vooruit', fr: '{field}. Réfléchissez avec quelques coups d’avance', de: '{field}. Denk ein paar Schritte voraus' },
+  bigField: { en: '{field}. Big and crowded', nl: '{field}. Groot en vol', fr: '{field}. Grand et bien rempli', de: '{field}. Groß und dicht belegt' },
+
+  // While playing
+  minesLeft: { en: ['{n} mine left', '{n} mines left'], nl: ['nog {n} mijn', 'nog {n} mijnen'], fr: ['{n} mine restante', '{n} mines restantes'], de: ['noch {n} Mine', 'noch {n} Minen'] },
+  zoom: { en: 'Enlarge the field', nl: 'Veld vergroten', fr: 'Agrandir le terrain', de: 'Feld vergrößern' },
+  flags: { en: 'Flags', nl: 'Vlaggen', fr: 'Drapeaux', de: 'Flaggen' },
+  tapOpens: { en: 'Tap: open', nl: 'Tik: openen', fr: 'Toucher : ouvrir', de: 'Tippen: öffnen' },
+  holdFlags: { en: 'Hold: flag', nl: 'Vasthouden: vlag', fr: 'Maintenir : drapeau', de: 'Halten: Flagge' },
+  tapFlags: { en: 'Tap: flag', nl: 'Tik: vlag', fr: 'Toucher : drapeau', de: 'Tippen: Flagge' },
+  holdOpens: { en: 'Hold: open', nl: 'Vasthouden: openen', fr: 'Maintenir : ouvrir', de: 'Halten: öffnen' },
+  flagProtects: { en: 'The flag protects this square. Take it away first.', nl: 'De vlag beschermt dit vakje. Haal ze eerst weg.', fr: 'Le drapeau protège cette case. Retirez-le d’abord.', de: 'Die Flagge schützt dieses Feld. Nimm sie zuerst weg.' },
+  doIt: { en: 'Do it', nl: 'Doe het', fr: 'Appliquer', de: 'Ausführen' },
+
+  // After a mine
+  hitMine: { en: 'That was a mine', nl: 'Dat was een mijn', fr: 'C’était une mine', de: 'Das war eine Mine' },
+  hitMineInfo: {
+    en: 'You can take this step back and play on. The time then no longer counts as a best time.',
+    nl: 'Je kunt deze stap terugnemen en verder spelen. De tijd telt dan niet meer als beste tijd.',
+    fr: 'Vous pouvez reprendre ce coup et continuer. Le temps ne comptera plus comme record.',
+    de: 'Du kannst diesen Zug zurücknehmen und weiterspielen. Die Zeit zählt dann nicht mehr als Bestzeit.'
+  },
+  takeBack: { en: 'Take it back', nl: 'Stap terugnemen', fr: 'Reprendre le coup', de: 'Zug zurücknehmen' },
+  minesHit: { en: ['{n} mine hit', '{n} mines hit'], nl: ['{n} mijn geraakt', '{n} mijnen geraakt'], fr: ['{n} mine touchée', '{n} mines touchées'], de: ['{n} Mine getroffen', '{n} Minen getroffen'] },
+
+  // Hints. {n} is the number of marked squares, which picks the text for one or for more.
+  wrongFlag: { en: 'This flag is wrong. There is no mine here.', nl: 'Deze vlag staat fout. Hier ligt geen mijn.', fr: 'Ce drapeau est mal placé. Il n’y a pas de mine ici.', de: 'Diese Flagge ist falsch. Hier liegt keine Mine.' },
+  safeHere: { en: 'This square is safe.', nl: 'Dit vakje is veilig.', fr: 'Cette case est sûre.', de: 'Dieses Feld ist sicher.' },
+  hintOneSafe: {
+    en: ['The dashed number has all its mines, so the marked square is safe.', 'The dashed number has all its mines, so the marked squares are safe.'],
+    nl: ['Het gestippelde getal heeft al zijn mijnen, dus het gemarkeerde vakje is veilig.', 'Het gestippelde getal heeft al zijn mijnen, dus de gemarkeerde vakjes zijn veilig.'],
+    fr: ['Le chiffre en pointillés a toutes ses mines, donc la case marquée est sûre.', 'Le chiffre en pointillés a toutes ses mines, donc les cases marquées sont sûres.'],
+    de: ['Die gestrichelte Zahl hat alle ihre Minen, also ist das markierte Feld sicher.', 'Die gestrichelte Zahl hat alle ihre Minen, also sind die markierten Felder sicher.']
+  },
+  hintOneMine: {
+    en: ['The dashed number needs every closed square around it, so the marked square is a mine.', 'The dashed number needs every closed square around it, so the marked squares are mines.'],
+    nl: ['Het gestippelde getal heeft elk gesloten vakje eromheen nodig, dus het gemarkeerde vakje is een mijn.', 'Het gestippelde getal heeft elk gesloten vakje eromheen nodig, dus de gemarkeerde vakjes zijn mijnen.'],
+    fr: ['Le chiffre en pointillés a besoin de toutes les cases fermées autour de lui, donc la case marquée est une mine.', 'Le chiffre en pointillés a besoin de toutes les cases fermées autour de lui, donc les cases marquées sont des mines.'],
+    de: ['Die gestrichelte Zahl braucht jedes geschlossene Feld um sich herum, also ist das markierte Feld eine Mine.', 'Die gestrichelte Zahl braucht jedes geschlossene Feld um sich herum, also sind die markierten Felder Minen.']
+  },
+  hintTwoSafe: {
+    en: ['Compare the two dashed numbers. Together they show that the marked square is safe.', 'Compare the two dashed numbers. Together they show that the marked squares are safe.'],
+    nl: ['Vergelijk de twee gestippelde getallen. Samen tonen ze dat het gemarkeerde vakje veilig is.', 'Vergelijk de twee gestippelde getallen. Samen tonen ze dat de gemarkeerde vakjes veilig zijn.'],
+    fr: ['Comparez les deux chiffres en pointillés. Ensemble, ils montrent que la case marquée est sûre.', 'Comparez les deux chiffres en pointillés. Ensemble, ils montrent que les cases marquées sont sûres.'],
+    de: ['Vergleiche die zwei gestrichelten Zahlen. Zusammen zeigen sie, dass das markierte Feld sicher ist.', 'Vergleiche die zwei gestrichelten Zahlen. Zusammen zeigen sie, dass die markierten Felder sicher sind.']
+  },
+  hintTwoMine: {
+    en: ['Compare the two dashed numbers. Together they show that the marked square is a mine.', 'Compare the two dashed numbers. Together they show that the marked squares are mines.'],
+    nl: ['Vergelijk de twee gestippelde getallen. Samen tonen ze dat het gemarkeerde vakje een mijn is.', 'Vergelijk de twee gestippelde getallen. Samen tonen ze dat de gemarkeerde vakjes mijnen zijn.'],
+    fr: ['Comparez les deux chiffres en pointillés. Ensemble, ils montrent que la case marquée est une mine.', 'Comparez les deux chiffres en pointillés. Ensemble, ils montrent que les cases marquées sont des mines.'],
+    de: ['Vergleiche die zwei gestrichelten Zahlen. Zusammen zeigen sie, dass das markierte Feld eine Mine ist.', 'Vergleiche die zwei gestrichelten Zahlen. Zusammen zeigen sie, dass die markierten Felder Minen sind.']
+  },
+  hintSupposeSafe: {
+    en: ['If the marked square were a mine, the dashed numbers could not all be right. So it is safe.', 'If a marked square were a mine, the dashed numbers could not all be right. So they are safe.'],
+    nl: ['Als het gemarkeerde vakje een mijn was, konden de gestippelde getallen niet allemaal kloppen. Het is dus veilig.', 'Als een gemarkeerd vakje een mijn was, konden de gestippelde getallen niet allemaal kloppen. Ze zijn dus veilig.'],
+    fr: ['Si la case marquée était une mine, les chiffres en pointillés ne pourraient pas tous être justes. Elle est donc sûre.', 'Si une case marquée était une mine, les chiffres en pointillés ne pourraient pas tous être justes. Elles sont donc sûres.'],
+    de: ['Wäre das markierte Feld eine Mine, könnten die gestrichelten Zahlen nicht alle stimmen. Es ist also sicher.', 'Wäre ein markiertes Feld eine Mine, könnten die gestrichelten Zahlen nicht alle stimmen. Sie sind also sicher.']
+  },
+  hintSupposeMine: {
+    en: ['If the marked square were safe, the dashed numbers could not all be right. So it is a mine.', 'If a marked square were safe, the dashed numbers could not all be right. So they are mines.'],
+    nl: ['Als het gemarkeerde vakje veilig was, konden de gestippelde getallen niet allemaal kloppen. Het is dus een mijn.', 'Als een gemarkeerd vakje veilig was, konden de gestippelde getallen niet allemaal kloppen. Het zijn dus mijnen.'],
+    fr: ['Si la case marquée était sûre, les chiffres en pointillés ne pourraient pas tous être justes. C’est donc une mine.', 'Si une case marquée était sûre, les chiffres en pointillés ne pourraient pas tous être justes. Ce sont donc des mines.'],
+    de: ['Wäre das markierte Feld sicher, könnten die gestrichelten Zahlen nicht alle stimmen. Es ist also eine Mine.', 'Wäre ein markiertes Feld sicher, könnten die gestrichelten Zahlen nicht alle stimmen. Es sind also Minen.']
+  },
+  hintCountToo: { en: 'Count the mines that are left too.', nl: 'Tel ook hoeveel mijnen er nog zijn.', fr: 'Comptez aussi les mines restantes.', de: 'Zähle auch die übrigen Minen.' },
+  hintCountSafe: {
+    en: ['All mines have a flag, so the last square is safe.', 'All mines have a flag, so all other squares are safe.'],
+    nl: ['Alle mijnen hebben een vlag, dus het laatste vakje is veilig.', 'Alle mijnen hebben een vlag, dus alle andere vakjes zijn veilig.'],
+    fr: ['Toutes les mines ont un drapeau, donc la dernière case est sûre.', 'Toutes les mines ont un drapeau, donc toutes les autres cases sont sûres.'],
+    de: ['Alle Minen haben eine Flagge, also ist das letzte Feld sicher.', 'Alle Minen haben eine Flagge, also sind alle anderen Felder sicher.']
+  },
+  hintCountMine: {
+    en: ['There is one mine left and one closed square, so that is the mine.', 'There are as many mines left as closed squares, so they are all mines.'],
+    nl: ['Er is nog één mijn en één gesloten vakje, dus daar ligt ze.', 'Er zijn nog evenveel mijnen als gesloten vakjes, dus het zijn allemaal mijnen.'],
+    fr: ['Il reste une mine et une case fermée, donc la mine est là.', 'Il reste autant de mines que de cases fermées, donc ce sont toutes des mines.'],
+    de: ['Es gibt noch eine Mine und ein geschlossenes Feld, also liegt sie dort.', 'Es gibt noch so viele Minen wie geschlossene Felder, also sind es alles Minen.']
+  },
+
+  // For screen readers
+  closed: { en: 'closed', nl: 'gesloten', fr: 'fermée', de: 'geschlossen' },
+  flag: { en: 'flag', nl: 'vlag', fr: 'drapeau', de: 'Flagge' },
+  mine: { en: 'mine', nl: 'mijn', fr: 'mine', de: 'Mine' },
+  wrongFlagLabel: { en: 'wrong flag', nl: 'foute vlag', fr: 'drapeau mal placé', de: 'falsche Flagge' },
+  markedByHint: { en: 'marked by the hint', nl: 'gemarkeerd door de hint', fr: 'marquée par l’indice', de: 'vom Tipp markiert' },
+
+  // Options
+  openAround: { en: 'Tap a number to open around it', nl: 'Tik op een getal om errond te openen', fr: 'Toucher un chiffre pour ouvrir autour', de: 'Zahl antippen, um ringsum zu öffnen' },
+  openAroundInfo: { en: 'Only when all its flags are placed', nl: 'Alleen als al zijn vlaggen er staan', fr: 'Seulement si tous ses drapeaux sont posés', de: 'Nur wenn alle ihre Flaggen stehen' },
+  clearSure: { en: 'Tap again to close the field', nl: 'Tik nog eens om het veld te sluiten', fr: 'Touchez encore pour tout refermer', de: 'Zum Schließen noch einmal tippen' },
+
+  // How to play
+  mainRule: {
+    en: 'Open every square that has no mine. A number tells how many mines there are in the squares around it, corners included.',
+    nl: 'Open alle vakjes zonder mijn. Een getal zegt hoeveel mijnen er in de vakjes eromheen liggen, ook schuin.',
+    fr: 'Ouvrez toutes les cases sans mine. Un chiffre indique combien de mines se cachent dans les cases autour, coins compris.',
+    de: 'Öffne alle Felder ohne Mine. Eine Zahl sagt, wie viele Minen in den Feldern ringsum liegen, auch schräg.'
+  },
+  edgeRule: {
+    en: 'This field has no edges: the left side joins the right side, and the top joins the bottom. The faded squares around the field are copies of the other side. You can tap them too.',
+    nl: 'Dit veld heeft geen randen: links sluit aan op rechts, en boven op onder. De vage vakjes rond het veld zijn kopieën van de overkant. Je kunt er ook op tikken.',
+    fr: 'Ce terrain n’a pas de bords : la gauche rejoint la droite et le haut rejoint le bas. Les cases pâles autour du terrain sont des copies du côté opposé. Vous pouvez aussi les toucher.',
+    de: 'Dieses Feld hat keine Ränder: Links grenzt an rechts und oben an unten. Die blassen Felder am Rand sind Kopien der anderen Seite. Du kannst sie auch antippen.'
+  },
+  tapRule: {
+    en: 'Tap a square to open it. Hold it to place a flag where you think there is a mine. The Flags button swaps the two. With a mouse, the right button places a flag.',
+    nl: 'Tik op een vakje om het te openen. Houd het vast om een vlag te zetten waar je een mijn verwacht. De knop Vlaggen wisselt die twee om. Met een muis zet je een vlag met de rechterknop.',
+    fr: 'Touchez une case pour l’ouvrir. Maintenez-la pour poser un drapeau là où vous pensez qu’il y a une mine. Le bouton Drapeaux inverse les deux. Avec une souris, le bouton droit pose un drapeau.',
+    de: 'Tippe auf ein Feld, um es zu öffnen. Halte es gedrückt, um eine Flagge zu setzen, wo du eine Mine vermutest. Der Knopf Flaggen tauscht beides. Mit der Maus setzt die rechte Taste eine Flagge.'
+  },
+  zoomRule: {
+    en: 'On a big field, spread two fingers or tap the magnifying glass to enlarge the squares. Move the field with one finger.',
+    nl: 'Bij een groot veld spreid je twee vingers of tik je op het vergrootglas om de vakjes groter te maken. Verschuif het veld met één vinger.',
+    fr: 'Sur un grand terrain, écartez deux doigts ou touchez la loupe pour agrandir les cases. Déplacez le terrain avec un doigt.',
+    de: 'Ziehe auf einem großen Feld zwei Finger auseinander oder tippe auf die Lupe, um die Felder zu vergrößern. Verschiebe alles mit einem Finger.'
+  },
+  hintRule: {
+    en: 'You never need to guess: every field can be cleared by thinking. A hint explains the next step. Tap it again to let it do that step.',
+    nl: 'Je hoeft nooit te gokken: elk veld kun je met nadenken vrijmaken. Een hint legt de volgende stap uit. Tik er nog eens op om die stap te laten zetten.',
+    fr: 'Il ne faut jamais deviner : chaque terrain se dégage par la logique. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
+    de: 'Du musst nie raten: Jedes Feld lässt sich durch Nachdenken räumen. Ein Tipp erklärt den nächsten Schritt. Tippe noch einmal darauf, um ihn auszuführen.'
+  },
+
+  // The statistics page
+  statAbout: {
+    en: 'A mine counts as lost, unless you go on and clear the field after all. Help means a hint or going on after a mine. The numbers stay on this device.',
+    nl: 'Een mijn telt als verloren, tenzij je verdergaat en het veld toch nog leegmaakt. Hulp is een hint of verdergaan na een mijn. De cijfers blijven op dit toestel.',
+    fr: 'Une mine compte comme une défaite, sauf si vous continuez et terminez quand même la grille. Une aide est un indice, ou continuer après une mine. Les chiffres restent sur cet appareil.',
+    de: 'Eine Mine zählt als verloren, außer du machst weiter und räumst das Feld doch noch. Hilfe heißt: ein Tipp oder Weitermachen nach einer Mine. Die Zahlen bleiben auf diesem Gerät.'
+  }
+};

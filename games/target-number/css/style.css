@@ -1,0 +1,147 @@
+/*
+  Target number, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as the other games: deep violet, with bright mint for whatever is most important.
+   The target and your steps stand on a sheet of squared paper, like in a maths notebook.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  --squares: light-dark(#dfe6fa, #35295a);      /* the lines of the squared paper */
+  --small: light-dark(#ffd88a, #74591c);        /* tiles with a number up to 10 */
+  --big: light-dark(#a6d5f5, #1f557c);          /* tiles with a larger number */
+  --result: light-dark(#e3c8f7, #6a4590);       /* tiles with an answer */
+  --on-tile: light-dark(#231744, #ffffff);
+  --tile-edge: rgb(12 6 32 / .35);              /* the thickness of a tile */
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(130px, 27vh, 300px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .paper { fill: var(--paper); }
+.picture .grid { fill: none; stroke: var(--squares); stroke-width: .8; }
+.picture text { font-weight: 800; font-size: 24px; text-anchor: middle; fill: var(--on-tile); }
+.picture .goal { font-size: 60px; letter-spacing: -.02em; fill: var(--ink); }
+.picture .under { fill: #0c0620; opacity: .45; }
+.picture .big { fill: var(--big); }
+.picture .small { fill: var(--small); }
+
+/* ---------- The sheet of paper ----------
+   container-type lets the parts look at the size of the stage: on a high screen the steps stand
+   below the target, on a low one next to it. */
+.stage { grid-area: stage; container-type: size; }
+.sheet {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--squares) 1px, transparent 1px), linear-gradient(90deg, var(--squares) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  color: var(--ink);
+}
+.target { display: grid; justify-items: center; line-height: 1; }
+.target span { color: var(--ink-soft); font-weight: 700; }
+.target b { font-size: 60px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; justify-items: end; font-size: 17px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+.steps li { padding: 0 6px; border-radius: 6px; }
+.steps .hit { background: var(--accent); color: var(--on-accent); }
+@container (min-height: 250px) {
+  .sheet { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); padding-block: 18px; }
+  .target b { font-size: clamp(72px, 34cqh, 120px); }
+  .steps { align-self: start; justify-items: center; font-size: clamp(18px, 6.5cqh, 24px); }
+}
+
+/* ---------- Controls ---------- */
+/* Room for a message of three lines, so the buttons do not jump */
+.message { min-height: 68px; padding: 6px 4px; display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
+.tiles[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tiles button {
+  height: 56px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--on-tile);
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 0 var(--tile-edge);
+}
+.tiles .long { font-size: 22px; }
+.tiles .small { --tile: var(--small); }
+.tiles .big { --tile: var(--big); }
+.tiles .result { --tile: var(--result); animation: arrive .18s ease-out; }
+.tiles .used { background: none; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .16); }
+.tiles .hit { --tile: var(--accent); color: var(--on-accent); animation: hop .4s ease-in-out 2 alternate; }
+@keyframes arrive { from { transform: scale(.7); } }
+@keyframes hop { to { transform: scale(1.06); } }
+
+.signs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+.signs button { position: relative; height: 50px; padding: 0; border-radius: 25px; background: var(--ground-deep); font-size: 28px; line-height: 1; font-weight: 700; }
+.signs [data-op="power"] { font-size: 22px; }
+.signs [data-op="times"]:lang(de) { font-size: 48px; }   /* the German sign is only a dot */
+
+/* What you tapped: mint. A sign keeps its colour, a tile is also lifted a little. */
+.tiles [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); outline: 3px solid #ffffff; outline-offset: -3px; translate: 0 -3px; box-shadow: 0 7px 0 var(--tile-edge); }
+.signs [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+/* What a hint is about: a dashed mint line around it */
+.hinted, .tools .target { outline: 3px dashed var(--accent); outline-offset: 2px; }
+
+/* The broken key: faint, with a line through it */
+.signs .broken { opacity: .55; }
+.signs .broken::after { content: ""; position: absolute; left: 22%; right: 22%; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: currentColor; rotate: -35deg; }
+
+.hurry { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .tiles button { animation: none !important; } }
+
+/* ---------- Pop-ups ---------- */
+.rules { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
+#win-dialog { text-align: center; }
+.line { padding: 12px 10px; border-radius: 10px; background: var(--peer); font-size: 20px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; text-wrap: balance; }
+
+/* ---------- Wide screens: paper on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 400px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 380px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .message { min-height: 44px; padding: 0; font-size: 14px; }
+  .tiles { gap: 8px; }
+  .tiles button { height: 42px; font-size: 24px; }
+  .signs { margin-top: 10px; }
+  .signs button { height: 40px; }
+  .top h1 { font-size: 26px; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) {
+  .home h1 { font-size: 42px; }
+  .tools button { font-size: 13px; }
+  .steps { font-size: 15px; }
+  .target b { font-size: 50px; }
+}
+/* Short phones: the picture stays below the language button */
+@media (max-height: 800px) and (orientation: portrait) {
+  .home { padding-top: 64px; }
+  .picture { height: clamp(120px, 21vh, 160px); }
+}

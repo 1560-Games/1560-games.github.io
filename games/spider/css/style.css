@@ -1,0 +1,11 @@
+/*
+  Spider, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only what looks different in Spider. The rest comes from three shared files that the page
+  loads first: common.css (all games), cards.css (all card games) and solitaire.css (all solitaire games).
+  A rule here wins from the same rule there.
+*/
+
+/* The thread of the spider on the start screen */
+.picture { color: var(--on-ground); }

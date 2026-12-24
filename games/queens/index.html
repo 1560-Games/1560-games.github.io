@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!--
+  Lone Queens, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Lone Queens</title>
+  <meta name="claude:search" content="A playable queens logic puzzle for phones and computers. Place one queen in every row, column and coloured area so that no two queens touch. Play a daily puzzle, Classic at four levels, or Chess rules, where queens guard whole diagonals. Classic goes up to 10 by 10. Variants: Knight queens, where queens also guard a knight's jump, and Two queens in every row, column and area. Hints explain the next step. Pastel areas with thick outlines on a board in deep violet, with bright mint highlights. Also known as a one star, Star Battle style puzzle. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- The chess queen is drawn once here. Everywhere else, <use href="#queen"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="queen" viewBox="0 0 24 24">
+      <circle cx="12" cy="3.4" r="1.7"/>
+      <path d="M5.9 5.6L8.4 11.6H15.6L18.1 5.6L14.7 8.2L12 5.4L9.3 8.2Z"/>
+      <path d="M8.9 12.7H15.1C14.7 15.4 15.2 17.2 16.9 18.7H7.1C8.8 17.2 9.3 15.4 8.9 12.7Z"/>
+      <rect x="5.4" y="19.7" width="13.2" height="2.6" rx="1.1"/>
+    </symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- A small solved puzzle. One square is 1 by 1 in this drawing. -->
+    <svg class="picture" viewBox="-.5 -.45 5 4.9" aria-hidden="true">
+      <g transform="rotate(-9 2 2)">
+        <rect class="shadow" x="0" y=".06" width="4.14" height="4.14" rx=".12"/>
+        <path class="area-0" d="M0 0H3V1H2V2H1V1H0Z"/>
+        <path class="area-1" d="M3 0H4V3H3V2H2V1H3Z"/>
+        <path class="area-2" d="M0 1H1V3H2V4H0Z"/>
+        <path class="area-4" d="M1 2H3V3H4V4H2V3H1Z"/>
+        <path class="thin" d="M1 0V4M2 0V4M3 0V4M0 1H4M0 2H4M0 3H4"/>
+        <path class="thick" d="M0 0H4V4H0ZM3 0V1H2V2H1V1H0M2 2H3V3H4M1 2V3H2V4"/>
+        <use href="#queen" x="1.12" y=".12" width=".76" height=".76"/>
+        <use href="#queen" x="3.12" y="1.12" width=".76" height=".76"/>
+        <use href="#queen" x=".12" y="2.12" width=".76" height=".76"/>
+        <use href="#queen" x="2.12" y="3.12" width=".76" height=".76"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="queens-text"></span>
+      <span id="time-text"></span>
+    </p>
+
+    <!-- game.js decides what is in the squares, screen.js puts the buttons in here -->
+    <div class="stage">
+      <div id="board" class="board" role="group" data-label="board"></div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <p class="legend" aria-hidden="true">
+        <span><span data-text="tapOnce"></span> <svg class="cross" viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8"/></svg></span>
+        <span><span data-text="tapTwice"></span> <svg class="queen" viewBox="0 0 24 24"><use href="#queen"/></svg></span>
+        <span><span data-text="dragMore"></span> <svg class="cross" viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8"/></svg></span>
+      </p>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="show-guarded">
+      <span><span data-text="showGuarded"></span><small data-text="showGuardedInfo"></small></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="show-clashes">
+      <span><span data-text="showClashes"></span><small data-text="showClashesInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p id="main-rule"></p>
+    <p id="touch-rule"></p>
+    <p data-text="tapRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg id="win-picture" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="6" y="6" width="88" height="88" rx="16"/>
+      <use href="#queen" x="18" y="18" width="64" height="64"/>
+    </svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

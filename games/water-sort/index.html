@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!--
+  Test Tubes, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Test Tubes</title>
+  <meta name="claude:search" content="A playable water sort puzzle for phones and computers. Pour coloured water from tube to tube until every tube holds one colour. Play a daily puzzle, Classic at four levels, or Mystery, where you only see the top colours. Free undo, and hints that show a good next pour. Glass tubes with bright water on deep violet, with mint highlights. Also known as a liquid sort or colour sort puzzle. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- One shape per colour, for the option "Show a shape on every colour".
+       <use href="#sign-0"> shows a copy. The numbers are those of the colours in style.css. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="sign-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="sign-1" viewBox="0 0 24 24"><path d="M12 3L22 20H2Z"/></symbol>
+    <symbol id="sign-2" viewBox="0 0 24 24"><path d="M4 4H20V20H4Z"/></symbol>
+    <symbol id="sign-3" viewBox="0 0 24 24"><path d="M12 1L22 12L12 23L2 12Z"/></symbol>
+    <symbol id="sign-4" viewBox="0 0 24 24"><path d="M12 21C-4 10 5-1 12 7C19-1 28 10 12 21Z"/></symbol>
+    <symbol id="sign-5" viewBox="0 0 24 24"><path d="M9 2H15V9H22V15H15V22H9V15H2V9H9Z"/></symbol>
+    <symbol id="sign-6" viewBox="0 0 24 24"><path d="M12 1L15 9H23L17 14L19 22L12 17L5 22L7 14L1 9H9Z"/></symbol>
+    <symbol id="sign-7" viewBox="0 0 24 24"><path d="M12 1C18 9 20 12 20 15A8 8 0 0 1 4 15C4 12 6 9 12 1Z"/></symbol>
+    <symbol id="sign-8" viewBox="0 0 24 24"><path d="M2 5H22V10H2ZM2 14H22V19H2Z"/></symbol>
+    <symbol id="sign-9" viewBox="0 0 24 24"><path d="M16 2A10 10 0 1 0 22 17A9 9 0 0 1 16 2Z"/></symbol>
+    <symbol id="sign-10" viewBox="0 0 24 24"><path d="M6 2L12 8L18 2L22 6L16 12L22 18L18 22L12 16L6 22L2 18L8 12L2 6Z"/></symbol>
+    <symbol id="sign-11" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM12 8A4 4 0 1 1 12 16A4 4 0 1 1 12 8Z"/></symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- One tube pours into another. The water in the tilted tube is turned back, so that it is level. -->
+    <svg class="picture" viewBox="0 -18 320 206" aria-hidden="true">
+      <clipPath id="tube-shape"><path d="M0 0V120A20 20 0 0 0 40 120V0Z"/></clipPath>
+      <g transform="translate(16 44)">
+        <path class="inside" d="M0 0V120A20 20 0 0 0 40 120V0Z"/>
+        <g clip-path="url(#tube-shape)"><path class="colour-3" d="M0 20H40V140H0Z"/></g>
+        <path class="outline" d="M0 0V120A20 20 0 0 0 40 120V0"/><rect class="cork" x="5" y="-9" width="30" height="17" rx="4"/>
+      </g>
+      <g transform="translate(76 44)">
+        <path class="inside" d="M0 0V120A20 20 0 0 0 40 120V0Z"/>
+        <g clip-path="url(#tube-shape)"><path class="colour-1" d="M0 110H40V140H0Z"/><path class="colour-0" d="M0 80H40V110H0Z"/><path class="colour-7" d="M0 50H40V80H0Z"/></g>
+        <path class="outline" d="M0 0V120A20 20 0 0 0 40 120V0"/><path class="outline" d="M-4 0H44"/>
+      </g>
+      <path class="colour-2" d="M153 24H159V114H153Z"/>
+      <g transform="translate(136 44)">
+        <path class="inside" d="M0 0V120A20 20 0 0 0 40 120V0Z"/>
+        <g clip-path="url(#tube-shape)"><path class="colour-0" d="M0 110H40V140H0Z"/><path class="colour-2" d="M0 62.0H40V110.0H0Z"/></g>
+        <path class="outline" d="M0 0V120A20 20 0 0 0 40 120V0"/><path class="outline" d="M-4 0H44"/>
+      </g>
+      <g transform="translate(156 24) rotate(-73.6)">
+        <path class="inside" d="M0 0V120A20 20 0 0 0 40 120V0Z"/>
+        <g clip-path="url(#tube-shape)"><g transform="translate(20 140) rotate(73.6) scale(1 0.282)">
+          <path class="colour-1" d="M-200 -30H200V200H-200Z"/><path class="colour-7" d="M-200 -60H200V-30H-200Z"/><path class="colour-2" d="M-200 -72H200V-60H-200Z"/>
+        </g></g>
+        <path class="outline" d="M0 0V120A20 20 0 0 0 40 120V0"/><path class="outline" d="M-4 0H44"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="pours-text"></span>
+      <span id="time-text"></span>
+    </p>
+
+    <!-- game.js decides what is in the tubes, screen.js puts them in here -->
+    <div class="stage">
+      <div id="board" class="board" role="group" data-label="board"></div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="show-signs">
+      <span><span data-text="showSigns"></span><small data-text="showSignsInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="mainRule"></p>
+    <p data-text="tapFrom"></p>
+    <p data-text="pourRule"></p>
+    <p id="mystery-rule" data-text="mysteryRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg id="win-picture" viewBox="-8 -14 56 160" aria-hidden="true">
+      <path class="water-block" d="M0 20H40V120A20 20 0 0 1 0 120Z"/>
+      <path class="outline" d="M0 0V120A20 20 0 0 0 40 120V0"/>
+      <rect class="cork" x="5" y="-9" width="30" height="17" rx="4"/>
+    </svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

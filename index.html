@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>1560 Games</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="menu.css">
+  <!-- The colours and font the player chose. Every game gets these two lines as well. -->
+  <link rel="stylesheet" href="look.css">
+  <script src="look.js"></script>
+</head>
+<body>
+  <main>
+    <!-- The button to change the language, filled by language.js. It counts for all games. -->
+    <div data-language-picker></div>
+    <button id="look-button" class="look-button" data-label="look">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.2-1 1.8-2.2-.6-1.7.4-2.8 2-2.8H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M7.5 12.5v.01M9.5 8v.01M14.5 8v.01"/></svg>
+    </button>
+    <h1 data-text="gameName"></h1>
+    <!-- One heading and one row of cards per group, filled by menu.js -->
+    <div id="groups"></div>
+    <button id="backup-button" class="wide-button" data-text="backup"></button>
+    <p class="promise" data-text="promise"></p>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. menu.js fills the three lists. -->
+  <dialog id="look-dialog" aria-labelledby="look-title">
+    <h2 id="look-title" data-text="look"></h2>
+    <p data-text="lookAbout"></p>
+    <h3 data-text="colors"></h3>
+    <div id="color-choice" class="colors"></div>
+    <h3 data-text="lightOrDark"></h3>
+    <div id="theme-choice" class="choices"></div>
+    <h3 data-text="font"></h3>
+    <div id="font-choice" class="choices two"></div>
+    <button id="look-done" class="main-button" data-text="done"></button>
+  </dialog>
+
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <h2 id="backup-title" data-text="backup"></h2>
+    <p id="backup-text" role="status"></p>
+    <button id="save-backup" class="main-button" data-text="saveBackup"></button>
+    <button id="open-backup" class="main-button" data-text="openBackup"></button>
+    <button id="replace-button" class="main-button" data-text="replace" hidden></button>
+    <button id="backup-close" class="plain-button" data-text="close"></button>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+  </dialog>
+
+  <script src="language.js"></script>
+  <script src="basics.js"></script>
+  <script src="games.js"></script>
+  <script src="menu.js"></script>
+  <script src="backup.js"></script>
+</body>
+</html>

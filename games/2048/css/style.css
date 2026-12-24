@@ -1,0 +1,136 @@
+/*
+  2048, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as Sudoku: deep violet, with bright mint for whatever is most important.
+   Here that is the 2048 tile.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds or changes. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  /* The tiles: from pale to strong, and mint for 2048. Every colour has its text colour next to it. */
+  --tile-2: #d9cdf6;     --text-2: #231744;
+  --tile-4: #bda4f5;     --text-4: #231744;
+  --tile-8: #8fd0f5;     --text-8: #231744;
+  --tile-16: #4aa6e0;    --text-16: #231744;
+  --tile-32: #2468b8;    --text-32: #ffffff;
+  --tile-64: #7a4fe0;    --text-64: #ffffff;
+  --tile-128: #54289e;   --text-128: #ffffff;
+  --tile-256: #f59bc0;   --text-256: #231744;
+  --tile-512: #c93a76;   --text-512: #ffffff;
+  --tile-1024: #8f1b4f;  --text-1024: #ffffff;
+  --tile-2048: #7ff0c4;  --text-2048: #231744;
+  --tile-more: light-dark(#231744, #ffffff);     /* 4096 and higher */
+  --text-more: light-dark(#7ff0c4, #231744);
+}
+
+body { overscroll-behavior: none; }           /* swiping down must not reload the page */
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(110px, 25vh, 340px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .paper { fill: var(--paper); }
+.picture path { stroke-width: 2; stroke-linejoin: round; }
+.picture .slot { fill: var(--peer); stroke: var(--peer); }
+.picture .t2 { fill: var(--tile-2); stroke: var(--tile-2); }
+.picture .t4 { fill: var(--tile-4); stroke: var(--tile-4); }
+.picture .t8 { fill: var(--tile-8); stroke: var(--tile-8); }
+.picture .t16 { fill: var(--tile-16); stroke: var(--tile-16); }
+.picture .t64 { fill: var(--tile-64); stroke: var(--tile-64); }
+.picture .goal { fill: var(--tile-2048); stroke: var(--tile-2048); }
+.picture .shadow.big { stroke: #0c0620; }
+.picture text { font-size: 4.4px; font-weight: 800; text-anchor: middle; fill: var(--on-accent); }
+.picture .wide { font-size: 3.8px; }
+.picture .light { fill: #fff; }
+.picture .large { font-size: 4.7px; letter-spacing: -.03em; }
+
+/* ---------- Around the board ---------- */
+.game { min-height: 420px; user-select: none; -webkit-user-select: none; }
+
+.status .score { font-size: 28px; line-height: 1; font-weight: 800; }
+
+/* A finger here plays the game, it never scrolls. On a very low screen it still can, outside the board. */
+.stage { touch-action: none; }
+@media (min-height: 420px) { .game { touch-action: none; } }
+
+/* ---------- Board ----------
+   container-type lets the board use cqw/cqh: percentages of the stage's width and height.
+   The smaller of the two keeps it square on every screen. --size is set by screen.js: 3, 4 or 5. */
+.stage { grid-area: stage; container-type: size; display: grid; place-items: center; }
+.board {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  background: var(--paper);
+  border: solid var(--paper);
+  border-width: min(1.2cqw, 1.2cqh);
+  border-radius: 14px;
+}
+.slots { position: absolute; inset: 0; display: grid; grid-template: repeat(var(--size), minmax(0, 1fr)) / repeat(var(--size), minmax(0, 1fr)); }
+.slots i { margin: 4%; border-radius: 12%; background: var(--peer); }
+
+/* A tile is exactly one square wide. The coloured part is <b>, a bit smaller, so there is a gap.
+   The size of a number follows the size of the tile and the number of digits. */
+.tile { position: absolute; width: calc(100% / var(--size)); height: calc(100% / var(--size)); padding: calc(4% / var(--size)); container-type: size; }
+.tile b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 12%; background: var(--colour); color: var(--text); font-size: 50cqw; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+.tile .digits-2 { font-size: 46cqw; }
+.tile .digits-3 { font-size: 38cqw; }
+.tile .digits-4 { font-size: 31cqw; }
+.tile .digits-5 { font-size: 25cqw; }
+.tile .digits-6 { font-size: 20cqw; }
+.v2 { --colour: var(--tile-2); --text: var(--text-2); }
+.v4 { --colour: var(--tile-4); --text: var(--text-4); }
+.v8 { --colour: var(--tile-8); --text: var(--text-8); }
+.v16 { --colour: var(--tile-16); --text: var(--text-16); }
+.v32 { --colour: var(--tile-32); --text: var(--text-32); }
+.v64 { --colour: var(--tile-64); --text: var(--text-64); }
+.v128 { --colour: var(--tile-128); --text: var(--text-128); }
+.v256 { --colour: var(--tile-256); --text: var(--text-256); }
+.v512 { --colour: var(--tile-512); --text: var(--text-512); }
+.v1024 { --colour: var(--tile-1024); --text: var(--text-1024); }
+.v2048 { --colour: var(--tile-2048); --text: var(--text-2048); }
+.vmore { --colour: var(--tile-more); --text: var(--text-more); }
+/* The stone: grey, with two lighter faces, so nobody takes it for a tile without a number */
+.stone b { background: linear-gradient(135deg, #a8a3b5 0 28%, #7f7a8e 28% 72%, #5b566a 72%); border-radius: 26% 34% 22% 38%; }
+
+/* ---------- Controls ---------- */
+.message { min-height: 34px; padding: 6px 0; text-align: center; font-size: 16px; font-weight: 600; }
+
+.tools { margin-top: 0; }
+.arrows { display: grid; gap: 8px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: 8px; }
+.arrows button { display: grid; place-items: center; height: 56px; padding: 0; background: var(--ground-deep); border-radius: 14px; }
+
+/* ---------- Pop-ups ---------- */
+#end-dialog { text-align: center; }
+.end-picture { --size: 1; position: relative; width: 104px; height: 104px; margin: 4px auto 14px; }
+.big-score { font-size: 32px; line-height: 1; font-weight: 800; }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .message { min-height: 24px; padding: 0; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) {
+  .tools button { font-size: 13px; }
+  .mode { gap: 8px; padding: 10px; }
+  .mode h2 { font-size: 18px; }
+  .mode .new { padding: 0 10px; font-size: 14px; }
+}

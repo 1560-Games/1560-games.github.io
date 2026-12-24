@@ -1,0 +1,158 @@
+/*
+  Physics lab, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* The parts that all games have, such as buttons and pop-ups, are in common.css, and the age picker is
+   in ages.css. The page loads those files first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds. In the pictures, mint is always what you must find, and violet what is given. */
+:root {
+  --box: #7a4fe0;
+  --floor: light-dark(#ded5f3, #3b2d64);
+  --wood: light-dark(#c98f4e, #d9a262);
+  --stone: light-dark(#8f86a8, #8d83ab);
+  --wrong: light-dark(#c2264f, #ff8aa5);
+  --good: light-dark(#0c7a54, #7ff0c4);        /* mint, but darker on white paper so that it can be read */
+}
+
+/* ---------- Start screen ---------- */
+.home { gap: 14px; }
+.picture { display: block; width: 100%; height: clamp(90px, 19vh, 300px); overflow: visible; }
+.picture text { font-size: 13px; font-weight: 800; text-anchor: middle; fill: #fff; }
+.picture .p-dark { fill: #231744; font-size: 15px; }
+.p-sun { fill: var(--ground-deep); }
+.p-floor { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; opacity: .5; }
+.p-support { fill: #bda4f5; }
+.p-plank { fill: #fff; }
+.p-box { fill: var(--box); }
+.p-mint { fill: var(--accent); }
+.p-trail { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: .1 4.4; stroke-linecap: round; }
+.p-ball { fill: #f59bc0; }
+
+.topic-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.topic-list button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; min-height: 60px; padding: 8px 12px; border-radius: 14px; background: var(--paper); color: var(--ink); text-align: left; }
+.topic-list svg { width: 32px; height: 32px; color: var(--own); }
+.topic-list b, .topic-list small { display: block; line-height: 1.25; }
+.topic-list b { font-size: 17px; }
+
+/* ---------- While playing ---------- */
+.game { grid-template: "top" auto "status" auto "question" auto "stage" minmax(0, 1fr) "controls" auto / minmax(0, 1fr); }
+.status .middle { font-size: 20px; line-height: 1.2; font-weight: 800; }
+.question { grid-area: question; padding-bottom: 8px; font-size: 17px; line-height: 1.32; text-wrap: pretty; }
+.stage { grid-area: stage; min-height: 150px; border-radius: 14px; overflow: hidden; background: var(--paper); }
+.scene { display: block; overflow: visible; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+
+.message { min-height: 32px; padding: 5px 0; text-align: center; font-weight: 600; line-height: 1.3; }
+.answer-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; }
+.answer-row button { height: 50px; border-radius: 12px; }
+.hint { display: grid; place-items: center; padding: 0; background: var(--ground-deep); }
+.hint:disabled { opacity: .5; }
+.answer-row:has(.hint[hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
+.typed { display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.typed span { font-size: 18px; font-weight: 600; color: var(--ink-soft); }
+.typed output:empty::before { content: "?"; color: var(--own); }
+.test { min-width: 104px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.keys button { display: grid; place-items: center; height: 48px; padding: 0; border-radius: 12px; background: var(--ground-deep); font-size: 22px; font-weight: 700; }
+.keys button:active { background: var(--own); }
+.keys button:disabled { opacity: .35; }
+.testing .answer-row button, .testing .keys { opacity: .5; }
+
+/* The solution takes the place of the keys, at the same height, so the picture does not jump */
+.result { display: grid; align-content: space-between; min-height: 160px; gap: 8px; }
+.solution { display: grid; place-content: center; padding: 10px 12px; border-radius: 12px; background: var(--paper); color: var(--ink); text-align: center; font-size: 19px; font-weight: 700; line-height: 1.35; }
+
+/* ---------- The pictures, see scenes.js ----------
+   One unit is 1/120 of the width, about 2.7 pixels on a phone */
+.scene text { font-size: 5.2px; font-weight: 700; text-anchor: middle; fill: var(--ink); stroke: var(--paper); stroke-width: 1.4; paint-order: stroke; stroke-linejoin: round; }
+.scene text.start { text-anchor: start; }
+.scene text.end { text-anchor: end; }
+.scene text.large { font-size: 7px; }
+.scene text.answer, .scene text.size.asked { fill: var(--good); font-weight: 800; }
+.scene text.on-box, .scene text.on-asked { stroke: none; }
+.scene text.on-box { fill: #fff; font-size: 5px; }
+.scene text.on-asked { fill: #231744; font-size: 5px; }
+.scene text.small { font-size: 4.2px; }
+.scene text.on-floor, .scene text.size { stroke: var(--floor); }
+.scene text.on-ramp { stroke: none; fill: #fff; }
+.scene path { stroke-linecap: round; stroke-linejoin: round; }
+.floor { fill: var(--floor); }
+.plank { fill: var(--wood); }
+.support, .tower { fill: var(--stone); }
+.ramp { fill: var(--stone); }
+.box { fill: var(--box); stroke: var(--paper); stroke-width: .5; }
+.box.asked { fill: #7ff0c4; stroke: #231744; }
+.line, path.size, .dots, .step { fill: none; stroke: var(--ink-soft); stroke-width: .7; }
+path.size.asked { stroke: var(--good); }
+.dots { stroke-dasharray: .1 2; }
+.step { stroke-width: 1; }
+.step.chosen { stroke: var(--good); stroke-width: 1.8; }
+.arrow { fill: none; stroke: var(--ink); stroke-width: 1; }
+.arrow.asked { stroke: var(--good); stroke-width: 1.5; }
+.arrow.heavy { stroke-width: 1.8; }
+.pole { fill: none; stroke: var(--ink); stroke-width: 1; }
+.flag { fill: #e0457b; }
+.robot { fill: var(--box); }
+.robot.other { fill: #2468b8; }
+.eye { fill: #fff; }
+.pupil { fill: #231744; }
+.wheel { fill: var(--ink); }
+.spoke { stroke: var(--paper); stroke-width: .7; }
+.bump { fill: #ffc53d; stroke: #231744; stroke-width: .6; }
+.basket { fill: var(--wood); stroke: var(--ink); stroke-width: .6; }
+.ball { fill: #e0457b; stroke: var(--paper); stroke-width: .4; }
+.trail { fill: var(--ink-soft); }
+.pillar { fill: var(--stone); }
+.pillar.asked { fill: #7ff0c4; stroke: #231744; stroke-width: .5; }
+.crack { fill: none; stroke: #231744; stroke-width: 1; }
+.beam { fill: none; stroke: var(--wood); }
+
+/* ---------- Pop-ups ---------- */
+#end-dialog { text-align: center; }
+.big-score { font-size: 32px; line-height: 1.1; font-weight: 800; }
+.end-marks { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.end-marks i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--peer); color: var(--ink-soft); font-style: normal; font-weight: 800; font-size: 18px; }
+.end-marks .full { background: #7ff0c4; color: #231744; }
+.end-marks .half { box-shadow: inset 0 0 0 3px #7ff0c4; color: var(--ink); }
+
+/* ---------- Wide screens: picture on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(60vh, 420px); position: sticky; top: 20vh; align-self: start; }
+  .game {
+    max-width: 1060px;
+    min-height: 370px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage question" auto "stage controls" 1fr / minmax(0, 1fr) minmax(300px, 380px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .game { min-height: 330px; padding-block: 8px; }
+  .top h1 { font-size: 24px; }
+  .question { font-size: 15px; }
+  .message { min-height: 22px; padding: 2px 0; font-size: 14px; }
+  .keys { margin-top: 5px; gap: 5px; }
+  .keys button { height: 40px; }
+  .answer-row button, .typed { height: 42px; }
+  .result { min-height: 134px; }
+}
+/* Low or narrow phones */
+@media (max-width: 340px), (max-height: 600px) and (orientation: portrait) {
+  .question { font-size: 16px; }
+  .top h1 { font-size: 26px; }
+  .keys button { height: 44px; }
+  .result { min-height: 152px; }
+}
+@media (max-width: 340px) {
+  .test { min-width: 84px; padding: 0 10px; }
+  .topic-list button { padding: 8px; column-gap: 7px; }
+  .topic-list b { font-size: 15px; }
+  .topic-list svg { width: 26px; height: 26px; }
+  .mode { gap: 8px; padding: 10px; }
+  .mode h2 { font-size: 18px; }
+}

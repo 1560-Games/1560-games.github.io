@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+  Block puzzle, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Block puzzle</title>
+  <meta name="claude:search" content="A playable block puzzle game for phones and computers. Drag shapes to an 8 by 8 board and fill whole rows or columns to clear them. Play Classic, Timed, where every line adds time, Clean-up, a puzzle with a solution, or a Daily game of 60 shapes. Variants: Dig, with locked squares, Boxes, on a 9 by 9 board with 3 by 3 boxes, and Odd boards such as a cross or a heart. Nothing falls. With hints, undo and optional turning. A white board on deep violet with violet, blue and pink pieces and mint highlights. Also known as a block placing or grid filling puzzle. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- A small board with a gap, and the shape that fits in it. One square is 1 by 1 in this drawing. -->
+    <svg class="picture" viewBox="-1.4 -1 7.8 6.4" aria-hidden="true">
+      <g transform="rotate(-9 2.5 2.5)">
+        <rect class="shadow" x="0" y=".05" width="5.4" height="5.4" rx=".25"/>
+        <rect class="paper" x="-.15" y="-.15" width="5.3" height="5.3" rx=".25"/>
+        <path class="grid" d="M1 0V5M2 0V5M3 0V5M4 0V5M0 1H5M0 2H5M0 3H5M0 4H5"/>
+        <path class="piece p2" d="M.15 .15H1.85V.85H.85V1.85H.15Z"/>
+        <path class="piece p0" d="M.15 3.15H.85V4.15H1.85V4.85H.15Z"/>
+        <path class="piece p1" d="M3.15 3.15H4.85V4.85H3.15Z"/>
+        <g transform="translate(1.35 -2.05) rotate(9 2 4)">
+          <path class="piece shadow" d="M1.3 3.35H3V5.05H2.3V4.05H1.3Z"/>
+          <path class="piece lifted" d="M1.15 3.15H2.85V4.85H2.15V3.85H1.15Z"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="pause-button" class="round" data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="score-text" class="score"></span>
+      <span id="best-text"></span>
+    </p>
+
+    <!-- game.js decides what is on the board, screen.js puts the squares in here -->
+    <div class="stage">
+      <div id="board" class="board" role="group" data-label="board"></div>
+      <!-- Covers the board while Timed is paused, so pausing cannot be used to think for free -->
+      <div id="cover" class="cover" hidden>
+        <p data-text="paused"></p>
+        <button id="resume-button" class="main-button" data-text="resume"></button>
+      </div>
+    </div>
+
+    <div id="controls" class="controls">
+      <!-- Short messages, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <!-- The shapes to choose from: three, or up to six in Clear -->
+      <div id="tray" class="tray" role="group" data-label="shapes"></div>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="turn-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.4M17 2.5v4.5h-4.5"/></svg><span data-text="turn"></span>
+        </button>
+        <button id="hint-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-text"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <label class="option" id="turning-option">
+      <input type="checkbox" id="turning">
+      <span><span data-text="allowTurning"></span><small data-text="allowTurningInfo"></small></span>
+    </label>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="show-clears">
+      <span><span data-text="showClears"></span><small data-text="showClearsInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="dragRule"></p>
+    <p id="clear-rules" data-text="clearRule"></p>
+    <p id="dig-rules" data-text="digRule"></p>
+    <p id="box-rules" data-text="boxRule"></p>
+    <p id="odd-rules" data-text="oddRule"></p>
+    <p id="turn-rules" data-text="turnRule"></p>
+    <p id="fair-rules" data-text="fairRule"></p>
+    <p id="timed-rules" data-text="timedRule"></p>
+    <p id="board-rules" data-text="boardRule"></p>
+    <p id="daily-rules" data-text="dailyRule"></p>
+    <p id="points-rules" data-text="pointsRule"></p>
+    <p id="hint-rules"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <svg id="end-picture" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="6" y="6" width="88" height="88" rx="16"/>
+      <path d="M29 29H46V54H71V71H29Z"/>
+    </svg>
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button id="end-undo-button" class="plain-button" data-text="undoLast"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/hints.js"></script>
+  <script src="js/puzzles.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

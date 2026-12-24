@@ -1,0 +1,61 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  all-games.js: puts an "All games" link at the top of a game's start screen, and remembers
+  for the home screen what you played last.
+  build.sh adds this file to every game, so the games themselves stay unchanged and
+  still work on their own. It expects the start screen to have id="home".
+*/
+{
+  const link = document.createElement('a');
+  link.href = '../../index.html';
+  link.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-text="allGames"></span>`;
+  link.style.cssText = `justify-self: start; margin-top: -4px; grid-column: 1 / -1; display: flex; align-items: center; gap: 4px;
+    min-height: 44px; padding: 0 16px 0 8px; border-radius: 22px; background: var(--ground-deep, #32225f);
+    color: #fff; font-weight: 600; text-decoration: none;`;
+
+  // Coming from the list, we step back to it. A normal link would put the list in the
+  // browser's history a second time, and the phone's Back button would then go in circles.
+  link.addEventListener('click', event => {
+    if (history.length < 2) return;
+    event.preventDefault();
+    history.back();
+  });
+  const home = document.getElementById('home');
+  home.style.alignContent = 'start';   // the link is at the same height in every game
+  home.prepend(link);
+
+  // A game can have its own button in that corner, such as "How to play". Then ours is only
+  // the arrow, and the other button moves aside. The words stay for screen readers.
+  const corner = home.querySelector('.rules-button');
+  if (corner) {
+    link.querySelector('span').remove();
+    link.dataset.label = 'allGames';
+    link.style.width = '44px';
+    link.style.padding = '0 9px';
+    corner.style.left = 'calc(max(16px, env(safe-area-inset-left)) + 52px)';
+  }
+  translatePage();                     // from the game's language.js: fills in the words
+
+  // During a game the address ends in its mode, such as #daily. The home screen uses this
+  // for "Continue playing".
+  const rememberGame = () => {
+    const mode = location.hash.slice(1), id = location.pathname.split('/').at(-2);
+    try { if (mode) localStorage.setItem('playfield.last', JSON.stringify({ id, mode })); } catch { /* no storage */ }
+  };
+  rememberGame();
+  window.addEventListener('hashchange', rememberGame);
+
+  // "Today" on the home screen opens a game with ?play=daily. Then we press that play button.
+  // The address loses that part first, so Back and a restart show the ordinary start screen.
+  const wantedMode = new URLSearchParams(location.search).get('play');
+  if (wantedMode) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    // Once the page is loaded: before that, the browser would forget the start screen for Back
+    if (!location.hash) window.addEventListener('load', () => setTimeout(() => {
+      document.querySelector(`[data-play="${CSS.escape(wantedMode)}"]`)?.click();
+    }));
+  }
+}
