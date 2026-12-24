@@ -1,0 +1,554 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  logic-screen.js: everything you see and touch in a logic puzzle.
+  This file is the same in every logic puzzle. Change it only in games/shared/, and then run
+  "node shared/check-texts.js --copy" to copy it to all games.
+
+  The board is one picture (a <canvas>) that the engine draws, see logic-board.js. Everything around it is
+  ordinary HTML that draw() brings up to date.
+
+  What a game chooses, in its js/levels.js:
+  INPUT.drag      true if you can drag from one square to another
+  INPUT.edges     [left, top, right, bottom]: how wide the edge around the squares is, counted in squares. A drag
+                  that goes past the squares then stops at the last one. Without it, letting go there cancels the drag.
+  INPUT.afterTap  keys to press after every tap (only Towers needs this)
+  INPUT.numbers   gives how many number buttons there are, for a puzzle where you fill in numbers
+  LOOK.colours    the colours of the puzzle, in the order of its own list (COL_... in the C code)
+  LOOK.smallest   a board with smaller squares than this can be enlarged, in pixels. 0 is never: an enlarged board
+                  moves along with your finger, so you cannot drag from square to square on it
+  LOOK.options    choices for the player: { name: { env, on, off } }. The C code reads `env`.
+*/
+
+const find = id => document.getElementById(id);
+
+// The buttons and keys of the puzzle, with their numbers from puzzles.h
+const BUTTONS = {
+  main:   { down: 0x200, drag: 0x203, up: 0x206 },   // the left mouse button, or a tap
+  second: { down: 0x202, drag: 0x205, up: 0x208 }    // the right mouse button, or a long press
+};
+const KEYS = { ArrowUp: 0x209, ArrowDown: 0x20A, ArrowLeft: 0x20B, ArrowRight: 0x20C, Enter: 0x20D, ' ': 0x20E, Backspace: 8, Delete: 8 };
+const WITH_CTRL = 0x1000, WITH_SHIFT = 0x2000;
+
+let view = 'home';       // 'home' or the name of a mode, see MODES in levels.js
+let making = false;      // true while a puzzle is being made or opened
+let makeNumber = 0;      // goes up with every request, so an outdated puzzle can be ignored
+let hint = null;         // the hint on the screen, see askEngineForHint() in logic-game.js
+let notes = false;       // do the number buttons write small notes?
+
+/* ---------- The picture ---------- */
+
+let pixelsPerPoint = 1;  // a sharp screen has 2 or 3 real pixels for every pixel of the page
+
+// The colours are names from the CSS, such as var(--paper). A canvas does not know those, so the browser
+// works them out for us on an invisible element. Returns true if a colour changed, for example to dark mode.
+function readColours() {
+  const probe = find('probe');
+  const colours = LOOK.colours.map(colour => {
+    probe.style.color = colour;
+    return getComputedStyle(probe).color;
+  });
+  const font = getComputedStyle(find('board')).fontFamily;
+  if (paper.font === font && colours.join() === paper.colours.join()) return false;
+  Object.assign(paper, { colours, font });
+  return true;
+}
+
+// Makes the picture as big as the place on the screen allows, and draws it. zoom.js decides if it is enlarged.
+function drawSize() {
+  const stage = find('stage'), picture = find('picture');
+  const width = stage.clientWidth, height = stage.clientHeight;
+  if (making || !game || !width || !height) return;
+  pixelsPerPoint = Math.min(3, window.devicePixelRatio || 1);
+  const fit = scale => {
+    const size = engine.fitPuzzle(Math.floor(width * pixelsPerPoint * scale), Math.floor(height * pixelsPerPoint * scale));
+    return [size >> 16, size & 0xFFFF];
+  };
+  let size = fit(1);
+  const fitting = engine.squareSize() / pixelsPerPoint;
+  if (!LOOK.smallest) pinchedHere = false;        // see zoom.js
+  setCellSize(fitting, LOOK.smallest);
+  if (isZoomed()) size = fit(cellSize / fitting);
+  // Setting the size also wipes the picture
+  [picture.width, picture.height] = size;
+  find('board').style.width = size[0] / pixelsPerPoint + 'px';
+  find('board').style.height = size[1] / pixelsPerPoint + 'px';
+  readColours();
+  dropHint();                 // the place of the hint has moved
+  engine.drawPuzzle();
+}
+
+// Things that move or flash: the puzzle asks for time to pass, until it says that it is ready.
+let lastFrame = null;
+function nextFrame(now) {
+  if (lastFrame === null) return;
+  engine.passTime(Math.min(.1, (now - lastFrame) / 1000));
+  if (lastFrame === null) return;                 // it became ready just now
+  lastFrame = now;
+  requestAnimationFrame(nextFrame);
+}
+paper.setTimer = on => {
+  if (on && lastFrame === null) {
+    lastFrame = performance.now();
+    requestAnimationFrame(nextFrame);
+  } else if (!on) lastFrame = null;
+};
+
+/* ---------- Drawing ---------- */
+
+function draw() {
+  find('home').hidden = view !== 'home';
+  find('game').hidden = view === 'home';
+  if (view === 'home') return drawHome();
+
+  find('mode-title').textContent = t(view);
+  find('cover').hidden = !making;
+  find('board').hidden = making;
+  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button']) find(id).disabled = making;
+  find('new-button').hidden = Boolean(MODES[view].daily);
+  drawNumbers();
+  if (making) {
+    find('level-text').textContent = find('time-text').textContent = '';
+    return;
+  }
+  if (readColours()) engine.drawPuzzle();
+  find('undo-button').disabled = game.finished || !engine.canUndo();
+  find('hint-button').disabled = game.finished;
+  find('hint-button').setAttribute('aria-pressed', Boolean(hint));
+  find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
+  find('level-text').textContent = t(game.level);
+  drawTime();
+}
+
+function drawTime() {
+  find('time-text').textContent = formatTime(game.seconds);
+  find('time-text').setAttribute('aria-label', t('timePlayed', { time: formatTime(game.seconds) }));
+}
+
+// The number buttons below the board, only for a puzzle with INPUT.numbers
+function drawNumbers() {
+  const row = find('numbers');
+  row.hidden = !INPUT.numbers;
+  if (!INPUT.numbers) return;
+  const count = making || !game ? 0 : INPUT.numbers(MODES[game.mode].levels[game.level]);
+  if (Number(row.dataset.count) !== count) {
+    row.dataset.count = count;
+    row.innerHTML = Array.from({ length: count }, (_, i) => `<button data-number="${i + 1}">${i + 1}</button>`).join('') +
+      `<button data-number="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>`;
+  }
+  row.querySelector('[data-number="0"]').setAttribute('aria-label', t('erase'));
+  row.classList.toggle('small', notes);
+  for (const button of row.children) button.disabled = making || Boolean(game?.finished);
+  find('notes-button').hidden = false;
+  find('notes-button').disabled = making || Boolean(game?.finished);
+  find('notes-button').setAttribute('aria-pressed', notes);
+}
+
+// The start screen: one row per mode, with a play button that continues or starts.
+// The variants get the same rows in a pop-up, so that the start screen stays short.
+// "New" is only there when a saved game would be replaced.
+function drawHome() {
+  const rows = modes => modes.map(mode => {
+    const { about, daily } = MODES[mode];
+    const name = t(mode);
+    const saved = readSavedGame(mode), goesOn = Boolean(saved) && !saved.finished;
+    const text = daily ? describeDaily(saved) : goesOn ? describeSaved(saved) : t(about);
+    return `<li class="mode">
+      <div><h2>${name}</h2><p>${text}</p></div>
+      ${goesOn && !daily ? `<button class="new" data-new="${mode}" aria-label="${t('newGameIn', { name })}">${t('new')}</button>` : ''}
+      <button class="play" data-play="${mode}" aria-label="${t(goesOn ? 'continueMode' : 'playMode', { name })}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+      </button>
+    </li>`;
+  }).join('');
+
+  const variants = Object.keys(MODES).filter(mode => MODES[mode].variant);
+  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant));
+  find('variant-list').innerHTML = rows(variants);
+  find('variants-button').hidden = !variants.length;
+  find('variants-text').textContent = variants.map(mode => t(mode)).join(', ');
+}
+
+// Where you were, for example "Medium, 3:12"
+const describeSaved = saved => `${t(saved.level)}, ${formatTime(saved.seconds)}`;
+
+// For example "Wednesday, Medium" or "Solved in 6:40, next one tomorrow"
+function describeDaily(saved) {
+  if (saved?.finished) return t('solvedNextTomorrow', { time: formatTime(saved.seconds) });
+  return `${weekdayName()}, ${saved ? describeSaved(saved) : t(dailyLevel())}`;
+}
+
+let messageTimer;
+// Shows a short message below the board. It goes away after a few seconds, unless `stay` is true.
+function say(text, stay = false) {
+  find('message').textContent = text;
+  clearTimeout(messageTimer);
+  if (!stay) messageTimer = setTimeout(() => { find('message').textContent = ''; }, 5000);
+}
+
+/* ---------- Actions ---------- */
+
+const canPlay = () => view !== 'home' && !making && Boolean(game) && !game.finished;
+
+// Takes the hint off the screen
+function dropHint() {
+  if (!hint) return;
+  hint = null;
+  find('hint-ring').hidden = true;
+  say('');
+}
+
+// Does something with the engine, and shows the result if that was a move.
+function play(work) {
+  if (!canPlay()) return;
+  const before = engine.moveNumber();
+  work();
+  if (engine.moveNumber() === before) return;       // only a square was picked, or a drag is still going on
+  dropHint();
+  afterMove();
+  draw();
+  if (game.finished) setTimeout(showResult, 700);   // first a look at the finished board
+}
+
+const press = (x, y, button) => engine.press(Math.round(x), Math.round(y), button);
+const pressKey = key => play(() => press(0, 0, key));
+
+// The first tap shows where the next step is, the second tap does it.
+function askHint() {
+  if (!canPlay()) return;
+  if (hint) return play(() => engine.doHint());
+  hint = askEngineForHint();
+  if (!hint) return;
+  saveGame();
+  const [x, y, width, height] = hint.place.map(pixels => pixels / pixelsPerPoint);
+  Object.assign(find('hint-ring').style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
+  find('hint-ring').hidden = false;
+  showInMiddle(find('hint-ring'));
+  say(t(hint.mistake ? 'hintMistake' : 'hintStep'), true);
+  draw();
+}
+
+function undoMove() {
+  play(() => press(0, 0, 0x213));
+}
+
+// Shows "Making your puzzle", does the work, and shows the game. `work` may return false if it failed.
+async function prepare(mode, work) {
+  const myNumber = ++makeNumber;
+  making = true;
+  dropHint();
+  say('');
+  show(mode);
+  // A short wait gives the browser time to show the text first.
+  await Promise.all([startEngine(), new Promise(resolve => setTimeout(resolve, 50))]);
+  if (myNumber !== makeNumber) return;              // the player went back in the meantime
+  for (const [name, { env, on, off }] of Object.entries(LOOK.options ?? {})) setEngineOption(env, settings[name] ? on : off);
+  const done = work();
+  making = false;
+  if (done === false) return show('home');
+  draw();                                           // makes the place for the board visible
+  drawSize();
+  draw();
+}
+
+const makeAndStart = (mode, level, date) => prepare(mode, () => startGame(mode, level, date));
+
+function setEngineOption(name, value) {
+  giveText(name, first => giveText(value, second => engine.setOption(first, second)));
+}
+
+let dialogMode;  // the mode the New game pop-up is open for
+
+// "7x9..." -> "7 by 9". Only for puzzles made of squares.
+const sizeOf = id => { const [, n, m = n] = id.match(/^(\d+)(?:x(\d+))?/); return t('sizeBy', { n, m }); };
+const ABOUT_LEVEL = { easy: 'aboutEasy', medium: 'aboutMedium', hard: 'aboutHard', expert: 'aboutExpert', giant: 'aboutGiant' };
+
+function openNewDialog(mode) {
+  dialogMode = mode;
+  find('new-title').textContent = t('newGameIn', { name: t(mode) });
+  find('level-list').innerHTML = Object.entries(MODES[mode].levels).map(([level, id]) =>
+    `<button data-level="${level}"><b>${t(level)}</b><small>${MODES[mode].noSize ? '' : sizeOf(id) + ', '}${t(ABOUT_LEVEL[level])}</small></button>`).join('');
+  // Only warn when there is something to lose
+  const old = readSavedGame(mode);
+  find('new-warning').hidden = !old || old.finished || !old.moves;
+  find('new-dialog').showModal();
+}
+
+function showResult() {
+  if (view !== game?.mode || !game.finished || document.querySelector('dialog[open]')) return;
+  const best = updateBest(), { daily } = MODES[game.mode];
+  let text = t('levelInTime', { level: t(game.level), time: formatTime(game.seconds) }) +
+    (game.hints ? `, ${t('hints', { n: game.hints })}.` : '.') + (daily ? ' ' + t('newPuzzleTomorrow') : '');
+  if (best === game.seconds && !game.hints) text += ' ' + t('yourBestTime');
+  else if (best !== undefined) text += ' ' + t('yourBest', { time: formatTime(best) });
+  find('win-text').textContent = text;
+  find('again-button').textContent = t(daily ? 'backToStart' : 'playAnother');
+  find('win-dialog').showModal();
+}
+
+/* ---------- Going from screen to screen ----------
+   The part of the address after # holds the screen, for example index.html#classic.
+   That makes the Back button of the phone go to the start screen instead of closing the game. */
+
+let openedFromHome = false; // is there a start screen behind us in the browser's history?
+
+function show(name) {
+  const hash = name === 'home' ? '' : '#' + name;
+  if (view !== name) {
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+    dropHint();
+    if (name === 'home') {                      // leaving a game: save it, forget unfinished work
+      cancelTouch();
+      if (!making) saveGame();
+      making = false;
+      makeNumber++;
+    }
+    const cameFromHome = view === 'home';
+    view = name;
+    scrollTo(0, 0);
+    if (location.hash !== hash) {
+      if (name === 'home' && openedFromHome) history.back();
+      else if (name === 'home') location.replace('#');
+      else location.hash = hash;
+      openedFromHome = name !== 'home' && cameFromHome;
+    }
+  }
+  draw();
+}
+
+// Opens the saved game of a mode.
+function continueGame(mode) {
+  const saved = readSavedGame(mode);
+  if (saved) prepare(mode, () => openGame(saved));
+  else show('home');
+}
+
+// The browser calls this after Back or Forward.
+window.addEventListener('hashchange', () => {
+  const name = location.hash.slice(1);
+  if (name === view || (!name && view === 'home')) return; // we did this ourselves
+  if (isMode(name)) continueGame(name);
+  else show('home');
+});
+
+/* ---------- Touching the board ----------
+   The puzzles were made for a mouse with two buttons. On a phone we do this:
+     a tap                    the main button
+     a long press             the second button
+     a drag                   the main button, held down (only with INPUT.drag)
+     a long press and a drag  the second button, held down (only with INPUT.drag)
+   So a touch starts undecided. It becomes one of these as soon as the finger moves, waits or lets go. */
+
+const LONG_PRESS = 450;  // milliseconds
+const STILL = 9;         // a finger that moves less than this many pixels stays where it is
+
+let touch = null;        // { x, y, id, timer, buttons } while a finger or a mouse button is down
+
+// From a place on the screen to a place on the picture
+function onPicture(x, y) {
+  const box = find('picture').getBoundingClientRect(), { width } = find('picture');
+  return [(x - box.left) / box.width * width, (y - box.top) / box.width * width];
+}
+
+const pressAt = (x, y, button) => press(...onPicture(x, y), button);
+
+// The same while dragging, but never outside the squares, see INPUT.edges
+function dragTo(x, y, button) {
+  if (!INPUT.edges) return pressAt(x, y, button);
+  const { width, height } = find('picture'), square = engine.squareSize();
+  const [left, top, right, bottom] = INPUT.edges.map(part => part * square + 2);
+  const [pictureX, pictureY] = onPicture(x, y);
+  press(Math.max(left, Math.min(width - right, pictureX)), Math.max(top, Math.min(height - bottom, pictureY)), button);
+}
+
+// The touch is now sure to be this button. Presses it at the place where the finger came down.
+function decide(buttons) {
+  clearTimeout(touch.timer);
+  touch.buttons = buttons;
+  play(() => pressAt(touch.x, touch.y, buttons.down));
+}
+
+// Lets go somewhere. The keys come after it, see INPUT.afterTap.
+function letGo(x, y) {
+  const { buttons, moved } = touch;
+  touch = null;
+  play(() => {
+    (moved ? dragTo : pressAt)(x, y, buttons.up);
+    for (const key of INPUT.afterTap ?? []) press(0, 0, key);
+  });
+}
+
+// Forgets the touch. A drag that already started ends outside the board, where it does nothing.
+function cancelTouch() {
+  if (!touch) return;
+  clearTimeout(touch.timer);
+  if (touch.buttons && canPlay()) press(-9999, -9999, touch.buttons.up);
+  touch = null;
+}
+
+find('picture').addEventListener('pointerdown', event => {
+  if (!event.isPrimary) return cancelTouch();       // a second finger: this is no tap
+  cancelTouch();
+  if (!canPlay() || event.button > 2) return;
+  touch = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  if (event.button === 2) decide(BUTTONS.second);
+  else touch.timer = setTimeout(() => decide(BUTTONS.second), LONG_PRESS);
+});
+
+window.addEventListener('pointermove', event => {
+  if (!touch || event.pointerId !== touch.id || !canPlay()) return;
+  if (!touch.buttons) {
+    if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < STILL) return;
+    if (!INPUT.drag) { if (event.pointerType !== 'mouse') cancelTouch(); return; }
+    decide(BUTTONS.main);
+  }
+  touch.moved = true;
+  if (INPUT.drag) play(() => dragTo(event.clientX, event.clientY, touch.buttons.drag));
+});
+
+window.addEventListener('pointerup', event => {
+  if (!touch || event.pointerId !== touch.id) return;
+  if (!canPlay()) { touch = null; return; }
+  // With notes on, a tap picks a square for notes. That is what the second button does.
+  if (!touch.buttons) decide(notes ? BUTTONS.second : BUTTONS.main);
+  if (!touch) return;
+  if (INPUT.drag) letGo(event.clientX, event.clientY);
+  else letGo(touch.x, touch.y);
+});
+window.addEventListener('pointercancel', cancelTouch);      // the browser started to scroll an enlarged board
+find('picture').addEventListener('contextmenu', event => event.preventDefault());
+// Without this, Chrome on Android ignores the first tap after a quick swipe. An enlarged board must scroll.
+find('picture').addEventListener('touchmove', event => { if (!isZoomed() && event.cancelable) event.preventDefault(); }, { passive: false });
+
+/* ---------- Buttons ---------- */
+
+find('undo-button').addEventListener('click', undoMove);
+find('hint-button').addEventListener('click', askHint);
+find('new-button').addEventListener('click', () => openNewDialog(game.mode));
+find('home-button').addEventListener('click', () => show('home'));
+find('notes-button').addEventListener('click', () => setNotes(!notes));
+find('numbers').addEventListener('click', event => {
+  const number = event.target.closest('button')?.dataset.number;
+  if (number !== undefined) typeNumber(Number(number));
+});
+
+const typeNumber = number => pressKey(number ? 48 + number : KEYS.Backspace);   // 48 is the key 0
+
+// Also changes the square that is picked now, which is what the Enter key does in the puzzle
+function setNotes(on) {
+  if (!canPlay()) return;
+  notes = on;
+  pressKey(KEYS.Enter);
+  draw();
+}
+
+find('menu-button').addEventListener('click', () => {
+  find('restart-button').textContent = t('restartPuzzle');
+  find('restart-button').disabled = game.finished || !engine.canUndo();
+  find('extra-rule').hidden = !MODES[view].rule;
+  if (MODES[view].rule) find('extra-rule').textContent = t(MODES[view].rule);
+  find('zoom-rule').hidden = find('zoom-button').hidden;
+  find('menu-dialog').showModal();
+});
+
+find('level-list').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  find('new-dialog').close();
+  makeAndStart(dialogMode, button.dataset.level);
+});
+
+for (const button of document.querySelectorAll('[data-close]')) {
+  button.addEventListener('click', () => button.closest('dialog').close());
+}
+
+find('again-button').addEventListener('click', () => {
+  find('win-dialog').close();
+  if (MODES[game.mode].daily) show('home');
+  else openNewDialog(game.mode);
+});
+
+// The buttons on the start screen and in the Variants pop-up
+function tapHome(event) {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.id === 'statistics-button') return openStatistics(draw);     // in statistics-page.js
+  if (button.id === 'variants-button') return find('variants-dialog').showModal();
+  const mode = button.dataset.play || button.dataset.new;
+  const saved = readSavedGame(mode);
+  if (button.dataset.play && saved && (MODES[mode].daily || !saved.finished)) continueGame(mode);
+  else if (MODES[mode].daily) makeAndStart(mode, dailyLevel(), today());
+  else openNewDialog(mode);
+}
+find('home').addEventListener('click', tapHome);
+find('variant-list').addEventListener('click', tapHome);
+
+// This throws work away, so it asks for a second tap. The clock goes on, so it is no trick for a best time.
+find('restart-button').addEventListener('click', () => {
+  const button = find('restart-button'), question = t('clearSure');
+  if (button.textContent !== question) { button.textContent = question; return; }
+  find('menu-dialog').close();
+  play(() => engine.restartPuzzle());               // one move, so Undo brings it all back
+});
+
+// A tick box for every choice in LOOK.options
+for (const [name, { standard }] of Object.entries(LOOK.options ?? {})) {
+  settings[name] ??= standard;
+  const label = document.createElement('label');
+  label.className = 'option';
+  label.innerHTML = `<input type="checkbox"><span data-text="${name}"></span>`;
+  const box = label.querySelector('input');
+  box.checked = settings[name];
+  box.addEventListener('change', () => {
+    settings[name] = box.checked;
+    save(SETTINGS_KEY, settings);
+    const { env, on, off } = LOOK.options[name];
+    setEngineOption(env, box.checked ? on : off);
+    drawSize();                                     // the puzzle looks at its options when the size is set
+  });
+  find('option-list').append(label);
+}
+
+/* ---------- Keyboard, for playing on a computer ---------- */
+
+document.addEventListener('keydown', event => {
+  if (document.querySelector('dialog[open]') || !canPlay()) return;
+  const onButton = event.target.closest?.('button');
+  if ((event.ctrlKey || event.metaKey) && !(event.key in KEYS)) {
+    if (event.key.toLowerCase() === 'z') { event.preventDefault(); undoMove(); }
+    else if (event.key.toLowerCase() === 'y') { event.preventDefault(); play(() => press(0, 0, 0x214)); }
+  } else if (event.key in KEYS && !(onButton && [' ', 'Enter'].includes(event.key))) {
+    event.preventDefault();                         // stops the page from scrolling
+    pressKey(KEYS[event.key] + (event.key.startsWith('Arrow') ? (event.ctrlKey ? WITH_CTRL : 0) + (event.shiftKey ? WITH_SHIFT : 0) : 0));
+  } else if (INPUT.numbers && /^[0-9]$/.test(event.key)) typeNumber(Number(event.key));
+  else if (INPUT.numbers && event.key.toLowerCase() === 'n') setNotes(!notes);
+});
+
+/* ---------- The clock ---------- */
+
+// Counts only while you can really play: no pop-up open and the page visible.
+setInterval(() => {
+  if (!canPlay() || document.hidden || document.querySelector('dialog[open]')) return;
+  tick();
+  drawTime();
+}, 1000);
+
+// Save when the player switches to another app. Android may close us after that.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && view !== 'home' && !making) saveGame();
+  if (!document.hidden && view === 'home') draw();  // there may be a new Daily puzzle
+});
+
+/* ---------- Start ---------- */
+
+paper.context = find('picture').getContext('2d');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+document.fonts.addEventListener('loadingdone', () => { if (view !== 'home') drawSize(); });
+// Two fingers and the zoom button, see zoom.js
+connectZoom({ canZoom: () => view !== 'home' && !making && Boolean(game), drawSize, onPinch: cancelTouch, onButton: draw });
+
+useLanguage(draw);      // see language.js; every text is ready after this
+const wanted = location.hash.slice(1);
+if (isMode(wanted)) continueGame(wanted);
+else draw();

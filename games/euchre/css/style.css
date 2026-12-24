@@ -1,0 +1,14 @@
+/*
+  1560 Games Euchre, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only what looks different in Euchre. The rest comes from four shared files that the page loads
+  first: common.css (all games), cards.css (all card games), card-table.css (card games with other players)
+  and tricks.css (all trick-taking games). A rule here wins from the same rule there.
+*/
+
+/* The turned-up card, with the buttons next to it */
+.turned { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.up-card { --w: 54px; flex: none; position: relative; width: var(--w); height: calc(var(--w) * 1.4); }
+.alone { align-items: center; width: 100%; }
+.alone b { margin-right: 4px; }

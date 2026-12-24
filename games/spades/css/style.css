@@ -1,0 +1,14 @@
+/*
+  1560 Games Spades, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only what looks different in Spades. The rest comes from four shared files that the page loads
+  first: common.css (all games), cards.css (all card games), card-table.css (card games with other players)
+  and tricks.css (all trick-taking games). A rule here wins from the same rule there.
+*/
+
+/* The bids 0 to 13: two rows of seven that fit on a narrow phone */
+.bids { display: grid; grid-template-columns: repeat(7, minmax(0, 48px)); width: 100%; justify-content: center; }
+.bids button { min-width: 0; padding: 0; }
+/* With 17 cards there are three rows, so the buttons are less high */
+.bids:has(button:nth-child(15)) button { min-height: 38px; }

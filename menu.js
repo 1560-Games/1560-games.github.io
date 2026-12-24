@@ -10,6 +10,13 @@ const FAVOURITES_KEY = 'playfield.favourites';
 let favourites = [];
 try { favourites = JSON.parse(localStorage.getItem(FAVOURITES_KEY)) ?? []; } catch { /* start without */ }
 
+// The ids of the games you do not want to see, see "My games" below. We keep the hidden ones and
+// not the chosen ones, so a new game in an update shows up by itself.
+const HIDDEN_KEY = 'playfield.hidden';
+const savedHidden = load(HIDDEN_KEY);
+let hidden = Array.isArray(savedHidden) ? savedHidden : [];
+const shownGames = () => GAMES.filter(game => !hidden.includes(game.id));
+
 // A card is an ordinary link to the game's own page. t() gives a text in the player's language.
 const card = game => {
   const isFavourite = favourites.includes(game.id), name = t(game.name);
@@ -35,7 +42,7 @@ const section = (title, games) => `
 function continueCard() {
   let last = null;
   try { last = JSON.parse(localStorage.getItem('playfield.last')); } catch { /* nothing to continue */ }
-  const game = GAMES.find(game => game.id === last?.id);
+  const game = shownGames().find(game => game.id === last?.id);
   if (!game) return '';
   return `
   <a class="continue" href="games/${game.id}/index.html#${encodeURIComponent(last.mode)}">
@@ -64,9 +71,10 @@ function finishedToday() {
 
 // One round button per game with a daily puzzle. ?play=daily starts it, see all-games.js.
 function todayRow() {
-  const done = finishedToday(), games = GAMES.filter(game => game.daily);
+  const done = finishedToday(), games = shownGames().filter(game => game.daily);
+  if (!games.length) return '';
   return `
-  <h2>${t('todaysPuzzles')} <small>${done.length} / ${games.length}</small></h2>
+  <h2>${t('todaysPuzzles')} <small>${games.filter(game => done.includes(game.id)).length} / ${games.length}</small></h2>
   <ul class="today swipe">${games.map(game => `
     <li><a href="games/${game.id}/index.html?play=daily" class="${done.includes(game.id) ? 'done' : ''}">
       <img src="pictures/${game.id}.svg" alt="">
@@ -89,31 +97,37 @@ try { filter = sessionStorage.getItem(FILTER_KEY) ?? ''; } catch { /* show all g
 if (!FILTERS.includes(filter)) filter = '';
 
 function filterRow() {
+  // A filter without games stays away. With less than two groups there is nothing to choose.
+  const useful = FILTERS.filter(name => shownGames().some(game => fits(game, name)));
+  if (useful.length < 2) return '';
   const button = (name, text) =>
     `<button data-filter="${name}" aria-pressed="${filter === name}">${text}</button>`;
   return `<div class="filters swipe" role="group" aria-label="${t('showOnly')}">
-    ${button('', t('allOfThem'))}${FILTERS.map(name => button(name, t(GROUPS[name] ?? name))).join('')}</div>`;
+    ${button('', t('allOfThem'))}${useful.map(name => button(name, t(GROUPS[name] ?? name))).join('')}</div>`;
 }
 
 // The favourites first, then one heading per group. A favourite also stays in its own group,
 // so every game has a fixed place. Headings without games stay away.
 // With a filter on, there is only the list of games that fit.
 function gameList() {
-  if (filter) return section(t(GROUPS[filter] ?? filter), GAMES.filter(game => fits(game, filter)));
-  const starred = favourites.map(id => GAMES.find(game => game.id === id)).filter(Boolean);
+  if (!shownGames().length) return `<p class="no-games">${t('noGames')}</p>`;
+  if (filter) return section(t(GROUPS[filter] ?? filter), shownGames().filter(game => fits(game, filter)));
+  const starred = favourites.map(id => shownGames().find(game => game.id === id)).filter(Boolean);
   return (starred.length ? section(t('favourites'), starred) : '') +
     Object.keys(GROUPS)
-      .map(group => [group, GAMES.filter(game => game.group === group)])
+      .map(group => [group, shownGames().filter(game => game.group === group)])
       .filter(([, games]) => games.length)
       .map(([group, games]) => section(t(GROUPS[group]), games)).join('');
 }
 
 function draw() {
+  if (filter && !shownGames().some(game => fits(game, filter))) filter = '';   // its last game was hidden
   // The rows you can swipe stay where they were
   const swiped = [...document.querySelectorAll('.swipe')].map(row => row.scrollLeft);
   document.getElementById('groups').innerHTML = continueCard() + todayRow() + filterRow() + gameList();
   document.querySelectorAll('.swipe').forEach((row, i) => { row.scrollLeft = swiped[i] ?? 0; });
   drawLookChoices();
+  drawMyGames();
 }
 
 document.getElementById('groups').addEventListener('click', event => {
@@ -140,6 +154,35 @@ document.getElementById('groups').addEventListener('click', event => {
   lastStar().focus({ preventScroll: true });
   if (inOwnGroup) scrollBy(0, lastStar().getBoundingClientRect().top - before);
 });
+
+/* ---------- My games ----------
+   A list with a tick for every game you want to see on the start screen. */
+function drawMyGames() {
+  document.getElementById('my-games-list').innerHTML = Object.keys(GROUPS).map(group => `
+    <h3>${t(GROUPS[group])}</h3>
+    ${GAMES.filter(game => game.group === group).map(({ id, name }) => `
+      <label class="my-game"><img src="pictures/${id}.svg" alt=""> <span>${t(name)}</span>
+        <input type="checkbox" value="${id}" ${hidden.includes(id) ? '' : 'checked'}></label>`).join('')}`).join('');
+}
+
+const myGamesDialog = document.getElementById('my-games-dialog');
+const ticks = () => [...myGamesDialog.querySelectorAll('input')];
+document.getElementById('my-games-button').addEventListener('click', () => myGamesDialog.showModal());
+document.getElementById('my-games-done').addEventListener('click', () => myGamesDialog.close());
+
+// Every tick is saved at once. The start screen behind the pop-up is drawn when it closes.
+function saveMyGames() {
+  hidden = ticks().filter(tick => !tick.checked).map(tick => tick.value);
+  save(HIDDEN_KEY, hidden);
+}
+myGamesDialog.addEventListener('change', saveMyGames);
+myGamesDialog.addEventListener('click', event => {
+  const { tick } = event.target.dataset;
+  if (!tick) return;
+  for (const box of ticks()) box.checked = tick === 'all';
+  saveMyGames();
+});
+myGamesDialog.addEventListener('close', () => { draw(); scrollTo(0, 0); });
 
 /* ---------- Colours and font ----------
    look.js knows the choices and applies them. Here we only show them in the pop-up. */

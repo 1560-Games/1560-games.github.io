@@ -1,0 +1,14 @@
+/*
+  Tents, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --grass: light-dark(#cfeab4, #35591f);
+  --trunk: light-dark(#8a5a2b, #c99a66);
+  --leaves: light-dark(#2f8f3a, #86d65c);
+  --tent: light-dark(#e07b00, #ffb84d);
+  --on-wrong: light-dark(#ffffff, #3d0c1c);
+}

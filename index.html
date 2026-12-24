@@ -27,6 +27,7 @@
     <h1 data-text="gameName"></h1>
     <!-- One heading and one row of cards per group, filled by menu.js -->
     <div id="groups"></div>
+    <button id="my-games-button" class="wide-button" data-text="myGames"></button>
     <button id="backup-button" class="wide-button" data-text="backup"></button>
     <p class="promise" data-text="promise"></p>
   </main>
@@ -42,6 +43,17 @@
     <h3 data-text="font"></h3>
     <div id="font-choice" class="choices two"></div>
     <button id="look-done" class="main-button" data-text="done"></button>
+  </dialog>
+
+  <dialog id="my-games-dialog" aria-labelledby="my-games-title">
+    <h2 id="my-games-title" data-text="myGames"></h2>
+    <p data-text="myGamesAbout"></p>
+    <div class="tick-buttons">
+      <button data-tick="all" data-text="showAll"></button>
+      <button data-tick="none" data-text="showNone"></button>
+    </div>
+    <div id="my-games-list"></div>
+    <button id="my-games-done" class="main-button" data-text="done"></button>
   </dialog>
 
   <dialog id="backup-dialog" aria-labelledby="backup-title">

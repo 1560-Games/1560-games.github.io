@@ -1,0 +1,56 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  card-table.css: the table of a card game with opponents. card-table.js makes the HTML that goes with it.
+  This file is the same in every game that loads it. Change it only in games/shared/, and then run
+  "node shared/check-texts.js --copy". Load it after common.css and cards.css.
+*/
+
+/* Tells the browser that --w is a length. Only then can a card grow or shrink smoothly while it slides. */
+@property --w { syntax: '<length>'; inherits: true; initial-value: 60px; }
+
+.card-layer { position: absolute; inset: 0; }
+.card-layer .card { top: 0; left: 0; padding: 0; transform-origin: 0 0; text-align: left; transition: transform .28s ease-out, --w .28s ease-out, translate .15s, filter .15s; }
+.card-layer .card:not(.tap) { cursor: default; }
+.card-layer .flying { z-index: 600; pointer-events: none; transition: none; }
+
+/* Cards in a hand lie side by side, so the suit goes below the rank: the left side stays in sight */
+.card-layer .card > svg { top: calc(var(--w) * .55); left: calc(var(--w) * .1); right: auto; width: calc(var(--w) * .32); height: calc(var(--w) * .32); }
+.card-layer .card > span { left: auto; right: calc(var(--w) * .07); bottom: calc(var(--w) * .09); }
+.card-layer .card > span svg { width: calc(var(--w) * .5); height: calc(var(--w) * .5); }
+.card-layer .card:is(.rank-11, .rank-12, .rank-13) > span svg:first-child { width: calc(var(--w) * .44); height: calc(var(--w) * .26); }
+.card-layer .card.rank-14 > span svg { width: calc(var(--w) * .58); height: calc(var(--w) * .58); }
+
+.card-layer .dimmed { filter: brightness(.7); }
+.card-layer .picked { translate: 0 calc(var(--w) * -.2); box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4.5px #231744; }
+.card-layer .fits { translate: 0 calc(var(--w) * -.12); }
+.card-layer .hinted { translate: 0 calc(var(--w) * -.2); box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 4.5px #231744, 0 0 0 3px var(--accent); }
+.card-layer .card:focus-visible { outline-offset: -4px; outline-color: var(--card-back); }
+/* A number on a pile */
+.card-layer .card em { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 28px; padding: 1px 7px; border-radius: 12px; background: var(--ground-deep); color: var(--on-ground); font-size: 14px; font-style: normal; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- The other players ---------- */
+.seats { position: absolute; inset: 0; pointer-events: none; }
+.seats.in-row { inset: 0 0 auto; display: flex; justify-content: center; gap: 8px; }
+.seat { display: grid; align-content: start; gap: 1px; min-height: 66px; padding: 5px 9px; border: 2px solid transparent; border-radius: 12px; background: var(--ground-deep); line-height: 1.2; font-size: 14px; }
+.in-row .seat { flex: 1; max-width: 220px; }
+.around .seat { position: absolute; width: min(28%, 150px); }
+.around [data-side="left"] { left: 0; top: 34%; }
+.around [data-side="right"] { right: 0; top: 34%; }
+.around [data-side="top"] { left: 50%; top: 0; transform: translateX(-50%); width: min(44%, 220px); }
+.seat.on-turn { border-color: var(--accent); }
+.seat b { font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.seat-numbers { display: flex; flex-wrap: wrap; gap: 0 8px; font-variant-numeric: tabular-nums; }
+.seat-cards { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.seat-cards i { width: 11px; height: 15px; border-radius: 2px; background: var(--card-back); box-shadow: inset 0 0 0 1.5px #fff; }
+.seat-text { min-height: 1.2em; font-size: 13px; opacity: .9; }
+.dealer { display: inline-block; width: 9px; height: 9px; margin-left: 5px; border-radius: 50%; background: var(--accent); }
+
+/* ---------- Pop-ups ---------- */
+.score-scroll { max-height: 42vh; overflow-y: auto; margin-bottom: 12px; }
+.scores { margin: 0; }
+.scores tfoot th, .scores tfoot td { border-top: 2px solid var(--ink-soft); font-weight: 700; }
+.scores tfoot th { text-align: left; }
+
+@media (prefers-reduced-motion: reduce) { .card-layer .card { transition: none; } }

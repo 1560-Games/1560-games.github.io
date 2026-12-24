@@ -45,6 +45,9 @@
 .card > span svg { width: calc(var(--w) * .62); height: calc(var(--w) * .62); }
 .card:is(.rank-11, .rank-12, .rank-13) > span svg:first-child { width: calc(var(--w) * .6); height: calc(var(--w) * .34); }
 .card:is(.rank-11, .rank-12, .rank-13) > span svg:last-child { width: calc(var(--w) * .42); height: calc(var(--w) * .42); margin-top: calc(var(--w) * .03); }
+/* A joker has a star instead of a rank and a suit */
+.card.rank-14 > b svg { width: calc(var(--w) * .36); height: calc(var(--w) * .36); margin-top: calc(var(--w) * .04); }
+.card.rank-14 > span svg { width: calc(var(--w) * .7); height: calc(var(--w) * .7); }
 
 .card.down {
   background:

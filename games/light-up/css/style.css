@@ -1,0 +1,14 @@
+/*
+  Light Up, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --floor: light-dark(var(--paper), var(--same));     /* squares without light */
+  --wall: light-dark(var(--ink), #0e0820);
+  --lamp: #ffffff;
+  --lit: light-dark(#ffe27a, #d6a92f);
+  --alarm: #ff6b7d;                                   /* on a wall and as a lamp */
+}

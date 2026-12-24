@@ -12,21 +12,26 @@
   - Behind every letter is a number, and that number holds the card:
         64 + 16 x suit + rank        A is 65 = 64 + 0 + 1: suit 0, rank 1, the ace of spades
     The suits are 0 spades, 1 hearts, 2 clubs, 3 diamonds, so an odd suit is red.
-    The ranks are 1 (ace) to 13 (king).
+    The ranks are 1 (ace) to 13 (king). A joker is rank 14, for games that use them. It also has a suit, but only
+    to give it a colour.
   - A card that lies face down has 128 more: the same card, another letter.
+  - A game with two decks can give the cards of the second deck 256 more, with secondDeck(). They look the same, but
+    every card on the table then has its own letter. Solitaire games do not do that.
 */
 
-const ACE = 1, JACK = 11, QUEEN = 12, KING = 13;
+const ACE = 1, JACK = 11, QUEEN = 12, KING = 13, JOKER = 14;
 const SUITS = 4;
 
 const cardOf = (suit, rank) => String.fromCharCode(64 + 16 * suit + rank);
 const rankOf = card => card.charCodeAt(0) & 15;
 const suitOf = card => card.charCodeAt(0) >> 4 & 3;
 const isRed = card => (card.charCodeAt(0) & 16) !== 0;
-const isDown = card => card.charCodeAt(0) > 127;
+const isDown = card => (card.charCodeAt(0) & 128) !== 0;
+const isJoker = card => rankOf(card) === JOKER;
 
-const faceUp = cards => String.fromCharCode(...[...cards].map(card => card.charCodeAt(0) & 127));
+const faceUp = cards => String.fromCharCode(...[...cards].map(card => card.charCodeAt(0) & ~128));
 const faceDown = cards => String.fromCharCode(...[...cards].map(card => card.charCodeAt(0) | 128));
+const secondDeck = cards => String.fromCharCode(...[...cards].map(card => card.charCodeAt(0) | 256));
 const turned = cards => [...cards].reverse().join('');       // the bottom card becomes the top card
 
 /* ---------- Shuffling ---------- */
@@ -76,6 +81,7 @@ const CARD_SHAPES = `<svg width="0" height="0" style="position: absolute" aria-h
   <symbol id="court-11" viewBox="0 0 24 14"><path d="M4 10.5H20V13.5H4ZM4.5 9.3C0 5 6 1.5 11.5 2.6C17 1.5 22.5 5 19.5 9.3ZM15.5 2.2L23.5 0C23.5 3 22 5 20 5.6C19 4 17.5 2.8 15.5 2.2Z"/></symbol>
   <symbol id="court-12" viewBox="0 0 24 14"><path d="M4 13L2 5L8 9L12 3L16 9L22 5L20 13Z"/><circle cx="2" cy="4" r="1.7"/><circle cx="12" cy="2" r="1.9"/><circle cx="22" cy="4" r="1.7"/></symbol>
   <symbol id="court-13" viewBox="0 0 24 14"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></symbol>
+  <symbol id="joker" viewBox="0 0 24 24"><path d="M12 1L15.2 8.6L23.4 9.3L17.1 14.6L19.1 22.6L12 18.3L4.9 22.6L6.9 14.6L.6 9.3L8.8 8.6Z"/></symbol>
 </svg>`;
 
 const shape = name => `<svg><use href="#${name}"/></svg>`;
@@ -83,6 +89,7 @@ const shape = name => `<svg><use href="#${name}"/></svg>`;
 // The inside of a card as HTML. The card itself is an element with the classes from cardClass().
 function cardFace(card) {
   if (isDown(card)) return '';
+  if (isJoker(card)) return `<b>${shape('joker')}</b><span>${shape('joker')}</span>`;
   const rank = rankOf(card), suit = shape('suit-' + suitOf(card));
   return `<b>${RANK_SIGNS[rank]}</b>${suit}<span>${rank >= JACK ? shape('court-' + rank) : ''}${suit}</span>`;
 }
@@ -90,4 +97,4 @@ function cardFace(card) {
 const cardClass = card => isDown(card) ? 'card down' : `card suit-${suitOf(card)} rank-${rankOf(card)}`;
 
 // For screen readers: "7 of hearts", in Dutch "harten 7"
-const cardName = card => isDown(card) ? t('cardDown') : t('cardName', { rank: t('rank' + rankOf(card)), suit: t('suit' + suitOf(card)) });
+const cardName = card => isDown(card) ? t('cardDown') : isJoker(card) ? t('joker') : t('cardName', { rank: t('rank' + rankOf(card)), suit: t('suit' + suitOf(card)) });

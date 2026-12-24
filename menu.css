@@ -110,9 +110,22 @@ h2 small { margin-left: 6px; font-size: 15px; font-weight: 600; opacity: .8; }
 .filters [aria-pressed="true"] { background: var(--accent); color: #231744; }
 .filters :focus-visible { outline-offset: -3px; outline-color: var(--on-ground); }
 
+/* ---------- My games ---------- */
+dialog .my-game { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--picture); }
+.my-game img { width: 44px; height: 38px; padding: 4px; border-radius: 8px; background: var(--picture); }
+.my-game span { flex: 1; }
+dialog .my-game input { position: static; flex: none; width: 24px; height: 24px; opacity: 1; accent-color: var(--ink); }
+.tick-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.tick-buttons button { min-height: 46px; padding: 4px 6px; border-radius: 10px; background: var(--picture); color: var(--ink); font-weight: 600; line-height: 1.15; }
+/* The list is long, so Done stays in view. The strip below it hides the games that scroll past. */
+#my-games-done { position: sticky; bottom: 0; box-shadow: 0 0 0 5px var(--paper); }
+#my-games-done::after { content: ''; position: absolute; inset: 100% 0 -22px; background: var(--paper); }
+.no-games { margin: 32px 0 8px; font-size: 18px; }
+
 /* ---------- Backup ---------- */
 [hidden] { display: none !important; }
 .wide-button { min-height: 48px; margin-top: 28px; padding: 0 20px; border-radius: 24px; background: var(--ground-deep); color: var(--on-ground); font-weight: 600; }
+.wide-button + .wide-button { margin-top: 12px; }
 .wide-button + .promise { margin-top: 16px; }
 .main-button + .main-button { margin-top: 10px; }
 .plain-button { width: 100%; min-height: 48px; margin-top: 6px; background: none; color: inherit; font-weight: 600; }

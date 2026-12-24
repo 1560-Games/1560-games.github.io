@@ -11,6 +11,7 @@
 Object.assign(TEXTS, {
   cardName: { en: '{rank} of {suit}', nl: '{suit} {rank}', fr: '{rank} de {suit}', de: '{suit} {rank}' },
   cardDown: { en: 'face-down card', nl: 'dichte kaart', fr: 'carte cachée', de: 'verdeckte Karte' },
+  joker: { en: 'joker', nl: 'joker', fr: 'joker', de: 'Joker' },
   suit0: { en: 'spades', nl: 'schoppen', fr: 'pique', de: 'Pik' },
   suit1: { en: 'hearts', nl: 'harten', fr: 'cœur', de: 'Herz' },
   suit2: { en: 'clubs', nl: 'klaveren', fr: 'trèfle', de: 'Kreuz' },

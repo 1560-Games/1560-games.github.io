@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--
+  Rummy, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rummy</title>
+  <meta name="claude:search" content="A playable Rummy card game for phones and computers. Draw and discard, lay down sets and runs, and empty your hand first. Play against one to three computer players at three levels, or with friends on one phone, with a daily game and four variants: Gin rummy, With jokers, High aces and All at once. White cards on deep violet, with mint highlights. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/card-table.css">
+  <link rel="stylesheet" href="css/card-match.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. card-match-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="10 10 300 180" aria-hidden="true">
+      <g transform="translate(70 112) rotate(-24)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">4</text><path transform="translate(7 -47) scale(1.1)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/><path transform="translate(-26.4 -8) scale(2.2)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g>
+      <g transform="translate(126 92) rotate(-8)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">5</text><path transform="translate(7 -47) scale(1.1)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/><path transform="translate(-26.4 -8) scale(2.2)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g>
+      <g transform="translate(188 92) rotate(8)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">6</text><path transform="translate(7 -47) scale(1.1)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/><path transform="translate(-26.4 -8) scale(2.2)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g>
+      <g transform="translate(246 112) rotate(24)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">7</text><path transform="translate(7 -47) scale(1.1)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/><path transform="translate(-26.4 -8) scale(2.2)" d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in card-match-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="round-text"></span>
+      <span id="goal-text"></span>
+    </p>
+
+    <!-- drawTable() in screen.js puts the players and the cards on the table -->
+    <div id="stage" class="stage">
+      <div id="seats" class="seats in-row"></div>
+      <div id="table" class="card-layer" role="group" data-label="table"></div>
+      <!-- Lay down, Discard and so on, see drawActions() in screen.js -->
+      <div id="actions" class="actions"></div>
+    </div>
+
+    <div class="controls">
+      <!-- What you can do, and hints. Also read aloud by screen readers. -->
+      <p id="message" class="message" role="status"></p>
+      <button id="go-on-button" class="go-on" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="sort-button" aria-describedby="sort-name">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h6"/></svg><span id="sort-text"></span><span id="sort-name" data-text="sort" hidden></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. card-match-screen.js opens it with showModal(). -->
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <fieldset id="people-choice" class="choice"><legend data-text="against"></legend><div></div></fieldset>
+    <fieldset id="players-choice" class="choice"><legend data-text="howMany"></legend><div></div></fieldset>
+    <fieldset id="goal-choice" class="choice"><legend data-text="howLong"></legend><div></div></fieldset>
+    <!-- A tap on a level starts the game -->
+    <div id="level-list" class="level-list"></div>
+    <p id="fair-play" class="promise" data-text="fairPlay"></p>
+    <div id="friend-choices">
+      <p data-text="friendsInfo"></p>
+      <button id="start-button" class="main-button" data-text="start"></button>
+    </div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" data-setting="fourColours">
+      <span><span data-text="fourColours"></span><small data-text="fourColoursInfo"></small></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" data-setting="fast">
+      <span><span data-text="fast"></span><small data-text="fastInfo"></small></span>
+    </label>
+    <h2 id="rules-title"></h2>
+    <!-- The rules of the variant you are playing, see rulesText() in screen.js -->
+    <div id="rules-list"></div>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- The end of a round and of the game -->
+  <dialog id="round-dialog" aria-labelledby="round-title">
+    <h2 id="round-title"></h2>
+    <p id="round-info"></p>
+    <div id="round-scores"></div>
+    <button id="next-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtTable"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it. Only texts.js, modes.js, rules.js,
+       computer.js and screen.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/card-texts.js"></script>
+  <script src="js/card-table-texts.js"></script>
+  <script src="js/card-match-texts.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/card-table.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/card-match.js"></script>
+  <script src="js/card-match-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

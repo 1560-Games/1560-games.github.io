@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Hearts, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hearts</title>
+  <meta name="claude:search" content="Hearts, the classic card game against three computer players: avoid the hearts and the queen of spades, or take them all and shoot the moon. Four levels and four variants: jack of diamonds, spot hearts, three players and Black Maria. White cards on deep violet, with mint highlights. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/card-table.css">
+  <link rel="stylesheet" href="css/tricks.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. tricks-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="10 10 300 180" aria-hidden="true">
+      <g transform="translate(70 112) rotate(-24)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">A</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g><g transform="translate(-26.4 -8) scale(2.2)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g></g>
+      <g transform="translate(126 92) rotate(-8)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">K</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M3 13V3L8 7L10.7 3.6H10.7V2.7H9.4V1.3H10.7V0H13.3V1.3H14.6V2.7H13.3V3.6L16 7L21 3V13Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 22C-4 11 4 0 12 7C20 0 28 11 12 22Z"/></g></g></g>
+      <g transform="translate(188 92) rotate(8)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#1d1533"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">Q</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1.5C14 6 22 9.5 22 14.5A4.8 4.8 0 0 1 13.4 17.5C13.6 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.4 19.5 10.6 17.5A4.8 4.8 0 0 1 2 14.5C2 9.5 10 6 12 1.5Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M4 13L2 5L8 9L12 3L16 9L22 5L20 13Z"/><circle cx="2" cy="4" r="1.7"/><circle cx="12" cy="2" r="1.9"/><circle cx="22" cy="4" r="1.7"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 1.5C14 6 22 9.5 22 14.5A4.8 4.8 0 0 1 13.4 17.5C13.6 19.5 14.5 21.5 16 22.5H8C9.5 21.5 10.4 19.5 10.6 17.5A4.8 4.8 0 0 1 2 14.5C2 9.5 10 6 12 1.5Z"/></g></g></g>
+      <g transform="translate(246 112) rotate(24)"><rect x="-40" y="-56" width="80" height="112" rx="9" fill="#fff" stroke="#8d84a8" stroke-width="1.5"/><g fill="#c4152a"><text x="-34" y="-20" font-family="system-ui, Roboto, sans-serif" font-size="36" font-weight="700">J</text><g transform="translate(7 -47) scale(1.1)"><path d="M12 1L21 12L12 23L3 12Z"/></g><g transform="translate(-24 -8) scale(2)"><path d="M4 10.5H20V13.5H4ZM4.5 9.3C0 5 6 1.5 11.5 2.6C17 1.5 22.5 5 19.5 9.3ZM15.5 2.2L23.5 0C23.5 3 22 5 20 5.6C19 4 17.5 2.8 15.5 2.2Z"/></g><g transform="translate(-16.8 20) scale(1.4)"><path d="M12 1L21 12L12 23L3 12Z"/></g></g></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- The row for Classic, filled by drawHome() in tricks-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- A tap on this line opens the score sheet -->
+    <button id="score-button" class="score-line"><span id="mine-text"></span><span id="score-text-line"></span></button>
+
+    <!-- card-table.js draws the other players and the cards. The panel holds the buttons for bidding and passing. -->
+    <div id="stage" class="stage" role="group" data-label="table">
+      <div id="seats" class="seats around"></div>
+      <div id="layer" class="card-layer"></div>
+      <div id="panel" class="panel" hidden></div>
+    </div>
+
+    <div class="controls">
+      <!-- Whose turn it is, what the others do, and hints. Also read aloud by screen readers. -->
+      <p id="message" class="message" role="status"></p>
+      <button id="finish-button" class="finish" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. tricks-screen.js opens it with showModal(). -->
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <fieldset id="length-choice" class="choice">
+      <legend data-text="gameLength"></legend>
+      <label><input type="radio" name="length" value="short"><span></span></label>
+      <label><input type="radio" name="length" value="long"><span></span></label>
+    </fieldset>
+    <!-- A tap on a level starts the game -->
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <fieldset id="speed-choice" class="choice">
+      <legend data-text="speed"></legend>
+      <label><input type="radio" name="speed" value="calm"><span data-text="calm"></span></label>
+      <label><input type="radio" name="speed" value="normal"><span data-text="normal"></span></label>
+      <label><input type="radio" name="speed" value="fast"><span data-text="fast"></span></label>
+    </fieldset>
+    <label class="option">
+      <input type="checkbox" id="four-colours">
+      <span><span data-text="fourColours"></span><small data-text="fourColoursInfo"></small></span>
+    </label>
+    <h2 id="rules-title"></h2>
+    <!-- The rules of the variant you are playing, see help() in words.js -->
+    <div id="rules-list"></div>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- The score sheet: after every round, and with a tap on the line above the table -->
+  <dialog id="score-dialog" aria-labelledby="score-title">
+    <h2 id="score-title"></h2>
+    <div id="score-text"></div>
+    <div id="score-table"></div>
+    <button id="next-button" class="main-button"></button>
+    <button id="look-button" class="plain-button" data-close data-text="lookAtTable"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it. Only texts.js, rules.js, computer.js and
+       words.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/card-texts.js"></script>
+  <script src="js/card-table-texts.js"></script>
+  <script src="js/tricks-texts.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/card-table.js"></script>
+  <script src="js/tricks-rules.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/tricks-computer.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/tricks-game.js"></script>
+  <script src="js/tricks-screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>
