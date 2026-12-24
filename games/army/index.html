@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Pike and Powder, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pike and Powder</title>
+  <meta name="claude:search" content="Pike and Powder: a playable board game with hidden pieces for phones and computers: build an army with points, set up your pieces and capture the enemy flag without knowing which piece is which. Has special pieces, twelve maps including hexagonal ones, eight variants, a battle of the day, five computer levels and two players on one screen. In English, Dutch, French and German. Gold shields and turquoise banners on a violet board.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other.
+       The words come from js/texts.js: data-text="myArmies" shows the text called "myArmies". -->
+  <main id="home" class="home">
+    <div data-language-picker></div>
+    <button id="home-rules-button" class="rules-button"><i aria-hidden="true">?</i><span data-text="howToPlay"></span></button>
+
+    <!-- screen.js draws a few pieces in here -->
+    <svg id="picture" class="picture" viewBox="0 0 200 96" aria-hidden="true"></svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Short battles, other maps and extra rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="home-buttons">
+        <button id="armies-button" class="statistics-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q4 2 8 1.5V12q0 6-8 9-8-3-8-9V4.5Q8 5 12 3z"/></svg><span data-text="myArmies"></span>
+        </button>
+        <button id="statistics-button" class="statistics-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.1"/></svg>
+      </button>
+    </header>
+
+    <!-- The two players. The one whose turn it is lights up. -->
+    <div class="players">
+      <p id="player-far" class="player"></p>
+      <p id="player-near" class="player"></p>
+    </div>
+
+    <div class="stage">
+      <div id="board" class="board" role="group" data-label="board">
+        <svg id="ground" class="ground-picture" aria-hidden="true"></svg>
+        <!-- One button per square, made by buildBoard() in screen.js -->
+        <div id="cells"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <!-- What happened and what you can do. Also read aloud by screen readers. -->
+      <div id="message" class="message" role="status"></div>
+      <button id="big-button" class="main-button"></button>
+
+      <div id="setup-tools" class="tools">
+        <button id="army-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q4 2 8 1.5V12q0 6-8 9-8-3-8-9V4.5Q8 5 12 3z"/></svg><span data-text="army"></span>
+        </button>
+        <button id="shuffle-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span data-text="shuffle"></span>
+        </button>
+        <button id="save-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg><span data-text="saveSetup"></span>
+        </button>
+      </div>
+      <div id="battle-tools" class="tools">
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="lost-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9a6 6 0 0 1 12 0v12zM4 21h16M12 8v6M9.5 10.5h5"/></svg><span data-text="lost"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <!-- The app's Back button closes the first open one in this file. So a pop-up that opens on top of
+       another one stands above it here: the maps before the new battle, the builder before the armies. -->
+  <dialog id="map-dialog" aria-labelledby="map-title">
+    <h2 id="map-title" data-text="mapTitle"></h2>
+    <div id="map-list" class="map-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <button id="continue-button" class="main-button" data-text="continueBattle"></button>
+    <p id="new-warning" data-text="replacesBattle"></p>
+    <p id="classic-intro" class="promise" data-text="classicIntro"></p>
+    <!-- Only for the variants. The classic battle asks nothing but the level. -->
+    <div id="variant-choices">
+      <fieldset class="choice">
+        <legend data-text="opponentTitle"></legend>
+        <label><input type="radio" name="opponent" value="computer"><span data-text="againstComputer"></span></label>
+        <label><input type="radio" name="opponent" value="friend"><span data-text="againstFriend"></span></label>
+      </fieldset>
+      <fieldset class="choice">
+        <legend data-text="size"></legend>
+        <label><input type="radio" name="size" value="quick"><span data-text="quick"></span></label>
+        <label><input type="radio" name="size" value="full"><span data-text="full"></span></label>
+      </fieldset>
+      <p id="size-about" class="promise"></p>
+      <button id="map-button" class="pick-button"></button>
+      <details id="variants" class="variants">
+        <summary><span><b data-text="extraRules"></b><small id="variants-now"></small></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+        <fieldset class="choice" data-choice="no">
+          <legend data-text="notAllowed"></legend>
+          <label><input type="checkbox" name="no" value="kegs"><span data-text="kegs"></span></label>
+          <label><input type="checkbox" name="no" value="sappers"><span data-text="sappers"></span></label>
+          <label><input type="checkbox" name="no" value="specials"><span data-text="specials"></span></label>
+        </fieldset>
+        <fieldset class="choice" data-choice="see">
+          <legend data-text="seeTitle"></legend>
+          <label><input type="radio" name="see" value="pieces"><span data-text="seePieces"></span></label>
+          <label><input type="radio" name="see" value="secret"><span data-text="seeSecret"></span></label>
+          <label><input type="radio" name="see" value="open"><span data-text="seeOpen"></span></label>
+        </fieldset>
+        <fieldset class="choice choice-two" data-choice="armies">
+          <legend data-text="armiesTitle"></legend>
+          <label><input type="radio" name="armies" value="own"><span data-text="armiesOwn"></span></label>
+          <label><input type="radio" name="armies" value="same"><span data-text="armiesSame"></span></label>
+          <label><input type="radio" name="armies" value="random"><span data-text="armiesRandom"></span></label>
+          <label><input type="radio" name="armies" value="draft"><span data-text="armiesDraft"></span></label>
+        </fieldset>
+      </details>
+    </div>
+    <!-- Against the computer a tap on a level goes on to the setup -->
+    <div id="level-list" class="level-list"></div>
+    <button id="start-button" class="main-button" data-text="toSetup"></button>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="draft-dialog" aria-labelledby="draft-title">
+    <h2 id="draft-title" data-text="draftTitle"></h2>
+    <p id="draft-now"></p>
+    <div id="draft-list" class="level-list"></div>
+    <div id="draft-army" class="army-line"></div>
+  </dialog>
+
+  <dialog id="editor-dialog" aria-labelledby="editor-name-label">
+    <div class="editor-top">
+      <label id="editor-name-label" for="editor-name" data-text="armyName"></label>
+      <input id="editor-name" maxlength="24" autocomplete="off">
+      <div id="meters" class="meters"></div>
+    </div>
+    <!-- autofocus: otherwise the name gets it, and the keyboard of the phone covers the pieces -->
+    <div id="piece-list" tabindex="-1" autofocus></div>
+    <div class="editor-bottom">
+      <p id="editor-problem" class="problem" role="status"></p>
+      <div class="two-buttons">
+        <button id="fill-button" class="plain-button" data-text="fillUp"></button>
+        <button id="editor-save" class="main-button" data-text="saveSetup"></button>
+      </div>
+    </div>
+    <button id="copy-button" class="plain-button"></button>
+    <button id="delete-button" class="plain-button"></button>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- The list of armies: to use one for a battle, or to change them -->
+  <dialog id="armies-dialog" aria-labelledby="armies-title">
+    <h2 id="armies-title"></h2>
+    <fieldset id="armies-size" class="choice">
+      <label><input type="radio" name="armies-size" value="full"><span data-text="full"></span></label>
+      <label><input type="radio" name="armies-size" value="quick"><span data-text="quick"></span></label>
+    </fieldset>
+    <ul id="army-list" class="army-list"></ul>
+    <button id="build-button" class="main-button" data-text="buildArmy"></button>
+    <form id="code-form" class="code-form">
+      <label for="code-input" data-text="pasteCode"></label>
+      <div><input id="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false"><button data-text="addCode"></button></div>
+      <p id="code-problem" class="problem" role="alert"></p>
+    </form>
+    <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
+  <!-- One pop-up for small choices: a note, attack or look, and what the surgeon brings back -->
+  <dialog id="pick-dialog" aria-labelledby="pick-title">
+    <h2 id="pick-title"></h2>
+    <div id="pick-list" class="pick-list"></div>
+    <button id="pick-none" class="plain-button"></button>
+  </dialog>
+
+  <dialog id="lost-dialog" aria-labelledby="lost-title">
+    <h2 id="lost-title" data-text="lostTitle"></h2>
+    <p id="lost-about" class="promise"></p>
+    <div id="lost-list"></div>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title"></h2>
+    <div id="menu-options">
+      <label class="option"><input type="checkbox" id="remember-option"><span><span data-text="rememberOption"></span><small data-text="rememberAbout"></small></span></label>
+      <button id="give-up-button" class="main-button quiet-button"></button>
+      <h3 data-text="howToPlay"></h3>
+    </div>
+    <div id="rules"></div>
+    <h3 data-text="thePieces"></h3>
+    <dl id="piece-rules" class="piece-rules"></dl>
+    <p class="promise" data-text="promise"></p>
+    <button id="menu-close" class="main-button" data-close></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <div id="end-picture" class="end-picture"></div>
+    <h2 id="end-title"></h2>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button" data-text="playAnother"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/setup.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/pieces.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

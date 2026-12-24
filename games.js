@@ -111,6 +111,9 @@ const GAMES = [
   { id: 'reversi', group: 'boardGames', friend: true,
     name: { en: 'Reversi', nl: 'Reversi', fr: 'Reversi', de: 'Reversi' },
     about: { en: 'Close in discs and turn them', nl: 'Sluit schijven in en draai ze om', fr: 'Encadrez les pions et retournez-les', de: 'Steine einschließen und umdrehen' } },
+  { id: 'army', group: 'boardGames', friend: true, daily: 'army.game.daily',
+    name: { en: 'Pike and Powder', nl: 'Piek en kruit', fr: 'Piques et poudre', de: 'Pike und Pulver' },
+    about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } }
 ];
 
 // The other words on the start screen. language.js expects them under the name TEXTS.
