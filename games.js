@@ -80,7 +80,7 @@ const GAMES = [
     about: { en: 'Three in a row, in seven variants', nl: 'Drie op een rij, in zeven varianten', fr: 'Trois à la suite, en sept variantes', de: 'Drei in einer Reihe, in sieben Varianten' } },
   { id: 'reversi', group: 'boardGames', friend: true,
     name: { en: 'Reversi', nl: 'Reversi', fr: 'Reversi', de: 'Reversi' },
-    about: { en: 'Close in discs and turn them', nl: 'Sluit schijven in en draai ze om', fr: 'Encadrez les pions et retournez-les', de: 'Steine einschließen und umdrehen' } }
+    about: { en: 'Close in discs and turn them', nl: 'Sluit schijven in en draai ze om', fr: 'Encadrez les pions et retournez-les', de: 'Steine einschließen und umdrehen' } },
 ];
 
 // The other words on the start screen. language.js expects them under the name TEXTS.
