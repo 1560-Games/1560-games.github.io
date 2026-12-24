@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!--
+  Word search, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Word search</title>
+  <meta name="claude:search" content="A playable word search puzzle for phones and computers. Find words of a theme such as animals, food or music in a grid of letters by dragging over them. Play a daily puzzle, or Classic at four levels. Variants: Secret message, where the letters that are left make one more word, and Without a list. Hints show where a word starts. White paper with pastel highlighter marks on deep violet. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/word-game.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. word-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- WORDS, PLAY, GAME, QUIZ and FUN, marked with a highlighter pen -->
+    <svg class="picture" viewBox="0 0 220 150" aria-hidden="true">
+      <rect class="shadow" x="7" y="5" width="206" height="144" rx="12"/>
+      <rect class="paper" x="5" y="1" width="206" height="144" rx="12"/>
+      <line stroke="var(--mark1)" x1="35" y1="22" x2="155" y2="22"/><line stroke="var(--mark2)" x1="35" y1="49" x2="125" y2="49"/><line stroke="var(--mark3)" x1="35" y1="76" x2="125" y2="76"/><line stroke="var(--mark4)" x1="35" y1="103" x2="125" y2="103"/><line stroke="var(--mark5)" x1="35" y1="130" x2="95" y2="130"/>
+      <text x="35" y="28">W</text><text x="65" y="28">O</text><text x="95" y="28">R</text><text x="125" y="28">D</text><text x="155" y="28">S</text><text x="185" y="28">K</text><text x="35" y="55">P</text><text x="65" y="55">L</text><text x="95" y="55">A</text><text x="125" y="55">Y</text><text x="155" y="55">E</text><text x="185" y="55">R</text><text x="35" y="82">G</text><text x="65" y="82">A</text><text x="95" y="82">M</text><text x="125" y="82">E</text><text x="155" y="82">I</text><text x="185" y="82">T</text><text x="35" y="109">Q</text><text x="65" y="109">U</text><text x="95" y="109">I</text><text x="125" y="109">Z</text><text x="155" y="109">A</text><text x="185" y="109">E</text><text x="35" y="136">F</text><text x="65" y="136">U</text><text x="95" y="136">N</text><text x="125" y="136">R</text><text x="155" y="136">S</text><text x="185" y="136">N</text>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in word-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="howToPlay">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status"><span id="level-text"></span><span id="middle-text"></span><span id="time-text"></span></p>
+
+    <!-- The grid is one picture. The marks lie below the letters. Filled by drawGame() in screen.js -->
+    <div class="stage">
+      <div id="sheet">
+        <svg id="grid" role="img" data-label="board"><g id="marks"></g><g id="letters"></g><circle id="ring" cx="-9" cy="-9"/></svg>
+      </div>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <ul id="words" class="words" data-label="words"></ul>
+
+      <div class="tools">
+        <button id="hint-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span data-text="hint"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. word-screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-about" data-text="pickLevelNewWords"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="howToPlay"></h2>
+    <p data-text="mainRule"></p>
+    <!-- The rules of this mode, filled when the pop-up opens -->
+    <ul id="rules" class="rules"></ul>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <h2 id="win-title"></h2>
+    <p id="win-word" class="big-word"></p>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js, word-texts.js and language.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/word-texts.js"></script>
+  <script src="js/word-tools.js"></script>
+  <script src="js/word-themes.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/word-game.js"></script>
+  <script src="js/word-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

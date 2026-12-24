@@ -1,0 +1,64 @@
+/*
+  Hangman, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* A cat in a basket that hangs from balloons, above the word. The picture is drawn by js/balloons.js.
+   The other parts are in common.css and word-game.css. The page loads those first, so a rule here wins. */
+
+:root {
+  --hill: #4fae8a;
+  --balloon1: #ff8fab;
+  --balloon2: #ffd166;
+  --balloon3: #7cc6fe;
+  --balloon4: #c9a2ff;
+  --missed: #ffb3a0;
+}
+
+/* ---------- The picture ---------- */
+/* The hill is wider than the picture; cut it off at the edge of its place */
+.picture, #scene { overflow: hidden; border-radius: 0 0 14px 14px; }
+.hill { fill: var(--hill); }
+.grass { fill: none; stroke: var(--hill); stroke-width: 2.5; stroke-linecap: round; }
+.balloon1 { --skin: var(--balloon1); }
+.balloon2 { --skin: var(--balloon2); }
+.balloon3 { --skin: var(--balloon3); }
+.balloon4 { --skin: var(--balloon4); }
+.skin { fill: var(--skin); stroke: rgb(20 10 50 / .35); stroke-width: 1; }
+.string { fill: none; stroke: #ffffff; stroke-width: 1; opacity: .7; }
+.shine { fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; opacity: .75; }
+.cat { fill: #f3a75b; stroke: #6b3b14; stroke-width: 1.2; stroke-linejoin: round; }
+.cat .eye { fill: #3a1d06; stroke: none; }
+.basket { fill: #c98a4b; stroke: #6b3b14; stroke-width: 1.5; stroke-linejoin: round; }
+.weave { fill: none; stroke: #6b3b14; stroke-width: 1; opacity: .6; }
+.pop { stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; animation: pop .5s ease-out forwards; }
+.flying { transition: transform .7s ease-in-out; }
+.swaying { animation: sway 5s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes pop { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .swaying { animation: none; } .flying { transition: none; } }
+
+/* ---------- The word ---------- */
+.stage { display: flex; flex-direction: column; container-type: size; }
+#scene { flex: 1; min-height: 0; width: 100%; }
+#clue { font-weight: 600; text-align: center; font-size: 16px; line-height: 1.3; padding: 6px 0; overflow-wrap: anywhere; }
+#clue:empty { padding: 0; }
+.word { --size: min(40px, calc((100cqw - 4px * var(--longest)) / var(--longest))); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px calc(var(--size) * .5); font-size: calc(var(--size) * .78); line-height: 1; font-weight: 800; }
+.part { display: flex; gap: 4px; }
+.letter { width: var(--size); height: calc(var(--size) * 1.2); display: grid; place-items: center; border-radius: 6px 6px 0 0; border-bottom: 4px solid var(--accent); background: rgb(255 255 255 / .09); }
+.given { border-color: transparent; opacity: .8; }
+.missed { color: var(--missed); border-color: var(--missed); }
+.sign { display: grid; place-items: center; }
+.done .letter { background: var(--accent); color: var(--on-accent); opacity: 1; }
+.message { min-height: 36px; }
+
+/* ---------- The keys ---------- */
+.key-row .right { background: var(--accent); color: var(--on-accent); }
+.key-row .wrong { background: none; color: var(--on-ground); opacity: .45; text-decoration: line-through; box-shadow: inset 0 0 0 1px currentColor; }
+.key-row .unused { opacity: .3; }
+
+/* ---------- The pop-up for a word from a friend ---------- */
+.field { display: block; margin-bottom: 14px; font-weight: 600; }
+.field input { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 18px; }
+#friend-word { text-transform: uppercase; }
+#friend-problem { color: light-dark(#b3261e, #ffb4ab); font-weight: 600; }
+#friend-problem:empty { display: none; }

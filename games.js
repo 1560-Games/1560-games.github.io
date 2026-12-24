@@ -13,6 +13,7 @@ const APP_NAME = '1560 Games';
 // The headings on the start screen
 const GROUPS = {
   puzzles: { en: 'Puzzles', nl: 'Puzzels', fr: 'Puzzles', de: 'Rätsel' },
+  wordGames: { en: 'Word games', nl: 'Woordspellen', fr: 'Jeux de mots', de: 'Wortspiele' },
   cardGames: { en: 'Card games', nl: 'Kaartspellen', fr: 'Jeux de cartes', de: 'Kartenspiele' },
   boardGames: { en: 'Board games', nl: 'Bordspellen', fr: 'Jeux de société', de: 'Brettspiele' },
   action: { en: 'Action and arcade', nl: 'Actie en arcade', fr: 'Action et arcade', de: 'Action und Arcade' }
@@ -88,6 +89,18 @@ const GAMES = [
   { id: 'target-number', group: 'puzzles', quick: true, daily: 'targetnumber.game.daily',
     name: { en: 'Target number', nl: 'Doelgetal', fr: 'Nombre cible', de: 'Zielzahl' },
     about: { en: 'Reach the target, for every age', nl: 'Reken naar het doel, voor elke leeftijd', fr: 'Atteignez la cible, à tout âge', de: 'Rechne zum Ziel, für jedes Alter' } },
+  { id: 'secret-word', group: 'wordGames', quick: true, daily: 'secretword.game.daily',
+    name: { en: 'Secret word', nl: 'Geheim woord', fr: 'Mot secret', de: 'Geheim\u00ADwort' },
+    about: { en: 'One word a day, seven guesses', nl: 'Eén woord per dag, zeven pogingen', fr: 'Un mot par jour, sept essais', de: 'Ein Wort am Tag, sieben Versuche' } },
+  { id: 'word-search', group: 'wordGames', quick: true, daily: 'wordsearch.game.daily',
+    name: { en: 'Word search', nl: 'Woord\u00ADzoeker', fr: 'Mots mêlés', de: 'Wortsuche' },
+    about: { en: 'Find the words between the letters', nl: 'Zoek de woorden tussen de letters', fr: 'Trouvez les mots dans la grille', de: 'Finde die Wörter im Gitter' } },
+  { id: 'hangman', group: 'wordGames', quick: true, friend: true, daily: 'hangman.game.daily',
+    name: { en: 'Hangman', nl: 'Galgje', fr: 'Le pendu', de: 'Galgen\u00ADraten' },
+    about: { en: 'Guess the word, save the balloons', nl: 'Raad het woord, spaar de ballonnen', fr: 'Devinez le mot, sauvez les ballons', de: 'Errate das Wort, rette die Ballons' } },
+  { id: 'word-scramble', group: 'wordGames', quick: true, daily: 'wordscramble.game.daily',
+    name: { en: 'Word scramble', nl: 'Woord\u00ADhussel', fr: 'Ana\u00ADgrammes', de: 'Wortsalat' },
+    about: { en: 'Put the letters in the right order', nl: 'Zet de letters op volgorde', fr: 'Remettez les lettres dans l’ordre', de: 'Bring die Buchstaben in Ordnung' } },
   { id: 'klondike', group: 'cardGames', daily: 'klondike.game.daily',
     name: { en: 'Klondike', nl: 'Klondike', fr: 'Klondike', de: 'Klondike' },
     about: { en: 'The classic solitaire', nl: 'De klassieke patience', fr: 'La réussite classique', de: 'Die klassische Patience' } },

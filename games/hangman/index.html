@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!--
+  Hangman, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hangman</title>
+  <meta name="claude:search" content="A playable hangman word game for phones and computers. Guess the word letter by letter; every wrong letter pops a balloon of the basket with the cat. Play a daily word, Classic at four levels, or with a friend who types a word on the same phone. Variants: Only vowels, and Long flight with word after word. Colourful balloons on deep violet with mint highlights. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/word-game.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. word-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same picture as in the game, see js/balloons.js -->
+    <svg class="picture" viewBox="0 -16 240 206" aria-hidden="true">
+      <path class="hill" d="M-400 190V166Q-200 176 -60 168Q60 146 120 154T240 160Q420 172 640 158V190Z"/>
+      <path class="grass" d="M36 161l-3 -8m3 8l1 -10m-1 10l5 -7M196 160l-3 -8m3 8l1 -10m-1 10l5 -7"/>
+      <g class="floating" transform="translate(120 124.4)">
+      <g class="swaying"><g class="balloon balloon4"><path class="string" d="M-68 -61Q-34 -43 -12 -19"/>
+      <path class="skin" d="M-68 -61c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M-76 -81q1 -7 6 -9"/></g><g class="balloon balloon3"><path class="string" d="M16 -101Q8 -63 12 -19"/>
+      <path class="skin" d="M16 -101c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M8 -121q1 -7 6 -9"/></g><g class="balloon balloon2"><path class="string" d="M-16 -101Q-8 -63 -12 -19"/>
+      <path class="skin" d="M-16 -101c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M-24 -121q1 -7 6 -9"/></g><g class="balloon balloon1"><path class="string" d="M46 -81Q23 -53 12 -19"/>
+      <path class="skin" d="M46 -81c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M38 -101q1 -7 6 -9"/></g><g class="balloon balloon4"><path class="string" d="M-46 -81Q-23 -53 -12 -19"/>
+      <path class="skin" d="M-46 -81c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M-54 -101q1 -7 6 -9"/></g><g class="balloon balloon3"><path class="string" d="M24 -65Q12 -45 12 -19"/>
+      <path class="skin" d="M24 -65c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M16 -85q1 -7 6 -9"/></g><g class="balloon balloon2"><path class="string" d="M-24 -65Q-12 -45 -12 -19"/>
+      <path class="skin" d="M-24 -65c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M-32 -85q1 -7 6 -9"/></g><g class="balloon balloon1"><path class="string" d="M0 -77Q0 -51 0 -19"/>
+      <path class="skin" d="M0 -77c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M-8 -97q1 -7 6 -9"/></g>
+      <g class="cat"><path d="M-9 -25L-8 -35L-3 -30Q0 -31 3 -30L8 -35L9 -25Q9 -16 0 -16T-9 -25Z"/>
+      <circle class="eye" cx="-3.5" cy="-25" r="1.2"/><circle class="eye" cx="3.5" cy="-25" r="1.2"/></g>
+      <path class="basket" d="M-19 -19H19L15 0H-15Z"/><path class="weave" d="M-18 -13H18M-17 -7H17M-10 -19L-8 0M0 -19V0M10 -19L8 0"/></g>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in word-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="howToPlay">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status"><span id="level-text"></span><span id="middle-text"></span><span id="time-text"></span></p>
+
+    <!-- The balloons, the theme and the word. Filled by drawGame() in screen.js -->
+    <div class="stage">
+      <svg id="scene" viewBox="0 -16 240 206" aria-hidden="true"></svg>
+      <p id="clue"></p>
+      <div id="word" class="word" role="img"></div>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <!-- The letter keys, made by drawKeys() in word-screen.js -->
+      <div id="keys" class="keys" role="group" data-label="keyboard"></div>
+
+      <div class="tools">
+        <button id="hint-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span data-text="hint"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. word-screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-about" data-text="pickLevelNewWords"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- With a friend: one person types the word here -->
+  <dialog id="friend-dialog" aria-labelledby="friend-title">
+    <form id="friend-form">
+      <h2 id="friend-title" data-text="friendTitle"></h2>
+      <p data-text="friendAbout"></p>
+      <p id="friend-warning" data-text="replacesGame"></p>
+      <label class="field"><span data-text="friendWord"></span>
+        <input id="friend-word" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></label>
+      <label class="field"><span data-text="friendClue"></span>
+        <input id="friend-clue" maxlength="40" autocomplete="off"></label>
+      <p id="friend-problem" role="alert"></p>
+      <button class="main-button" data-text="friendStart"></button>
+      <button type="button" class="plain-button" data-close data-text="cancel"></button>
+    </form>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="howToPlay"></h2>
+    <p data-text="mainRule"></p>
+    <!-- The rules of this mode, filled when the pop-up opens -->
+    <ul id="rules" class="rules"></ul>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <h2 id="win-title"></h2>
+    <p id="win-word" class="big-word"></p>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js, word-texts.js and language.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/word-texts.js"></script>
+  <script src="js/word-tools.js"></script>
+  <script src="js/word-themes.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/balloons.js"></script>
+  <script src="js/word-game.js"></script>
+  <script src="js/word-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

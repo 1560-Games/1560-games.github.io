@@ -1,0 +1,61 @@
+/*
+  Secret word, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* The word you type stands large at the top of the sheet, and earlier guesses follow below it, newest first.
+   Letters are beads: a full disc on the right place, an open ring on another place, and no circle at all if
+   the letter is not there. So you can also play without seeing the colours.
+
+   The other parts are in common.css and word-game.css. The page loads those first, so a rule here wins. */
+
+:root {
+  --right: light-dark(#2a5bd0, #9dbdff);         /* right place */
+  --on-right: light-dark(#ffffff, #14204a);
+  --near: light-dark(#c23a78, #ff9cc8);          /* another place */
+  --faint: light-dark(#6d6489, #a79bc9);         /* not in the word */
+}
+
+/* ---------- Start screen ---------- */
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .paper { fill: var(--paper); }
+.picture text { font-size: 24px; fill: var(--ink); }
+.picture .disc { fill: var(--right); }
+.picture .on-disc { fill: var(--on-right); }
+.picture .ring { fill: none; stroke: var(--near); stroke-width: 3; }
+.picture .off { fill: var(--faint); font-weight: 600; }
+
+/* ---------- The sheet ---------- */
+.sheet { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 10px; border-radius: 14px; background: var(--paper); color: var(--ink); container-type: size; overflow-y: auto; }
+.bead { display: grid; place-items: center; width: var(--size); height: var(--size); flex: none; border-radius: 50%; font-size: calc(var(--size) * .56); line-height: 1; font-weight: 800; }
+.right { background: var(--right); color: var(--on-right); }
+.near { border: 3px solid var(--near); color: var(--near); }
+.no { color: var(--faint); font-weight: 600; }
+.empty { box-shadow: inset 0 0 0 2px var(--line); }
+.next { box-shadow: inset 0 0 0 3px var(--own); }
+.typed { background: var(--peer); box-shadow: inset 0 0 0 2px var(--own); }
+.given { color: var(--ink-soft); box-shadow: inset 0 0 0 2px var(--line); opacity: .75; }
+
+#entry { --size: min(48px, calc((100cqw - 30px) / var(--letters) - 6px)); display: flex; gap: 6px; flex: none; }
+/* Seven rows have to fit, and more of them scroll */
+#columns { --size: clamp(27px, calc((100cqh - 80px) / 6 - 5px), 42px); display: flex; justify-content: center; gap: 14px; width: 100%; }
+#columns h2 { font-size: 16px; line-height: 1.3; text-align: center; letter-spacing: .12em; margin-bottom: 4px; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; justify-items: center; }
+.row { display: flex; gap: 6px; }
+.two #columns { --size: min(30px, calc((100cqw - 34px) / (2 * var(--letters)) - 2px)); gap: 14px; }
+.two .row { gap: 2px; }
+.two .near { border-width: 2px; }
+
+.new { animation: arrive .3s ease-out; }
+.shake { animation: shake .3s linear; }
+@keyframes arrive { from { transform: translateY(-14px); opacity: 0; } }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .new, .shake { animation: none; } }
+
+/* ---------- The keys get the same marks ---------- */
+.key-row .right { background: var(--right); color: var(--on-right); }
+.key-row .near { background: var(--paper); color: var(--near); border: 3px solid var(--near); }
+.key-row .no { background: none; color: var(--on-ground); opacity: .55; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* The same beads in the rules */
+.legend { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; --size: 40px; }
+@media (max-height: 640px) and (orientation: portrait) { .sheet { padding-block: 8px; gap: 6px; } .key-row button { height: 42px; } .message { min-height: 40px; } }
