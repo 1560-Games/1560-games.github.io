@@ -7,4 +7,4 @@ Play at https://1560-games.github.io
 - Plain HTML, CSS and JavaScript. No accounts, and nothing is loaded from other sites.
 - Progress is saved in your own browser.
 - `index.html` and `games.js` are the start screen and the list of games. Each game is in its own folder in `games/`.
-- The licence of each game is in its folder, in `LICENSE.txt`. The fonts have their own licences, in `fonts/`.
+- Licence: GPL-3.0, see `LICENSE`. Each game also has a copy in its own folder. The fonts have their own licences, in `fonts/`.
