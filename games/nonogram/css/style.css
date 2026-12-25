@@ -1,0 +1,18 @@
+/*
+  Nonogram, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle, and the buttons to fill or cross out. All the rest is in common.css
+  and logic.css. js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --first: light-dark(#4b2ea8, #b79cff);    /* filled squares */
+  --second: light-dark(#d1541c, #ff9f5e);   /* the second colour, in the variant "Two colours" */
+  --done: light-dark(#a69dbd, #7c709e);     /* numbers of a line that is ready */
+}
+.numbers button { height: 44px; }
+.swatch { width: 24px; height: 24px; border-radius: 5px; background: var(--first); }
+.swatch.colour2 { background: var(--second); }
+/* On the light button of the chosen tool, the colours of light mode are easier to see */
+.numbers [aria-pressed="true"] .colour1 { background: #4b2ea8; }
+.numbers [aria-pressed="true"] .colour2 { background: #c24a14; }

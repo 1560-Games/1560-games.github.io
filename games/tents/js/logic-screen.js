@@ -6,7 +6,8 @@
   This file is the same in every logic puzzle. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy" to copy it to all games.
 
-  The board is one picture (a <canvas>) that the engine draws, see logic-board.js. Everything around it is
+  The board is one picture (a <canvas>) that the engine draws, see logic-board.js for the puzzles of Simon Tatham and
+  logic-own-board.js for our own. Everything around it is
   ordinary HTML that draw() brings up to date.
 
   What a game chooses, in its js/levels.js:
@@ -19,15 +20,21 @@
   INPUT.pick      true if you can also tap a square and then the square to go to, instead of dragging
   INPUT.dragOnly  true if a tap does nothing
   INPUT.numbers   gives how many number buttons there are, for a puzzle where you fill in numbers
+  INPUT.tools     for our own puzzles: gives the tools of a mode, such as "fill" and "cross". Each is { name, picture }:
+                  the key of its word and the HTML of its picture. They become buttons below the board, and the
+                  number of the chosen one goes to engine.chooseTool()
   LOOK.colours    the colours of the puzzle, in the order of its own list (COL_... in the C code)
   LOOK.smallest   a board with smaller squares than this can be enlarged, in pixels. 0 is never: an enlarged board
                   moves along with your finger, so you cannot drag from square to square on it
+  LOOK.enlarged   how big the squares of an enlarged board are at first, in pixels. Usually 42
   LOOK.options    choices for the player: { name: { env, on, off, standard } }. The C code reads `env`. Without
                   an env the board gets the name as a class, for style.css.
   LOOK.count      what stands above the board: 'moves', or the text for the number of count_of() in the C code
   LOOK.unit       how many pixels of the page one pixel of the puzzle is. Usually the puzzle draws in the real pixels
                   of the screen. Untangle needs this, because its points have a fixed size.
   LOOK.textScale  makes the texts on the board larger or smaller
+  LOOK.follow     true if the picture must be drawn again when an enlarged board moves, see paper.scrolled
+  LOOK.result     gives one more sentence for the pop-up at the end
   LOOK.rect       draws a rectangle its own way: (context, x, y, width, height, colour) => true, or false for the usual way
 */
 
@@ -126,6 +133,7 @@ function draw() {
   for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button']) find(id).disabled = making;
   find('new-button').hidden = Boolean(MODES[view].daily);
   drawNumbers();
+  drawTools();
   if (making) {
     find('level-text').textContent = find('time-text').textContent = '';
     if (LOOK.count) find('count-text').textContent = '';
@@ -164,6 +172,30 @@ function drawNumbers() {
   find('notes-button').hidden = false;
   find('notes-button').disabled = making || Boolean(game?.finished);
   find('notes-button').setAttribute('aria-pressed', notes);
+}
+
+// The buttons to choose a tool, only for a puzzle with INPUT.tools
+let tool = 0;            // the number of the chosen one
+
+function drawTools() {
+  if (!INPUT.tools) return;
+  const row = find('numbers'), tools = INPUT.tools(view);
+  if (tool >= tools.length) chooseTool(0);
+  row.hidden = tools.length < 2;
+  if (row.dataset.mode !== view) {
+    row.dataset.mode = view;
+    row.innerHTML = tools.map(({ picture }, number) => `<button data-tool="${number}">${picture}</button>`).join('');
+  }
+  for (const [number, button] of [...row.children].entries()) {
+    button.setAttribute('aria-label', t(tools[number].name));
+    button.setAttribute('aria-pressed', number === tool);
+    button.disabled = making || Boolean(game?.finished);
+  }
+}
+
+function chooseTool(number) {
+  tool = number;
+  engine?.chooseTool(number);
 }
 
 // The start screen: one row per mode, with a play button that continues or starts.
@@ -278,6 +310,7 @@ async function prepare(mode, work) {
   const done = work();
   making = false;
   if (done === false) return show('home');
+  if (INPUT.tools) chooseTool(tool);
   draw();                                           // makes the place for the board visible
   drawSize();
   draw();
@@ -331,7 +364,8 @@ function showResult() {
     (game.hints ? `, ${t('hints', { n: game.hints })}.` : '.') + (daily ? ' ' + t('newPuzzleTomorrow') : '');
   if (best === game.seconds && !game.hints) text += ' ' + t('yourBestTime');
   else if (best !== undefined) text += ' ' + t('yourBest', { time: formatTime(best) });
-  find('win-text').textContent = text;
+  if (LOOK.result) text += ' ' + LOOK.result();
+  find('win-text').textContent = text.trim();
   find('win-dialog').showModal();
 }
 
@@ -519,7 +553,8 @@ find('new-button').addEventListener('click', () => openNewDialog(game.mode));
 find('home-button').addEventListener('click', () => show('home'));
 find('notes-button').addEventListener('click', () => setNotes(!notes));
 find('numbers').addEventListener('click', event => {
-  const number = event.target.closest('button')?.dataset.number;
+  const { number, tool: chosen } = event.target.closest('button')?.dataset ?? {};
+  if (chosen !== undefined) { chooseTool(Number(chosen)); drawTools(); }
   if (number !== undefined) typeNumber(Number(number));
 });
 
@@ -641,11 +676,13 @@ document.addEventListener('visibilitychange', () => {
 paper.context = find('picture').getContext('2d');
 paper.textScale = LOOK.textScale ?? 1;
 paper.paintRect = LOOK.rect ?? null;
+paper.scrolled = () => [find('stage').scrollLeft / puzzlePixel, find('stage').scrollTop / puzzlePixel];
+if (LOOK.follow) find('stage').addEventListener('scroll', () => { if (canPlay() || game?.finished) engine.drawPuzzle(); });
 if (INPUT.pick) find('hint-ring').insertAdjacentHTML('afterend', '<div id="pick-ring" hidden></div>');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 document.fonts.addEventListener('loadingdone', () => { if (view !== 'home') drawSize(); });
 // Two fingers and the zoom button, see zoom.js
-connectZoom({ canZoom: () => view !== 'home' && !making && Boolean(game), drawSize, onPinch: cancelTouch, onButton: draw });
+connectZoom({ handy: LOOK.enlarged, canZoom: () => view !== 'home' && !making && Boolean(game), drawSize, onPinch: cancelTouch, onButton: draw });
 
 useLanguage(draw);      // see language.js; every text is ready after this
 const wanted = location.hash.slice(1);

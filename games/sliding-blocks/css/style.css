@@ -1,0 +1,17 @@
+/*
+  Sliding blocks, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --tray: light-dark(#5b4a8c, #4a3d74);
+  --hollow: light-dark(#e6dff5, #1d1436);
+  --main: #e2482d;
+  --lying: light-dark(#2f7fc1, #3a86c8);
+  --standing: light-dark(#1f8f6b, #2a9a76);
+  --square: light-dark(#a8780f, #b98a1e);
+  --stone: light-dark(#6f6786, #7d7599);
+  --mark: rgb(255 255 255 / .75);
+}

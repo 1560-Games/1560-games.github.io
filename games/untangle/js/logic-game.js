@@ -34,7 +34,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 let game = null;
 
 // zoomed and cellSize: enlarge the squares of a big board, and to how many pixels
-const settings = { zoomed: true, cellSize: 42, ...load(SETTINGS_KEY) };
+const settings = { zoomed: true, cellSize: LOOK.enlarged ?? 42, ...load(SETTINGS_KEY) };
 
 /* ---------- Saving ---------- */
 

@@ -46,7 +46,8 @@ function showInMiddle(element) {
 // drawSize:  works out the size again; it must call setCellSize()
 // onPinch:   called when a second finger comes down, so that the first one does not count as a tap
 // onButton:  called after the zoom button
-function connectZoom({ canZoom, drawSize, onPinch, onButton }) {
+// handy:     the size that the button gives, if it is not the usual one
+function connectZoom({ canZoom, drawSize, onPinch, onButton, handy = HANDY_CELL }) {
   const stage = document.getElementById('stage'), board = document.getElementById('board');
   let pinch = null;          // { distance, size } while two fingers are on the board
 
@@ -95,7 +96,7 @@ function connectZoom({ canZoom, drawSize, onPinch, onButton }) {
 
   document.getElementById('zoom-button').addEventListener('click', () => {
     settings.zoomed = !isZoomed();
-    if (settings.zoomed) settings.cellSize = Math.max(settings.cellSize, HANDY_CELL);
+    if (settings.zoomed) settings.cellSize = Math.max(settings.cellSize, handy);
     save(SETTINGS_KEY, settings);
     drawSize();
     onButton();

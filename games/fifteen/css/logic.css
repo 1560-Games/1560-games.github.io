@@ -49,6 +49,7 @@
 .numbers button { height: 48px; padding: 0; display: grid; place-items: center; border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 24px; font-weight: 700; }
 .numbers.small button { font-size: 16px; color: var(--own); }
 .numbers button:disabled { opacity: .5; }
+.numbers [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 /* ---------- Pop-ups ---------- */
 .rules { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }

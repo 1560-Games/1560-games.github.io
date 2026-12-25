@@ -1,0 +1,16 @@
+/*
+  Mahjong, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour. The tiles are light in dark mode too, because the
+  drawings on them need a light background.
+*/
+:root {
+  --tile: light-dark(#fffdf6, #efe9dc);
+  --tile-side: light-dark(#b99d6b, #8f7850);
+  --tile-edge: light-dark(#cbb994, #a8967a);
+  --tile-back: light-dark(#8468c9, #6f55b3);
+  --wrong: #d3213d;
+}
+.board { border-radius: 0; background: none; }

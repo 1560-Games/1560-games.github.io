@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+  Ribbons, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ribbons</title>
+  <meta name="claude:search" content="A playable connect-the-dots puzzle for phones and computers, also known as numberlink or arukone. Pull ribbons between dots of one colour until every square is full. Every board has exactly one solution. Play a daily puzzle or Classic from 5 by 5 to 9 by 9. Variants: Walls, Round the edge, Hexagons and Giant. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/logic.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- A small solved puzzle, for the start screen and the pop-up at the end. <use href="#solved"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="solved" viewBox="0 0 100 100">
+      <rect x="2.6" y="2.6" width="18" height="18" rx="2.4" fill="#d62839" opacity=".25"/><rect x="2.6" y="21.8" width="18" height="18" rx="2.4" fill="#d62839" opacity=".25"/><rect x="2.6" y="41.0" width="18" height="18" rx="2.4" fill="#d62839" opacity=".25"/><rect x="21.8" y="41.0" width="18" height="18" rx="2.4" fill="#d62839" opacity=".25"/><rect x="21.8" y="2.6" width="18" height="18" rx="2.4" fill="#1f6fd6" opacity=".25"/><rect x="41.0" y="2.6" width="18" height="18" rx="2.4" fill="#1f6fd6" opacity=".25"/><rect x="60.2" y="2.6" width="18" height="18" rx="2.4" fill="#1f6fd6" opacity=".25"/><rect x="79.4" y="2.6" width="18" height="18" rx="2.4" fill="#1f6fd6" opacity=".25"/><rect x="79.4" y="21.8" width="18" height="18" rx="2.4" fill="#1f6fd6" opacity=".25"/><rect x="79.4" y="41.0" width="18" height="18" rx="2.4" fill="#1f6fd6" opacity=".25"/><rect x="21.8" y="21.8" width="18" height="18" rx="2.4" fill="#1b8a4b" opacity=".25"/><rect x="41.0" y="21.8" width="18" height="18" rx="2.4" fill="#1b8a4b" opacity=".25"/><rect x="60.2" y="21.8" width="18" height="18" rx="2.4" fill="#1b8a4b" opacity=".25"/><rect x="60.2" y="41.0" width="18" height="18" rx="2.4" fill="#1b8a4b" opacity=".25"/><rect x="21.8" y="60.2" width="18" height="18" rx="2.4" fill="#b8720a" opacity=".25"/><rect x="2.6" y="60.2" width="18" height="18" rx="2.4" fill="#b8720a" opacity=".25"/><rect x="2.6" y="79.4" width="18" height="18" rx="2.4" fill="#b8720a" opacity=".25"/><rect x="21.8" y="79.4" width="18" height="18" rx="2.4" fill="#b8720a" opacity=".25"/><rect x="41.0" y="79.4" width="18" height="18" rx="2.4" fill="#b8720a" opacity=".25"/><rect x="41.0" y="41.0" width="18" height="18" rx="2.4" fill="#7b3fc4" opacity=".25"/><rect x="41.0" y="60.2" width="18" height="18" rx="2.4" fill="#7b3fc4" opacity=".25"/><rect x="60.2" y="60.2" width="18" height="18" rx="2.4" fill="#7b3fc4" opacity=".25"/><rect x="79.4" y="60.2" width="18" height="18" rx="2.4" fill="#7b3fc4" opacity=".25"/><rect x="79.4" y="79.4" width="18" height="18" rx="2.4" fill="#7b3fc4" opacity=".25"/><rect x="60.2" y="79.4" width="18" height="18" rx="2.4" fill="#7b3fc4" opacity=".25"/><path d="M11.6 11.6 L11.6 30.8 L11.6 50.0 L30.8 50.0" fill="none" stroke="#d62839" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.6 11.6 L11.6 30.8 L11.6 50.0 L30.8 50.0" fill="none" stroke="#fff" stroke-width="1" opacity=".4" stroke-linejoin="round"/><circle cx="11.6" cy="11.6" r="6.9" fill="#d62839"/><circle cx="30.8" cy="50.0" r="6.9" fill="#d62839"/><path d="M30.8 11.6 L50.0 11.6 L69.2 11.6 L88.4 11.6 L88.4 30.8 L88.4 50.0" fill="none" stroke="#1f6fd6" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30.8 11.6 L50.0 11.6 L69.2 11.6 L88.4 11.6 L88.4 30.8 L88.4 50.0" fill="none" stroke="#fff" stroke-width="1" opacity=".4" stroke-linejoin="round"/><circle cx="30.8" cy="11.6" r="6.9" fill="#1f6fd6"/><circle cx="88.4" cy="50.0" r="6.9" fill="#1f6fd6"/><path d="M30.8 30.8 L50.0 30.8 L69.2 30.8 L69.2 50.0" fill="none" stroke="#1b8a4b" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30.8 30.8 L50.0 30.8 L69.2 30.8 L69.2 50.0" fill="none" stroke="#fff" stroke-width="1" opacity=".4" stroke-linejoin="round"/><circle cx="30.8" cy="30.8" r="6.9" fill="#1b8a4b"/><circle cx="69.2" cy="50.0" r="6.9" fill="#1b8a4b"/><path d="M30.8 69.2 L11.6 69.2 L11.6 88.4 L30.8 88.4 L50.0 88.4" fill="none" stroke="#b8720a" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30.8 69.2 L11.6 69.2 L11.6 88.4 L30.8 88.4 L50.0 88.4" fill="none" stroke="#fff" stroke-width="1" opacity=".4" stroke-linejoin="round"/><circle cx="30.8" cy="69.2" r="6.9" fill="#b8720a"/><circle cx="50.0" cy="88.4" r="6.9" fill="#b8720a"/><path d="M50.0 50.0 L50.0 69.2 L69.2 69.2 L88.4 69.2 L88.4 88.4 L69.2 88.4" fill="none" stroke="#7b3fc4" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M50.0 50.0 L50.0 69.2 L69.2 69.2 L88.4 69.2 L88.4 88.4 L69.2 88.4" fill="none" stroke="#fff" stroke-width="1" opacity=".4" stroke-linejoin="round"/><circle cx="50.0" cy="50.0" r="6.9" fill="#7b3fc4"/><circle cx="69.2" cy="88.4" r="6.9" fill="#7b3fc4"/>
+    </symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. logic-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="-6 -6 112 112" aria-hidden="true">
+      <g transform="rotate(-7 50 50)">
+        <rect class="shadow" y="2" width="103" height="103" rx="5"/>
+        <rect class="sheet" width="100" height="100" rx="4"/>
+        <use href="#solved" width="100" height="100"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in logic-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <!-- Only there when the squares are small on this screen, see zoom.js -->
+      <button id="zoom-button" class="round" data-label="zoom" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status"><span id="level-text"></span><span id="count-text"></span><span id="time-text"></span></p>
+
+    <!-- The puzzle draws the board on the canvas, see js/painter.js. The ring shows where a hint is. -->
+    <div id="stage" class="stage">
+      <div id="board" class="board">
+        <canvas id="picture" role="img" data-label="board"></canvas>
+        <div id="hint-ring" hidden></div>
+        <span id="probe"></span>
+      </div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <p class="legend" data-text="legend"></p>
+      <!-- Only for puzzles where you fill in numbers or choose a tool -->
+      <div id="numbers" class="numbers" hidden></div>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="notes-button" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span data-text="notes"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. logic-screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <!-- Tick boxes, for a puzzle that has choices: see LOOK.options in js/levels.js -->
+    <div id="option-list"></div>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <ul class="rules">
+      <li data-text="rule1"></li>
+      <li data-text="rule2"></li>
+      <li data-text="rule3"></li>
+      <li id="extra-rule"></li>
+    </ul>
+    <p data-text="touchRule"></p>
+    <p id="zoom-rule" data-text="zoomRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg width="150" height="150" aria-hidden="true"><use href="#solved" width="150" height="150"/></svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js, logic-texts.js and language.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/logic-texts.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/boards.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/painter.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/logic-own-board.js"></script>
+  <script src="js/logic-game.js"></script>
+  <script src="js/logic-screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>
