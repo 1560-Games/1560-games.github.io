@@ -17,8 +17,12 @@
                   facing:     two players sit opposite each other, with their names above and below the board
                   asksStart:  you can pick who starts. Otherwise the dice decide
                   hidden:     players have something that the others may not see, so the phone goes from hand to hand
+    and if you can tick extra rules in the pop-up for a new game:
+      EXTRA_RULES   a list of { name, fits }. fits({ mode, players }) tells if the rule is of any use there.
+                    The texts are called name and nameInfo
   - rules.js has a function makeRules(), which gives an object with:
-      newRound({ mode, players, round, starter }, random)   the table of a new round
+      newRound({ mode, players, round, starter, extra }, random)   the table of a new round.
+                                   extra holds the ticked extra rules, such as { playOn: true }
       allowedMoves(table)          the moves of the player whose turn it is. A move is a short text
       play(table, move, random)    does a move. It changes the table
       areTogether(table, a, b)     only for games with partners: are players a and b on the same side?
@@ -45,6 +49,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 //   players:  how many play. Player 0 is you.
 //   people:   how many of them are persons on this phone. They come first: with 2 people, those are players 0 and 1.
 //   goal:     the points that win the game, or 0 for a single round
+//   extra:    the ticked extra rules, for example { playOn: true }
 //   starter:  the player who starts the first round
 //   seed, throws: the dice, see dice() below
 //   table:    the board, see rules.js
@@ -102,9 +107,9 @@ function dice() {
 
 /* ---------- Playing ---------- */
 
-function startGame({ mode, level = null, players, people = 1, goal = 0, starter = 0 }) {
+function startGame({ mode, level = null, players, people = 1, goal = 0, starter = 0, extra = {} }) {
   game = {
-    mode, level, players, people, goal, starter,
+    mode, level, players, people, goal, starter, extra,
     seed: Math.floor(Math.random() * 2 ** 32), throws: 0,
     table: null, rounds: [], past: [], hints: 0, undos: 0, finished: false, winner: null, counted: false
   };
@@ -113,8 +118,8 @@ function startGame({ mode, level = null, players, people = 1, goal = 0, starter 
 
 // The players take turns to start a round.
 function startRound() {
-  const { mode, players, starter, rounds } = game;
-  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players }, dice);
+  const { mode, players, starter, rounds, extra } = game;
+  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra }, dice);
   game.past = [];
   saveGame();
 }

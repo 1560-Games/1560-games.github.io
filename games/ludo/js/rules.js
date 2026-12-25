@@ -38,14 +38,16 @@ function makeRules() {
      shown:   the last throw, which stays visible
      sixes:   how many sixes in a row
      tries:   on the European board you may throw three times when all your pieces are at home
+     places:  who has all pieces home, in that order
+     playOn:  the extra rule: the others go on for second place and further
      hits, throws, sixCount: for the statistics, per player */
 
-  function newRound({ mode, players, starter }) {
+  function newRound({ mode, players, starter, extra }) {
     const { pieces, startsOut } = VARIANTS[mode], list = value => Array(players).fill(value);
     return {
       mode, seats: players === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, players),
       tokens: list().map(() => Array.from({ length: pieces }, (_, i) => (startsOut && !i ? 0 : -1))),
-      die: null, shown: null, sixes: 0, tries: 0, turn: starter,
+      die: null, shown: null, sixes: 0, tries: 0, turn: starter, places: [], playOn: Boolean(extra?.playOn),
       hits: list(0), throws: list(0), sixCount: list(0), last: null, over: null
     };
   }
@@ -139,12 +141,24 @@ function makeRules() {
       table.tries = 3;                                     // the extra tries are only for who has nothing to move
       if (hit.length && VARIANTS[mode].hitThrowsAgain) again = true;
       table.last = { player, move, piece, from, to, hit };
-      if (isDone(table, turn) && isDone(table, moverOf(table))) table.over = { winner: turn, reason: 'home' };
+      if (isDone(table, turn) && isDone(table, moverOf(table))) {
+        finish(table);
+        again = false;
+      }
     }
     table.die = null;
     if (table.over || again) return;
-    table.turn = (turn + 1) % table.tokens.length;
+    do table.turn = (table.turn + 1) % table.tokens.length; while (table.places?.includes(table.turn));
     table.sixes = table.tries = 0;
+  }
+
+  // The player whose turn it is has everything home. Is the round over, or do the others play on?
+  function finish(table) {
+    const { turn, tokens, playOn } = table, places = table.places ??= [];      // older saved games have no places
+    places.push(turn);
+    if (playOn && places.length < tokens.length - 1) return;
+    if (playOn) places.push(tokens.findIndex((_, player) => !places.includes(player)));
+    table.over = { winner: places[0], reason: 'home' };
   }
 
   // Which pieces go back home when a piece of this player lands here?

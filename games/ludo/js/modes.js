@@ -23,4 +23,7 @@ const MODES = {
 };
 
 // Extra options in the menu, see board-match-screen.js
+// Extra rules to tick in the pop-up for a new game. `fits` tells when such a rule is of any use
+const EXTRA_RULES = [{ name: 'playOn', fits: ({ mode, players }) => players > 2 && mode !== 'partners' }];
+
 const OPTIONS = [{ name: 'autoMove' }];

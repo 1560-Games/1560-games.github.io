@@ -289,6 +289,7 @@ function makeDialogs() {
       ${choiceHtml('players', 'howMany')}
       ${choiceHtml('goal', 'howLong')}
       ${choiceHtml('start', 'whoStarts')}
+      ${extraRules().map(optionHtml).join('')}
       <!-- A tap on a level starts the game -->
       <div id="level-list" class="level-list"></div>
       ${TEXTS.fairPlay ? '<p id="fair-play" class="promise" data-text="fairPlay"></p>' : ''}
@@ -334,6 +335,8 @@ const allOptions = () => [
   { name: 'fast', only: () => game.people < game.players }
 ];
 
+const extraRules = () => (typeof EXTRA_RULES === 'undefined' ? [] : EXTRA_RULES);
+
 let dialogMode;          // the mode the New game pop-up is open for
 
 // A row of buttons of which one is chosen. choices is a list of [value, text].
@@ -368,6 +371,7 @@ function showChoices() {
   find('level-list').hidden = isFull;
   if (find('fair-play')) find('fair-play').hidden = isFull;
   find('start-button').hidden = !isFull;
+  for (const { name, fits } of extraRules()) find(name + '-option').hidden = !fits({ mode: dialogMode, players: chosen('players') });
   if (!FEATURES.asksStart || people > 1) find('start-choice').hidden = true;
 }
 
@@ -377,8 +381,10 @@ function startNew(level = null) {
   const last = readSavedGame(dialogMode);
   const starter = !FEATURES.asksStart ? anyone : people > 1 ? (last?.finished && last.people > 1 ? (last.starter + 1) % players : 0) :
     chosen('start') === 2 ? anyone : chosen('start');
+  const extra = {};
+  for (const { name, fits } of extraRules()) if (settings[name] && fits({ mode: dialogMode, players })) extra[name] = true;
   clearPlans();
-  startGame({ mode: dialogMode, level, players, people, goal: chosen('goal'), starter });
+  startGame({ mode: dialogMode, level, players, people, goal: chosen('goal'), starter, extra });
   show(dialogMode);
   beginRound();
 }
@@ -503,6 +509,7 @@ function startScreen() {
   }
 
   find('new-dialog').addEventListener('change', event => {
+    if (event.target.type !== 'radio') return;             // the extra rules save themselves, see data-setting below
     changeSetting(event.target.name, Number(event.target.value));
     if (event.target.name === 'people' || event.target.name === 'players') showChoices();
   });
@@ -514,7 +521,7 @@ function startScreen() {
   });
 
   for (const box of document.querySelectorAll('[data-setting]')) {
-    box.checked = settings[box.dataset.setting];
+    box.checked = Boolean(settings[box.dataset.setting]);
     box.addEventListener('change', () => { changeSetting(box.dataset.setting, box.checked); draw(); });
   }
 

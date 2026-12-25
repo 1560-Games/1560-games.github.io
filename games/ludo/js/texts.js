@@ -62,6 +62,11 @@ const TEXTS = {
   endHome: { en: 'All {n} pieces are home.', nl: 'Alle {n} pionnen zijn thuis.', fr: 'Les {n} pions sont rentrés.', de: 'Alle {n} Figuren sind im Ziel.' },
   endPartners: { en: 'All pieces of both partners are home.', nl: 'Alle pionnen van beide partners zijn thuis.', fr: 'Tous les pions des deux partenaires sont rentrés.', de: 'Alle Figuren beider Partner sind im Ziel.' },
 
+  place1: { en: '1st', nl: '1e', fr: '1er', de: '1.' },
+  place2: { en: '2nd', nl: '2e', fr: '2e', de: '2.' },
+  place3: { en: '3rd', nl: '3e', fr: '3e', de: '3.' },
+  place4: { en: '4th', nl: '4e', fr: '4e', de: '4.' },
+
   // Statistics
   statHits: { en: 'Pieces sent back', nl: 'Pionnen geslagen', fr: 'Pions renvoyés', de: 'Figuren geschlagen' },
   statSixes: { en: 'Your sixes (17% is average)', nl: 'Jouw zessen (17% is gemiddeld)', fr: 'Vos six (moyenne : 17 %)', de: 'Deine Sechsen (17 % ist normal)' },
@@ -69,6 +74,10 @@ const TEXTS = {
   // Options
   autoMove: { en: 'Move by itself', nl: 'Vanzelf verzetten', fr: 'Avancer tout seul', de: 'Von selbst ziehen' },
   autoMoveInfo: { en: 'When only one piece can move', nl: 'Als er maar één pion kan bewegen', fr: 'Quand un seul pion peut avancer', de: 'Wenn nur eine Figur ziehen kann' },
+
+  // The extra rule in the pop-up for a new game
+  playOn: { en: 'Play on for the places', nl: 'Doorspelen voor de plaatsen', fr: 'Jouer pour les places', de: 'Um die Plätze weiterspielen' },
+  playOnInfo: { en: 'After the winner, the others go on', nl: 'Na de winnaar spelen de anderen verder', fr: 'Après le gagnant, les autres continuent', de: 'Nach dem Sieger spielen die anderen weiter' },
 
   // Rules
   ruleStart: {
@@ -148,6 +157,12 @@ const TEXTS = {
     nl: 'Op het einde is er een plaats voor elk van je vier pionnen. Je hebt daarvoor het juiste aantal nodig, en je mag over je eigen pionnen springen. Wie als eerste alle vier de plaatsen vult, wint.',
     fr: 'À la fin, il y a une place pour chacun de vos quatre pions. Il faut le nombre exact, et vous pouvez sauter par-dessus vos propres pions. Le premier qui remplit les quatre places gagne.',
     de: 'Am Ende gibt es für jede deiner vier Figuren einen Platz. Dafür brauchst du die genaue Zahl, und du darfst über eigene Figuren springen. Wer zuerst alle vier Plätze füllt, gewinnt.'
+  },
+  rulePlayOn: {
+    en: 'Extra rule: the others play on for second place and further, until only one player is left.',
+    nl: 'Extra regel: de anderen spelen verder voor de tweede plaats en de volgende, tot er één speler overblijft.',
+    fr: 'Règle en plus : les autres continuent pour la deuxième place et les suivantes, jusqu’à ce qu’il reste un seul joueur.',
+    de: 'Zusatzregel: Die anderen spielen um den zweiten Platz und die folgenden weiter, bis nur noch einer übrig ist.'
   },
   ruleDie: {
     en: 'The die is fair: every number comes up equally often, for you and for the computer. Undo does not change what you throw next.',

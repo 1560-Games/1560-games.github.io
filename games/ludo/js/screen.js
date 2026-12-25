@@ -160,7 +160,9 @@ function tapPiece(player, piece) {
 
 /* ---------- Showing a move ---------- */
 
-const speed = () => (settings.fast ? .55 : 1);
+// Once all people are home, the computers finish quickly
+const onlyComputersLeft = () => game.table.places?.filter(isPerson).length === game.people;
+const speed = () => (onlyComputersLeft() ? .15 : settings.fast ? .55 : 1);
 
 async function showMove(move, before, isGone) {
   if (move === 'pass') return;
@@ -207,7 +209,9 @@ const playerName = player => t(COLORS[game.table.seats[player]]);
 const markOf = player => 'seat' + game.table.seats[player];
 
 function playerText(player) {
-  const { mode, tokens } = game.table, home = tokens[player].filter(far => rules.isHome(mode, far)).length;
+  const { mode, tokens, places = [] } = game.table, place = places.indexOf(player) + 1;
+  if (place && game.table.playOn) return { text: t('place' + place), label: t('place' + place) };
+  const home = tokens[player].filter(far => rules.isHome(mode, far)).length;
   return { text: `${home}/${tokens[player].length}`, label: t('homeCount', { n: home, all: tokens[player].length }) };
 }
 
@@ -222,15 +226,20 @@ function messageNow() {
 
 const describeHint = () => t('tryPiece');
 
-const describeEnd = () => t(variantNow().partners ? 'endPartners' : 'endHome', { n: variantNow().pieces });
+function describeEnd() {
+  const { playOn, places } = game.table;
+  if (playOn) return places.map((player, i) => `${t('place' + (i + 1))} ${nameOf(player)}`).join(', ');
+  return t(variantNow().partners ? 'endPartners' : 'endHome', { n: variantNow().pieces });
+}
 
 function rulesText() {
   const { european, startsOut, hitThrowsAgain, peaceful, partners } = variantNow();
-  if (european) return [t('ruleEuropeanStart'), t('ruleEuropeanLeave'), t('ruleHit'), t('ruleEuropeanFinish'), t('ruleDie')];
+  const playOn = game.table.playOn ? [t('rulePlayOn')] : [];
+  if (european) return [t('ruleEuropeanStart'), t('ruleEuropeanLeave'), t('ruleHit'), t('ruleEuropeanFinish'), ...playOn, t('ruleDie')];
   return [
     t(startsOut ? 'ruleQuick' : 'ruleStart'), t(hitThrowsAgain ? 'ruleSixHunt' : 'ruleSix'),
     ...(peaceful ? [t('rulePeaceful')] : [t('ruleHit'), t(hitThrowsAgain ? 'ruleHunt' : 'ruleSafe')]),
-    t('ruleFinish'), ...(partners ? [t('rulePartners')] : []), t('ruleDie')
+    t('ruleFinish'), ...(partners ? [t('rulePartners')] : []), ...playOn, t('ruleDie')
   ];
 }
 
