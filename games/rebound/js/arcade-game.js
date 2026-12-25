@@ -19,6 +19,9 @@
     variant     stands behind the Variants button
     noScore     there is no best score, because you win or lose
     picksRules  its levels are not difficulties but different rules
+    asksPlayers its levels are numbers of players. Then texts.js needs pickPlayers and otherPlayers
+    lowest      the lowest score is the best, as in golf or with a time
+    isTime      the score is a number of seconds, shown as 1:15
 */
 
 const SETTINGS_KEY = STORAGE_NAME + '.settings';
@@ -95,11 +98,17 @@ function bestScore(mode, level) {
   return best && (!MODES[mode].daily || best.date === today()) ? best.score : 0;
 }
 
+// How a score is shown: as it is, or as a time
+const scoreText = (mode, score) => (MODES[mode].isTime ? formatTime(score) : score);
+
+// Is this score as good as the best one, or better? 0 means that there is no best score yet.
+const isAsGood = (mode, score, best) => !best || (MODES[mode].lowest ? score <= best : score >= best);
+
 function updateBest() {
   const { mode, level } = game, { noScore, daily } = MODES[mode];
   if (noScore || (daily && game.date !== today())) return;        // started before midnight
-  const { score } = detailsOf(game);
-  if (score <= bestScore(mode, level)) return;
+  const { score } = detailsOf(game), best = bestScore(mode, level);
+  if (!score || score === best || !isAsGood(mode, score, best)) return;
   save(BEST_KEY, { ...load(BEST_KEY), [bestKey(mode, level)]: { score, date: today() } });
 }
 

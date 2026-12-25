@@ -1,0 +1,11 @@
+/*
+  1560 Games Button Box, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+#board { border-radius: 0; }          /* the canvas is see-through above the board, screen.js draws the corners */
+.hint-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 14px; background: var(--ground-deep); font-weight: 700; }
+
+/* Room for the long French name on a small phone */
+@media (max-width: 400px) { .home h1 { font-size: 40px; } }

@@ -31,6 +31,9 @@
                            'cancel'. Gives a move, or nothing when there is none yet. The board is drawn again after it
   PAINTER.motionTime       how long a hint or undo moves, in seconds (may be left out: then nothing moves)
   PAINTER.showTaps         true if a move by hand moves in the same way
+  PAINTER.key(key, state)  for a puzzle where you pick a square and then type: a key of the keyboard or a button below the
+                           board. key is '0' to '9', 'Backspace', 'Enter' (small notes on or off), ' ' or 'ArrowUp' and so
+                           on. Gives a move, or nothing (may be left out)
   PAINTER.tool(number)     another tool was chosen, see INPUT.tools (may be left out)
 */
 
@@ -104,6 +107,8 @@ function findHint() {
 
 const TOUCHES = { 0x200: 'down', 0x203: 'drag', 0x206: 'up', 0x202: 'second down', 0x205: 'second drag', 0x208: 'second up' };
 const UNDO = 0x213, REDO = 0x214, NOWHERE = -5000;
+const KEY_NAMES = { 8: 'Backspace', 0x209: 'ArrowUp', 0x20A: 'ArrowDown', 0x20B: 'ArrowLeft', 0x20C: 'ArrowRight', 0x20D: 'Enter', 0x20E: ' ' };
+const keyName = button => KEY_NAMES[button & 0xFFF] ?? (button >= 48 && button <= 57 ? String(button - 48) : null);     // 48 is the key 0
 
 const ownEngine = {
   moveNumber: () => board.at + 1,
@@ -143,9 +148,10 @@ const ownEngine = {
   press(x, y, button) {
     if (button === UNDO) return board.at > 0 && (goTo(board.at - 1, true), true);
     if (button === REDO) return board.at < board.states.length - 1 && (goTo(board.at + 1, true), true);
-    if (!TOUCHES[button]) return false;
+    const key = PAINTER.key && keyName(button);
+    if (!key && !TOUCHES[button]) return false;
     const kind = x < NOWHERE ? 'cancel' : TOUCHES[button];
-    const move = PAINTER.touch(kind, x / board.square, y / board.square, boardNow());
+    const move = key ? PAINTER.key(key, boardNow()) : PAINTER.touch(kind, x / board.square, y / board.square, boardNow());
     if (move !== undefined && move !== null && doMove(move, PAINTER.showTaps)) return true;
     engine.drawPuzzle();
     return false;

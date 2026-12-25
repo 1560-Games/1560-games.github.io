@@ -1,0 +1,30 @@
+/*
+  1560 Games Cross sums, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: the colours of this puzzle, and the help below the board. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --dark-square: light-dark(#3a2a6b, #120b24);     /* the squares with the sums */
+  --on-dark: #ffffff;
+  --soft-on-dark: #8f82b8;                         /* a sum that is ready */
+  --wrong-on-dark: #ff9aa6;
+  --even: light-dark(#7cc9b0, #3f8f77);            /* the ring around an even digit */
+}
+
+/* A message and the help below the board take turns in the same place, so nothing jumps */
+.message:empty { display: none; }
+.message, .groups { min-height: 54px; }
+.message:not(:empty) + .groups { display: none; }
+.groups { display: grid; align-content: center; gap: 2px; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.groups p { white-space: pre-wrap; }
+.groups b { display: inline-block; min-width: 96px; margin-right: 6px; }
+.numbers { gap: 4px; }
+
+/* On a tall phone the digits get two rows, with more room for a thumb */
+@media (min-height: 720px) {
+  .numbers { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .numbers button { height: 46px; }
+}
+@media (max-width: 340px) { .groups { font-size: 14px; } .groups b { min-width: 88px; } }
