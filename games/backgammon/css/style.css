@@ -1,0 +1,64 @@
+/*
+  Backgammon, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the board, the checkers, the dice and the cube. Buttons, pop-ups and the start screen are in common.css and
+  board-match.css, which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  --odd: light-dark(#cfc0f2, #4d3c80);
+  --even: light-dark(#8fd6bb, #2b6a57);
+  --bar: light-dark(#e5ddf7, #1a1231);
+}
+
+/* ---------- The board ----------
+   14.2 units wide and 15.6 high, see screen.js. --unit is the width of a point. */
+.board { --unit: calc(var(--wide) / 14.2); --wide: min(100cqw, 100cqh * 14.2 / 15.6, 620px); position: relative; width: var(--wide); aspect-ratio: 14.2 / 15.6; border-radius: 10px; overflow: hidden; background: var(--paper); color: var(--ink); }
+.board > svg, .points, .checkers { position: absolute; inset: 0; width: 100%; height: 100%; }
+.checkers { pointer-events: none; }
+.odd { fill: var(--odd); }
+.even { fill: var(--even); }
+.bar-shape { fill: var(--bar); }
+
+.points button { position: absolute; padding: 0; background: none; border-radius: 4px; }
+.points button:focus-visible { outline-color: var(--own); outline-offset: -3px; }
+/* The mark sits at the open end of the point, away from the checkers */
+.spot { position: absolute; left: 50%; bottom: auto; top: 2px; width: calc(var(--unit) * .56); height: calc(var(--unit) * .56); translate: -50% 0; border-radius: 50%; display: none; }
+.at-top .spot { top: auto; bottom: 2px; }
+.movable .spot { display: block; width: calc(var(--unit) * .42); height: calc(var(--unit) * .42); background: var(--own); }
+.target { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.target .spot { display: block; background: var(--accent); box-shadow: 0 0 0 2.5px var(--dark); }
+.picked { background: color-mix(in srgb, var(--own) 30%, transparent); }
+.points .hinted { background: color-mix(in srgb, var(--accent) 75%, transparent); box-shadow: inset 0 0 0 3px var(--dark); }
+
+/* ---------- The checkers ---------- */
+.checker { position: absolute; width: calc(var(--unit) * .94); height: calc(var(--unit) * .94); translate: -50% -50%; display: grid; place-items: center; border-radius: 50%; font: 700 calc(var(--unit) * .5)/1 system-ui, sans-serif; transition: left .3s ease-in-out, top .3s ease-in-out; }
+.checker.p0 { background: var(--p0); color: var(--dark); box-shadow: inset 0 0 0 2px var(--p0-rim), inset 0 0 0 calc(var(--unit) * .2) var(--p0), inset 0 0 0 calc(var(--unit) * .23) var(--p0-rim), 0 1px 2px rgb(12 6 32 / .4); }
+.checker.p1 { background: var(--p1); color: #ffffff; box-shadow: inset 0 0 0 2px var(--p1-rim), inset 0 0 0 calc(var(--unit) * .2) var(--p1), inset 0 0 0 calc(var(--unit) * .23) var(--p1-rim), 0 1px 2px rgb(12 6 32 / .4); }
+.checker.off { height: calc(var(--unit) * .34); border-radius: 3px; }
+.checker.off.p0 { box-shadow: inset 0 0 0 1.5px var(--p0-rim); }
+.checker.off.p1 { box-shadow: inset 0 0 0 1.5px var(--p1-rim); }
+@media (prefers-reduced-motion: reduce) { .checker { transition: none; } }
+
+/* ---------- The strip in the middle: dice, cube and buttons ---------- */
+.dice, .choices { position: absolute; top: 50%; translate: 0 -50%; height: calc(var(--unit) * 2.2); display: flex; align-items: center; justify-content: center; gap: calc(var(--unit) * .3); }
+/* Your dice lie in the right half, those of the other player in the left half */
+.dice { left: 50%; width: 42%; }
+.dice.of1 { left: 0; }
+.die { width: calc(var(--unit) * 1.5); height: calc(var(--unit) * 1.5); max-width: 22%; padding: calc(var(--unit) * .16); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 1px; border-radius: calc(var(--unit) * .3); background: #ffffff; box-shadow: 0 0 0 1.5px var(--dark), 0 2px 4px rgb(12 6 32 / .4); }
+.dice:has(:nth-child(4 of .die)) .die { height: auto; aspect-ratio: 1; }
+.of1 .die { background: var(--p1); box-shadow: 0 0 0 1.5px var(--p1-rim); }
+.die .pip { border-radius: 50%; background: var(--dark); }
+.of1 .die .pip { background: #ffffff; }
+.die.used { opacity: .35; }
+
+.choices { inset-inline: 6px; gap: 8px; z-index: 40; }
+.choices button { min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--peer); color: var(--own); box-shadow: 0 0 0 1.5px var(--own); font-weight: 700; }
+.choices .main { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 1.5px var(--dark); }
+.choices .hinted { box-shadow: 0 0 0 4px var(--own); }
+
+.cube { position: absolute; left: calc(6.5 / 14.2 * 100%); top: 50%; translate: -50% -50%; width: calc(var(--unit) * 1.15); height: calc(var(--unit) * 1.15); display: grid; place-items: center; border-radius: 5px; background: #ffd76e; color: var(--dark); box-shadow: 0 0 0 1.5px var(--dark); font: 800 calc(var(--unit) * .58)/1 system-ui, sans-serif; transition: top .3s, left .3s; }
+/* The cube lies with the player who may double next */
+.cube.owner0 { left: calc(13.6 / 14.2 * 100%); top: 56%; }
+.cube.owner1 { left: calc(13.6 / 14.2 * 100%); top: 44%; }
+.choices:not([hidden]) ~ .cube.owner-1 { top: calc(50% - var(--unit) * 1.9); }

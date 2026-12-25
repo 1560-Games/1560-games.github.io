@@ -1,0 +1,77 @@
+/*
+  Corner to Corner, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the board and the pieces. Buttons, pop-ups and the start screen are in common.css and board-match.css,
+  which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  --line: light-dark(#ddd4f3, #40336b);
+  --stone: light-dark(#8a80a5, #0f0a20);
+  /* The colours of the pieces, the same in every theme. Every colour also has its own sign. */
+  --k0: #e4573f; --k1: #0f8f7f; --k2: #f0ad1a; --k3: #7446e0;
+}
+.c0 { --colour: var(--k0); --sign: #ffffff; }
+.c1 { --colour: var(--k1); --sign: #ffffff; }
+.c2 { --colour: var(--k2); --sign: #3a2700; }
+.c3 { --colour: var(--k3); --sign: #ffffff; }
+g[class^="c"] rect { fill: var(--colour); }
+g[class^="c"] :not(rect) { fill: var(--sign); fill-opacity: .8; }
+
+/* ---------- The board ---------- */
+.board { position: relative; width: min(100cqw, 100cqh, 700px); aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--paper); }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board.holding { touch-action: none; cursor: grab; }
+.grid { stroke: var(--line); stroke-width: .05; }
+.stone { fill: var(--stone); }
+.start { fill: none; stroke: var(--own); stroke-width: .12; }
+.corner { fill: var(--colour); fill-opacity: .55; }
+.last { fill: none; stroke: var(--ink); stroke-width: .14; stroke-linecap: round; }
+
+/* The piece in your hand: a dark line when it fits, pale with a red line when it does not */
+.held path[d*="h1"] { fill: none; fill-opacity: 1; stroke: var(--ink); stroke-width: .2; stroke-linecap: round; }
+.held.wrong g { opacity: .45; }
+.held.wrong path[d*="h1"] { stroke: #d1202f; stroke-dasharray: .3 .25; }
+.landing { animation: land .28s ease-out; }
+@keyframes land { from { scale: 1.35; opacity: .4; } }
+
+/* ---------- The pieces that are left, and the buttons for the one in your hand ---------- */
+.tray { display: grid; grid-template-rows: repeat(2, 46px); grid-auto-flow: column; grid-auto-columns: max-content; justify-content: safe center; gap: 4px; overflow-x: auto; padding: 4px; border-radius: 10px; background: var(--paper); scrollbar-width: thin; }
+.tray button { min-width: 44px; display: grid; place-items: center; padding: 0 6px; border-radius: 8px; background: var(--peer); color: inherit; }
+.tray button svg { width: calc(var(--wide) * 9px); height: calc(var(--high) * 9px); max-height: 42px; stroke: none; }
+.tray [aria-pressed="true"] { background: var(--accent); box-shadow: inset 0 0 0 2px var(--dark); }
+.tray .unfit { opacity: .3; }
+.tray :focus-visible { outline-offset: -3px; outline-color: var(--own); }
+.actions { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; margin: 6px 0; }
+.actions button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 10px; border-radius: 22px; background: var(--ground-deep); font-weight: 700; font-size: 15px; }
+.actions button svg { flex: none; width: 20px; height: 20px; }
+.actions .main { background: var(--accent); color: var(--on-accent); }
+.actions button:disabled { opacity: .45; }
+.message { min-height: 42px; padding: 0 4px; }
+
+/* The marks next to the names: one colour, or two when a player has two */
+.mark { border-radius: 4px; box-shadow: 0 0 0 1.5px #ffffff; }
+.m0 { background: var(--k0); } .m1 { background: var(--k1); } .m2 { background: var(--k2); } .m3 { background: var(--k3); }
+.m02 { background: linear-gradient(135deg, var(--k0) 50%, var(--k2) 50%); }
+.m13 { background: linear-gradient(135deg, var(--k1) 50%, var(--k3) 50%); }
+
+/* Low phones: smaller pieces leave more room for the board */
+@media (max-height: 660px) and (orientation: portrait) {
+  .tray { grid-template-rows: repeat(2, 38px); }
+  .tray button svg { width: calc(var(--wide) * 7px); height: calc(var(--high) * 7px); }
+  .actions { margin: 4px 0; }
+}
+@media (max-width: 340px) { .actions button { font-size: 13px; gap: 3px; padding: 0 7px; } }
+@media (min-width: 640px) and (orientation: landscape) { .tray { justify-content: start; } .actions { grid-template-columns: 1fr 1fr; } .actions .main { grid-column: span 2; } }
+/* A phone held sideways */
+@media (min-width: 640px) and (max-height: 430px) {
+  .tray { grid-template-rows: 40px; }
+  .tray button svg { width: calc(var(--wide) * 7px); height: calc(var(--high) * 7px); }
+  .message { min-height: 38px; font-size: 14px; }
+  .actions { margin: 4px 0; }
+  .actions { grid-template-columns: auto auto auto; }
+  .actions .main { grid-column: auto; }
+  .actions button { min-height: 40px; padding: 0 8px; font-size: 13px; }
+  .actions button svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .landing { animation: none; } }

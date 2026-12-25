@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  Corner to Corner, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Corner to Corner</title>
+  <meta name="claude:search" content="A playable board game for phones and computers, for two to four players. Lay your pieces so that they touch only at the corners, and cover as much of the board as you can. Against the computer at four levels or with friends on one phone. Six ways to play: classic, duel, small, stones, start anywhere and partners. Drag, turn and mirror the pieces, with hints, undo and statistics, in English, Dutch, French and German. Bright pieces on a light board, on deep violet with mint highlights.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/board-match.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. board-match-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <!-- Pieces that touch only at their corners, and one that is just being put down -->
+      <g transform="rotate(-6 80 60)">
+        <rect x="20" y="10" width="120" height="100" rx="8" fill="#fff"/>
+        <path d="M30 10V110M40 10V110M50 10V110M60 10V110M70 10V110M80 10V110M90 10V110M100 10V110M110 10V110M120 10V110M130 10V110M20 20H140M20 30H140M20 40H140M20 50H140M20 60H140M20 70H140M20 80H140M20 90H140M20 100H140" stroke="#ddd4f3" stroke-width=".8"/>
+        <g><rect x="20.4" y="100.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="25" cy="105" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="20.4" y="90.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="25" cy="95" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="30.4" y="90.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="35" cy="95" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="40.4" y="90.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="45" cy="95" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="40.4" y="100.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="45" cy="105" r="1.7" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="50.4" y="80.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="55" cy="85" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="50.4" y="70.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="55" cy="75" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="60.4" y="70.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="65" cy="75" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="60.4" y="60.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="65" cy="65" r="1.7" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="70.4" y="80.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="75" cy="85" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="80.4" y="80.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="85" cy="85" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="90.4" y="80.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="95" cy="85" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="80.4" y="90.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="85" cy="95" r="1.7" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="130.4" y="10.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M135 12.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="130.4" y="20.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M135 22.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="120.4" y="20.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M125 22.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="120.4" y="30.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M125 32.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="110.4" y="40.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M115 42.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="100.4" y="40.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M105 42.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="100.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M105 52.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="110.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M115 52.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="110.4" y="60.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M115 62.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="90.4" y="30.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M95 32.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="80.4" y="30.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M85 32.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="70.4" y="30.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M75 32.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/><rect x="60.4" y="30.4" width="9.2" height="9.2" rx="1.5" fill="#0f8f7f"/><path d="M65 32.8l2.2 4h-4.4z" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="20.4" y="10.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="23.3" y="12.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/><rect x="30.4" y="10.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="33.3" y="12.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/><rect x="30.4" y="20.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="33.3" y="22.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/><rect x="30.4" y="30.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="33.3" y="32.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/></g>
+        <g><rect x="40.4" y="40.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="43.3" y="42.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/><rect x="50.4" y="40.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="53.3" y="42.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/><rect x="50.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="53.3" y="52.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/><rect x="40.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#f0ad1a"/><rect x="43.3" y="52.8" width="3.4" height="3.4" fill="#3a2700" fill-opacity=".8"/></g>
+        <g stroke="#231744" stroke-width="1.6"><rect x="70.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="75" cy="55" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="80.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="85" cy="55" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="90.4" y="50.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="95" cy="55" r="1.7" fill="#fff" fill-opacity=".8"/><rect x="90.4" y="60.4" width="9.2" height="9.2" rx="1.5" fill="#e4573f"/><circle cx="95" cy="65" r="1.7" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="130.4" y="100.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M135 102.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/><rect x="120.4" y="100.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M125 102.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/><rect x="120.4" y="90.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M125 92.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/><rect x="110.4" y="90.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M115 92.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/></g>
+        <g><rect x="130.4" y="80.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M135 82.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/><rect x="130.4" y="70.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M135 72.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/><rect x="130.4" y="60.4" width="9.2" height="9.2" rx="1.5" fill="#7446e0"/><path d="M135 62.8l2.3 2.3-2.3 2.3-2.3-2.3z" fill="#fff" fill-opacity=".8"/></g>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in board-match-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- The names of the players, filled by drawPlayers() in board-match-screen.js -->
+    <ul id="players-top" class="players"></ul>
+
+    <!-- Drawn by drawTable() and drawGhost() in screen.js -->
+    <div id="stage" class="stage">
+      <div id="board" class="board" role="img">
+        <svg id="drawing" aria-hidden="true"></svg>
+        <svg id="ghost" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <ul id="players-bottom" class="players"></ul>
+
+    <div class="controls">
+      <!-- What you can do, and hints. Also read aloud by screen readers. -->
+      <p id="message" class="message" role="status"></p>
+      <div id="actions" class="actions">
+        <button id="turn-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5"/></svg><span data-text="turnIt"></span></button>
+        <button id="mirror-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 7L3 17h6zM15 7l6 10h-6z"/></svg><span data-text="mirrorIt"></span></button>
+        <button id="place-button" class="main" data-text="putIt"></button>
+      </div>
+      <!-- The pieces that are left, filled by drawTray() in screen.js -->
+      <div id="tray" class="tray" role="group" data-label="tray"></div>
+      <button id="go-on-button" class="go-on" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- The pop-ups are made by makeDialogs() in board-match-screen.js.
+       The order matters: each file uses things from the ones before it. Only texts.js, modes.js, rules.js,
+       computer.js and screen.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/board-match-texts.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/board-match.js"></script>
+  <script src="js/board-match-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

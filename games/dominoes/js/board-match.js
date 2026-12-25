@@ -21,8 +21,9 @@
       EXTRA_RULES   a list of { name, fits }. fits({ mode, players }) tells if the rule is of any use there.
                     The texts are called name and nameInfo
   - rules.js has a function makeRules(), which gives an object with:
-      newRound({ mode, players, round, starter, extra }, random)   the table of a new round.
-                                   extra holds the ticked extra rules, such as { playOn: true }
+      newRound({ mode, players, round, starter, extra, goal, rounds }, random)   the table of a new round.
+                                   extra holds the ticked extra rules, such as { playOn: true },
+                                   goal is 0 or the points that win, rounds has the points so far, see below
       allowedMoves(table)          the moves of the player whose turn it is. A move is a short text
       play(table, move, random)    does a move. It changes the table
       areTogether(table, a, b)     only for games with partners: are players a and b on the same side?
@@ -31,8 +32,9 @@
       table.over    null, or { winner, points } when the round is over. The winner is -1 when nobody wins.
                     points is a list with the points of every player, only for games with points
   - computer.js has a function makeComputer(rules), which gives an object with:
-      choose(table, level, random)   a move that is allowed
+      choose(table, level, random)   a move that is allowed, or a promise of one
     makeRules() and makeComputer() may not use anything from outside themselves, see makeWorker() below.
+    If the computer needs more, such as a big table of numbers, a function workerParts() gives it as JavaScript text.
   - screen.js can have extraDetails() and extraFacts(games) for the statistics page.
 */
 
@@ -119,7 +121,7 @@ function startGame({ mode, level = null, players, people = 1, goal = 0, starter 
 // The players take turns to start a round.
 function startRound() {
   const { mode, players, starter, rounds, extra } = game;
-  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra }, dice);
+  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra, goal: game.goal, rounds }, dice);
   game.past = [];
   saveGame();
 }
@@ -195,7 +197,8 @@ function makeWorker() {
   const code = `
     const makeSeededRandom = ${makeSeededRandom};
     const computer = (${makeComputer})((${makeRules})());
-    onmessage = ({ data }) => postMessage(computer.choose(data.table, data.level, makeSeededRandom(data.seed)));`;
+    ${typeof workerParts === 'function' ? workerParts() : ''}
+    onmessage = async ({ data }) => postMessage(await computer.choose(data.table, data.level, makeSeededRandom(data.seed)));`;
   return new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
 }
 
@@ -207,7 +210,7 @@ function askComputer(level, seed) {
     // Without a worker the game still works, but the page freezes while the computer thinks
     const withoutWorker = () => {
       worker = null;
-      setTimeout(() => giveAnswer?.(makeComputer(rules).choose(structuredClone(question.table), level, makeSeededRandom(seed))), 20);
+      setTimeout(async () => giveAnswer?.(await makeComputer(rules).choose(structuredClone(question.table), level, makeSeededRandom(seed))), 20);
     };
     try {
       worker ??= makeWorker();
