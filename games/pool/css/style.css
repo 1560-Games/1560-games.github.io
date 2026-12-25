@@ -1,0 +1,25 @@
+/*
+  1560 Games Pool, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+.status { font-size: 15px; }
+#status-middle { font-size: 22px; min-height: 22px; }
+.wait-text { margin-bottom: 8%; }
+
+/* ---------- Below the table: how the cue ball turns, and how hard ---------- */
+.controls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.spins { display: flex; gap: 4px; }
+.spins button { width: 44px; height: 52px; display: grid; place-items: center; padding: 0; border-radius: 12px; background: var(--ground-deep); }
+.spins button[aria-pressed="true"] { background: var(--accent); }
+.spins svg { width: 30px; height: 30px; stroke: none; }
+
+/* The white knob goes to the right with your finger. --power is a number from 0 to 1, set in screen.js. */
+.power { --power: 0; position: relative; height: 52px; border-radius: 26px; background: var(--ground-deep); overflow: hidden; touch-action: none; cursor: grab; display: grid; place-items: center; }
+.power::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(48px + (100% - 48px) * var(--power)); border-radius: 26px; background: linear-gradient(90deg, #7ff0c4, #ffd866 60%, #ff8fa8); background-size: 300px 100%; }
+.power::after { content: ''; position: absolute; top: 5px; left: calc(5px + (100% - 52px) * var(--power)); width: 42px; height: 42px; border-radius: 50%; background: #fffdf6; border: 2px solid #1a1428; }
+.power span { position: relative; z-index: 1; padding: 0 12px 0 54px; font-size: 15px; line-height: 1.15; font-weight: 700; text-align: center; color: var(--on-ground); text-shadow: 0 0 5px var(--ground-deep), 0 0 5px var(--ground-deep), 0 0 5px var(--ground-deep); pointer-events: none; }
+.power.off { opacity: .45; }
+
+@media (max-width: 340px) { .spins button { width: 38px; } .power span { font-size: 13px; } .status { font-size: 14px; } }

@@ -1,0 +1,29 @@
+/*
+  1560 Games Will It Hold?, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+.status { font-size: 15px; }
+#status-middle { font-size: 22px; min-height: 22px; }
+.wait-text { margin-bottom: 6%; }
+
+/* ---------- The buttons below the bridge ---------- */
+.materials, .actions { display: grid; gap: 6px; }
+.materials { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions { grid-template-columns: 1fr 1fr 1.7fr; margin-top: 6px; }
+.controls button { min-height: 54px; padding: 5px 2px; border-radius: 12px; background: var(--ground-deep); font-size: 14px; line-height: 1.2; font-weight: 700; display: grid; place-content: center; justify-items: center; gap: 2px; }
+.controls button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.controls button:disabled { opacity: .4; }
+.controls small { font-size: 12px; font-weight: 600; color: inherit; opacity: .9; white-space: nowrap; }
+.controls button svg { width: 20px; height: 20px; }
+/* A piece of the material */
+.controls i { display: block; width: 34px; border-radius: 4px; border: 1.5px solid #241a36; box-shadow: 0 0 0 1px rgb(255 255 255 / .35); }
+.controls .timber { height: 9px; background: #c98a45; }
+.controls .steel { height: 9px; background: linear-gradient(#aab6d3, #7f8db0 60%); }
+.controls .cable { height: 5px; background: #2d2740; }
+#test-button { background: var(--accent); color: var(--on-accent); font-size: 18px; }
+
+#result-dialog { text-align: center; }
+
+@media (max-width: 340px) { .controls button { font-size: 12.5px; } .controls small { font-size: 11px; } .status { font-size: 13.5px; } #status-middle { font-size: 19px; } }

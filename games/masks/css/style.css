@@ -1,0 +1,151 @@
+/*
+  Masks and Gables, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the streets, the masks and the cards. Buttons, pop-ups and the start screen are in common.css and
+  board-match.css, which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  /* The colours of the houses, the same in every theme. Every colour also has its own kind of roof. */
+  --council: #e0a526; --faith: #4c7cc9; --trade: #3b9a60; --guard: #cc4b3e; --wonder: #8d52cc;
+  --sky: light-dark(#d9e6f2, #2c2350);
+}
+
+/* ---------- Houses and masks ---------- */
+.house { display: block; width: 100%; height: 100%; }
+button .house, button .mask, button .coin, button .card-icon { stroke: none; }
+.council { --colour: var(--council); --roof: #a5700f; } .faith { --colour: var(--faith); --roof: #2b4a80; } .trade { --colour: var(--trade); --roof: #1f5f39; }
+.guard { --colour: var(--guard); --roof: #7f2219; } .wonder { --colour: var(--wonder); --roof: #55289a; }
+.front { fill: var(--colour); }
+.top { fill: var(--roof); }
+.house .line { fill: none; stroke: var(--roof); stroke-width: 2.4; stroke-linecap: round; }
+.flagcloth { fill: #d8433a; }
+.star { fill: #f2c23c; }
+.pane { fill: #fff3d2; fill-opacity: .92; }
+.price { fill: #ffffff; stroke: var(--roof); stroke-width: 1.5; }
+.house text { font-size: 12px; font-weight: 800; text-anchor: middle; fill: var(--dark); }
+.mask { display: block; width: 100%; height: 100%; }
+.eye { fill: #17101f; stroke: #ffffff; stroke-width: 1.4; }
+.coin { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; fill: #f2c23c; }
+.coin .in { fill: none; stroke: #a5700f; stroke-width: 1.5; }
+.card-icon { width: 11px; height: 14px; vertical-align: -2px; margin-right: 3px; fill: #ffffff; }
+button .card-icon { stroke: var(--roof, #6b58a6); stroke-width: 1; }
+
+/* ---------- The table ---------- */
+#players-top, #players-bottom { display: none; }          /* the names are at the streets */
+.stage { display: grid; grid-template-rows: auto minmax(0, 1fr); align-items: start; place-items: stretch; gap: 5px; overflow-y: auto; overscroll-behavior: contain; padding-top: 6px; }
+.strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.strip button { position: relative; display: block; width: 100%; padding: 2px 3px 1px; border-radius: 8px; background: var(--ground-deep); }
+.strip .mask { height: 28px; }
+.strip b { display: block; font-size: 12px; line-height: 14px; }
+.strip .gone { opacity: .38; }
+.strip .now { background: var(--accent); color: var(--on-accent); }
+.sign { position: absolute; right: -1px; top: -3px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #ffffff; color: #b01f1f; font: 700 13px/1 system-ui, sans-serif; }
+.sign .coin { margin: 0; }
+
+.streets { grid-row: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; margin: 0; padding: 0; list-style: none; --rows: 2; --high: clamp(34px, calc((100cqh - 60px) / var(--rows) - 34px), min(150px, 20cqw)); }
+.streets:has(> :nth-child(3)) { --rows: 3; }
+.streets:has(> :nth-child(4)) { --rows: 4; }
+.street { flex: none; border-radius: 10px; background: var(--ground-deep); overflow: hidden; }
+.street.on { box-shadow: 0 0 0 3px var(--accent); }
+.who { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; font-size: 14px; }
+.who > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who small { color: inherit; opacity: .8; font-size: 12px; font-weight: 400; }
+.worn { flex: 1 0 auto; display: flex; gap: 3px; }
+.worn span { width: 22px; height: 23px; }
+.worn .secret { opacity: .62; }
+.first { flex: none; width: 19px; height: 19px; border-radius: 50%; background: #f2c23c; color: var(--dark); font-size: 12px; line-height: 19px; font-weight: 800; text-align: center; }
+.has { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.points { flex: none; min-width: 28px; padding: 0 6px; border-radius: 9px; background: var(--paper); color: var(--ink); text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lots { display: flex; justify-content: center; align-items: flex-end; gap: 2px; height: calc(var(--high) + 5px); padding: 3px 6px 0; background: linear-gradient(var(--sky) 88%, #8f8778 88%); }
+.lots button, .lot { flex: 0 1 calc(var(--high) * .71); height: var(--high); padding: 0; background: none; border-radius: 4px; }
+.lot { align-self: flex-end; height: 5px; margin-bottom: 0; background: rgb(255 255 255 / .45); }
+.lots .open { background: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: inset 0 0 0 2px var(--dark); }
+.lots [aria-pressed="true"] { background: var(--accent); }
+.lots :focus-visible { outline-offset: -3px; outline-color: var(--dark); }
+.new { animation: grow .5s cubic-bezier(.2, 1.4, .5, 1); transform-origin: bottom; }
+@keyframes grow { from { transform: scaleY(0); } }
+.shaken { animation: shake .45s; }
+@keyframes shake { 20%, 60% { translate: -5px 0; } 40%, 80% { translate: 5px 0; } }
+
+/* ---------- The line with the button, and what you can do ---------- */
+.telling { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 4px 0; }
+.telling .message { min-height: 0; padding: 0; font-size: 14.5px; line-height: 1.25; }
+.do { flex: none; min-height: 46px; max-width: 45%; padding: 4px 18px; border-radius: 23px; background: var(--accent); color: var(--on-accent); font-weight: 700; line-height: 1.1; }
+.panel { height: 122px; display: grid; gap: 5px; }
+.panel.buttons { grid-template-columns: 1fr 1fr; align-content: center; }
+.panel.masks { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 58px; align-content: center; }
+.panel.cards { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.choice-button { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 8px; border-radius: 12px; background: var(--ground-deep); font-weight: 700; font-size: 15px; line-height: 1.1; }
+.choice-button.main { background: var(--paper); color: var(--ink); }
+.choice-button .mask { flex: none; width: 28px; height: 30px; }
+.choice-button .coin { flex: none; width: 18px; height: 18px; }
+.choice-button .card-icon { flex: none; width: 13px; height: 17px; margin: 0; }
+.panel [aria-pressed="true"]:not(.card) { background: var(--accent); color: var(--on-accent); }
+.panel.masks .choice-button { min-height: 0; }
+.mask-choice { position: relative; padding: 3px 1px 2px; border-radius: 10px; background: var(--ground-deep); font-size: 11px; line-height: 1.1; }
+.mask-choice .mask { height: 36px; }
+.mask-choice span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mask-choice i { position: absolute; left: 7px; top: 4px; font: 700 14px/1 system-ui, sans-serif; }
+.mask-choice.gone { opacity: .4; }
+
+/* ---------- Cards ---------- */
+.hand { display: flex; justify-content: safe center; gap: 5px; height: 102px; padding: 8px 3px 3px; overflow-x: auto; scrollbar-width: none; }
+.card { flex: none; display: flex; flex-direction: column; width: 63px; height: 91px; padding: 3px 2px; border-radius: 8px; background: #fffaf0; color: var(--dark); box-shadow: inset 0 0 0 2px var(--colour); transition: translate .12s; }
+.card .house { flex: 1; min-height: 0; }
+.card span { display: grid; place-content: center; height: 24px; font-size: 10.5px; line-height: 11px; font-weight: 700; text-align: center; overflow: hidden; overflow-wrap: break-word; hyphens: auto; }
+.card.ready { box-shadow: inset 0 0 0 2px var(--colour), 0 0 0 3px var(--accent); }
+.card.useless { background: #d9d0dc; }
+.card.useless > * { opacity: .5; }
+.card[aria-pressed="true"] { translate: 0 -5px; background: #c9f7e4; box-shadow: inset 0 0 0 3px var(--dark), 0 0 0 3px var(--accent); }
+.card.back { background: var(--ground-deep); box-shadow: inset 0 0 0 2px #8d7bb8; }
+.panel .card { width: 78px; height: 112px; }
+.panel .card span { font-size: 12px; line-height: 12px; }
+.panel .card { box-shadow: inset 0 0 0 2px var(--colour), 0 0 0 3px var(--accent); }
+
+/* ---------- Pop-ups ---------- */
+#story-list h3 { margin: 10px 0 6px; font-size: 17px; }
+#story-list p { margin-bottom: 6px; }
+.rule-mask { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.rule-mask > svg { flex: none; width: 40px; height: 44px; }
+.scores { margin-bottom: 14px; font-size: 15px; }
+.score-scroll { margin: 0; }
+
+/* ---------- Other screens ---------- */
+@media (max-height: 660px) and (orientation: portrait) {
+  .top h1 { font-size: 22px; }
+  .telling { min-height: 50px; }
+  .telling .message { font-size: 13.5px; }
+  .panel { height: 104px; }
+  .panel.masks { grid-auto-rows: 50px; gap: 4px; }
+  .mask-choice .mask { height: 30px; }
+  .panel .card { width: 68px; height: 98px; }
+  .choice-button { min-height: 42px; }
+  .hand { height: 90px; }
+  .hand .card { width: 56px; height: 80px; }
+  .tools { margin-top: 2px; }
+}
+@media (max-width: 340px) { .choice-button { font-size: 13.5px; } .mask-choice { font-size: 9.5px; } .who { gap: 6px; font-size: 13px; } }
+@media (min-width: 640px) and (orientation: landscape) {
+  .game { grid-template-columns: minmax(0, 1fr) minmax(320px, 360px); }
+  .controls { display: flex; flex-direction: column; }
+}
+/* A phone held sideways */
+@media (min-width: 640px) and (max-height: 430px) {
+  .telling { min-height: 44px; padding: 0; }
+  .telling .message { font-size: 13px; }
+  .do { min-height: 40px; }
+  .panel { height: 92px; }
+  .panel.masks { grid-auto-rows: 44px; gap: 3px; }
+  .mask-choice .mask { height: 26px; }
+  .choice-button { min-height: 40px; font-size: 14px; }
+  .panel .card { width: 62px; height: 88px; }
+  .hand { height: 84px; padding-top: 6px; }
+  .hand .card { width: 56px; height: 75px; }
+  .hand .card span { font-size: 10px; }
+  .tools { margin-top: 0; }
+  .tools button { display: flex; justify-content: center; align-items: center; gap: 5px; }
+  .strip .mask { height: 24px; }
+  .streets { --high: clamp(34px, calc((100cqh - 52px) / var(--rows) - 34px), min(80px, 20cqw)); }
+}
+@media (prefers-reduced-motion: reduce) { .new, .shaken { animation: none; } .card { transition: none; } }

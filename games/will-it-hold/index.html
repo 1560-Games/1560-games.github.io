@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Will It Hold?, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Will It Hold?</title>
+  <meta name="claude:search" content="A playable bridge building game for phones and computers. Build a bridge of timber, steel and cables, and see if it holds when a truck drives over it. Real structural calculations show the pull and push in every bar, buckling and how far the road goes down. Eighteen places, a new one every day that is the same for everyone, the strongest bridge within a budget, and free building. Variants with only timber, for a train and with the fewest bars. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. arcade-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <rect x="6" y="6" width="148" height="108" rx="12" fill="#a9dcf5"/>
+      <path d="M32 96h96v18H32z" fill="#3f97cf"/><path d="M44 104q4-3 8 0M74 107q4-3 8 0M104 103q4-3 8 0" stroke="#8fcdee" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M6 48h26v66H18q-12 0-12-12zM128 48h26v54q0 12-12 12h-14z" fill="#8d7a6b"/><path d="M6 50.5h26M128 50.5h26" stroke="#69b15c" stroke-width="4"/>
+      <g stroke-linecap="round" fill="none"><path d="M32 48L48 72" stroke="#241a36" stroke-width="5.4"/><path d="M32 48L48 72" stroke="#2f7fe8" stroke-width="3.4"/><path d="M48 72L64 48" stroke="#241a36" stroke-width="5.4"/><path d="M48 72L64 48" stroke="#e8472f" stroke-width="3.4"/><path d="M64 48L80 72" stroke="#241a36" stroke-width="5.4"/><path d="M64 48L80 72" stroke="#2f7fe8" stroke-width="3.4"/><path d="M80 72L96 48" stroke="#241a36" stroke-width="5.4"/><path d="M80 72L96 48" stroke="#2f7fe8" stroke-width="3.4"/><path d="M96 48L112 72" stroke="#241a36" stroke-width="5.4"/><path d="M96 48L112 72" stroke="#e8472f" stroke-width="3.4"/><path d="M112 72L128 48" stroke="#241a36" stroke-width="5.4"/><path d="M112 72L128 48" stroke="#2f7fe8" stroke-width="3.4"/><path d="M48 72L80 72" stroke="#241a36" stroke-width="5.4"/><path d="M48 72L80 72" stroke="#2f7fe8" stroke-width="3.4"/><path d="M80 72L112 72" stroke="#241a36" stroke-width="5.4"/><path d="M80 72L112 72" stroke="#2f7fe8" stroke-width="3.4"/></g>
+      <path d="M6 48h148" stroke="#241a36" stroke-width="6.5"/><path d="M6 48h148" stroke="#4a4658" stroke-width="4.5"/><path d="M8 48h144" stroke="#fff" stroke-width="1" stroke-dasharray="5 5"/>
+      <g stroke="#241a36" stroke-width="1.4" fill="#ffd866"><path d="M32 50l6 9H26zM128 50l6 9h-12z"/></g>
+      <g fill="#fff" stroke="#241a36" stroke-width="2"><circle cx="32" cy="48" r="2.8"/><circle cx="48" cy="72" r="2.8"/><circle cx="64" cy="48" r="2.8"/><circle cx="80" cy="72" r="2.8"/><circle cx="96" cy="48" r="2.8"/><circle cx="112" cy="72" r="2.8"/><circle cx="128" cy="48" r="2.8"/></g>
+      <rect x="56" y="17" width="32" height="22" rx="2" fill="#2f8fe0" stroke="#241a36" stroke-width="1.4"/><path d="M64 19v18M72 19v18M80 19v18" stroke="#17508a" stroke-width="1"/>
+      <path d="M90 22h9q5 0 6 5l1 12H90z" fill="#ffd866" stroke="#241a36" stroke-width="1.4"/><path d="M96 25h4q2 0 2.5 6H96z" fill="#d6f1ff"/>
+      <g fill="#b9b4c8" stroke="#241a36" stroke-width="3.4"><circle cx="65" cy="40.5" r="3.2"/><circle cx="98" cy="40.5" r="3.2"/></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in arcade-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="pause-button" class="round" data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="status-left"></span>
+      <span id="status-middle"></span>
+      <span id="status-right"></span>
+    </p>
+
+    <!-- drawBoard() in screen.js draws on the canvas -->
+    <div id="stage" class="stage">
+      <canvas id="board" role="img" data-label="board"></canvas>
+      <p id="wait-text" class="wait-text" role="status"></p>
+    </div>
+
+    <div class="controls">
+      <!-- drawTools() in screen.js fills in the prices and shows which one you picked -->
+      <div id="materials" class="materials" role="group" data-label="materials">
+        <button data-tool="timber" aria-pressed="false"><i class="timber"></i><span data-text="timber"></span><small data-price="timber"></small></button>
+        <button data-tool="steel" aria-pressed="false"><i class="steel"></i><span data-text="steel"></span><small data-price="steel"></small></button>
+        <button data-tool="cable" aria-pressed="false"><i class="cable"></i><span data-text="cable"></span><small data-price="cable"></small></button>
+        <button data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12M5 15l9-10 6 5-8 10H8z"/></svg><span data-text="erase"></span></button>
+      </div>
+      <div class="actions">
+        <button id="undo-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span data-text="undo"></span></button>
+        <button id="example-button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 4H9c0-2 0-3-1-4z"/></svg><span data-text="example"></span></button>
+        <button id="test-button" data-text="test"></button>
+      </div>
+    </div>
+  </main>
+  <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
+  <i id="colour-probe"></i>
+
+  <!-- <dialog> is the browser's own pop-up window. arcade-screen.js opens it with showModal(). The game waits meanwhile. -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-pick"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="sound">
+      <span data-text="sound"></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="show-forces">
+      <span><span data-text="showForces"></span><small data-text="showForcesInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
+    <p data-text="ruleBuild"></p>
+    <p data-text="ruleTriangles"></p>
+    <p data-text="ruleMaterials"></p>
+    <p data-text="ruleForces"></p>
+    <p data-text="ruleGoal" data-mode="daily tour timber train"></p>
+    <p data-text="ruleFewest" data-mode="fewest"></p>
+    <p data-text="ruleStrongest" data-mode="strongest"></p>
+    <p data-text="ruleKeep" data-mode="daily tour timber train fewest"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- After every ride, see showResult() in screen.js -->
+  <dialog id="result-dialog" aria-labelledby="result-title">
+    <h2 id="result-title"></h2>
+    <p id="result-big" class="big-score"></p>
+    <p id="result-text"></p>
+    <button id="next-button" class="main-button"></button>
+    <button id="improve-button" class="plain-button"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button" data-text="playAgain"></button>
+    <button id="other-button" class="plain-button"></button>
+    <button id="end-home-button" class="plain-button" data-text="backToStart"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/arcade-texts.js"></script>
+  <script src="js/truss.js"></script>
+  <script src="js/sites.js"></script>
+  <script src="js/example.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/arcade-game.js"></script>
+  <script src="js/arcade-sound.js"></script>
+  <script src="js/arcade-screen.js"></script>
+  <script src="js/arcade-banner.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

@@ -22,6 +22,7 @@
     asksPlayers its levels are numbers of players. Then texts.js needs pickPlayers and otherPlayers
     lowest      the lowest score is the best, as in golf or with a time
     isTime      the score is a number of seconds, shown as 1:15
+    showScore   a function that writes the score in another way, such as an amount of money
 */
 
 const SETTINGS_KEY = STORAGE_NAME + '.settings';
@@ -99,7 +100,7 @@ function bestScore(mode, level) {
 }
 
 // How a score is shown: as it is, or as a time
-const scoreText = (mode, score) => (MODES[mode].isTime ? formatTime(score) : score);
+const scoreText = (mode, score) => MODES[mode].showScore?.(score) ?? (MODES[mode].isTime ? formatTime(score) : score);
 
 // Is this score as good as the best one, or better? 0 means that there is no best score yet.
 const isAsGood = (mode, score, best) => !best || (MODES[mode].lowest ? score <= best : score >= best);

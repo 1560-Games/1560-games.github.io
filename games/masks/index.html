@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+  Masks and Gables, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Masks and Gables</title>
+  <meta name="claude:search" content="A playable city-building card game with secret roles for phones and computers, for two to four players. Pick a mask in secret every round, use its power, and build the finest street of gabled houses. Against the computer at four levels or with friends on one phone. Classic, short and four variants: other faces, friendly, wonders and partners. With hints, undo and statistics, in English, Dutch, French and German. Bright gables and carnival masks on deep violet with mint highlights.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/board-match.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. board-match-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120"><rect width="160" height="120" rx="10" fill="#cfe0ef"/><path d="M0 88H160V110a10 10 0 0 1-10 10H10A10 10 0 0 1 0 110Z" fill="#8f8778"/><svg x="4" y="42" width="31" height="46" class="house council " viewBox="0 0 44 62"><path class="front" d="M4 60V35H9V30H14V25H18V21H26V25H30V30H35V35H40V60Z"/><path class="line" d="M22 21V13"/><path class="flagcloth" d="M22 13h8l-2.5 2.5 2.5 2.5h-8z"/><path class="top" d="M18 60v-9a4 4 0 0 1 8 0v9z"/></svg><svg x="34.5" y="42" width="31" height="46" class="house faith " viewBox="0 0 44 62"><path class="front" d="M5 60V29H39V60Z"/><path class="top" d="M3 29L22 13L41 29Z"/><path class="line" d="M22 13V5M19 8H25"/><path class="pane" d="M9 33h6v5h-6z"/><path class="pane" d="M18.5 33h6v5h-6z"/><path class="pane" d="M28 33h6v5h-6z"/><path class="top" d="M18 60v-9a4 4 0 0 1 8 0v9z"/></svg><svg x="65" y="42" width="31" height="46" class="house trade " viewBox="0 0 44 62"><path class="front" d="M4 60V35Q11 35 11 29Q12 21 22 20Q32 21 33 29Q33 35 40 35V60Z"/><path class="line" d="M22 26H36V32"/><circle class="top" cx="36" cy="34" r="2.5"/><path class="top" d="M18 60v-9a4 4 0 0 1 8 0v9z"/></svg><svg x="95.5" y="42" width="31" height="46" class="house wonder " viewBox="0 0 44 62"><path class="front" d="M4 60V29H40V60Z"/><path class="top" d="M7 29Q8 14 22 13Q36 14 37 29Z"/><path class="star" d="M22 2l1.8 4 4.2.4-3.2 2.9 1 4.2-3.8-2.2-3.8 2.2 1-4.2-3.2-2.9 4.2-.4z"/><path class="pane" d="M9 33h6v5h-6z"/><path class="pane" d="M18.5 33h6v5h-6z"/><path class="pane" d="M28 33h6v5h-6z"/><path class="top" d="M18 60v-9a4 4 0 0 1 8 0v9z"/></svg><svg x="126" y="42" width="31" height="46" class="house guard " viewBox="0 0 44 62"><path class="front" d="M4 60V21H11V26H18.5V21H25.5V26H33V21H40V60Z"/><path class="pane" d="M9 33h6v5h-6z"/><path class="pane" d="M18.5 33h6v5h-6z"/><path class="pane" d="M28 33h6v5h-6z"/><path class="top" d="M18 60v-9a4 4 0 0 1 8 0v9z"/></svg><g transform="rotate(-8 36 92)"><svg x="14" y="68" width="44" height="47" class="mask" viewBox="0 -3 48 51"><path d="M9 14Q24 8 39 14Q41 32 24 43Q7 32 9 14Z" fill="#7cc08e"/><path d="M6 15Q4 5 24 5Q46 4 41 14Q24 8 6 15Z" fill="#1f6b41"/><path d="M36 7Q44 4 45 -1" fill="none" stroke="#f2c23c" stroke-width="3" stroke-linecap="round"/><path class="eye" d="M12 23q5-5 10 0q-5 4-10 0zM26 23q5-5 10 0q-5 4-10 0z"/><path d="M17 32Q24 38 31 31" fill="none" stroke="#143f27" stroke-width="2" stroke-linecap="round"/></svg></g><g transform="rotate(0 80 92)"><svg x="58" y="68" width="44" height="47" class="mask" viewBox="0 -3 48 51"><path d="M9 14Q24 8 39 14Q41 32 24 43Q7 32 9 14Z" fill="#eebc3a"/><path d="M10 13L8 3L16 8L24 2L32 8L40 3L38 13Q24 8 10 13Z" fill="#b9811a"/><path class="eye" d="M12 23q5-5 10 0q-5 4-10 0zM26 23q5-5 10 0q-5 4-10 0z"/><path d="M19 33H29" fill="none" stroke="#6d4408" stroke-width="2" stroke-linecap="round"/><path d="M12 34Q24 50 36 34" fill="none" stroke="#b9811a" stroke-width="3" stroke-linecap="round"/></svg></g><g transform="rotate(8 124 92)"><svg x="102" y="68" width="44" height="47" class="mask" viewBox="0 -3 48 51"><path d="M5 20Q14 12 24 18Q34 12 43 20Q42 32 32 31Q26 30 24 26Q22 30 16 31Q6 32 5 20Z" fill="#3a3344"/><path d="M43 20L47 15L46 23L47 29Z" fill="#3a3344"/><path class="eye" d="M12 23q5-5 10 0q-5 4-10 0zM26 23q5-5 10 0q-5 4-10 0z"/></svg></g></svg>
+    <!-- end of the drawing -->
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in board-match-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="story-button" class="round" data-label="story">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h3"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- The names of the players, filled by drawPlayers() in board-match-screen.js -->
+    <ul id="players-top" class="players"></ul>
+
+    <!-- The masks and the streets, drawn by drawStrip() and drawStreets() in screen.js -->
+    <div id="stage" class="stage">
+      <ul id="strip" class="strip" data-label="masksInPlay"></ul>
+      <ul id="streets" class="streets"></ul>
+    </div>
+
+    <ul id="players-bottom" class="players"></ul>
+
+    <div class="controls">
+      <!-- What you can do, and hints. Also read aloud by screen readers. -->
+      <div class="telling">
+        <p id="message" class="message" role="status"></p>
+        <button id="do-button" class="do" hidden></button>
+      </div>
+      <!-- What you can do now, and your cards. Filled by drawPanel() and drawHand() in screen.js -->
+      <div id="panel" class="panel"></div>
+      <div id="hand" class="hand" role="group" data-label="yourCards"></div>
+      <button id="go-on-button" class="go-on" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- What happened in the last two rounds, see openStory() in screen.js -->
+  <dialog id="story-dialog" aria-labelledby="story-title">
+    <h2 id="story-title" data-text="story" tabindex="-1" autofocus></h2>
+    <div id="story-list"></div>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- The other pop-ups are made by makeDialogs() in board-match-screen.js.
+       The order matters: each file uses things from the ones before it. Only texts.js, modes.js, rules.js,
+       computer.js, draw.js and screen.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/board-match-texts.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/board-match.js"></script>
+  <script src="js/board-match-screen.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>
