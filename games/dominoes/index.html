@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+  Dominoes, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dominoes</title>
+  <meta name="claude:search" content="A playable game of dominoes for phones and computers. Lay tiles with matching numbers and be the first to get rid of all yours. For one to four people on one phone, with computer players at three levels that never look at your tiles. Six ways to play: draw, block, fives, threes, double nine and partners. With hints, undo, a score sheet and statistics, in English, Dutch, French and German. White tiles on deep violet with bright mint highlights.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/board-match.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. board-match-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <!-- A short line of tiles, and one that is just being laid -->
+      <g transform="rotate(-6 80 60)">
+      <g transform="translate(36 44) rotate(-90)"><rect x="-13" y="-26" width="26" height="52" rx="4" fill="#fffdf6" stroke="#231744" stroke-width="1.5"/><path d="M-9 0H9" stroke="#b3a5d6" stroke-width="1.4"/><circle cx="-7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="13.0" r="2.6" fill="#231744"/><circle cx="7.2" cy="13.0" r="2.6" fill="#231744"/><circle cx="-7.2" cy="20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="20.2" r="2.6" fill="#231744"/></g>
+      <g transform="translate(77 44) rotate(0)"><rect x="-13" y="-26" width="26" height="52" rx="4" fill="#fffdf6" stroke="#231744" stroke-width="1.5"/><path d="M-9 0H9" stroke="#b3a5d6" stroke-width="1.4"/><circle cx="-7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="-7.2" cy="-13.0" r="2.6" fill="#231744"/><circle cx="7.2" cy="-13.0" r="2.6" fill="#231744"/><circle cx="-7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="13.0" r="2.6" fill="#231744"/><circle cx="7.2" cy="13.0" r="2.6" fill="#231744"/><circle cx="-7.2" cy="20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="20.2" r="2.6" fill="#231744"/></g>
+      <g transform="translate(118 44) rotate(-90)"><rect x="-13" y="-26" width="26" height="52" rx="4" fill="#fffdf6" stroke="#231744" stroke-width="1.5"/><path d="M-9 0H9" stroke="#b3a5d6" stroke-width="1.4"/><circle cx="-7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="-7.2" cy="-13.0" r="2.6" fill="#231744"/><circle cx="7.2" cy="-13.0" r="2.6" fill="#231744"/><circle cx="-7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="20.2" r="2.6" fill="#231744"/></g>
+      <g transform="translate(62 92) rotate(-14)"><rect x="-13" y="-26" width="26" height="52" rx="4" fill="#fffdf6" stroke="#231744" stroke-width="1.5"/><path d="M-9 0H9" stroke="#b3a5d6" stroke-width="1.4"/><circle cx="-7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="0.0" cy="-13.0" r="2.6" fill="#231744"/><circle cx="7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="-7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="5.8" r="2.6" fill="#231744"/><circle cx="0.0" cy="13.0" r="2.6" fill="#231744"/><circle cx="-7.2" cy="20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="20.2" r="2.6" fill="#231744"/></g>
+      <g transform="translate(130 88) rotate(8)"><rect x="-13" y="-26" width="26" height="52" rx="4" fill="#d3f8ea" stroke="#231744" stroke-width="1.5"/><path d="M-9 0H9" stroke="#b3a5d6" stroke-width="1.4"/><circle cx="-7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="7.2" cy="-20.2" r="2.6" fill="#231744"/><circle cx="-7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="7.2" cy="-5.8" r="2.6" fill="#231744"/><circle cx="0.0" cy="13.0" r="2.6" fill="#231744"/></g>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in board-match-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- The names of the players, filled by drawPlayers() in board-match-screen.js -->
+    <ul id="players-top" class="players"></ul>
+
+    <!-- The line on the table, the pile and your own tiles, filled by drawTable() in screen.js -->
+    <div id="stage" class="stage">
+      <div id="line" class="line" role="group">
+        <button id="spotL" class="spot" hidden></button>
+        <button id="spotR" class="spot" hidden></button>
+      </div>
+      <div class="own">
+        <button id="pile" class="pile"><b></b></button>
+        <div id="hand" class="hand" role="group" data-label="hand"></div>
+      </div>
+    </div>
+
+    <ul id="players-bottom" class="players"></ul>
+
+    <div class="controls">
+      <!-- What you can do, and hints. Also read aloud by screen readers. -->
+      <p id="message" class="message" role="status"></p>
+      <button id="go-on-button" class="go-on" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- The pop-ups are made by makeDialogs() in board-match-screen.js.
+       The order matters: each file uses things from the ones before it. Only texts.js, modes.js, rules.js,
+       computer.js and screen.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/board-match-texts.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/board-match.js"></script>
+  <script src="js/board-match-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

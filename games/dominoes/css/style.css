@@ -1,0 +1,46 @@
+/*
+  Dominoes, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the table and the tiles. Buttons, pop-ups and the start screen are in common.css and board-match.css,
+  which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  --tile: #fffdf6;                              /* the tiles stay light in every theme */
+  --tile-edge: #b3a5d6;
+  --felt: light-dark(#5a45a0, #221839);
+}
+
+/* ---------- The table ----------
+   The line at the top, then the pile, and your own tiles at the bottom */
+.stage { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 6px; place-items: stretch; }
+.line { position: relative; border-radius: 14px; background: var(--felt); }
+.own { display: flex; align-items: center; gap: 8px; height: clamp(92px, 30cqh, 200px); }
+.hand { flex: 1; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 5px; }
+
+/* ---------- A tile ---------- */
+.tile { padding: 0; display: grid; grid-template: 1fr 1fr / 1fr; border-radius: 14% / 7%; background: linear-gradient(var(--tile-edge), var(--tile-edge)) center / 76% 1.5px no-repeat var(--tile); box-shadow: inset 0 0 0 1px var(--tile-edge), 0 1px 3px rgb(12 6 32 / .45); }
+.half { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 13%; gap: 5%; }
+.half i { place-self: center; width: 78%; aspect-ratio: 1; border-radius: 50%; }
+.pip { background: var(--dark); }
+.line .tile, .spot { position: absolute; translate: -50% -50%; }
+.line .tile { transition: left .25s, top .25s, width .25s, height .25s; }
+.line .last { background-color: #d3f8ea; }
+.spot { z-index: 2; padding: 0; border-radius: 14% / 7%; background: color-mix(in srgb, var(--accent) 45%, transparent); border: 3px solid var(--accent); }
+/* A bigger place to tap than what you see */
+.spot::before { content: ""; position: absolute; inset: -14px; }
+
+.hand .tile { width: var(--width); height: calc(var(--width) * 2); transition: opacity .15s; }
+.hand .dimmed { opacity: .5; }
+.hand .picked { box-shadow: 0 0 0 4px var(--accent); translate: 0 -5px; }
+.back { background: var(--ground-deep); box-shadow: inset 0 0 0 2px var(--tile-edge); }
+
+/* The pile: tap it to draw */
+.pile { position: relative; flex: none; width: 46px; height: 76px; border-radius: 8px; background: var(--ground-deep); box-shadow: inset 0 0 0 2px var(--tile-edge), 3px 3px 0 -1px var(--ground-deep), 3px 3px 0 0 var(--tile-edge); font-size: 18px; }
+.pile:disabled { opacity: .75; }
+.pile.ready { background: var(--accent); color: var(--on-accent); }
+
+/* Everybody has the same tiles, so the names need no colour */
+.mark { display: none; }
+.small-tile { display: inline-block; width: 8px; height: 14px; margin-right: 4px; border: 1.5px solid currentColor; border-radius: 2px; vertical-align: -2px; }
+@media (prefers-reduced-motion: reduce) { .line .tile, .hand .tile { transition: none; } }

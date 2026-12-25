@@ -1,0 +1,43 @@
+/*
+  Nine Men's Morris, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the board. Buttons, pop-ups and the start screen are in common.css and board-match.css,
+  which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  --line-strong: light-dark(#231744, #8f7cc4);
+  --danger: light-dark(#c4245f, #ff86ad);
+}
+
+/* ---------- The board ----------
+   screen.js sets --count: the number of points next to each other, also the ones that are not used. */
+.board { --size: min(100cqw, 100cqh, 620px); position: relative; width: var(--size); height: var(--size); background: var(--paper); border-radius: 14px; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board path { fill: none; stroke: var(--line-strong); stroke-width: .9; stroke-linecap: round; }
+.board .mill { stroke: none; }
+.board .mill.on { stroke: var(--accent); stroke-width: 2.6; }
+@media (prefers-color-scheme: light) { .board .mill.on { stroke: #28b98a; } }
+:root[data-theme="dark"] .board .mill.on { stroke: var(--accent); }
+
+#points button { position: absolute; width: calc(100% / var(--count)); height: calc(100% / var(--count)); padding: 0; translate: -50% -50%; display: grid; place-items: center; background: none; }
+#points button::before { content: ""; grid-area: 1 / 1; width: calc(var(--size) * .026); height: calc(var(--size) * .026); border-radius: 50%; background: var(--line-strong); }
+#points button :is(.piece) { grid-area: 1 / 1; z-index: 1; width: calc(var(--size) * .115); height: calc(var(--size) * .115); max-width: 100%; max-height: 100%; }
+/* A groove on the pieces, so that they look like flat stones */
+.piece { position: relative; box-shadow: inset 0 0 0 2px var(--p0-rim), 0 1px 3px rgb(12 6 32 / .4); }
+.piece.p1 { box-shadow: inset 0 0 0 2px var(--p1-rim), 0 1px 3px rgb(12 6 32 / .4); }
+.piece::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; border: 2px solid var(--p0-rim); }
+.piece.p1::after { border-color: var(--p1-rim); }
+
+/* What you can tap */
+#points .goal::before { width: calc(var(--size) * .055); height: calc(var(--size) * .055); background: var(--accent); box-shadow: 0 0 0 2px var(--dark); }
+#points .movable .piece { outline: 2px solid var(--own); outline-offset: 2px; }
+#points .picked .piece { outline: 4px solid var(--accent); box-shadow: 0 0 0 6px var(--dark); }
+#points .victim .piece { outline: 4px solid var(--danger); outline-offset: 1px; animation: beat 1s ease-in-out infinite alternate; }
+@keyframes beat { to { scale: .9; } }
+/* The last move, and a hint */
+#points .last .piece::after { border-color: var(--accent); background: var(--accent); inset: 32%; box-shadow: 0 0 0 1px var(--dark); }
+#points .hinted::after { content: ""; grid-area: 1 / 1; z-index: 2; width: calc(var(--size) * .135); height: calc(var(--size) * .135); border-radius: 50%; border: 4px solid var(--accent); box-shadow: 0 0 0 2px var(--dark), inset 0 0 0 2px var(--dark); }
+#points .hinted-take .piece { outline: 4px solid var(--danger); }
+#points :focus-visible { outline-color: var(--own); outline-offset: -4px; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { #points .victim .piece { animation: none; } }
