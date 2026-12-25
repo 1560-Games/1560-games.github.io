@@ -193,6 +193,13 @@ const GAMES = [
 // The other words on the start screen. language.js expects them under the name TEXTS.
 const TEXTS = {
   gameName: { en: APP_NAME, nl: APP_NAME, fr: APP_NAME, de: APP_NAME },
+  // {n} is the number of games in GAMES
+  slogan: {
+    en: '{n} games. Free, offline and open source. No ads, no tracking.',
+    nl: '{n} spellen. Gratis, offline en open source. Geen reclame, geen tracking.',
+    fr: '{n} jeux. Gratuits, hors ligne et open source. Sans publicité, sans pistage.',
+    de: '{n} Spiele. Kostenlos, offline und Open Source. Keine Werbung, kein Tracking.'
+  },
   continuePlaying: { en: 'Continue playing', nl: 'Verder spelen', fr: 'Continuer', de: 'Weiterspielen' },
   todaysPuzzles: { en: 'Today', nl: 'Vandaag', fr: 'Aujourd’hui', de: 'Heute' },
   finishedToday: { en: 'finished', nl: 'klaar', fr: 'terminé', de: 'fertig' },

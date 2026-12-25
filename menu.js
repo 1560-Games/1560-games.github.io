@@ -126,6 +126,7 @@ function draw() {
   const swiped = [...document.querySelectorAll('.swipe')].map(row => row.scrollLeft);
   document.getElementById('groups').innerHTML = continueCard() + todayRow() + filterRow() + gameList();
   document.querySelectorAll('.swipe').forEach((row, i) => { row.scrollLeft = swiped[i] ?? 0; });
+  document.getElementById('slogan').textContent = t('slogan', { n: GAMES.length });   // also the hidden games
   drawLookChoices();
   drawMyGames();
 }
