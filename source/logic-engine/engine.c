@@ -60,11 +60,15 @@ static void blitter_free_(void *h, blitter *bl) { sfree(bl); }
 static void blitter_save_(void *h, blitter *bl, int x, int y) { bl->number = js_keep(bl->number, x, y, bl->w, bl->h); }
 static void blitter_load_(void *h, blitter *bl, int x, int y) { js_put_back(bl->number, x, y); }
 
+/* A puzzle that wants a sign such as × gives a list, the nicest one first. A browser can draw them all. */
+static char *text_fallback_(void *h, const char *const *texts, int count) { return dupstr(texts[0]); }
+
 static const drawing_api our_drawing = {
     draw_text_, draw_rect_, draw_line_, draw_polygon_, draw_circle_, draw_update_, clip_, unclip_,
     start_draw_, end_draw_, status_bar_, blitter_new_, blitter_free_, blitter_save_, blitter_load_,
     NULL, NULL, NULL, NULL, NULL, NULL,     /* printing on paper */
-    NULL, NULL, NULL,
+    NULL, NULL,
+    text_fallback_,
     draw_thick_line_
 };
 
@@ -100,12 +104,19 @@ void FOR_JS(setOption)(const char *name, const char *value) { setenv(name, value
 const char *FOR_JS(newPuzzle)(const char *id)
 {
     const char *error;
+    char *kind = dupstr(id);
     if (!me) me = midend_new(&fe, &thegame, &our_drawing, NULL);
-    error = midend_game_id(me, id);
+    /* The midend also remembers the kind of the last puzzle, and would mix it with the new one: after a board of Flood
+       with four colours it thinks that one with five has four as well. So we first give it only the new kind, without
+       the seed or the board. */
+    kind[strcspn(kind, "#:")] = '\0';
+    error = midend_game_id(me, kind);
+    sfree(kind);
+    if (!error) error = midend_game_id(me, id);
     if (error) return error;
     midend_new_game(me);
-    /* The midend also remembers which kind of puzzle comes next, but only the size of it. For Pegs that can be a
-       board that does not exist, and then the saved game cannot be opened. So we give it the whole kind. */
+    /* From a whole board it only takes over the size of the kind. For Pegs that can be a board that does not exist,
+       and then the saved game cannot be opened. */
     me->ourgame->free_params(me->params);
     me->params = me->ourgame->dup_params(me->curparams);
     return NULL;
@@ -155,10 +166,15 @@ int FOR_JS(fitPuzzle)(int w, int h)
 int FOR_JS(squareSize)(void) { return midend_tilesize(me); }
 void FOR_JS(drawPuzzle)(void) { midend_force_redraw(me); }
 
+/* Most puzzles were made for a mouse and work as they are. The others can change what a tap or key does. */
+__attribute__((weak)) void before_press(const game_state *now, game_ui *ui, const game_drawstate *ds,
+                                        int *x, int *y, int *button) {}
+
 /* button: a number from puzzles.h. Returns 1 if the puzzle did something with it. */
 int FOR_JS(press)(int x, int y, int button)
 {
     bool handled = false;
+    before_press(me->states[me->statepos - 1].state, me->ui, me->drawstate, &x, &y, &button);
     midend_process_key(me, x, y, button, &handled);
     return handled;
 }
@@ -169,9 +185,10 @@ int FOR_JS(canUndo)(void) { return midend_can_undo(me); }
 int FOR_JS(canRedo)(void) { return midend_can_redo(me); }
 int FOR_JS(moveNumber)(void) { return me->statepos; }
 
-/* Most puzzles always have a move left, and nothing to count. The others have their own version of these two. */
+/* Most puzzles always have a move left, and nothing to count. The others have their own version of these. */
 __attribute__((weak)) bool is_stuck(const game_state *now) { return false; }
 __attribute__((weak)) int count_of(const game_state *now) { return 0; }
+__attribute__((weak)) bool needs_solution(void) { return true; }
 int FOR_JS(isStuck)(void) { return is_stuck(me->states[me->statepos - 1].state); }
 int FOR_JS(countNow)(void) { return count_of(me->states[me->statepos - 1].state); }
 
@@ -198,7 +215,7 @@ int FOR_JS(findHint)(void)
     bool found;
     moves_back = 0;
     if (midend_status(me) > 0) return 0;
-    if (g->can_solve) {
+    if (g->can_solve && needs_solution()) {
         char *moves = g->solve(start, start, me->aux_info, &error);
         if (!moves) return 0;
         solution = g->execute_move(start, moves);

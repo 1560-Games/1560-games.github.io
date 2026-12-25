@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+  Rectangles, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+  The puzzle itself is by Simon Tatham and others (MIT licence, see the top of js/puzzle.js)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rectangles</title>
+  <meta name="claude:search" content="A playable rectangles logic puzzle for phones and computers. Divide the board into rectangles, each with one number that says how many squares it has. Drag from corner to corner. Play a daily puzzle, Classic at four levels, Large rectangles, or one Giant board. With hints. Also known as Shikaku. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/logic.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- A small solved puzzle, for the start screen and the pop-up at the end. <use href="#solved"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="solved" viewBox="33.4 33.4 330.2 330.2"><g font-weight="700" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0h397v397h-397z" fill="var(--paper)"/><path d="M38 38h321v321h-321z" fill="var(--ink)"/><path d="M39 39h54v54h-54z" fill="var(--line)"/><path d="M40 40h52v52h-52z" fill="var(--ready)"/><path d="M38 38h56v4h-56z" fill="var(--ink)"/><path d="M38 38h4v56h-4z" fill="var(--ink)"/><path d="M90 38h4v56h-4z" fill="var(--ink)"/><path d="M90 38h4v4h-4z" fill="var(--ink)"/><path d="M90 90h4v4h-4z" fill="var(--ink)"/><path d="M39 92h54v54h-54z" fill="var(--line)"/><path d="M40 93h52v52h-52z" fill="var(--ready)"/><path d="M38 91h4v56h-4z" fill="var(--ink)"/><path d="M90 91h4v56h-4z" fill="var(--ink)"/><path d="M90 91h4v4h-4z" fill="var(--ink)"/><path d="M90 143h4v4h-4z" fill="var(--ink)"/><path d="M39 145h54v54h-54z" fill="var(--line)"/><path d="M40 146h52v52h-52z" fill="var(--ready)"/><path d="M38 144h4v56h-4z" fill="var(--ink)"/><path d="M90 144h4v56h-4z" fill="var(--ink)"/><path d="M90 144h4v4h-4z" fill="var(--ink)"/><path d="M90 196h4v4h-4z" fill="var(--ink)"/><path d="M39 198h54v54h-54z" fill="var(--line)"/><path d="M40 199h52v52h-52z" fill="var(--ready)"/><path d="M38 197h4v56h-4z" fill="var(--ink)"/><path d="M90 197h4v56h-4z" fill="var(--ink)"/><path d="M90 197h4v4h-4z" fill="var(--ink)"/><path d="M90 249h4v4h-4z" fill="var(--ink)"/><path d="M39 251h54v54h-54z" fill="var(--line)"/><path d="M40 252h52v52h-52z" fill="var(--ready)"/><text x="65" y="286.2" font-size="26" fill="var(--ink)">6</text><path d="M38 250h4v56h-4z" fill="var(--ink)"/><path d="M90 250h4v56h-4z" fill="var(--ink)"/><path d="M90 250h4v4h-4z" fill="var(--ink)"/><path d="M90 302h4v4h-4z" fill="var(--ink)"/><path d="M39 304h54v54h-54z" fill="var(--line)"/><path d="M40 305h52v52h-52z" fill="var(--ready)"/><path d="M38 355h56v4h-56z" fill="var(--ink)"/><path d="M38 303h4v56h-4z" fill="var(--ink)"/><path d="M90 303h4v56h-4z" fill="var(--ink)"/><path d="M90 303h4v4h-4z" fill="var(--ink)"/><path d="M92 39h54v54h-54z" fill="var(--line)"/><path d="M93 40h52v52h-52z" fill="var(--ready)"/><text x="118" y="74.2" font-size="26" fill="var(--ink)">5</text><path d="M91 38h56v4h-56z" fill="var(--ink)"/><path d="M91 90h56v4h-56z" fill="var(--ink)"/><path d="M91 38h4v56h-4z" fill="var(--ink)"/><path d="M91 38h4v4h-4z" fill="var(--ink)"/><path d="M91 90h4v4h-4z" fill="var(--ink)"/><path d="M143 90h4v4h-4z" fill="var(--ink)"/><path d="M92 92h54v54h-54z" fill="var(--line)"/><path d="M93 93h52v52h-52z" fill="var(--ready)"/><path d="M91 91h56v4h-56z" fill="var(--ink)"/><path d="M91 143h56v4h-56z" fill="var(--ink)"/><path d="M91 91h4v56h-4z" fill="var(--ink)"/><path d="M91 91h4v4h-4z" fill="var(--ink)"/><path d="M143 91h4v4h-4z" fill="var(--ink)"/><path d="M91 143h4v4h-4z" fill="var(--ink)"/><path d="M143 143h4v4h-4z" fill="var(--ink)"/><path d="M92 145h54v54h-54z" fill="var(--line)"/><path d="M93 146h52v52h-52z" fill="var(--ready)"/><path d="M91 144h56v4h-56z" fill="var(--ink)"/><path d="M91 144h4v56h-4z" fill="var(--ink)"/><path d="M91 144h4v4h-4z" fill="var(--ink)"/><path d="M143 144h4v4h-4z" fill="var(--ink)"/><path d="M91 196h4v4h-4z" fill="var(--ink)"/><path d="M92 198h54v54h-54z" fill="var(--line)"/><path d="M93 199h52v52h-52z" fill="var(--ready)"/><path d="M91 249h56v4h-56z" fill="var(--ink)"/><path d="M91 197h4v56h-4z" fill="var(--ink)"/><path d="M91 197h4v4h-4z" fill="var(--ink)"/><path d="M91 249h4v4h-4z" fill="var(--ink)"/><path d="M143 249h4v4h-4z" fill="var(--ink)"/><path d="M92 251h54v54h-54z" fill="var(--line)"/><path d="M93 252h52v52h-52z" fill="var(--ready)"/><path d="M91 250h56v4h-56z" fill="var(--ink)"/><path d="M91 302h56v4h-56z" fill="var(--ink)"/><path d="M91 250h4v56h-4z" fill="var(--ink)"/><path d="M91 250h4v4h-4z" fill="var(--ink)"/><path d="M143 250h4v4h-4z" fill="var(--ink)"/><path d="M91 302h4v4h-4z" fill="var(--ink)"/><path d="M143 302h4v4h-4z" fill="var(--ink)"/><path d="M92 304h54v54h-54z" fill="var(--line)"/><path d="M93 305h52v52h-52z" fill="var(--ready)"/><path d="M91 303h56v4h-56z" fill="var(--ink)"/><path d="M91 355h56v4h-56z" fill="var(--ink)"/><path d="M91 303h4v56h-4z" fill="var(--ink)"/><path d="M91 303h4v4h-4z" fill="var(--ink)"/><path d="M143 303h4v4h-4z" fill="var(--ink)"/><path d="M145 39h54v54h-54z" fill="var(--line)"/><path d="M146 40h52v52h-52z" fill="var(--ready)"/><path d="M144 38h56v4h-56z" fill="var(--ink)"/><path d="M144 90h56v4h-56z" fill="var(--ink)"/><path d="M144 90h4v4h-4z" fill="var(--ink)"/><path d="M196 90h4v4h-4z" fill="var(--ink)"/><path d="M145 92h54v54h-54z" fill="var(--line)"/><path d="M146 93h52v52h-52z" fill="var(--ready)"/><text x="171" y="127.2" font-size="26" fill="var(--ink)">3</text><path d="M144 91h56v4h-56z" fill="var(--ink)"/><path d="M144 143h56v4h-56z" fill="var(--ink)"/><path d="M144 91h4v4h-4z" fill="var(--ink)"/><path d="M196 91h4v4h-4z" fill="var(--ink)"/><path d="M144 143h4v4h-4z" fill="var(--ink)"/><path d="M196 143h4v4h-4z" fill="var(--ink)"/><path d="M145 145h54v54h-54z" fill="var(--line)"/><path d="M146 146h52v52h-52z" fill="var(--ready)"/><path d="M144 144h56v4h-56z" fill="var(--ink)"/><path d="M144 144h4v4h-4z" fill="var(--ink)"/><path d="M196 144h4v4h-4z" fill="var(--ink)"/><path d="M145 198h54v54h-54z" fill="var(--line)"/><path d="M146 199h52v52h-52z" fill="var(--ready)"/><path d="M144 249h56v4h-56z" fill="var(--ink)"/><path d="M144 249h4v4h-4z" fill="var(--ink)"/><path d="M196 249h4v4h-4z" fill="var(--ink)"/><path d="M145 251h54v54h-54z" fill="var(--line)"/><path d="M146 252h52v52h-52z" fill="var(--ready)"/><path d="M144 250h56v4h-56z" fill="var(--ink)"/><path d="M144 302h56v4h-56z" fill="var(--ink)"/><path d="M144 250h4v4h-4z" fill="var(--ink)"/><path d="M196 250h4v4h-4z" fill="var(--ink)"/><path d="M144 302h4v4h-4z" fill="var(--ink)"/><path d="M196 302h4v4h-4z" fill="var(--ink)"/><path d="M145 304h54v54h-54z" fill="var(--line)"/><path d="M146 305h52v52h-52z" fill="var(--ready)"/><path d="M144 303h56v4h-56z" fill="var(--ink)"/><path d="M144 355h56v4h-56z" fill="var(--ink)"/><path d="M144 303h4v4h-4z" fill="var(--ink)"/><path d="M196 303h4v4h-4z" fill="var(--ink)"/><path d="M198 39h54v54h-54z" fill="var(--line)"/><path d="M199 40h52v52h-52z" fill="var(--ready)"/><path d="M197 38h56v4h-56z" fill="var(--ink)"/><path d="M197 90h56v4h-56z" fill="var(--ink)"/><path d="M197 90h4v4h-4z" fill="var(--ink)"/><path d="M249 90h4v4h-4z" fill="var(--ink)"/><path d="M198 92h54v54h-54z" fill="var(--line)"/><path d="M199 93h52v52h-52z" fill="var(--ready)"/><path d="M197 91h56v4h-56z" fill="var(--ink)"/><path d="M197 143h56v4h-56z" fill="var(--ink)"/><path d="M249 91h4v56h-4z" fill="var(--ink)"/><path d="M197 91h4v4h-4z" fill="var(--ink)"/><path d="M249 91h4v4h-4z" fill="var(--ink)"/><path d="M197 143h4v4h-4z" fill="var(--ink)"/><path d="M249 143h4v4h-4z" fill="var(--ink)"/><path d="M198 145h54v54h-54z" fill="var(--line)"/><path d="M199 146h52v52h-52z" fill="var(--ready)"/><path d="M197 144h56v4h-56z" fill="var(--ink)"/><path d="M249 144h4v56h-4z" fill="var(--ink)"/><path d="M197 144h4v4h-4z" fill="var(--ink)"/><path d="M249 144h4v4h-4z" fill="var(--ink)"/><path d="M249 196h4v4h-4z" fill="var(--ink)"/><path d="M198 198h54v54h-54z" fill="var(--line)"/><path d="M199 199h52v52h-52z" fill="var(--ready)"/><text x="224" y="233.2" font-size="26" fill="var(--ink)">6</text><path d="M197 249h56v4h-56z" fill="var(--ink)"/><path d="M249 197h4v56h-4z" fill="var(--ink)"/><path d="M249 197h4v4h-4z" fill="var(--ink)"/><path d="M197 249h4v4h-4z" fill="var(--ink)"/><path d="M249 249h4v4h-4z" fill="var(--ink)"/><path d="M198 251h54v54h-54z" fill="var(--line)"/><path d="M199 252h52v52h-52z" fill="var(--ready)"/><text x="224" y="286.2" font-size="26" fill="var(--ink)">5</text><path d="M197 250h56v4h-56z" fill="var(--ink)"/><path d="M197 302h56v4h-56z" fill="var(--ink)"/><path d="M197 250h4v4h-4z" fill="var(--ink)"/><path d="M249 250h4v4h-4z" fill="var(--ink)"/><path d="M197 302h4v4h-4z" fill="var(--ink)"/><path d="M249 302h4v4h-4z" fill="var(--ink)"/><path d="M198 304h54v54h-54z" fill="var(--line)"/><path d="M199 305h52v52h-52z" fill="var(--ready)"/><path d="M197 303h56v4h-56z" fill="var(--ink)"/><path d="M197 355h56v4h-56z" fill="var(--ink)"/><path d="M197 303h4v4h-4z" fill="var(--ink)"/><path d="M249 303h4v4h-4z" fill="var(--ink)"/><path d="M251 39h54v54h-54z" fill="var(--line)"/><path d="M252 40h52v52h-52z" fill="var(--ready)"/><path d="M250 38h56v4h-56z" fill="var(--ink)"/><path d="M250 90h56v4h-56z" fill="var(--ink)"/><path d="M250 90h4v4h-4z" fill="var(--ink)"/><path d="M302 90h4v4h-4z" fill="var(--ink)"/><path d="M251 92h54v54h-54z" fill="var(--line)"/><path d="M252 93h52v52h-52z" fill="var(--ready)"/><path d="M250 91h56v4h-56z" fill="var(--ink)"/><path d="M250 91h4v56h-4z" fill="var(--ink)"/><path d="M302 91h4v56h-4z" fill="var(--ink)"/><path d="M250 91h4v4h-4z" fill="var(--ink)"/><path d="M302 91h4v4h-4z" fill="var(--ink)"/><path d="M250 143h4v4h-4z" fill="var(--ink)"/><path d="M302 143h4v4h-4z" fill="var(--ink)"/><path d="M251 145h54v54h-54z" fill="var(--line)"/><path d="M252 146h52v52h-52z" fill="var(--ready)"/><text x="277" y="180.2" font-size="26" fill="var(--ink)">2</text><path d="M250 196h56v4h-56z" fill="var(--ink)"/><path d="M250 144h4v56h-4z" fill="var(--ink)"/><path d="M302 144h4v56h-4z" fill="var(--ink)"/><path d="M250 144h4v4h-4z" fill="var(--ink)"/><path d="M302 144h4v4h-4z" fill="var(--ink)"/><path d="M250 196h4v4h-4z" fill="var(--ink)"/><path d="M302 196h4v4h-4z" fill="var(--ink)"/><path d="M251 198h54v54h-54z" fill="var(--line)"/><path d="M252 199h52v52h-52z" fill="var(--ready)"/><path d="M250 197h56v4h-56z" fill="var(--ink)"/><path d="M250 249h56v4h-56z" fill="var(--ink)"/><path d="M250 197h4v56h-4z" fill="var(--ink)"/><path d="M250 197h4v4h-4z" fill="var(--ink)"/><path d="M302 197h4v4h-4z" fill="var(--ink)"/><path d="M250 249h4v4h-4z" fill="var(--ink)"/><path d="M302 249h4v4h-4z" fill="var(--ink)"/><path d="M251 251h54v54h-54z" fill="var(--line)"/><path d="M252 252h52v52h-52z" fill="var(--ready)"/><path d="M250 250h56v4h-56z" fill="var(--ink)"/><path d="M250 302h56v4h-56z" fill="var(--ink)"/><path d="M250 250h4v4h-4z" fill="var(--ink)"/><path d="M302 250h4v4h-4z" fill="var(--ink)"/><path d="M250 302h4v4h-4z" fill="var(--ink)"/><path d="M302 302h4v4h-4z" fill="var(--ink)"/><path d="M251 304h54v54h-54z" fill="var(--line)"/><path d="M252 305h52v52h-52z" fill="var(--ready)"/><path d="M250 303h56v4h-56z" fill="var(--ink)"/><path d="M250 355h56v4h-56z" fill="var(--ink)"/><path d="M250 303h4v4h-4z" fill="var(--ink)"/><path d="M302 303h4v4h-4z" fill="var(--ink)"/><path d="M304 39h54v54h-54z" fill="var(--line)"/><path d="M305 40h52v52h-52z" fill="var(--ready)"/><path d="M303 38h56v4h-56z" fill="var(--ink)"/><path d="M303 90h56v4h-56z" fill="var(--ink)"/><path d="M355 38h4v56h-4z" fill="var(--ink)"/><path d="M303 90h4v4h-4z" fill="var(--ink)"/><path d="M304 92h54v54h-54z" fill="var(--line)"/><path d="M305 93h52v52h-52z" fill="var(--ready)"/><path d="M303 91h56v4h-56z" fill="var(--ink)"/><path d="M303 91h4v56h-4z" fill="var(--ink)"/><path d="M355 91h4v56h-4z" fill="var(--ink)"/><path d="M303 91h4v4h-4z" fill="var(--ink)"/><path d="M303 143h4v4h-4z" fill="var(--ink)"/><path d="M304 145h54v54h-54z" fill="var(--line)"/><path d="M305 146h52v52h-52z" fill="var(--ready)"/><text x="330" y="180.2" font-size="26" fill="var(--ink)">2</text><path d="M303 196h56v4h-56z" fill="var(--ink)"/><path d="M303 144h4v56h-4z" fill="var(--ink)"/><path d="M355 144h4v56h-4z" fill="var(--ink)"/><path d="M303 144h4v4h-4z" fill="var(--ink)"/><path d="M303 196h4v4h-4z" fill="var(--ink)"/><path d="M304 198h54v54h-54z" fill="var(--line)"/><path d="M305 199h52v52h-52z" fill="var(--ready)"/><text x="330" y="233.2" font-size="26" fill="var(--ink)">2</text><path d="M303 197h56v4h-56z" fill="var(--ink)"/><path d="M303 249h56v4h-56z" fill="var(--ink)"/><path d="M355 197h4v56h-4z" fill="var(--ink)"/><path d="M303 197h4v4h-4z" fill="var(--ink)"/><path d="M303 249h4v4h-4z" fill="var(--ink)"/><path d="M304 251h54v54h-54z" fill="var(--line)"/><path d="M305 252h52v52h-52z" fill="var(--ready)"/><path d="M303 250h56v4h-56z" fill="var(--ink)"/><path d="M303 302h56v4h-56z" fill="var(--ink)"/><path d="M355 250h4v56h-4z" fill="var(--ink)"/><path d="M303 250h4v4h-4z" fill="var(--ink)"/><path d="M303 302h4v4h-4z" fill="var(--ink)"/><path d="M304 304h54v54h-54z" fill="var(--line)"/><path d="M305 305h52v52h-52z" fill="var(--ready)"/><text x="330" y="339.2" font-size="26" fill="var(--ink)">5</text><path d="M303 303h56v4h-56z" fill="var(--ink)"/><path d="M303 355h56v4h-56z" fill="var(--ink)"/><path d="M355 303h4v56h-4z" fill="var(--ink)"/><path d="M303 303h4v4h-4z" fill="var(--ink)"/></g></symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. logic-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="-6 -6 112 112" aria-hidden="true">
+      <g transform="rotate(-7 50 50)">
+        <rect class="shadow" y="2" width="103" height="103" rx="5"/>
+        <rect class="sheet" width="100" height="100" rx="4"/>
+        <use href="#solved" width="100" height="100"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in logic-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <!-- Only there when the squares are small on this screen, see zoom.js -->
+      <button id="zoom-button" class="round" data-label="zoom" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status"><span id="level-text"></span><span></span><span id="time-text"></span></p>
+
+    <!-- The puzzle draws the board on the canvas, see logic-board.js. The ring shows where a hint is. -->
+    <div id="stage" class="stage">
+      <div id="board" class="board">
+        <canvas id="picture" role="img" data-label="board"></canvas>
+        <div id="hint-ring" hidden></div>
+        <span id="probe"></span>
+      </div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <p class="legend" data-text="legend"></p>
+      <!-- Only for puzzles where you fill in numbers -->
+      <div id="numbers" class="numbers" hidden></div>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="notes-button" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span data-text="notes"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. logic-screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <!-- Tick boxes, for a puzzle that has choices: see LOOK.options in js/levels.js -->
+    <div id="option-list"></div>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <ul class="rules">
+      <li data-text="rule1"></li>
+      <li data-text="rule2"></li>
+      <li data-text="rule3"></li>
+      <li id="extra-rule"></li>
+    </ul>
+    <p data-text="touchRule"></p>
+    <p id="zoom-rule" data-text="zoomRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="madeBy"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg width="150" height="150" aria-hidden="true"><use href="#solved" width="150" height="150"/></svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js, logic-texts.js and language.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/logic-texts.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/logic-board.js"></script>
+  <script src="js/logic-game.js"></script>
+  <script src="js/logic-screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

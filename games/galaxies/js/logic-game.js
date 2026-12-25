@@ -83,8 +83,8 @@ function openGame(saved) {
 function afterMove() {
   if (!game.finished) {
     game.finished = Boolean(engine.isSolved());
-    if (MODES[game.mode].points) {
-      game.score = engine.countNow();
+    if (MODES[game.mode].points || LOOK.canLose) {
+      if (MODES[game.mode].points) game.score = engine.countNow();
       game.stuck = isStuck();                      // the end of the game, but the board is not cleared
       game.finished ||= game.stuck;
     }
@@ -129,7 +129,7 @@ function placeOfHint() {
 function updateBest() {
   const best = load(BEST_KEY) || {};
   const key = `${game.mode}-${game.level}`;
-  if (!game.hints && !(best[key] <= game.seconds)) {
+  if (!game.hints && !game.stuck && !(best[key] <= game.seconds)) {
     best[key] = game.seconds;
     save(BEST_KEY, best);
   }
@@ -145,9 +145,10 @@ const bestScoreOf = (mode, level) => Math.max(0, ...readStatistics()
    because they are on that page too. */
 
 const makeStatistics = () => ({
-  facts: puzzleFacts(),
+  facts: puzzleFacts({ canLose: LOOK.canLose }),
   tables: modeTables({
-    columnsOf: mode => (MODES[mode].points ? ['played', 'bestScore', 'averageScore'] : ['solved', 'bestTime', 'averageTime']),
+    columnsOf: mode => (MODES[mode].points ? ['played', 'bestScore', 'averageScore']
+      : LOOK.canLose ? ['played', 'won', 'bestTime', 'averageTime'] : ['solved', 'bestTime', 'averageTime']),
     bestOf: bestTimeOf
   })
     .filter(({ rows }) => rows.length)

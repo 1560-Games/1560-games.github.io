@@ -22,6 +22,7 @@ const paper = {
   textScale: 1,                // makes the texts larger or smaller than the puzzle asks
   outline: 1,                  // how wide the edge around a shape is, see LOOK.outline in logic-screen.js
   paintRect: null,             // the game's own way to draw rectangles, see LOOK.rect in logic-screen.js
+  paintCircle: null,           // the same for circles, see LOOK.circle
   setTimer: () => {}           // called with true when something is moving, and with false when it stops
 };
 
@@ -60,6 +61,8 @@ function fillAndOutline(context, fill, outline) {
 }
 
 const kept = [null];           // pieces of the picture that the puzzle wants to put back later
+// Those are copied in real pixels, which do not know that a part at the left may be hidden (LOOK.hideLeft)
+const shift = () => paper.context?.getTransform?.().e ?? 0;
 
 const drawing = {
   js_rect: draw2d((context, x, y, width, height, colour) => {
@@ -84,6 +87,7 @@ const drawing = {
     fillAndOutline(context, fill, outline);
   }),
   js_circle: draw2d((context, x, y, radius, fill, outline) => {
+    if (paper.paintCircle?.(context, x + .5, y + .5, radius, fill, outline)) return;
     context.beginPath();
     context.arc(x + .5, y + .5, radius, 0, 2 * Math.PI);
     fillAndOutline(context, fill, outline);
@@ -108,10 +112,10 @@ const drawing = {
   js_unclip: draw2d(context => context.restore()),
   js_keep: (number, x, y, width, height) => {
     const place = number || kept.length;
-    kept[place] = paper.context?.getImageData(x, y, width, height);
+    kept[place] = paper.context?.getImageData(x + shift(), y, width, height);
     return place;
   },
-  js_put_back: draw2d((context, number, x, y) => { if (kept[number]) context.putImageData(kept[number], x, y); }),
+  js_put_back: draw2d((context, number, x, y) => { if (kept[number]) context.putImageData(kept[number], x + shift(), y); }),
   js_status: () => {},         // a line of English text; our own page has its own
   js_timer: on => paper.setTimer(Boolean(on)),
   js_stopped: place => { throw Error(`The puzzle stopped: ${readText(place)}`); }

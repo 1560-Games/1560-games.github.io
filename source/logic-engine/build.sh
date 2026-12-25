@@ -24,6 +24,13 @@ galaxies  galaxies   dsf.c
 signpost  signpost   dsf.c
 tracks    tracks     findloop.c dsf.c
 dominosa  hidden-dominoes findloop.c dsf.c laydomino.c
+filling   filling    dsf.c
+flood     flood
+guess     colour-code
+keen      sum-blocks latin.c matching.c tree234.c dsf.c
+unequal   unequal    latin.c matching.c tree234.c
+singles   singles    latin.c matching.c tree234.c dsf.c
+rect      rectangles
 "
 ALWAYS="drawing.c misc.c malloc.c random.c sort.c version.c"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

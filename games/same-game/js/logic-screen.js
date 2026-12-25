@@ -23,6 +23,10 @@
   INPUT.pick      true if you can also tap a square and then the square to go to, instead of dragging
   INPUT.dragOnly  true if a tap does nothing
   INPUT.numbers   gives how many number buttons there are, for a puzzle where you fill in numbers
+  INPUT.noNotes   true if such a puzzle has no small notes
+  INPUT.eraseKey  the key that empties a square. Usually Backspace
+  INPUT.colours   gives how many colour buttons there are, for a puzzle where you choose colours. See logic-colours.js
+  INPUT.check     true if there is also a button to have your row checked (only Colour code)
   INPUT.tools     for our own puzzles: gives the tools of a mode, such as "fill" and "cross". Each is { name, picture }:
                   the key of its word and the HTML of its picture. They become buttons below the board, and the
                   number of the chosen one goes to engine.chooseTool()
@@ -40,6 +44,10 @@
   LOOK.follow     true if the picture must be drawn again when an enlarged board moves, see paper.scrolled
   LOOK.result     gives one more sentence for the pop-up at the end
   LOOK.rect       draws a rectangle its own way: (context, x, y, width, height, colour) => true, or false for the usual way
+  LOOK.circle     the same for a circle: (context, x, y, radius, fill, outline)
+  LOOK.hideLeft   how much of the left side of the picture stays hidden, counted in squares
+  LOOK.canLose    true if a game is lost when there are no moves left. Then there is no undo, because every answer
+                  tells something (only Colour code)
 */
 
 const find = id => document.getElementById(id);
@@ -62,6 +70,7 @@ let notes = false;       // do the number buttons write small notes?
 
 let pixelsPerPoint = 1;  // a sharp screen has 2 or 3 real pixels for every pixel of the page
 let puzzlePixel = 1;     // how big one pixel of the puzzle is on the page, see LOOK.unit
+let hiddenLeft = 0;      // how many pixels of the puzzle are hidden at the left, see LOOK.hideLeft
 
 // The colours are names from the CSS, such as var(--paper). A canvas does not know those, so the browser
 // works them out for us on an invisible element. Returns true if a colour changed, for example to dark mode.
@@ -93,10 +102,12 @@ function drawSize() {
   if (!LOOK.smallest) pinchedHere = false;        // see zoom.js
   setCellSize(fitting, LOOK.smallest);
   if (isZoomed()) size = fit(cellSize / fitting);
+  hiddenLeft = Math.round((LOOK.hideLeft ?? 0) * engine.squareSize());
+  size[0] -= hiddenLeft;
   // Setting the size also wipes the picture
   const sharpness = puzzlePixel * pixelsPerPoint;
   [picture.width, picture.height] = size.map(pixels => Math.round(pixels * sharpness));
-  paper.context.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+  paper.context.setTransform(sharpness, 0, 0, sharpness, -hiddenLeft * sharpness, 0);
   find('board').style.width = size[0] * puzzlePixel + 'px';
   find('board').style.height = size[1] * puzzlePixel + 'px';
   if (LOOK.outline) paper.outline = LOOK.outline * engine.squareSize();
@@ -138,6 +149,7 @@ function draw() {
   for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button']) find(id).disabled = making;
   find('new-button').hidden = Boolean(MODES[view].daily);
   drawNumbers();
+  drawColours();
   drawDigits();
   drawTools();
   if (making) {
@@ -147,6 +159,7 @@ function draw() {
   }
   if (readColours()) engine.drawPuzzle();
   find('undo-button').disabled = game.finished || !engine.canUndo();
+  find('undo-button').hidden = Boolean(LOOK.canLose);
   find('hint-button').disabled = game.finished;
   find('hint-button').hidden = Boolean(MODES[view].points);     // a hint shows how to clear the board, not how to score
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
@@ -169,15 +182,47 @@ function drawNumbers() {
   const count = making || !game ? 0 : INPUT.numbers(MODES[game.mode].levels[game.level]);
   if (Number(row.dataset.count) !== count) {
     row.dataset.count = count;
+    putInRows(row, count + 1);
     row.innerHTML = Array.from({ length: count }, (_, i) => `<button data-number="${i + 1}">${i + 1}</button>`).join('') +
       `<button data-number="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>`;
   }
   row.querySelector('[data-number="0"]').setAttribute('aria-label', t('erase'));
   row.classList.toggle('small', notes);
   for (const button of row.children) button.disabled = making || Boolean(game?.finished);
-  find('notes-button').hidden = false;
+  find('notes-button').hidden = Boolean(INPUT.noNotes);
   find('notes-button').disabled = making || Boolean(game?.finished);
   find('notes-button').setAttribute('aria-pressed', notes);
+}
+
+// More than eight buttons are too narrow for a finger, so they get two rows
+function putInRows(row, count) {
+  row.classList.toggle('two-rows', count > 8);
+  row.style.setProperty('--half', Math.ceil(count / 2));
+}
+
+// The colour buttons below the board, only for a puzzle with INPUT.colours
+function drawColours() {
+  if (!INPUT.colours) return;
+  const row = find('numbers'), count = making || !game ? 0 : INPUT.colours(MODES[game.mode].levels[game.level]);
+  row.hidden = false;
+  if (Number(row.dataset.count) !== count) {
+    row.dataset.count = count;
+    putInRows(row, count + (INPUT.check ? 1 : 0));
+    row.innerHTML = Array.from({ length: count }, (_, i) => `<button class="colour" data-number="${i + 1}">${colourPicture(i)}</button>`).join('') +
+      (INPUT.check && count ? `<button class="check" data-check><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19.5 7"/></svg></button>` : '');
+  }
+  row.querySelector('[data-check]')?.setAttribute('aria-label', t('check'));
+  for (const [i, button] of [...row.querySelectorAll('.colour')].entries()) button.setAttribute('aria-label', t(COLOURS[i].name));
+  for (const button of row.children) button.disabled = making || Boolean(game?.finished);
+}
+
+// Has the row checked that you filled in. The puzzle does nothing if it is not ready.
+function checkRow() {
+  if (!canPlay()) return;
+  const before = engine.moveNumber();
+  pressKey(75);                                     // the letter K, see before_press() in guess.c
+  if (engine.moveNumber() === before) say(t(MODES[view].notReady ?? 'notReady'));
+  else if (!game.finished) say('');
 }
 
 // The digit buttons below the board, only for a puzzle with INPUT.digits. The puzzle lights up at most two digits.
@@ -322,7 +367,7 @@ function askHint() {
 
 // Puts a ring around a place on the picture, given in pixels of the puzzle
 function placeRing(ring, place) {
-  const [left, top, width, height] = place.map(pixels => pixels * puzzlePixel + 'px');
+  const [left, top, width, height] = [place[0] - hiddenLeft, ...place.slice(1)].map(pixels => pixels * puzzlePixel + 'px');
   Object.assign(ring.style, { left, top, width, height });
   ring.hidden = false;
 }
@@ -395,6 +440,10 @@ function showResult() {
       (game.score >= best ? t('bestScore') : t('yourBestScore', { n: best }));
     return find('win-dialog').showModal();
   }
+  if (game.stuck) {
+    find('win-text').textContent = t('lostAbout');
+    return find('win-dialog').showModal();
+  }
   const best = updateBest();
   let text = t('levelInTime', { level: t(game.level), time: formatTime(game.seconds) }) +
     (game.hints ? `, ${t('hints', { n: game.hints })}.` : '.') + (daily ? ' ' + t('newPuzzleTomorrow') : '');
@@ -407,7 +456,7 @@ function showResult() {
 
 // No moves left, but not solved. Only for puzzles that have a pop-up for this.
 function showStuck() {
-  if (view !== game?.mode || making || game.finished || !isStuck() || document.querySelector('dialog[open]')) return;
+  if (view !== game?.mode || making || game.finished || !isStuck() || !find('stuck-dialog') || document.querySelector('dialog[open]')) return;
   find('stuck-dialog').showModal();
 }
 
@@ -472,7 +521,7 @@ let touch = null;        // { x, y, id, timer, buttons } while a finger or a mou
 // From a place on the screen to a place on the picture
 function onPicture(x, y) {
   const box = find('picture').getBoundingClientRect();
-  return [(x - box.left) / puzzlePixel, (y - box.top) / puzzlePixel];
+  return [(x - box.left) / puzzlePixel + hiddenLeft, (y - box.top) / puzzlePixel];
 }
 
 const pressAt = (x, y, button) => press(...onPicture(x, y), button);
@@ -600,13 +649,15 @@ find('new-button').addEventListener('click', () => openNewDialog(game.mode));
 find('home-button').addEventListener('click', () => show('home'));
 find('notes-button').addEventListener('click', () => setNotes(!notes));
 find('numbers').addEventListener('click', event => {
-  const { number, digit, tool: chosen } = event.target.closest('button')?.dataset ?? {};
+  const { number, digit, tool: chosen, check } = event.target.closest('button')?.dataset ?? {};
+  if (check !== undefined) checkRow();
   if (digit !== undefined) lightDigit(Number(digit));
   if (chosen !== undefined) { chooseTool(Number(chosen)); drawTools(); }
   if (number !== undefined) typeNumber(Number(number));
 });
 
-const typeNumber = number => pressKey(number ? 48 + number : KEYS.Backspace);   // 48 is the key 0
+// 48 is the key 0. The tenth colour also has that key.
+const typeNumber = number => pressKey(number ? 48 + number % 10 : INPUT.eraseKey ?? KEYS.Backspace);
 
 // Also changes the square that is picked now, which is what the Enter key does in the puzzle
 function setNotes(on) {
@@ -618,9 +669,11 @@ function setNotes(on) {
 
 find('menu-button').addEventListener('click', () => {
   find('restart-button').textContent = t('restartPuzzle');
+  find('restart-button').hidden = Boolean(LOOK.canLose);
   find('restart-button').disabled = game.finished || !engine.canUndo();
   find('extra-rule').hidden = !MODES[view].rule;
-  if (MODES[view].rule) find('extra-rule').textContent = t(MODES[view].rule);
+  // The short text of the start screen may be the rule too, but there it has no full stop
+  if (MODES[view].rule) find('extra-rule').textContent = t(MODES[view].rule).replace(/[^.!?]$/, '$&.');
   find('zoom-rule').hidden = find('zoom-button').hidden;
   find('menu-dialog').showModal();
 });
@@ -695,13 +748,15 @@ document.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]') || !canPlay()) return;
   const onButton = event.target.closest?.('button');
   if ((event.ctrlKey || event.metaKey) && !(event.key in KEYS)) {
+    if (LOOK.canLose) return;
     if (event.key.toLowerCase() === 'z') { event.preventDefault(); undoMove(); }
     else if (event.key.toLowerCase() === 'y') { event.preventDefault(); play(() => press(0, 0, 0x214)); }
   } else if (event.key in KEYS && !(onButton && [' ', 'Enter'].includes(event.key))) {
     event.preventDefault();                         // stops the page from scrolling
     pressKey(KEYS[event.key] + (event.key.startsWith('Arrow') ? (event.ctrlKey ? WITH_CTRL : 0) + (event.shiftKey ? WITH_SHIFT : 0) : 0));
   } else if (INPUT.numbers && /^[0-9]$/.test(event.key)) typeNumber(Number(event.key));
-  else if (INPUT.numbers && event.key.toLowerCase() === 'n') setNotes(!notes);
+  else if (INPUT.colours && /^[0-9]$/.test(event.key)) typeNumber(Number(event.key) || 10);
+  else if (INPUT.numbers && !INPUT.noNotes && event.key.toLowerCase() === 'n') setNotes(!notes);
   else if (INPUT.digits && /^[0-9]$/.test(event.key)) lightDigit(Number(event.key));
 });
 
@@ -725,6 +780,7 @@ document.addEventListener('visibilitychange', () => {
 paper.context = find('picture').getContext('2d');
 paper.textScale = LOOK.textScale ?? 1;
 paper.paintRect = LOOK.rect ?? null;
+paper.paintCircle = LOOK.circle ?? null;
 paper.scrolled = () => [find('stage').scrollLeft / puzzlePixel, find('stage').scrollTop / puzzlePixel];
 if (LOOK.follow) find('stage').addEventListener('scroll', () => { if (canPlay() || game?.finished) engine.drawPuzzle(); });
 if (INPUT.pick) find('hint-ring').insertAdjacentHTML('afterend', '<div id="pick-ring" hidden></div>');

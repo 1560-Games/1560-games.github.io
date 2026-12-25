@@ -18,9 +18,12 @@ typedef struct {
    `solution` is NULL if Simon Tatham's code cannot solve the puzzle itself. */
 bool find_hint(const game_state *now, const game_state *solution, const game_drawstate *ds, hint_step *hint);
 
-/* Only puzzles that need them have these two. engine.c has an answer for the others. */
+/* Only puzzles that need them have these four. engine.c has an answer for the others. */
 bool is_stuck(const game_state *now);       /* are there no moves left, although it is not solved? */
 int count_of(const game_state *now);        /* the number above the board, such as the score */
+bool needs_solution(void);                  /* false if find_hint() works without a solution, which saves time */
+/* Called before every tap, drag and key. It can change them, for example to give a colour button its meaning. */
+void before_press(const game_state *now, game_ui *ui, const game_drawstate *ds, int *x, int *y, int *button);
 
 /* ---------- search.c, for puzzles where a hint has to look many moves ahead ---------- */
 

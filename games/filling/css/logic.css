@@ -1,0 +1,87 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  logic.css: the look that all logic puzzles share. The page loads it after common.css and before the
+  game's own style.css. The original is in games/shared/, every logic puzzle has a copy in css/. Change only
+  the original, and then run "node shared/check-texts.js --copy" in the games folder.
+
+  The colours of the board itself are chosen in js/levels.js of the game, and most of them are named here.
+*/
+
+:root {
+  --line: light-dark(#d3cbe6, #4a3d74);          /* thin lines */
+  --line-strong: light-dark(#231744, #b9abdf);   /* thick lines */
+  --same: light-dark(#d9cdf7, #54418f);          /* the square you picked */
+  --wrong: light-dark(#c8102e, #ff8c9b);         /* mistakes */
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(150px, 34vh, 320px); overflow: visible; }
+.picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .sheet { fill: var(--paper); }
+
+/* ---------- Board ---------- */
+.stage { grid-area: stage; display: grid; place-items: center; overflow: hidden; }
+.stage.zoomed { place-items: safe center; }      /* a big board starts at the edge */
+.game, .game * { touch-action: pan-x pan-y; }    /* two fingers enlarge the board and not the page */
+.board, .cover { grid-area: 1 / 1; border-radius: 10px; background: var(--paper); }
+.board { position: relative; overflow: hidden; }
+#picture { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.zoomed #picture { touch-action: pan-x pan-y; }  /* one finger moves an enlarged board */
+#probe { position: absolute; visibility: hidden; }
+
+/* The place of a hint: a ring around it that breathes. The thin dark edges make it stand out on any colour. */
+#hint-ring { position: absolute; border: 3px solid var(--accent); box-shadow: 0 0 0 1.5px var(--on-accent), inset 0 0 0 1.5px var(--on-accent); border-radius: 8px; pointer-events: none; animation: breathe .8s ease-in-out infinite alternate; }
+@keyframes breathe { to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { #hint-ring { animation: none; } }
+
+/* The square that you tapped first, in a puzzle where you then tap where it must go */
+#pick-ring { position: absolute; border: 3px solid var(--own); border-radius: 8px; pointer-events: none; }
+
+.cover { width: 100%; height: 100%; display: grid; place-content: center; color: var(--ink); font-size: 24px; font-weight: 700; }
+
+/* ---------- Controls ---------- */
+/* Room for a hint of two lines, so the board does not jump */
+.message { min-height: 58px; padding: 8px 4px; display: grid; place-content: center; text-align: center; font-size: 16px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.legend { font-size: 14px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.numbers { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.numbers button { height: 48px; padding: 0; display: grid; place-items: center; border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 24px; font-weight: 700; }
+.numbers.small button { font-size: 16px; color: var(--own); }
+.numbers button:disabled { opacity: .5; }
+.numbers.two-rows { grid-auto-flow: row; grid-template-columns: repeat(var(--half), minmax(0, 1fr)); }
+.numbers.two-rows button { height: 42px; }
+.numbers svg.sign { width: 34px; height: 34px; }   /* a colour, see logic-colours.js */
+.numbers .check { background: var(--accent); color: var(--on-accent); }
+.numbers [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Pop-ups ---------- */
+.rules { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
+#win-dialog { text-align: center; }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .message { min-height: 44px; padding: 0; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) {
+  .tools button { font-size: 13px; }
+  .tools:has(#notes-button:not([hidden])) button { font-size: 12px; }
+}
+
+/* Long names on the smallest phones */
+@media (max-width: 340px) { .home h1 { font-size: 36px; } }

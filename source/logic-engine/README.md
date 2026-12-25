@@ -1,9 +1,9 @@
 # The engine of the logic puzzles
 
-Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game, Untangle, Net, Galaxies, Signpost, Tracks and
-Hidden dominoes (Dominosa) are puzzles from
-[Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), forty small
-puzzles in the language C with the MIT licence. This folder turns them into something a web page can use.
+Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game, Untangle, Net, Galaxies, Signpost, Tracks,
+Hidden dominoes (Dominosa), Filling, Flood, Colour code (Guess), Sum blocks (Keen), Unequal, Singles and Rectangles come
+from [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), forty small puzzles
+in the language C with the MIT licence. This folder turns them into something a web page can use.
 You do not need it to play or to change the pages.
 
 ## How it works
@@ -46,13 +46,25 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
   Fifteen, Flip and Pegs have those;
 - a drag as the second button (`INPUT.dragSecond`, Galaxies), a swipe over a line (`INPUT.between`) or buttons that light up
   a digit (`INPUT.digits`), both in Hidden dominoes, and thicker shapes (`LOOK.outline`, Net);
-- its own way to draw squares: `LOOK.rect`. Fifteen and Same Game have one.
+- its own way to draw squares or circles: `LOOK.rect` (Fifteen, Same Game) and `LOOK.circle` (Colour code);
+- buttons with numbers: `INPUT.numbers`. `INPUT.noNotes` leaves out the small notes, `INPUT.eraseKey` is the key that
+  empties a square. Filling has both;
+- buttons with colours and signs: `INPUT.colours`, with `shared/logic-colours.js`. Flood and Colour code have them;
+- a button to have your row checked: `INPUT.check`, and a left part of the picture that we do not show: `LOOK.hideLeft`.
+  Both in Colour code;
+- a game that you can lose, without undo: `LOOK.canLose`. Colour code is one;
+- another place or button for a touch, just before the puzzle gets it: `before_press()`. Flood, Colour code and Rectangles;
+- hints that do not need the solution first: `needs_solution()` that answers false. Flood has it, because working out the
+  solution of a big board takes long.
 
 What the shared files cannot do yet: typing letters.
 
 Leave out the folder `kaios` of the collection: it has code for ads.
 
 ## Careful
+
+- `newPuzzle()` in `engine.c` tells the puzzle the kind of board before it gives the puzzle itself. Without that, the
+  choices of the previous board linger: until 25 December 2026 Net could keep its "Round the edge" on a normal board.
 
 - A newer version of `upstream` can make other puzzles from the same date. `shared/test-logic.js` warns for that.
 - `shared/test-logic-puzzles.json` holds the puzzles it compares with.

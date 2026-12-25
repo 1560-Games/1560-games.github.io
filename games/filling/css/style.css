@@ -1,0 +1,11 @@
+/*
+  Filling, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --ready: light-dark(#dcf3e6, #24503c);       /* areas that are complete */
+  --too-large: light-dark(#ffc9d0, #7d2038);   /* areas that are too large, or cannot grow any more */
+}
