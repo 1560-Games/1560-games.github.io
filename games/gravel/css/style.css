@@ -1,0 +1,15 @@
+/*
+  1560 Games Space Gravel, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* Three buttons next to each other: turn left, engine, turn right */
+.arrows { grid-template: "left up right" 1fr / 1fr 1fr 1fr; height: 84px; }
+.arrows button { -webkit-touch-callout: none; }
+
+/* Space is always dark. A thin edge shows where it ends when the page is dark too. */
+#board { outline: 1px solid rgb(255 255 255 / .18); outline-offset: -1px; }
+
+/* Room for the long German name on a small phone */
+@media (max-width: 400px) { .home h1 { font-size: 42px; } }

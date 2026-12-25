@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Space Jellyfish, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Space Jellyfish</title>
+  <meta name="claude:search" content="A playable space shooter for phones and computers. Slide your rocket and shoot a swarm of jellyfish before it lands. Three levels, a daily game, two players on one phone, and four variants: divers, young ones, sharp aim and open sky. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. arcade-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <rect x="14" y="9" width="132" height="102" rx="9" fill="#120c26"/>
+      <g fill="#cfc4ff" opacity=".6"><circle cx="76" cy="87" r="1.1"/><circle cx="49" cy="59" r="1.1"/><circle cx="137" cy="92" r="1.1"/><circle cx="32" cy="89" r="0.6"/><circle cx="136" cy="45" r="1.1"/><circle cx="75" cy="36" r="1.1"/><circle cx="136" cy="81" r="1.1"/><circle cx="137" cy="62" r="1.1"/><circle cx="54" cy="41" r="1.1"/><circle cx="54" cy="78" r="0.8"/><circle cx="19" cy="97" r="0.6"/><circle cx="56" cy="87" r="0.6"/><circle cx="93" cy="15" r="0.8"/><circle cx="137" cy="88" r="1.1"/><circle cx="115" cy="103" r="0.8"/><circle cx="117" cy="105" r="1.1"/><circle cx="129" cy="29" r="0.8"/><circle cx="40" cy="16" r="0.6"/><circle cx="142" cy="39" r="0.8"/><circle cx="127" cy="92" r="0.8"/><circle cx="123" cy="76" r="0.8"/><circle cx="105" cy="80" r="1.1"/><circle cx="120" cy="86" r="0.6"/><circle cx="102" cy="99" r="0.6"/><circle cx="87" cy="89" r="1.1"/><circle cx="57" cy="101" r="0.8"/></g>
+      <g transform="translate(38 30) scale(2.1)"><path d="M-1.6 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.6 .4q.9 1.8-.5 3.6" fill="none" stroke="#ff9ecb" stroke-width=".8" stroke-linecap="round"/><path d="M-2.8.9C-2.8-2.4-1-3 0-4.4 1-3 2.8-2.4 2.8.9z" fill="#ff9ecb"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(59 30) scale(2.1)"><path d="M-1.6 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.6 .4q.9 1.8-.5 3.6" fill="none" stroke="#ff9ecb" stroke-width=".8" stroke-linecap="round"/><path d="M-2.8.9C-2.8-2.4-1-3 0-4.4 1-3 2.8-2.4 2.8.9z" fill="#ff9ecb"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(80 30) scale(2.1)"><path d="M-1.6 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.6 .4q.9 1.8-.5 3.6" fill="none" stroke="#ff9ecb" stroke-width=".8" stroke-linecap="round"/><path d="M-2.8.9C-2.8-2.4-1-3 0-4.4 1-3 2.8-2.4 2.8.9z" fill="#ff9ecb"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(101 30) scale(2.1)"><path d="M-1.6 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.6 .4q.9 1.8-.5 3.6" fill="none" stroke="#ff9ecb" stroke-width=".8" stroke-linecap="round"/><path d="M-2.8.9C-2.8-2.4-1-3 0-4.4 1-3 2.8-2.4 2.8.9z" fill="#ff9ecb"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(122 30) scale(2.1)"><path d="M-1.6 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.6 .4q.9 1.8-.5 3.6" fill="none" stroke="#ff9ecb" stroke-width=".8" stroke-linecap="round"/><path d="M-2.8.9C-2.8-2.4-1-3 0-4.4 1-3 2.8-2.4 2.8.9z" fill="#ff9ecb"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(38 48) scale(2.1)"><path d="M-2.2 .4q.9 1.8-.5 3.6M-0.75 .4q.9 1.8-.5 3.6M0.75 .4q.9 1.8-.5 3.6M2.2 .4q.9 1.8-.5 3.6" fill="none" stroke="#8fb8ff" stroke-width=".8" stroke-linecap="round"/><path d="M-3.3.9C-3.3-4.7 3.3-4.7 3.3.9z" fill="#8fb8ff"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(59 48) scale(2.1)"><path d="M-2.2 .4q.9 1.8-.5 3.6M-0.75 .4q.9 1.8-.5 3.6M0.75 .4q.9 1.8-.5 3.6M2.2 .4q.9 1.8-.5 3.6" fill="none" stroke="#8fb8ff" stroke-width=".8" stroke-linecap="round"/><path d="M-3.3.9C-3.3-4.7 3.3-4.7 3.3.9z" fill="#8fb8ff"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(80 48) scale(2.1)"><path d="M-2.2 .4q.9 1.8-.5 3.6M-0.75 .4q.9 1.8-.5 3.6M0.75 .4q.9 1.8-.5 3.6M2.2 .4q.9 1.8-.5 3.6" fill="none" stroke="#8fb8ff" stroke-width=".8" stroke-linecap="round"/><path d="M-3.3.9C-3.3-4.7 3.3-4.7 3.3.9z" fill="#8fb8ff"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(101 48) scale(2.1)"><path d="M-2.2 .4q.9 1.8-.5 3.6M-0.75 .4q.9 1.8-.5 3.6M0.75 .4q.9 1.8-.5 3.6M2.2 .4q.9 1.8-.5 3.6" fill="none" stroke="#8fb8ff" stroke-width=".8" stroke-linecap="round"/><path d="M-3.3.9C-3.3-4.7 3.3-4.7 3.3.9z" fill="#8fb8ff"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(122 48) scale(2.1)"><path d="M-2.2 .4q.9 1.8-.5 3.6M-0.75 .4q.9 1.8-.5 3.6M0.75 .4q.9 1.8-.5 3.6M2.2 .4q.9 1.8-.5 3.6" fill="none" stroke="#8fb8ff" stroke-width=".8" stroke-linecap="round"/><path d="M-3.3.9C-3.3-4.7 3.3-4.7 3.3.9z" fill="#8fb8ff"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(38 66) scale(2.1)"><path d="M-3 .4q.9 1.8-.5 3.6M-1.5 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.5 .4q.9 1.8-.5 3.6M3 .4q.9 1.8-.5 3.6" fill="none" stroke="#b7f27c" stroke-width=".8" stroke-linecap="round"/><path d="M-4.1.9C-4.1-3.4 4.1-3.4 4.1.9z" fill="#b7f27c"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(80 66) scale(2.1)"><path d="M-3 .4q.9 1.8-.5 3.6M-1.5 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.5 .4q.9 1.8-.5 3.6M3 .4q.9 1.8-.5 3.6" fill="none" stroke="#b7f27c" stroke-width=".8" stroke-linecap="round"/><path d="M-4.1.9C-4.1-3.4 4.1-3.4 4.1.9z" fill="#b7f27c"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <g transform="translate(122 66) scale(2.1)"><path d="M-3 .4q.9 1.8-.5 3.6M-1.5 .4q.9 1.8-.5 3.6M0 .4q.9 1.8-.5 3.6M1.5 .4q.9 1.8-.5 3.6M3 .4q.9 1.8-.5 3.6" fill="none" stroke="#b7f27c" stroke-width=".8" stroke-linecap="round"/><path d="M-4.1.9C-4.1-3.4 4.1-3.4 4.1.9z" fill="#b7f27c"/><circle cx="-1.1" cy="-.6" r=".55" fill="#120c26"/><circle cx="1.1" cy="-.6" r=".55" fill="#120c26"/></g>
+      <path d="M80 82v-9" stroke="#7ff0c4" stroke-width="2"/>
+      <path d="M59 77l3 3-3 3 2 3" fill="none" stroke="#ffe08a" stroke-width="1.8" stroke-linejoin="round"/>
+      <g transform="translate(80 96) rotate(0) scale(2.3)"><path d="M-1.2 2.6q1.2 6 2.4 0" fill="#ff9a5c"/><path d="M-1.4-.6L-3.4 3.2 0 2.2l3.4 1L1.4-.6" fill="#7ff0c4"/><path d="M0-4q2.6 3 1.5 6.8h-3Q-2.6-1 0-4" fill="#f5f2fd"/><path d="M0-4q1.1 1.2 1.55 2.1h-3.1Q-1.1-2.8 0-4" fill="#7ff0c4"/><circle cy="-.3" r=".85" fill="#120c26"/></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in arcade-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="pause-button" class="round" data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="status-left"></span>
+      <span id="status-middle"></span>
+      <span id="status-right"></span>
+    </p>
+
+    <!-- drawBoard() in screen.js draws on the canvas -->
+    <div id="stage" class="stage">
+      <canvas id="board" role="img" data-label="board"></canvas>
+      <p id="wait-text" class="wait-text" role="status"></p>
+    </div>
+
+    <div class="controls"></div>
+  </main>
+  <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
+  <i id="colour-probe"></i>
+
+  <!-- <dialog> is the browser's own pop-up window. arcade-screen.js opens it with showModal(). The game waits meanwhile. -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-pick"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="sound">
+      <span data-text="sound"></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
+    <p data-text="ruleDaily" data-mode="daily"></p>
+    <p data-text="ruleTogether" data-mode="together"></p>
+    <p data-text="ruleMove" data-mode="daily classic divers split open"></p>
+    <p data-text="ruleSharp" data-mode="sharp"></p>
+    <p data-text="ruleSwarm"></p>
+    <p data-text="ruleClouds" data-mode="daily classic together divers split sharp"></p>
+    <p data-text="ruleDivers" data-mode="divers"></p>
+    <p data-text="ruleComet" data-mode="daily classic together divers split open"></p>
+    <p data-text="ruleCometSharp" data-mode="sharp"></p>
+    <p data-text="ruleLives"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button" data-text="playAgain"></button>
+    <button id="other-button" class="plain-button"></button>
+    <button id="end-home-button" class="plain-button" data-text="backToStart"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/arcade-texts.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/arcade-game.js"></script>
+  <script src="js/arcade-sound.js"></script>
+  <script src="js/arcade-screen.js"></script>
+  <script src="js/space.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+/*
+  1560 Games Space Jellyfish, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* Space is always dark. A thin edge shows where it ends when the page is dark too. */
+#board { outline: 1px solid rgb(255 255 255 / .18); outline-offset: -1px; }
+
+/* The rocket is at the bottom, so the first words stand above it */
+.wait-text { margin-bottom: 52%; }
+
+/* Room for the long German name on a small phone */
+@media (max-width: 400px) { .home h1 { font-size: 34px; } }

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Soap Bubbles, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Soap Bubbles</title>
+  <meta name="claude:search" content="A playable bubble game for phones and computers. Aim, shoot, and pop three or more soap bubbles of one colour. Every colour has its own sign. Three levels, a daily board, endless play, a game for two on one phone, and four variants: two minutes, few shots, stones and no walls. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. arcade-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <rect x="14" y="9" width="132" height="102" rx="9" fill="#fff"/>
+      <path d="M14 88h132v14a9 9 0 0 1-9 9H23a9 9 0 0 1-9-9z" fill="#f0ecfa"/>
+      <g transform="translate(27.5 19) scale(15)"><circle r=".47" fill="#e5486d"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0 .2C-.36-.04-.16-.27 0-.09 .16-.27 .36-.04 0 .2z" fill="#fff"/></g>
+      <g transform="translate(42.5 19) scale(15)"><circle r=".47" fill="#e5486d"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0 .2C-.36-.04-.16-.27 0-.09 .16-.27 .36-.04 0 .2z" fill="#fff"/></g>
+      <g transform="translate(57.5 19) scale(15)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+      <g transform="translate(72.5 19) scale(15)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+      <g transform="translate(87.5 19) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g transform="translate(102.5 19) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g transform="translate(117.5 19) scale(15)"><circle r=".47" fill="#e0a512"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.25L.065-.09 .24-.077 .105 .034 .147 .2 0 .11-.147 .2-.105 .034-.24-.077-.065-.09z" fill="#fff"/></g>
+      <g transform="translate(132.5 19) scale(15)"><circle r=".47" fill="#e0a512"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.25L.065-.09 .24-.077 .105 .034 .147 .2 0 .11-.147 .2-.105 .034-.24-.077-.065-.09z" fill="#fff"/></g>
+      <g transform="translate(35.0 32) scale(15)"><circle r=".47" fill="#e0a512"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.25L.065-.09 .24-.077 .105 .034 .147 .2 0 .11-.147 .2-.105 .034-.24-.077-.065-.09z" fill="#fff"/></g>
+      <g transform="translate(50.0 32) scale(15)"><circle r=".47" fill="#e5486d"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0 .2C-.36-.04-.16-.27 0-.09 .16-.27 .36-.04 0 .2z" fill="#fff"/></g>
+      <g transform="translate(65.0 32) scale(15)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+      <g transform="translate(80.0 32) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g transform="translate(95.0 32) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g transform="translate(110.0 32) scale(15)"><circle r=".47" fill="#e0a512"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.25L.065-.09 .24-.077 .105 .034 .147 .2 0 .11-.147 .2-.105 .034-.24-.077-.065-.09z" fill="#fff"/></g>
+      <g transform="translate(125.0 32) scale(15)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+      <g transform="translate(27.5 45) scale(15)"><circle r=".47" fill="#e5486d"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0 .2C-.36-.04-.16-.27 0-.09 .16-.27 .36-.04 0 .2z" fill="#fff"/></g>
+      <g transform="translate(72.5 45) scale(15)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+      <g transform="translate(87.5 45) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g transform="translate(102.5 45) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g transform="translate(80.0 58) scale(15)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+      <g transform="translate(95.0 58) scale(15)"><circle r=".47" fill="#2fa866"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M-.16-.16h.32v.32h-.32z" fill="#fff"/></g>
+      <g fill="#e5486d"><circle cx="72.8" cy="78.6" r="1.5"/><circle cx="65.6" cy="71.2" r="1.5"/><circle cx="58.4" cy="63.8" r="1.5"/><circle cx="51.2" cy="56.4" r="1.5"/></g>
+      <g transform="translate(80 96) scale(17)"><circle r=".47" fill="#e5486d"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0 .2C-.36-.04-.16-.27 0-.09 .16-.27 .36-.04 0 .2z" fill="#fff"/></g>
+      <g transform="translate(56 101) scale(10)"><circle r=".47" fill="#2f8fe0"/><path d="M-.38-.06A.385.385 0 0 1 0-.385" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".045" stroke-linecap="round"/><path d="M0-.24C.1-.06 .17 0 .17 .08A.17.17 0 0 1-.17 .08C-.17 0-.1-.06 0-.24z" fill="#fff"/></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in arcade-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="pause-button" class="round" data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="status-left"></span>
+      <span id="status-middle"></span>
+      <span id="status-right"></span>
+    </p>
+
+    <!-- drawBoard() in screen.js draws on the canvas -->
+    <div id="stage" class="stage">
+      <canvas id="board" role="img" data-label="board"></canvas>
+      <p id="wait-text" class="wait-text" role="status"></p>
+    </div>
+
+    <div class="controls"></div>
+  </main>
+  <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
+  <i id="colour-probe"></i>
+
+  <!-- <dialog> is the browser's own pop-up window. arcade-screen.js opens it with showModal(). The game waits meanwhile. -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-pick"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="sound">
+      <span data-text="sound"></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
+    <p data-text="ruleDaily" data-mode="daily"></p>
+    <p data-text="ruleFriend" data-mode="friend"></p>
+    <p data-text="ruleAim"></p>
+    <p data-text="rulePop"></p>
+    <p data-text="ruleSwap"></p>
+    <p data-text="ruleFew" data-mode="few"></p>
+    <p data-text="ruleRow" data-mode="daily classic friend rush stones open"></p>
+    <p data-text="ruleEndless" data-mode="endless"></p>
+    <p data-text="ruleStones" data-mode="stones"></p>
+    <p data-text="ruleOpen" data-mode="open"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button" data-text="playAgain"></button>
+    <button id="other-button" class="plain-button"></button>
+    <button id="end-home-button" class="plain-button" data-text="backToStart"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/arcade-texts.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/arcade-game.js"></script>
+  <script src="js/arcade-sound.js"></script>
+  <script src="js/arcade-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+</body>
+</html>
