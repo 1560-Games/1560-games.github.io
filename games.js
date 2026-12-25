@@ -149,6 +149,9 @@ const GAMES = [
   { id: 'rebound', group: 'action', quick: true, friend: true,
     name: { en: 'Rebound', nl: 'Stuiter', fr: 'Rebond', de: 'Abprall' },
     about: { en: 'Two bats, one ball, first to seven', nl: 'Twee batjes, één bal, tot zeven', fr: 'Deux raquettes, une balle, en sept points', de: 'Zwei Schläger, ein Ball, bis sieben' } },
+  { id: 'knife-wheel', group: 'action', quick: true, friend: true, daily: 'knifewheel.game.daily',
+    name: { en: 'Knife Wheel', nl: 'Messenrad', fr: 'Roue aux couteaux', de: 'Messerrad' },
+    about: { en: 'Throw, but never hit a knife', nl: 'Gooi, maar raak geen mes', fr: 'Lancez sans toucher un couteau', de: 'Wirf, aber triff kein Messer' } },
   { id: 'hedgehog', group: 'action', quick: true, daily: 'hedgehog.game.daily',
     name: { en: 'Hedgehog Walk', nl: 'Egel op stap', fr: 'Hérisson en route', de: 'Igel unterwegs' },
     about: { en: 'Across the road and the river', nl: 'Over de weg en het water', fr: 'Traversez la route et la rivière', de: 'Über die Straße und den Fluss' } }

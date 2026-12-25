@@ -1,0 +1,258 @@
+/*
+  1560 Games Knife Wheel, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  screen.js: draws the wheel and the knives, and turns taps into throws.
+  The start screen, the pop-ups and the clock are in arcade-screen.js. The top of that file explains
+  which functions it expects here.
+*/
+
+const SOUNDS = {
+  throw:   { hiss: 2600, time: .07, volume: .1 },
+  stick:   { tone: [190, 90], time: .09, volume: .12, shape: 'triangle' },
+  apple:   { tone: [620, 1240], time: .14, volume: .06 },
+  clash:   { tone: [1900, 1500], time: .22, volume: .05 },
+  point:   { tone: [523, 1046], time: .3, volume: .06 },
+  cleared: { tone: [523, 1046], time: .3, volume: .06 },
+  lost:    { tone: [250, 90], time: .35, volume: .08 }
+};
+
+/* ---------- What arcade-screen.js asks ---------- */
+
+const boardSize = () => FIELD;
+const isFriend = () => MODES[game.mode].friend;
+const isAlone = () => game.world.rule === 'alone';
+const startText = () => (game.seconds ? 'tapToGoOn' : 'tapToStart');
+
+function statusTexts() {
+  const { score, round } = game.world;
+  return isAlone() ? [t('wheelNumber', { n: round }), score[0], t('best', { n: Math.max(score[0], bestScore(game.mode, game.level)) })]
+    : [t(game.level), '', t('firstTo', { n: GOAL })];
+}
+
+function describeSaved({ mode, level, world: { score, rule } }) {
+  const text = rule === 'alone' ? t('points', { n: score[0] }) : `${score[0]}\u2013${score[1]}`;
+  return MODES[mode].daily ? text : `${t(level)}, ${text}`;
+}
+
+function endTexts() {
+  const { score, over, clashes } = game.world, hits = clashes[0] + clashes[1];
+  if (isAlone()) return { title: t('wellPlayed'), big: t('points', { n: score[0] }) };
+  const title = isFriend() ? t(over === 0 ? 'bottomWins' : 'topWins') : t(over === 0 ? 'youWin' : 'computerWins');
+  return { title, big: `${score[0]}\u2013${score[1]}`, text: hits ? t('clashes', { n: hits }) : t('noClash') };
+}
+
+/* ---------- Throwing ----------
+   A knife goes when the finger comes down, not when it lets go: here every moment counts. Every finger counts by
+   itself, so two players can throw at the same time. The first tap only starts the game. */
+
+function throwFor(player) {
+  if (!canPlay()) return;
+  if (isWaiting) goOn();
+  else if (throwKnife(game.world, player)) playSound('throw');
+}
+
+find('game').addEventListener('pointerdown', event => {
+  if (event.button !== 0 || event.target.closest('button')) return;
+  const place = canvas.getBoundingClientRect();
+  throwFor(isFriend() && event.clientY < place.top + place.height / 2 ? 1 : 0);
+});
+
+window.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || view === 'home') return;
+  if (event.key === 'ArrowUp') throwFor(0);
+  else if (event.key.toLowerCase() === 'w' && isFriend()) throwFor(1);
+});
+
+const onSwipe = () => {};          // fingers and keys are handled above
+const onTap = () => {};
+const playStep = seconds => playKnives(game.world, seconds);
+
+/* ---------- Small effects ---------- */
+
+let bits = [];                     // what flies away: knives that hit another one, and halves of apples
+let push = 0;                      // the wheel moves a little when a knife lands. Up is less than 0
+
+function onShow() {
+  bits = [];
+  push = 0;
+}
+
+function onEvent({ type, player }) {
+  const down = player === 0 ? 1 : -1, y = FIELD.height / 2 + down * WHEEL;     // away from the wheel, towards the player
+  if ((type === 'stick' || type === 'apple') && !isCalm.matches) push = -1.6 * down;
+  if (type === 'clash') bits.push({ kind: 'knife', player, x: 50, y, right: Math.random() < .5 ? -26 : 26, down: 62 * down, turn: 9, age: 0 });
+  if (type === 'apple') for (const side of [-1, 1]) bits.push({ kind: 'apple', side, x: 50, y, right: 34 * side, down: 30 * down, turn: 6 * side, age: 0 });
+  if (type === 'start') bits = [];
+}
+
+/* ---------- Drawing ---------- */
+
+// The bottom player is mint, the player at the top pink. The wheel and the apples keep their colours in every theme.
+const handleColours = () => (colours.isDark ? ['#4fd6a3', '#f27fae'] : ['#0f9a69', '#d6437f']);
+const WHEEL_COLOURS = { light: '#fff3d9', dark: '#8d6be8', rim: '#50319f', hub: '#7ff0c4' };
+const KNIFE_LENGTH = 20, DEPTH = 7;      // DEPTH: how far a knife goes into the wheel
+
+// Draws something in its own place, and puts the pen back afterwards
+function at(pen, x, y, turn, drawIt) {
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate(turn);
+  drawIt();
+  pen.restore();
+}
+
+// A knife that points up, with its tip at 0, 0
+function drawKnife(pen, colour) {
+  pen.beginPath();
+  pen.moveTo(0, 0);
+  pen.lineTo(1.6, 3.4);
+  pen.lineTo(1.6, 10);
+  pen.lineTo(-1.6, 10);
+  pen.lineTo(-1.6, 3.4);
+  pen.closePath();
+  pen.fillStyle = '#dfe3ef';
+  pen.fill();
+  pen.strokeStyle = '#8a90ab';
+  pen.lineWidth = .5;
+  pen.stroke();
+  pen.fillStyle = colour;
+  pen.beginPath();
+  pen.roundRect(-2, 10.6, 4, KNIFE_LENGTH - 10.6, 2);
+  pen.fill();
+  pen.fillStyle = colours.ink;
+  pen.beginPath();
+  pen.roundRect(-2.9, 9.4, 5.8, 1.7, .85);
+  pen.fill();
+}
+
+// A whole apple with its stalk pointing up, or one half: side is -1 (left) or 1 (right)
+function drawApple(pen, side = 0) {
+  pen.fillStyle = '#e5484d';
+  pen.beginPath();
+  if (side) pen.arc(0, 0, 4, -Math.PI / 2, Math.PI / 2, side < 0);
+  else pen.arc(0, 0, 4, 0, FULL);
+  pen.fill();
+  if (side) {
+    pen.fillStyle = '#ffe9c9';
+    pen.fillRect(side < 0 ? -.9 : 0, -3.8, .9, 7.6);
+    return;
+  }
+  pen.strokeStyle = '#5b8c2a';
+  pen.lineWidth = 1.1;
+  pen.lineCap = 'round';
+  pen.beginPath();
+  pen.moveTo(0, -3.6);
+  pen.lineTo(1.1, -6);
+  pen.stroke();
+}
+
+function drawWheel(pen) {
+  const { wheel, stuck, apples } = game.world, players = handleColours(), { light, dark, rim, hub } = WHEEL_COLOURS;
+  at(pen, FIELD.width / 2, FIELD.height / 2 + push, wheel.angle, () => {
+    // The knives and apples first: then the wheel covers their tips, and they are really in it
+    for (const { angle, player } of stuck) {
+      at(pen, Math.cos(angle) * (WHEEL - DEPTH), Math.sin(angle) * (WHEEL - DEPTH), angle - Math.PI / 2,
+        () => drawKnife(pen, player === null ? colours['ink-soft'] : players[player]));
+    }
+    for (const angle of apples) {
+      at(pen, Math.cos(angle) * (WHEEL + 3.4), Math.sin(angle) * (WHEEL + 3.4), angle + Math.PI / 2, () => drawApple(pen));
+    }
+    for (let i = 0; i < 12; i++) {
+      pen.fillStyle = i % 2 ? light : dark;
+      pen.beginPath();
+      pen.moveTo(0, 0);
+      pen.arc(0, 0, WHEEL - .5, i * FULL / 12, (i + 1) * FULL / 12);
+      pen.fill();
+    }
+    pen.strokeStyle = rim;
+    pen.lineWidth = 2.6;
+    pen.beginPath();
+    pen.arc(0, 0, WHEEL - 1.3, 0, FULL);
+    pen.stroke();
+    pen.fillStyle = hub;
+    pen.lineWidth = 1.8;
+    pen.beginPath();
+    pen.arc(0, 0, 5.5, 0, FULL);
+    pen.fill();
+    pen.stroke();
+  });
+}
+
+// Everything of one player, as the player at the bottom sees it. For the other one we turn the whole drawing around.
+function drawSide(pen, player) {
+  const { players, rule, turn, clock, rest, winner, score } = game.world, state = players[player];
+  const colour = handleColours()[player], middle = FIELD.width / 2, bottom = FIELD.height;
+  const isMyTurn = rule !== 'turns' || turn === player;
+
+  if (!isAlone()) {
+    pen.globalAlpha = winner === player ? .3 : rule === 'turns' && isMyTurn && rest <= 0 ? .2 : .09;
+    pen.fillStyle = colour;
+    pen.fillRect(0, bottom / 2, FIELD.width, bottom / 2);
+    pen.globalAlpha = 1;
+    // The rounds you have won: filled dots, on the right
+    pen.strokeStyle = colour;
+    pen.lineWidth = .8;
+    for (let i = 0; i < GOAL; i++) {
+      pen.beginPath();
+      pen.arc(FIELD.width - 6 - (GOAL - 1 - i) * 6.5, bottom - 7, 2.2, 0, FULL);
+      if (i < score[player]) pen.fill();
+      pen.stroke();
+    }
+  }
+  if (state.flying !== null) at(pen, middle, bottom / 2 + state.flying, 0, () => drawKnife(pen, colour));
+  if (rest > 0 && winner === player) {
+    pen.fillStyle = colour;
+    pen.font = `800 15px ${colours.font}`;
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    pen.fillText('+1', middle, bottom - 17);
+  }
+  if (rest > 0 || state.left === 0) return;
+
+  // The next knife. While you wait it comes up from below.
+  if (state.flying === null) {
+    pen.globalAlpha = isMyTurn ? 1 : .3;
+    const late = Math.min(1, state.wait / RELOAD) * 5 + (state.wait > RELOAD ? 9 : 0);
+    at(pen, middle, bottom / 2 + START + late, 0, () => drawKnife(pen, colour));
+    pen.globalAlpha = 1;
+  }
+  if (rule === 'turns') {
+    if (isMyTurn) {
+      pen.fillStyle = colour;
+      pen.beginPath();
+      pen.roundRect(5, bottom - 8, 30 * Math.max(0, clock / TURN), 2.4, 1.2);
+      pen.fill();
+    }
+    return;
+  }
+  // The other knives you still have, small, on the left
+  for (let i = 0; i < state.left - 1; i++) {
+    at(pen, 5 + (i % 6) * 5.2, bottom - (i < 6 ? 13 : 25), 0, () => { pen.scale(.5, .5); drawKnife(pen, colour); });
+  }
+}
+
+function drawBoard(pen, time) {
+  const { width, height } = FIELD, players = handleColours();
+  pen.fillStyle = colours.paper;
+  pen.fillRect(0, 0, width, height);
+  drawSide(pen, 0);
+  if (!isAlone()) at(pen, width, height, Math.PI, () => drawSide(pen, 1));
+
+  push *= Math.max(0, 1 - time * 14);
+  drawWheel(pen);
+  for (const bit of bits) {
+    bit.age += time;
+    bit.x += bit.right * time;
+    bit.y += bit.down * time;
+    pen.globalAlpha = Math.max(0, 1 - bit.age * 1.1);
+    at(pen, bit.x, bit.y, (bit.player === 1 ? Math.PI : 0) + bit.turn * bit.age, () => {
+      if (bit.kind === 'apple') drawApple(pen, bit.side);
+      else { pen.translate(0, -KNIFE_LENGTH / 2); drawKnife(pen, players[bit.player]); }     // turns around its middle
+    });
+  }
+  pen.globalAlpha = 1;
+  bits = bits.filter(({ age }) => age < .9);
+}
+
+startArcade();

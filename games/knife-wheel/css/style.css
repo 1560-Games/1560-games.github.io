@@ -1,0 +1,11 @@
+/*
+  1560 Games Knife Wheel, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* In a match the score is in the field, so there is nothing in the middle above it */
+#status-middle:empty { min-height: 0; }
+
+/* The text stands between the wheel and your knife */
+.wait-text { margin-bottom: 34%; }
