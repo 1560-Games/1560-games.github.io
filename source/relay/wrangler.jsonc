@@ -1,0 +1,18 @@
+// The settings of the relay at Cloudflare. "npx wrangler deploy" reads this file.
+// The two secrets are NOT in here. They are typed in at Cloudflare, see README.md.
+{
+  "name": "1560-comments",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No logs: a log would hold the internet address of every sender, and we promise not to keep it.
+  "observability": { "enabled": false },
+  "vars": {
+    "SITE": "https://1560-games.github.io",
+    "REPOSITORY": "1560-Games/1560-comments",
+    "GITHUB": "https://api.github.com"
+  },
+  "durable_objects": { "bindings": [{ "name": "GUARD", "class_name": "Guard" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Guard"] }]
+}
