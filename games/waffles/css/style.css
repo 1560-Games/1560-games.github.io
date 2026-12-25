@@ -1,0 +1,82 @@
+/*
+  1560 Games Waffle Watch, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Much is in common.css and arcade.css. The page loads those first, so a rule here wins.
+   The colours are those of all games, but the corners are square, to match the pixels of the board. */
+
+/* Free font for the titles and numbers, see press-start-2p-LICENSE.txt. Longer texts keep the normal
+   font, because these letters are tiring to read. */
+@font-face { font-family: "Press Start 2P"; src: url("press-start-2p.woff2") format("woff2"); font-display: block; }
+.home h1, .top h1, .status, .shop small, .go b, .go #speed-button, .tower-bar small, .big-score { font-family: "Press Start 2P", monospace; font-weight: 400; letter-spacing: 0; }
+
+:root { --pixel: 3px; }
+
+/* Square corners with one pixel missing, like the boxes in old games */
+.mode, .mode button, .variants-button, .statistics-button, .language, .round, dialog, .main-button, .plain-button, .level-list button,
+.facts div, .shop button, .tower-bar button, .go button, .wait-text {
+  border-radius: 0;
+  clip-path: polygon(0 var(--pixel), var(--pixel) var(--pixel), var(--pixel) 0, calc(100% - var(--pixel)) 0, calc(100% - var(--pixel)) var(--pixel), 100% var(--pixel),
+    100% calc(100% - var(--pixel)), calc(100% - var(--pixel)) calc(100% - var(--pixel)), calc(100% - var(--pixel)) 100%, var(--pixel) 100%, var(--pixel) calc(100% - var(--pixel)), 0 calc(100% - var(--pixel)));
+}
+/* The cut corners also cut off the usual line around the chosen button, so here it is inside */
+:focus-visible { outline-offset: -4px; }
+
+/* ---------- Start screen ---------- */
+.picture { object-fit: cover; image-rendering: pixelated; border: var(--pixel) solid #2a2038; }
+@media (orientation: portrait) { .picture { margin-top: 44px; } }      /* room for the language button */
+.home h1 { font-size: 26px; line-height: 1.3; }
+
+/* ---------- While playing ---------- */
+#board { border-radius: 0; image-rendering: pixelated; }
+.game { row-gap: 6px; }
+.top h1 { font-size: 13px; line-height: 1.35; }
+.status { font-size: 11px; align-items: center; }
+#status-middle { font-size: 14px; min-height: 0; }
+#status-middle::before, #status-right::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; background: center / contain no-repeat; }
+#status-middle:empty { visibility: hidden; }
+#status-middle::before { background-image: url("coin.svg"); }
+#status-right::before { background-image: url("waffle.svg"); }
+.wait-text { align-self: start; margin: 8px 0 0; padding: 9px 14px; font-size: 15px; box-shadow: none; }
+
+.controls { display: grid; gap: 6px; padding-top: 4px; }
+.note { display: grid; align-items: center; min-height: 36px; font-size: 13.5px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.controls button { background: var(--ground-deep); padding: 0; }
+.shop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.shop button, .tower-bar button { height: 68px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 11.5px; line-height: 1.15; }
+.shop canvas { width: 32px; height: 34px; image-rendering: pixelated; }
+.shop b { font-weight: 600; }
+.shop small { font-size: 10px; color: inherit; }
+.shop .poor { color: color-mix(in srgb, var(--on-ground) 60%, transparent); }
+.shop .poor canvas { opacity: .45; }
+.controls .shop [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.shop button[hidden] { display: none; }
+.tower-bar { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 5px; }
+.tower-bar b { font-size: 14px; }
+.tower-bar small { font-size: 9px; color: inherit; }
+.controls #upgrade-button:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.tower-bar button:disabled { opacity: .6; }
+.go { display: grid; grid-template-columns: 1fr 60px; gap: 5px; }
+.go button { height: 48px; }
+.go b { font-size: 11px; }
+#wave-button { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 10px; }
+.controls #wave-button:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+#wave-button:disabled { opacity: .7; }
+#next-wave { display: flex; align-items: center; gap: 4px; font: 11px "Press Start 2P", monospace; }
+#next-wave canvas { zoom: 1.5; image-rendering: pixelated; margin-left: 4px; }
+.go #speed-button { font-size: 12px; }
+
+/* ---------- Pop-ups ---------- */
+.big-score { font-size: 15px; line-height: 1.6; }
+.big-score.stars { font: 34px/1.2 system-ui, sans-serif; letter-spacing: .1em; }
+.level-list small { letter-spacing: .06em; }
+.who { list-style: none; padding: 0; margin-bottom: 12px; display: grid; gap: 8px; }
+.who li { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; line-height: 1.3; }
+.who canvas { justify-self: center; image-rendering: pixelated; }
+/* Only one button is the most important */
+#next-button:not([hidden]) + #again-button { margin-top: 8px; background: var(--peer); color: var(--own); }
+
+/* ---------- Other screens ---------- */
+@media (max-width: 340px) { .home h1 { font-size: 21px; } .shop button { font-size: 10px; } .top h1 { font-size: 11px; } }
+@media (max-height: 620px) { .shop button, .tower-bar button { height: 58px; } .shop canvas { width: 24px; height: 25px; } .go button { height: 42px; } .note { font-size: 12.5px; min-height: 32px; } }
+@media (min-width: 700px) and (orientation: landscape) { .picture { height: auto; max-height: 70vh; } }
