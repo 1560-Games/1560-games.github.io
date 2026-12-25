@@ -13,6 +13,7 @@
 const METRE = 16;
 // The colours of the street at night. They do not follow the theme of the app: a street stays a street.
 const COLOURS = {
+  safeLine: '#7ff0c4',
   night: '#150f26', window: '#ffc95e', brick: '#7c4a5c', roofLight: '#4b3d70', pavement: '#7d749e', kerb: '#a79fc2',
   wood: '#b0713e', woodLight: '#d99a58', woodDark: '#6e4024', leaf: '#2f7a5e', leafLight: '#54b183', leafDark: '#1d4f45',
   lamp: [255, 190, 96], safe: [96, 240, 180], danger: [255, 60, 90],
@@ -58,6 +59,9 @@ const block = (ink, colour, x, y, w, h) => { ink.fillStyle = colour; ink.fillRec
 // From metres in the street to pixels on the canvas
 const across = x => Math.round(x * METRE) - camera.left;
 const down = y => Math.round(y * METRE) - camera.top;
+
+// From a place on the page, in pixels from the corner of the canvas, to metres in the street
+const placeAt = (x, y) => ({ x: (x / camera.zoom + camera.left) / METRE, y: (y / camera.zoom + camera.top) / METRE });
 
 // A straight line of separate pixels. The browser's own lines are smooth, and that does not fit here.
 // `skip` leaves out pixels: (step) => true or false.
@@ -110,12 +114,14 @@ function resizeCanvas() {
    The street itself never changes. It is drawn on a hidden sheet, and copied from there for every frame. */
 
 const SIDE = 5;                                // metres of houses around the street
-let ground = null;
+let ground = null, groundOf = null;           // the picture, and the map it shows
 
 // Always the same "random" number for the same place
 const speckle = (a, b) => { const mixed = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return mixed - Math.floor(mixed); };
 
 function makeGround(map) {
+  if (groundOf === map.groups) return;
+  groundOf = map.groups;
   ground = document.createElement('canvas');
   ground.width = (map.width + 2 * SIDE) * METRE;
   ground.height = (map.height + 2 * SIDE) * METRE;
@@ -128,7 +134,7 @@ function makeGround(map) {
   const lights = [{ ...map.start, y: map.height, reach: 7.5, colour: COLOURS.safe, strength: 2.4 }, { x: map.width / 2, y: 1, reach: 11, colour: COLOURS.danger, strength: 1.7 }];
   const lamps = [];
   for (let y = 5; y < map.height; y += 9) lamps.push({ x: 1.2, y }, { x: map.width - 1.2, y: y + 4.5 }, { x: 8.6, y: y + 6 }, { x: map.width - 8.6, y: y + 2 });
-  const isFree = lamp => ![...map.walls, ...map.low, ...map.water, map.island].some(block => isInside(lamp, block, .5));
+  const isFree = lamp => ![...map.walls, ...map.low, ...map.water, ...(map.island ? [map.island] : [])].some(block => isInside(lamp, block, .5));
   shine(ink, [...lights, ...lamps.filter(isFree).map(lamp => ({ ...lamp, reach: 5, colour: COLOURS.lamp, strength: 2.6 }))]);
 
   for (const { top } of map.streets) if (top) drawBorder(ink, map, top);
@@ -202,10 +208,10 @@ function drawBorder(ink, map, y) {
 
 // A basin with a stone edge, and the posts for the wire
 function drawWater(ink, { water, posts, island }) {
-  const all = [...water, island].map(({ x, y, w, h }) => [x, y, x + w, y + h]), edge = side => all.map(sides => sides[side] * METRE);
-  const left = Math.min(...edge(0)), top = Math.min(...edge(1)), wide = Math.max(...edge(2)) - left, high = Math.max(...edge(3)) - top;
-  block(ink, COLOURS.night, left - 3, top - 3, wide + 6, high + 6);
-  block(ink, COLOURS.kerb, left - 2, top - 2, wide + 4, high + 4);
+  // First all edges and then all water, so that pieces next to each other become one
+  for (const [colour, edge] of [[COLOURS.night, 3], [COLOURS.kerb, 2]]) for (const { x, y, w, h } of water) {
+    block(ink, colour, x * METRE - edge, y * METRE - edge, w * METRE + 2 * edge, h * METRE + 2 * edge);
+  }
   for (const part of water) {
     const [x, y, w, h] = [part.x, part.y, part.w, part.h].map(size => size * METRE);
     block(ink, '#26356e', x, y, w, h);
@@ -213,10 +219,12 @@ function drawWater(ink, { water, posts, island }) {
       block(ink, '#4b64b8', x + wave, y + row, 6, 1); block(ink, '#7f92d6', x + wave + 2, y + row - 1, 2, 1);
     }
   }
-  const [x, y, w, h] = [island.x, island.y, island.w, island.h].map(size => size * METRE);
-  block(ink, COLOURS.kerb, x, y, w, h);
-  block(ink, COLOURS.night, x, y + h, w, 3);
-  for (let row = 0; row < h - 2; row += 8) for (let stone = row % 16 / 2; stone < w; stone += 16) block(ink, COLOURS.pavement, x + 1 + stone, y + row + 1, Math.min(15, w - stone - 1), 7);
+  if (island) {
+    const [x, y, w, h] = [island.x, island.y, island.w, island.h].map(size => size * METRE);
+    block(ink, COLOURS.kerb, x, y, w, h);
+    block(ink, COLOURS.night, x, y + h, w, 3);
+    for (let row = 0; row < h - 2; row += 8) for (let stone = row % 16 / 2; stone < w; stone += 16) block(ink, COLOURS.pavement, x + 1 + stone, y + row + 1, Math.min(15, w - stone - 1), 7);
+  }
   for (const post of posts) {
     const middle = post.x * METRE, bottom = post.y * METRE + 4;
     block(ink, COLOURS.night, middle - 3, bottom - 14, 7, 15);
@@ -351,6 +359,39 @@ function drawThing(ink, thing) {
   }
 }
 
+/* ---------- Things that you can hit ---------- */
+
+function drawTarget({ x: placeX, y: placeY, look, state, timer = 0 }, kind, isWhite) {
+  const x = across(placeX), feet = down(placeY) + 6, paint = colour => (isWhite ? '#ffffff' : colour);
+  const isLit = state === 'fuse' && Math.floor(timer * 12) % 2 === 0;
+  pen.fillStyle = 'rgb(21 15 38 / .45)';
+  pen.fillRect(x - 8, feet - 2, 17, 4);
+  if (kind === 'stash') {
+    // A green box with a white cross band
+    block(pen, COLOURS.night, x - 9, feet - 15, 18, 16);
+    block(pen, paint('#4fae83'), x - 8, feet - 14, 16, 5); block(pen, paint('#2f7a5e'), x - 8, feet - 8, 16, 8);
+    block(pen, paint('#fff6e0'), x - 2, feet - 14, 4, 14); block(pen, paint('#fff6e0'), x - 8, feet - 6, 16, 2);
+    block(pen, COLOURS.night, x - 8, feet - 9, 16, 1);
+  }
+  if (kind === 'barrel') {
+    block(pen, COLOURS.night, x - 6, feet - 17, 12, 18); block(pen, COLOURS.night, x - 7, feet - 15, 14, 14);
+    block(pen, paint(isLit ? '#ffc95e' : '#d42a48'), x - 6, feet - 15, 12, 14); block(pen, paint(isLit ? '#fff0b0' : '#f2697d'), x - 4, feet - 15, 2, 14);
+    block(pen, paint('#8a1c33'), x - 5, feet - 16, 10, 2); block(pen, paint('#8a1c33'), x - 6, feet - 5, 12, 1);
+    // A flame on a yellow label
+    block(pen, paint('#ffc95e'), x - 3, feet - 12, 7, 6); block(pen, COLOURS.night, x, feet - 11, 1, 1); block(pen, COLOURS.night, x - 1, feet - 10, 3, 3);
+    if (state === 'fuse') { block(pen, '#fff0b0', x - 1, feet - 21, 3, 4); block(pen, '#ff7a5c', x, feet - 23, 1, 3); }
+  }
+  if (kind === 'turret') {
+    const way = { x: Math.cos(look), y: Math.sin(look) };
+    block(pen, COLOURS.night, x - 7, feet - 5, 14, 6); block(pen, paint('#6b7290'), x - 6, feet - 4, 12, 4);
+    block(pen, COLOURS.night, x - 3, feet - 10, 6, 6); block(pen, paint('#8c93ad'), x - 2, feet - 10, 4, 6);
+    if (way.y < 0) pixelLine(x, feet - 13, x + way.x * 11, feet - 13 + way.y * 9, INKS.K, 3);
+    block(pen, COLOURS.night, x - 7, feet - 18, 14, 10); block(pen, paint('#c9cede'), x - 6, feet - 17, 12, 4); block(pen, paint('#8c93ad'), x - 6, feet - 13, 12, 4);
+    if (way.y >= 0) pixelLine(x - 1, feet - 13, x + way.x * 11 - 1, feet - 13 + way.y * 9, INKS.K, 3);
+    block(pen, COLOURS.aim, x - 1, feet - 16, 2, 2);
+  }
+}
+
 /* ---------- People ----------
    The letters in sprites.js show a person from the front, the back and the side. The left side is the right side in a mirror. */
 
@@ -361,6 +402,7 @@ function viewOf(look) {
 
 // person: { x, y, look, walking }. x and y are the middle of the feet.
 function drawPerson(person, kind, { isWhite = false, isWalking = false, strike = 0, aims = false, holds = null } = {}) {
+  if (ENEMIES[kind]?.isStill) return drawTarget(person, kind, isWhite);
   const { view, isMirrored } = viewOf(person.look), x = across(person.x), feet = down(person.y) + 6;
   if (kind === 'collector') {
     pen.fillStyle = 'rgb(21 15 38 / .45)';
@@ -436,7 +478,7 @@ function drawAbove(enemy, showPage) {
   if (enemy.health < enemy.maxHealth) {
     block(pen, COLOURS.night, x - 8, y, 16, 4);
     block(pen, COLOURS.health, x - 7, y + 1, Math.ceil(14 * Math.max(0, enemy.health / enemy.maxHealth)), 2);
-  } else {
+  } else if (enemy.kind !== 'barrel') {
     const left = x - Math.round((enemy.strength + 1) * 1.5 + enemy.strength * .5);
     for (let dot = 0; dot <= enemy.strength; dot++) { block(pen, COLOURS.night, left + dot * 4 - 1, y, 4, 4); block(pen, '#fff6e0', left + dot * 4, y + 1, 2, 2); }
   }
@@ -461,6 +503,7 @@ function showEvent(event) {
   if (type === 'page') addEffect({ kind: 'page', page: event.page, x, y, last: .6 });
   if (type === 'strike') { camera.strike = 1; camera.blow = event.weapon; }
   if (type === 'slam') { addEffect({ kind: 'slam', x, y, reach: event.reach, last: .35 }); if (!isCalm()) camera.shake = 1; }
+  if (type === 'blast') { addEffect({ kind: 'blast', x, y, reach: event.reach, last: .4 }); if (!isCalm()) camera.shake = 1; }
   if (type === 'noticed') addEffect({ kind: 'noticed', x, y: y - 2, last: .6 });
   if (type === 'caught' || type === 'pulled') addEffect({ kind: 'ring', x, y, last: .25 });
   if (type === 'hurt') { camera.hurt = 1; if (!isCalm()) camera.shake = 1; }
@@ -484,6 +527,14 @@ function drawEffect(effect, hero) {
     block(pen, '#ffffff', x - 1, y - 1, 2, 2);
   }
   if (effect.kind === 'slam') for (let ring = 0; ring < 3; ring++) pixelCircle(x, y, effect.reach * METRE * (.4 + part * .6) - ring * 3, ring ? '#a79fc2' : '#fff0b0', turn => Math.floor(turn * 40) % 3 > 1);
+  if (effect.kind === 'blast') {
+    // Rough blocks that fly apart, first white and then red
+    for (let piece = 0; piece < 22; piece++) {
+      const angle = piece * 2.4, far = effect.reach * METRE * Math.sqrt((piece + 1) / 22) * (.3 + part * .7), size = Math.max(1, Math.round((1 - part) * (6 + piece % 4)));
+      block(pen, ['#ffffff', '#fff0b0', '#ffc95e', '#ff7a5c'][Math.min(3, Math.floor(part * 3) + piece % 2)], x + Math.cos(angle) * far - size / 2, y - 3 + Math.sin(angle) * far * .85 - size / 2, size, size);
+    }
+    pixelCircle(x, y, effect.reach * METRE * (.5 + part * .5), '#fff0b0', turn => Math.floor(turn * 40) % 3 > 1);
+  }
   if (effect.kind === 'ring') pixelCircle(x, y - 3, 6 + part * 9, COLOURS.wire, turn => Math.floor(turn * 16) % 2);
   if (effect.kind === 'page') {
     const way = part * part;                   // flies to the hero, faster and faster
@@ -515,8 +566,8 @@ function drawArrow(goal, visible, clock) {
 // Keeps the hero near the middle of the free part of the screen, and shows no more than the street
 function moveCamera(time, isNew) {
   const { hero, map } = world, wide = canvas.width / METRE, high = canvas.height / METRE;
-  const between = (low, value, most) => (low > most ? (low + most) / 2 : Math.max(low, Math.min(most, value)));
-  const x = between(wide / 2 - 1, hero.x, map.width + 1 - wide / 2), y = between(high / 2 - 3.6, hero.y - 1.2, map.height + 2.8 - high / 2);
+  const inside = (low, value, most) => (low > most ? (low + most) / 2 : Math.max(low, Math.min(most, value)));
+  const x = inside(wide / 2 - 1, hero.x, map.width + 1 - wide / 2), y = inside(high / 2 - 3.6, hero.y - 1.2, map.height + 2.8 - high / 2);
   const part = isNew ? 1 : 1 - Math.exp(-time * 9);
   camera.x += (x - camera.x) * part;
   camera.y += (y - camera.y) * part;
@@ -529,7 +580,7 @@ function moveCamera(time, isNew) {
 // time: since the last frame. aim: the arrow of the wire button, or null. stick: the thumb, or null.
 function drawStreet(time, { aim = null, stick = null, isNew = false } = {}) {
   resizeCanvas();
-  if (!ground) makeGround(world.map);
+  makeGround(world.map);
   if (isNew) { effects = []; camera.hurt = camera.shake = camera.strike = 0; }
   moveCamera(time, isNew);
   const { hero, wire } = world, { width, height } = canvas, clock = performance.now();
@@ -552,6 +603,11 @@ function drawStreet(time, { aim = null, stick = null, isNew = false } = {}) {
     if (enemy.state === 'strike') {
       const { windUp } = ENEMIES[enemy.kind];
       pixelCircle(across(enemy.x), down(enemy.y), 11, COLOURS.aim, turn => turn > 1 - enemy.timer / windUp);
+    }
+    if (enemy.state === 'fuse') {
+      const { blast, fuse } = ENEMIES.barrel, x = across(enemy.x), y = down(enemy.y);
+      pixelCircle(x, y, blast * METRE, COLOURS.aim);
+      pixelCircle(x, y, blast * METRE * (1 - Math.max(0, enemy.timer) / fuse), '#ff9aa4');
     }
     // The ground where the boss is about to hit. The inner circle grows until it is as large as the outer one.
     if (enemy.state === 'slam') {
@@ -624,7 +680,7 @@ function drawStreet(time, { aim = null, stick = null, isNew = false } = {}) {
     }
   }
   if (!isDown && world.auto === null && !aim) drawArrow(nextGoal(world), visible, clock);
-  if (stick) {
+  if (stick?.way.x || stick?.way.y) {
     const x = stick.x / camera.zoom, y = stick.y / camera.zoom, radius = STICK / camera.zoom;
     pixelCircle(x, y, radius, '#c9cede', turn => Math.floor(turn * 32) % 2);
     const knob = { x: x + stick.way.x * radius, y: y + stick.way.y * radius };
@@ -639,7 +695,7 @@ function drawStreet(time, { aim = null, stick = null, isNew = false } = {}) {
 function drawPicture(sheet) {
   const streetPen = pen, streetCamera = { ...camera };
   pen = sheet.getContext('2d', { alpha: false });
-  ground ?? makeGround(addCrates(OLD_TOWN));
+  makeGround(addCrates(OLD_TOWN));
   Object.assign(camera, { left: Math.round(12.8 * METRE), top: 59 * METRE });
   block(pen, COLOURS.night, 0, 0, sheet.width, sheet.height);
   pen.drawImage(ground, -SIDE * METRE - camera.left, -SIDE * METRE - camera.top);

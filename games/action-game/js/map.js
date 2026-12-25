@@ -9,7 +9,7 @@
 
 const OLD_TOWN = {
   // Raise this when groups are added or moved: saved games remember the beaten ones by number, see game.js
-  version: 2,
+  version: 3,
   width: 30,
   height: 82,
 
@@ -158,6 +158,17 @@ const OLD_TOWN = {
     ] },
     { street: 1, strength: 1, once: true, enemies: [{ kind: 'gunman', x: 10.6, y: 50.5, perch: 4, page: 'damage' }] },
     { street: 2, strength: 2, once: true, enemies: [{ kind: 'gunman', x: 19.7, y: 32.5, perch: 7, page: 'damage' }] },
+    // Things that stand still, see ENEMIES in rules.js. Each barrel stands where a group comes past.
+    { street: 0, strength: 0, enemies: [{ kind: 'stash', x: 1.4, y: 74.6, page: 'health' }] },
+    { street: 0, strength: 0, enemies: [{ kind: 'barrel', x: 15.4, y: 63.4 }, { kind: 'barrel', x: 24.4, y: 60.4 }] },
+    { street: 0, strength: 0, enemies: [{ kind: 'stash', x: 28.6, y: 59.2, page: 'recovery' }] },
+    { street: 1, strength: 1, enemies: [{ kind: 'turret', x: 2, y: 41.6, page: 'damage' }, { kind: 'stash', x: .8, y: 44, page: 'health' }] },
+    { street: 1, strength: 1, enemies: [{ kind: 'barrel', x: 14.4, y: 47.4 }, { kind: 'barrel', x: 13, y: 54.6 }, { kind: 'barrel', x: 22.4, y: 46.4 }] },
+    { street: 1, strength: 1, enemies: [{ kind: 'stash', x: 28.8, y: 48.6, page: 'damage' }] },
+    { street: 2, strength: 2, enemies: [{ kind: 'turret', x: 22, y: 21, page: 'damage' }, { kind: 'barrel', x: 20.8, y: 26.4 }] },
+    { street: 2, strength: 2, enemies: [{ kind: 'barrel', x: 15.4, y: 32.4 }, { kind: 'barrel', x: 4, y: 30 }] },
+    { street: 2, strength: 2, enemies: [{ kind: 'stash', x: 1.2, y: 33.8, page: 'recovery' }, { kind: 'stash', x: 28.8, y: 28.8, page: 'health' }] },
+    { street: 3, strength: 3, enemies: [{ kind: 'barrel', x: 8, y: 9 }, { kind: 'barrel', x: 22, y: 9 }] },
     { street: 3, strength: 3, once: true, enemies: [{ kind: 'collector', x: 15, y: 6.6, page: 'health' }] }
   ]
 };

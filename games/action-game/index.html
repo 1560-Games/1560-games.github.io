@@ -37,6 +37,10 @@
         <span><b data-text="variants"></b><small id="variants-text"></small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
+      <button id="maker-button" class="variants-button">
+        <span><b data-text="makeMap"></b><small data-text="aboutMakeMap"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>
+      </button>
       <button id="statistics-button" class="statistics-button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
       </button>
@@ -92,6 +96,36 @@
     </div>
   </main>
 
+  <!-- The map maker, see maker-screen.js -->
+  <main id="maker" class="maker" hidden>
+    <header class="top">
+      <button id="maker-home" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="maker-title"></h1>
+      <button id="undo-button" class="round" data-label="undo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/></svg>
+      </button>
+      <button id="map-button" class="round" data-label="mapOptions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button id="try-button" data-text="tryMap"></button>
+    </header>
+    <button id="maker-check"></button>
+    <div class="maker-stage">
+      <canvas id="maker-map" data-label="makeMap" role="img"></canvas>
+      <p id="maker-message" class="maker-message" role="status"></p>
+      <div class="zoom-buttons">
+        <button id="zoom-in" class="round" data-label="zoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="zoom-out" class="round" data-label="zoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <!-- What you can change about the thing you tapped, filled by drawChosen() -->
+    <div id="maker-chosen" class="maker-chosen" hidden></div>
+    <!-- Filled by drawTools() -->
+    <div id="maker-tools" class="maker-tools"></div>
+  </main>
+
   <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). The fight waits meanwhile. -->
   <dialog id="variants-dialog" aria-labelledby="variants-title">
     <h2 id="variants-title" data-text="variants"></h2>
@@ -139,6 +173,7 @@
     <p data-text="ruleWire"></p>
     <p data-text="ruleReach"></p>
     <p data-text="ruleGunman"></p>
+    <p data-text="ruleThings"></p>
     <p data-text="rulePages"></p>
     <p data-text="ruleAuto"></p>
     <p data-text="ruleSafe"></p>
@@ -155,6 +190,33 @@
     <button class="plain-button" data-close data-text="backToStart"></button>
   </dialog>
 
+  <dialog id="map-dialog" class="form" aria-labelledby="map-title">
+    <h2 id="map-title" data-text="mapOptions"></h2>
+    <label><span data-text="mapName"></span><input id="map-name" maxlength="24"></label>
+    <div class="pair">
+      <label><span data-text="mapWidth"></span><input id="map-width" type="number" min="14" max="40" inputmode="numeric"></label>
+      <label><span data-text="mapHeight"></span><input id="map-height" type="number" min="30" max="100" inputmode="numeric"></label>
+    </div>
+    <label><span data-text="firstStreet"></span><input id="map-street" maxlength="24"></label>
+    <label><span data-text="streetLook"></span><select id="map-look"></select></label>
+    <button id="map-share" class="main-button" data-text="shareMap"></button>
+    <button id="map-copy" class="plain-button"></button>
+    <button id="map-empty" class="plain-button"></button>
+    <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
+  <dialog id="share-dialog" class="form" aria-labelledby="share-title">
+    <h2 id="share-title" data-text="shareMap"></h2>
+    <p data-text="shareText"></p>
+    <button id="share-save" class="main-button" data-text="saveFile"></button>
+    <label class="plain-button file-button"><span data-text="openFile"></span><input id="share-file" type="file" accept=".json,.txt,application/json,text/plain"></label>
+    <textarea id="map-text" rows="6" spellcheck="false" data-label="mapAsText"></textarea>
+    <p id="share-message" role="status"></p>
+    <button id="share-copy" class="plain-button" data-text="copyText"></button>
+    <button id="share-open" class="plain-button" data-text="openText"></button>
+    <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
   <!-- The order matters: each file uses functions from the one before it.
        All words are in texts.js; data-text and data-label say which one goes where. -->
   <script src="js/language.js"></script>
@@ -164,12 +226,14 @@
   <script src="js/map.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/gear.js"></script>
+  <script src="js/own-map.js"></script>
   <script src="js/game.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/draw-screen.js"></script>
   <script src="js/screen.js"></script>
   <script src="js/gear-screen.js"></script>
+  <script src="js/maker-screen.js"></script>
   <script src="../../all-games.js"></script>
   <script src="../../feedback.js"></script>
 </body>

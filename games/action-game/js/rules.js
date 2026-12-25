@@ -38,7 +38,9 @@ const WIRE = {
   width: .6,                                   // how close the hook must pass
   stun: .9,                                    // how long an enemy is dizzy after landing
   dizzy: 1.5,                                  // times the damage while dizzy, so that pulling pays off
-  wait: 3, waitAfterMiss: 1.2                  // before you can use it again
+  wait: 2.5, waitAfterMiss: 1,                 // before you can use it again
+  early: .4,                                   // a throw that comes this much too early waits, instead of being lost
+  tap: 1.6                                     // how close to somebody you must tap in the street
 };
 
 // The hero has PLACES of these at a time. The first four are moves, with bare hands.
@@ -70,8 +72,19 @@ const ENEMIES = {
   // The first boss. Slams the ground around him, or runs straight at you. He is too heavy to pull or push.
   // When he runs into something he is dizzy: that is your moment.
   collector: { radius: .75, health: 1700, speed: 1.7, damage: 18, reach: 2.4, windUp: .95, rest: .9,
-               aim: .8, chargeSpeed: 10.5, chargeRange: 9, chargeWait: 4, crashed: 2.4, heavy: true, helpers: 2, gives: 'pistol' }
+               aim: .8, chargeSpeed: 10.5, chargeRange: 9, chargeWait: 4, crashed: 2.4, heavy: true, helpers: 2, gives: 'pistol' },
+
+  // Things that stand still. You hit them like everybody else, and they come back like everybody else.
+  // isExtra: a street is also beaten while these are still there.
+  // The turret shoots like a gunman, but never hides. The wire cannot pull it, and only makes it dizzy.
+  turret: { radius: .45, health: 100, damage: 12, range: 8, aim: .8, hide: 1.5, bulletSpeed: 9.5, weakTo: 'blunt', isStill: true },
+  // A box full of supplies: harmless, and worth a page
+  stash: { radius: .5, health: 50, weakTo: 'blunt', isStill: true, isExtra: true },
+  // Hit it, or throw the wire at it from a distance. After `fuse` seconds it takes this part of the health of everybody near it.
+  barrel: { radius: .4, health: 20, isStill: true, isExtra: true, fuse: .9, blast: 2.4, hurts: { enemy: .7, boss: .08, hero: .3 } }
 };
+const isExtra = enemy => Boolean(ENEMIES[enemy.kind].isExtra);
+const isStill = person => Boolean(ENEMIES[person.kind]?.isStill);
 // How much tougher the enemies get further up the street, and how many points their page is worth
 const STRENGTHS = [
   { health: 1, damage: 1, worth: 1 }, { health: 2, damage: 1.6, worth: 1.5 }, { health: 3.8, damage: 2.5, worth: 2.2 }, { health: 6.4, damage: 3.8, worth: 3 }
@@ -168,7 +181,8 @@ function makeWorld(map, options = {}) {
   };
   // Somebody who comes only once a night is not there when you have already beaten them
   world.enemies = full.groups.flatMap((group, number) => (group.once && world.cleared.has(number) ? [] : group.enemies)
-    .filter(({ from, perch }) => (!from || order.indexOf(level) >= order.indexOf(from)) && !(perch !== undefined && (noWire || noWeapons)))
+    .filter(({ kind, from, perch }) => (!from || order.indexOf(level) >= order.indexOf(from)) && !(perch !== undefined && (noWire || noWeapons)) &&
+      !(noWeapons && kind === 'turret'))
     .map(place => makeEnemy(world, noWeapons && place.kind === 'gunman' ? { ...place, kind: 'runner', cover: 0 } : place, group, number)));
   giveWeapons(world, weapons);
   world.hero.health = maxHealth(world.hero);
@@ -217,13 +231,14 @@ function strengthOf(hero) {
 // The number of the street, or -1 in the safe house
 const streetOf = (world, { y }) => (y > world.map.safeFrom ? -1 : world.map.streets.findIndex(({ top }) => y >= top));
 const needsOf = (world, street) => world.map.streets[street].needs * nightFactor(world.night);
-const isOnIsland = (world, person) => isInside(person, world.map.island, .3);
+const isOnIsland = (world, person) => Boolean(world.map.island) && isInside(person, world.map.island, .3);
 const isBoss = enemy => Boolean(ENEMIES[enemy.kind].heavy);
 
 // A street is beaten when you have beaten every group in it yourself. Then the hero can fight there alone.
 function isStreetBeaten(world, street) {
   const groups = world.map.groups.map((group, number) => number).filter(number => world.map.groups[number].street === street);
-  return street >= 0 && groups.every(number => world.cleared.has(number) || !world.enemies.some(({ group }) => group === number));
+  const isThere = number => world.enemies.some(enemy => enemy.group === number && !isExtra(enemy));
+  return groups.length > 0 && groups.every(number => world.cleared.has(number) || !isThere(number));
 }
 const isBossBeaten = world => world.cleared.has(world.lastGroup);
 const isSafe = (world, person) => person.y > world.map.safeFrom;
@@ -234,7 +249,7 @@ function nextGoal(world) {
   const { hero } = world, { groups, start } = world.map, strength = strengthOf(hero);
   if (isBossBeaten(world)) return isSafe(world, hero) ? null : start;
   const nearest = enemies => enemies.reduce((best, enemy) => (!best || distance(hero, enemy) < distance(hero, best) ? enemy : best), null);
-  const standing = world.enemies.filter(({ beaten, isHelper }) => !beaten && !isHelper);
+  const standing = world.enemies.filter(enemy => !enemy.beaten && !enemy.isHelper && !isExtra(enemy));
   const street = Math.min(...standing.filter(({ group }) => !world.cleared.has(group)).map(({ group }) => groups[group].street));
   const isReady = Number.isFinite(street) && strength > needsOf(world, street) * .75;
   return isReady ? nearest(standing.filter(({ group }) => groups[group].street === street && !world.cleared.has(group)))
@@ -340,6 +355,7 @@ function goTo(world, person, target, routes, speed) {
 
 // carried: { id, level }, one of the weapons or moves of the hero
 function hurtEnemy(world, enemy, { id, level = 1 }) {
+  if (enemy.state === 'fuse') return;          // it is going to explode anyway
   const weapon = WEAPONS[id], { weakTo, strongTo, heavy } = ENEMIES[enemy.kind], { hero } = world;
   const dizzy = enemy.dizzy > 0 ? WIRE.dizzy : 1;
   let total = 0, isWeak = dizzy > 1;
@@ -355,11 +371,36 @@ function hurtEnemy(world, enemy, { id, level = 1 }) {
   if (!heavy && enemy.steady <= 0 && (weapon.stun || weapon.push)) {
     enemy.steady = STEADY;
     if (weapon.stun) enemy.stun = Math.max(enemy.stun, weapon.stun);
-    if (weapon.push) enemy.push = { ...direction(hero, enemy), left: weapon.push };
+    if (weapon.push && !isStill(enemy)) enemy.push = { ...direction(hero, enemy), left: weapon.push };
   }
   wake(world, enemy);
   world.events.push({ type: 'hit', x: enemy.x, y: enemy.y, points: Math.round(total), isWeak, enemy });
-  if (enemy.health <= 0) beat(world, enemy);
+  if (enemy.health <= 0) fall(world, enemy);
+}
+
+// No health left. A barrel does not disappear yet, it starts to burn.
+function fall(world, enemy, fuse = ENEMIES[enemy.kind].fuse) {
+  if (fuse === undefined) beat(world, enemy);
+  else if (enemy.state !== 'fuse') {
+    Object.assign(enemy, { state: 'fuse', timer: fuse });
+    world.events.push({ type: 'fuse', x: enemy.x, y: enemy.y });
+  }
+}
+
+// The barrel explodes. It takes a part of the health instead of a number of points, so it is as useful in later nights.
+function explode(world, barrel) {
+  const { blast, hurts } = ENEMIES.barrel, { hero } = world;
+  beat(world, barrel);
+  world.events.push({ type: 'blast', x: barrel.x, y: barrel.y, reach: blast });
+  for (const enemy of world.enemies) {
+    if (enemy.beaten || enemy.state === 'fuse' || distance(enemy, barrel) > blast + enemy.radius || !isClear(barrel, enemy, wallsFor(world, enemy))) continue;
+    const points = enemy.maxHealth * (isBoss(enemy) ? hurts.boss : hurts.enemy);
+    enemy.health -= points;
+    wake(world, enemy);
+    world.events.push({ type: 'hit', x: enemy.x, y: enemy.y, points: Math.round(points), isWeak: true, enemy });
+    if (enemy.health <= 0 || enemy.kind === 'barrel') fall(world, enemy, enemy.kind === 'barrel' ? .2 : undefined);
+  }
+  if (distance(hero, barrel) < blast && isClear(barrel, hero, world.map.walls)) hurtHero(world, maxHealth(hero) * hurts.hero);
 }
 
 function beat(world, enemy) {
@@ -374,8 +415,8 @@ function beat(world, enemy) {
     hero.health = Math.min(maxHealth(hero), hero.health + maxHealth(hero) - before + maxHealth(hero) * HEAL_PER_PAGE);
     world.events.push({ type: 'page', page, x: enemy.x, y: enemy.y });
   }
-  if (enemy.isHelper || world.auto !== null || world.cleared.has(enemy.group)) return;
-  if (world.enemies.some(({ group, beaten, isHelper }) => group === enemy.group && !beaten && !isHelper)) return;
+  if (enemy.isHelper || isExtra(enemy) || world.auto !== null || world.cleared.has(enemy.group)) return;
+  if (world.enemies.some(other => other.group === enemy.group && !other.beaten && !other.isHelper && !isExtra(other))) return;
   world.cleared.add(enemy.group);
   if (isBoss(enemy)) {
     world.won = true;
@@ -418,28 +459,35 @@ function sendHome(enemy) {
 // The walls that are in the way of the wire. Somebody on a balcony is not hidden by the wall below them.
 const wallsFor = (world, { isHigh, perch }) => (isHigh ? world.map.walls.filter((wall, number) => number !== perch) : world.map.walls);
 
-// The post that takes the hero across the water: the nearest one on the other side
-function wirePost(world) {
-  const { hero } = world, isThere = isOnIsland(world, hero);
-  return world.map.posts.find(post => isOnIsland(world, post) !== isThere && distance(hero, post) < WIRE.reachPost && isClear(hero, post, world.map.walls)) ?? null;
+// A post that takes the hero across the water: the nearest one with water in between
+function wirePost(world, near = world.hero) {
+  const { hero, map } = world;
+  const posts = map.posts.filter(post => distance(hero, post) < WIRE.reachPost && isClear(hero, post, map.walls) && !isClear(hero, post, map.water));
+  return posts.sort((a, b) => distance(near, a) - distance(near, b))[0] ?? null;
 }
 
-// Who gets pulled when you tap the button: the nearest enemy in range, but not somebody next to you
-function wireTarget(world) {
+// Who gets pulled when you tap the button: the nearest enemy in range, but not somebody next to you.
+// After a tap in the street, `near` is that place, and it is the one nearest to your thumb. Barrels are only for such a tap,
+// or the button would keep choosing them.
+function wireTarget(world, near = null) {
   const { hero } = world;
-  let nearest = null, least = WIRE.range;
+  let nearest = null, least = near ? WIRE.tap : WIRE.range;
   for (const enemy of world.enemies) {
-    const away = distance(hero, enemy);
-    if (enemy.beaten || away < 1.8 || away >= least || !isClear(hero, enemy, wallsFor(world, enemy))) continue;
+    const { fuse, isExtra } = ENEMIES[enemy.kind], away = distance(near ?? hero, enemy);
+    if (enemy.beaten || enemy.state === 'fuse' || (isExtra && !(near && fuse)) || away >= least) continue;
+    if (distance(hero, enemy) < 1.8 || distance(hero, enemy) > WIRE.range || !isClear(hero, enemy, wallsFor(world, enemy))) continue;
     nearest = enemy; least = away;
   }
   return nearest;
 }
 
-function throwWire(world, aim) {
-  const { hero, wire } = world;
-  if (world.noWire || wire.state !== 'ready' || wire.wait > 0) return;
-  const target = aim ? null : wireTarget(world), post = aim || target ? null : wirePost(world);
+// wish: true for the nearest enemy, { at } for a place in the street that was tapped, or an arrow { x, y } to aim
+function throwWire(world, wish) {
+  const { hero, wire } = world, near = wish.at ?? null, aim = wish === true || near ? null : wish;
+  if (world.noWire || wire.state !== 'ready') return;
+  if (wire.wait > 0) { wire.wish = wire.wait < WIRE.early ? wish : null; return; }
+  const tapped = near && (wireTarget(world, near) ?? null), isAtPost = near && !tapped && wirePost(world, near) && distance(near, wirePost(world, near)) < WIRE.tap;
+  const target = aim || isAtPost ? null : tapped ?? wireTarget(world), post = aim || target ? null : wirePost(world, near ?? hero);
   if (post) {
     Object.assign(wire, { state: 'swing', x: post.x, y: post.y, post });
     world.events.push({ type: 'wire' });
@@ -453,12 +501,19 @@ function throwWire(world, aim) {
 }
 
 function endWire(world, wait) {
-  Object.assign(world.wire, { state: 'ready', target: null, wait });
+  Object.assign(world.wire, { state: 'ready', target: null, wait, wish: null });
 }
 
 function stepWire(world) {
   const { hero, wire } = world;
-  if (wire.state === 'ready') { wire.wait = Math.max(0, wire.wait - STEP_TIME); return; }
+  if (wire.state === 'ready') {
+    wire.wait = Math.max(0, wire.wait - STEP_TIME);
+    if (wire.wait || !wire.wish) return;
+    const { wish } = wire;                     // the throw that came a little too early
+    wire.wish = null;
+    throwWire(world, wish);
+    return;
+  }
 
   if (wire.state === 'swing') {
     const way = direction(hero, wire.post);
@@ -474,11 +529,18 @@ function stepWire(world) {
     wire.length += WIRE.speed * STEP_TIME;
     if (wire.length > WIRE.range + 1 || !isClear(wire, next, wire.target ? wallsFor(world, wire.target) : world.map.walls)) { wire.state = 'back'; wire.target = null; return; }
     Object.assign(wire, next);
-    const caught = world.enemies.find(enemy => !enemy.beaten && distance(enemy, wire) < WIRE.width + enemy.radius - .4);
+    // On the way to somebody it does not get stuck on a box
+    const caught = world.enemies.find(enemy => !enemy.beaten && !(isExtra(enemy) && wire.target && wire.target !== enemy) && distance(enemy, wire) < WIRE.width + enemy.radius - .4);
     if (!caught) return;
     wake(world, caught);
-    if (isBoss(caught)) {
-      // Too heavy to pull, but it does make him dizzy for a moment
+    if (isExtra(caught)) {
+      if (ENEMIES[caught.kind].fuse) fall(world, caught);
+      endWire(world, WIRE.waitAfterMiss);
+      return;
+    }
+    if (isBoss(caught) || isStill(caught)) {
+      // Too heavy to pull, but it does make them dizzy for a moment
+      if (isStill(caught)) caught.stun = WIRE.stun;
       caught.dizzy = Math.max(caught.dizzy, WIRE.stun);
       world.events.push({ type: 'tooHeavy', x: caught.x, y: caught.y });
       endWire(world, WIRE.wait);
@@ -534,7 +596,10 @@ function stepWeapons(world) {
     let target = null, least = Infinity;
     for (const enemy of world.enemies) {
       const away = distance(hero, enemy) - enemy.radius;
-      if (enemy.beaten || enemy.isHigh || away > weapon.range || away >= least) continue;
+      if (enemy.beaten || enemy.isHigh || enemy.state === 'fuse' || away > weapon.range) continue;
+      // People first, then things. Without a player the hero leaves barrels alone.
+      if (isExtra(enemy) && ((target && !isExtra(target)) || (world.auto !== null && ENEMIES[enemy.kind].fuse))) continue;
+      if (away >= least && !(target && isExtra(target) && !isExtra(enemy))) continue;
       if (!isClear(hero, enemy, weapon.magazine ? world.solid : world.map.walls, weapon.magazine ? .08 : 0)) continue;
       target = enemy; least = away;
     }
@@ -607,12 +672,14 @@ function wake(world, enemy) {
 // Brings back the groups that were beaten long enough ago
 function stepRespawns(world) {
   for (const group of world.map.groups.keys()) {
-    const members = world.enemies.filter(enemy => enemy.group === group);
+    const all = world.enemies.filter(enemy => enemy.group === group && !enemy.isHelper), people = all.filter(enemy => !isExtra(enemy));
+    const members = people.length ? people : all;           // a box that nobody opened does not keep them away
     if (!members.length || members[0].once) continue;
     if (members.some(({ beaten }) => !beaten)) { world.back[group] = RESPAWN; continue; }
     world.back[group] -= STEP_TIME;
     if (world.back[group] > 0 || members.some(({ home }) => distance(world.hero, home) < RESPAWN_DISTANCE)) continue;
-    for (const enemy of members) {
+    for (const enemy of all) {
+      if (!enemy.beaten) continue;
       sendHome(enemy);
       Object.assign(enemy, { beaten: false, appeared: world.time });
     }
@@ -622,6 +689,8 @@ function stepRespawns(world) {
 function stepEnemy(world, enemy) {
   const { hero } = world, { heavy } = ENEMIES[enemy.kind];
   if (enemy.beaten) return;
+  if (enemy.state === 'fuse') { if ((enemy.timer -= STEP_TIME) <= 0) explode(world, enemy); return; }
+  if (isExtra(enemy)) return;
   if (world.wire.state === 'pull' && world.wire.target === enemy) return;
   for (const name of ['dizzy', 'slow', 'steady']) enemy[name] = Math.max(0, enemy[name] - STEP_TIME);
   if (enemy.push) {
@@ -656,7 +725,7 @@ function stepEnemy(world, enemy) {
   }
   enemy.timer -= STEP_TIME;
   if (enemy.kind === 'runner') stepRunner(world, enemy, kind, away);
-  else if (enemy.kind === 'gunman') stepGunman(world, enemy, kind, away);
+  else if (kind.bulletSpeed) stepGunman(world, enemy, kind, away);
   else stepCollector(world, enemy, kind, away);
 }
 
@@ -681,7 +750,7 @@ function stepRunner(world, enemy, kind, away) {
   else { enemy.state = 'run'; goTo(world, enemy, hero, world.toHero, kind.speed); }
 }
 
-// Hides behind the crate, steps aside, aims (you see the line) and shoots
+// Hides behind the crate, steps aside, aims (you see the line) and shoots. A turret does the same without a crate.
 function stepGunman(world, enemy, kind, away) {
   const { hero } = world;
   const over = enemy.isHigh ? world.map.walls[enemy.perch] : null, blocks = over ? world.solid.filter(block => block !== over) : world.solid;
@@ -755,7 +824,8 @@ function stepCollector(world, enemy, kind, away) {
 function callHelpers(world, boss, amount) {
   for (let number = 0; number < amount; number++) {
     const place = { kind: 'runner', x: number % 2 ? world.map.width - 1.5 : 1.5, y: 2 + Math.floor(number / 2), page: null };
-    const helper = makeEnemy(world, place, { strength: boss.strength - 1 }, boss.group);
+    const helper = makeEnemy(world, place, { strength: Math.max(0, boss.strength - 1) }, boss.group);
+    pushOut(world, helper);
     world.enemies.push(Object.assign(helper, { isHelper: true, alert: true, timer: .5, appeared: world.time }));
   }
   world.events.push({ type: 'noticed', x: boss.x, y: boss.y });
@@ -772,11 +842,14 @@ function keepApart(world) {
       if (away >= room || world.wire.target === a || world.wire.target === b) continue;
       const way = away ? direction(a, b) : { x: 1, y: 0 }, push = room - away;
       // The hero does not get pushed around, the enemies give way
-      const share = a === world.hero && !(isBoss(b)) ? 0 : .5;
-      a.x -= way.x * push * share; a.y -= way.y * push * share;
-      b.x += way.x * push * (1 - share); b.y += way.y * push * (1 - share);
+      const share = isStill(a) ? 0 : isStill(b) ? 1 : a === world.hero && !isBoss(b) ? 0 : .5;
+      if (isStill(a) && isStill(b)) continue;
+      // Past a thing that stands still they also slide a little to the side, or they would keep walking into it
+      const side = isStill(a) || isStill(b) ? push * .5 : 0;
+      a.x -= (way.x * push + way.y * side) * share; a.y -= (way.y * push - way.x * side) * share;
+      b.x += (way.x * push - way.y * side) * (1 - share); b.y += (way.y * push + way.x * side) * (1 - share);
       if (share) pushOut(world, a);
-      pushOut(world, b);
+      if (share < 1) pushOut(world, b);
     }
   }
 }
@@ -789,9 +862,10 @@ function keepApart(world) {
 function autoWay(world) {
   const { hero } = world, street = world.auto;
   if (!isStreetBeaten(world, street) || street === streetOf(world, world.enemies.find(isBoss)?.home ?? { y: -1 })) return null;
-  const here = world.enemies.filter(enemy => !enemy.beaten && !enemy.isHigh && !isBoss(enemy) &&
+  const here = world.enemies.filter(enemy => !enemy.beaten && !enemy.isHigh && !isBoss(enemy) && !isExtra(enemy) &&
     (world.map.groups[enemy.group].street === street || (enemy.alert && distance(enemy, hero) < 3)));
-  const all = world.enemies.filter(({ group, once }) => !once && world.map.groups[group].street === street);
+  const all = world.enemies.filter(enemy => !enemy.once && !isExtra(enemy) && world.map.groups[enemy.group].street === street);
+  if (!all.length) return null;
   // Nobody there: wait at the place of the group that was beaten last. The others come back first.
   const goal = here.length ? here.reduce((best, enemy) => (distance(hero, enemy) < distance(hero, best) ? enemy : best))
     : all.reduce((last, enemy) => (world.back[enemy.group] > world.back[last.group] ? enemy : last)).home;
@@ -818,7 +892,7 @@ function openChests(world) {
 
 
 // input: { x, y } is where the thumb points, at most 1 long. `wire` is false, true for the nearest
-// enemy, or an arrow { x, y } to aim. With auto-fight on, x and y do not matter. The events of this step are in world.events afterwards.
+// enemy, { at } for a tapped place in the street, or an arrow { x, y } to aim. With auto-fight on, x and y do not matter. The events of this step are in world.events afterwards.
 function step(world, input) {
   const { hero } = world;
   world.events = [];
@@ -842,10 +916,10 @@ function step(world, input) {
   world.routesAge += STEP_TIME;
   if (world.routesAge > .25) {
     world.routesAge = 0;
-    if (world.enemies.some(({ alert, kind }) => alert && kind !== 'gunman')) world.toHero = makeRoutes(world, hero);
+    if (world.enemies.some(({ alert, kind }) => alert && !ENEMIES[kind].bulletSpeed)) world.toHero = makeRoutes(world, hero);
   }
 
-  if (input.wire) throwWire(world, input.wire === true ? null : input.wire);
+  if (input.wire) throwWire(world, input.wire);
   stepWire(world);
   const target = stepWeapons(world);
   if (target) hero.look = Math.atan2(target.y - hero.y, target.x - hero.x);
@@ -860,5 +934,5 @@ function step(world, input) {
 if (typeof module !== 'undefined') {
   module.exports = { STEP_TIME, WEAPONS, MOVES, WIRE, ENEMIES, LEVELS, PEEK, RESPAWN, NIGHT, OLD_TOWN, makeWorld, makeRoutes, wayTo, step, wireTarget, wirePost,
     returnToSafeHouse, giveWeapons, distance, isClear, isInside, crosses, maxHealth, damageOf, speedOf, recoveryOf, strengthOf, needsOf, streetOf, isStreetBeaten,
-    isBossBeaten, nextGoal, isOnIsland, isBoss, isSafe, hurtEnemy };
+    isBossBeaten, nextGoal, isOnIsland, isBoss, isExtra, isSafe, hurtEnemy };
 }

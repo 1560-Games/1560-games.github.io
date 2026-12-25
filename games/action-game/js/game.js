@@ -20,12 +20,16 @@ const saveKey = mode => `${STORAGE_NAME}.game.${mode}`;   // each mode has its o
 // variant:   behind the Variants button instead of on the start screen itself
 // options:   what is different in the fight, see makeWorld() in rules.js
 // oneLife:   losing ends the game
+// isOwn:     plays the map that you made yourself, see own-map.js
 // The city has no end. The variants are short: they take place in one night, with the same weapons from start to
 // finish, and are won when the boss is beaten.
 const ONE_LEVEL = { medium: LEVELS.medium };
 const armed = (...ids) => ({ noChests: true, weapons: ids.map(id => ({ id, level: 1 })) });
 const MODES = {
   city:      { about: 'aboutCity', levels: LEVELS, isEndless: true },
+  own:       { about: 'aboutOwn', levels: LEVELS, isEndless: true, isOwn: true },
+  // From the map maker: strong enough to see everything, and nothing is kept
+  tryMap:    { about: 'aboutOwn', levels: ONE_LEVEL, isEndless: true, isOwn: true, isTry: true, options: { pages: { health: 40, damage: 40, recovery: 20, speed: 10 } } },
   bareHands: { about: 'aboutBareHands', levels: ONE_LEVEL, options: { ...armed(...MOVES), noWeapons: true }, variant: true },
   noGun:     { about: 'aboutNoGun', levels: ONE_LEVEL, options: armed('fist', 'palm', 'foot', 'knife'), variant: true },
   noWire:    { about: 'aboutNoWire', levels: ONE_LEVEL, options: { ...armed('fist', 'foot', 'knife', 'pistol'), noWire: true }, variant: true },
@@ -39,6 +43,17 @@ let game = null;         // what is saved
 let world = null;        // the fight that is going on
 
 const settings = { leftHanded: false, sound: true, ...load(SETTINGS_KEY) };
+
+// The map that you made, or null
+const MAP_KEY = STORAGE_NAME + '.map';
+const readOwnMap = () => readMap(load(MAP_KEY));
+const saveOwnMap = file => save(MAP_KEY, JSON.parse(writeMap(file)));
+const mapOf = mode => (MODES[mode].isOwn ? buildMap(readOwnMap()) : OLD_TOWN);
+// Is this mode there? Your own map is only there when it is ready to play.
+function canPlay(mode) {
+  const file = MODES[mode].isOwn && readOwnMap();
+  return !MODES[mode].isOwn || (Boolean(file) && !checkMap(file).length);
+}
 
 const isEndless = () => Boolean(MODES[game.mode].isEndless);
 
@@ -56,7 +71,7 @@ function short(number) {
 // A finished game goes into the statistics, see countGame() in statistics-page.js. The city never finishes, so there
 // the line in the statistics is brought up to date every time.
 function saveGame() {
-  if (!game) return;
+  if (!game || MODES[game.mode].isTry) return;
   if (game.finished || (isEndless() && game.seconds > 0)) {
     const { won, night, strongest, beaten, autoBeaten, pulls, damage, weapons, losses, bossTime } = game;
     countGame(game, { won, seconds: Math.floor(game.seconds), night, strongest: Math.round(strongest), beaten, autoBeaten, pulls, damage, weapons, losses, bossTime });
@@ -67,8 +82,10 @@ function saveGame() {
 // Returns the saved game of a mode, or null if there is none or it is damaged.
 function readSavedGame(mode) {
   const saved = load(saveKey(mode));
-  if (!saved || saved.mode !== mode || !MODES[mode].levels[saved.level]) return null;
+  if (!saved || saved.mode !== mode || !MODES[mode].levels[saved.level] || !canPlay(mode)) return null;
   if (saved.pages) saved.pages.recovery ??= 0;                 // games from before there was recovery
+  // and from before there were as many kinds of enemies
+  for (const list of [saved.beaten, saved.autoBeaten]) for (const kind of Object.keys(ENEMIES)) if (list) list[kind] ??= 0;
   const numbers = [saved.seconds, saved.night, saved.pulls, saved.losses, saved.strongest, ...['health', 'damage', 'recovery', 'speed'].map(page => saved.pages?.[page]),
     ...Object.keys(ENEMIES).flatMap(kind => [saved.beaten?.[kind], saved.autoBeaten?.[kind]]), ...DAMAGE_TYPES.map(type => saved.damage?.[type])];
   const isComplete = numbers.every(Number.isFinite) && isGear(saved.gear) && [saved.cleared, saved.opened].every(Array.isArray) && saved.weapons;
@@ -77,12 +94,16 @@ function readSavedGame(mode) {
 
 // Games from an older trial go on in this one
 function bringUpToDate(saved) {
-  const { gear } = saved, OLD_BOSS = 8;
+  const { gear } = saved, { version, groups } = mapOf(saved.mode);
   for (; gear.parts > 0; gear.parts--) improve(gear);         // upgrade parts used to wait until you used them
-  if (saved.mapVersion !== OLD_TOWN.version) {
-    // The streets were smaller, so they have to be beaten again. The boss does not.
-    saved.cleared = saved.cleared.includes(OLD_BOSS) ? [OLD_TOWN.groups.length - 1] : [];
-    saved.mapVersion = OLD_TOWN.version;
+  if (saved.mapVersion !== version) {
+    // The map is different now, so the streets have to be beaten again. In Old town the boss does not: the number of that
+    // group was 8 in the first version and 14 in the second. The second one had the same streets as now.
+    const oldBoss = saved.mapVersion === 2 ? 14 : 8, isCity = !MODES[saved.mode].isOwn;
+    const kept = isCity && saved.mapVersion === 2 ? saved.cleared.filter(number => number < oldBoss) : [];
+    saved.cleared = isCity && saved.cleared.includes(oldBoss) ? [...kept, groups.length - 1] : kept;
+    if (!isCity) saved.opened = [];
+    saved.mapVersion = version;
   }
   return saved;
 }
@@ -104,7 +125,7 @@ function startGame(mode, level = 'medium') {
   const { options = {} } = MODES[mode];
   game = {
     mode, level, night: 1, pages: { health: 0, damage: 0, recovery: 0, speed: 0, ...options.pages },
-    gear: newGear(options.weapons?.map(({ id }) => id)), mapVersion: OLD_TOWN.version, cleared: [], opened: [], ...emptyCounts(), finished: false, won: false
+    gear: newGear(options.weapons?.map(({ id }) => id)), mapVersion: mapOf(mode).version, cleared: [], opened: [], ...emptyCounts(), finished: false, won: false
   };
   enterCity();
   saveGame();
@@ -117,7 +138,7 @@ function continueSaved(saved) {
 
 function enterCity() {
   const { level, night, pages, cleared, opened, gear } = game;
-  world = makeWorld(OLD_TOWN, { ...MODES[game.mode].options, level, night, pages, cleared, opened, weapons: weaponsOf(gear), seed: Date.now() | 0 });
+  world = makeWorld(mapOf(game.mode), { ...MODES[game.mode].options, level, night, pages, cleared, opened, weapons: weaponsOf(gear), seed: Date.now() | 0 });
 }
 
 // After the last boss. Everything you have stays, but the streets have to be beaten again.
@@ -216,10 +237,12 @@ function makeStatistics() {
   };
 }
 
-// The city goes on after this, but its counting starts again
+// The city and your own map go on after this, but their counting starts again
 function clearStatistics() {
   save(STATISTICS_KEY, []);
   save(BEST_KEY, {});
-  const saved = readSavedGame('city');
-  if (saved) save(saveKey('city'), { ...saved, ...emptyCounts(), counted: undefined });
+  for (const mode of ['city', 'own']) {
+    const saved = readSavedGame(mode);
+    if (saved) save(saveKey(mode), { ...saved, ...emptyCounts(), counted: undefined });
+  }
 }

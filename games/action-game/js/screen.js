@@ -9,15 +9,17 @@
 
 const find = id => document.getElementById(id);
 
-let view = 'home';       // 'home' or the name of a mode, see MODES in game.js
+let view = 'home';       // 'home', 'maker' for the map maker, or the name of a mode, see MODES in game.js
 
 /* ---------- The start screen ---------- */
 
 function draw() {
   find('home').hidden = view !== 'home';
-  find('game').hidden = view === 'home';
+  find('game').hidden = !isMode(view);
+  find('maker').hidden = view !== 'maker';
   find('game').classList.toggle('left-handed', settings.leftHanded);
   if (view === 'home') return drawHome();
+  if (view === 'maker') return showMaker();    // in maker-screen.js
   find('wire-button').hidden = world.noWire;
   find('time-text').hidden = isEndless();
   find('gear-button').innerHTML = world.hero.weapons.map(({ id }) =>
@@ -27,9 +29,12 @@ function draw() {
   drawNumbers();
 }
 
+// A name that somebody typed can hold signs that mean something in HTML
+const safe = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt(0)};`);
+
 function drawHome() {
   const rows = modes => modes.map(mode => {
-    const { about, levels } = MODES[mode], name = t(mode);
+    const { about, levels, isOwn } = MODES[mode], name = isOwn ? safe(readOwnMap().name ?? t(mode)) : t(mode);
     const saved = readSavedGame(mode), goesOn = canContinue(saved);
     const times = Object.keys(levels).filter(level => bestTimeOf(mode, level) !== undefined).map(level =>
       (Object.keys(levels).length > 1 ? t(level) + ' ' : '') + formatTime(bestTimeOf(mode, level)));
@@ -48,7 +53,7 @@ function drawHome() {
     </li>`;
   }).join('');
   const variants = Object.keys(MODES).filter(mode => MODES[mode].variant);
-  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant));
+  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant && !MODES[mode].isTry && canPlay(mode)));
   find('variant-list').innerHTML = rows(variants);
   find('variants-text').textContent = variants.map(mode => t(mode)).join(', ');
 }
@@ -56,6 +61,9 @@ function drawHome() {
 /* ---------- The numbers around the street ----------
    Changing the page costs more time than drawing on the canvas, so set() only
    touches it when something is really different from the last time. */
+
+// A street of your own map can have a name of its own
+const streetName = street => street?.label ?? t(street?.name ?? 'safeHouse');
 
 let shown = {};
 function set(name, value, change) {
@@ -79,7 +87,7 @@ function drawNumbers() {
     set(page, Math.round(value * 100), percentage => { find(page + '-text').textContent = short(percentage) + '%'; });
   }
   const street = streetOf(world, hero), strength = Math.round(strengthOf(hero)), { streets } = world.map;
-  set('place', street, () => { find('place-text').textContent = t(streets[street]?.name ?? 'safeHouse'); });
+  set('place', street, () => { find('place-text').textContent = streetName(streets[street]); });
   set('night', world.night, night => { find('night-text').textContent = isEndless() ? t('night', { night }) : t(view); });
   set('strength', strength, () => { find('strength-text').textContent = short(strength); });
   set('goal', isBossBeaten(world), isBeaten => {
@@ -159,7 +167,7 @@ function toggleAuto() {
   }
 }
 
-const isPaused = () => view === 'home' || document.hidden || Boolean(document.querySelector('dialog[open]'));
+const isPaused = () => !isMode(view) || document.hidden || Boolean(document.querySelector('dialog[open]'));
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -193,7 +201,7 @@ function react(event) {
     if (!MODES[game.mode].oneLife) say(t('downText'));
   }
   if (event.type === 'tooHeavy') say(t('tooHeavy'), 3);
-  if (event.type === 'streetBeaten' && isEndless()) say(t('streetBeaten', { street: t(world.map.streets[event.street].name) }), 7);
+  if (event.type === 'streetBeaten' && isEndless()) say(t('streetBeaten', { street: streetName(world.map.streets[event.street]) }), 7);
   if (event.type === 'won') {
     if (isEndless()) say(t('bossBeaten', { night: world.night + 1 }), 9);
     else endTimer = 1.4;
@@ -219,9 +227,9 @@ function showStreet(time) {
   inStreet = street === lastStreet || world.auto !== null ? 0 : inStreet + time;
   if (inStreet < .3) return;
   lastStreet = street;
-  const { name } = world.map.streets[street] ?? { name: 'safeHouse' }, needs = street < 0 ? 0 : needsOf(world, street), strength = Math.round(strengthOf(hero));
+  const needs = street < 0 ? 0 : needsOf(world, street), strength = Math.round(strengthOf(hero));
   const banner = find('banner');
-  find('banner-name').textContent = t(name);
+  find('banner-name').textContent = streetName(world.map.streets[street]);
   find('banner-text').textContent = street < 0 ? t('night', { night: world.night }) : t('streetNeeds', { needs: short(needs), strength: short(strength) });
   banner.classList.toggle('weak', strength < needs * .75);
   banner.classList.remove('shown');
@@ -246,7 +254,12 @@ function giveTips() {
 }
 
 /* ---------- The thumb ----------
-   Put a thumb down anywhere on the street: that place becomes the middle of the stick. */
+   Put a thumb down anywhere on the street: that place becomes the middle of the stick.
+   A short tap throws the wire at whoever is there, or else at the nearest enemy. So one thumb can do everything, and
+   while it walks, a second finger can tap too. */
+
+const TAP_TIME = 260, TAP_MOVE = 14;   // milliseconds and pixels: longer or further is walking
+const touches = new Map();             // every finger on the street: { x, y, time, isTap }
 
 const STICK = 46;                  // pixels from the middle to full speed
 let stick = null;                  // { pointer, x, y, way }
@@ -264,19 +277,33 @@ function walkingWay() {
 }
 
 canvas.addEventListener('pointerdown', event => {
-  if (stick || event.button !== 0) return;
+  if (event.button !== 0) return;
   wakeSound();
   canvas.setPointerCapture(event.pointerId);
+  // The first touch during auto-fight only takes over
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY, time: performance.now(), isTap: world.auto === null });
+  if (stick) return;
   const place = canvas.getBoundingClientRect();
   if (world.auto !== null) say('');
   world.auto = null;
   stick = { pointer: event.pointerId, x: event.clientX - place.left, y: event.clientY - place.top, startX: event.clientX, startY: event.clientY, way: { x: 0, y: 0 } };
 });
 canvas.addEventListener('pointermove', event => {
+  const touch = touches.get(event.pointerId);
+  if (touch && Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > TAP_MOVE) touch.isTap = false;
   if (stick?.pointer === event.pointerId) stick.way = wayOf(event.clientX - stick.startX, event.clientY - stick.startY, STICK);
 });
+canvas.addEventListener('pointerup', event => {
+  const touch = touches.get(event.pointerId);
+  if (!touch?.isTap || performance.now() - touch.time > TAP_TIME) return;
+  const place = canvas.getBoundingClientRect();
+  wireWanted = { at: placeAt(event.clientX - place.left, event.clientY - place.top) };      // in draw-screen.js
+});
 for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  canvas.addEventListener(name, event => { if (stick?.pointer === event.pointerId) stick = null; });
+  canvas.addEventListener(name, event => {
+    touches.delete(event.pointerId);
+    if (stick?.pointer === event.pointerId) stick = null;
+  });
 }
 
 /* ---------- The wire button ----------
@@ -313,6 +340,7 @@ wireButton.addEventListener('click', event => { if (event.detail === 0) wireWant
 
 function letGo() {
   stick = aiming = null;
+  touches.clear();
   wireWanted = false;
   keys.clear();
 }
@@ -329,7 +357,7 @@ function show(name) {
   if (view !== name) {
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     const cameFromHome = view === 'home';
-    if (name === 'home') { saveGame(); keepAwake(false); }
+    if (!isMode(name)) { saveGame(); keepAwake(false); }
     view = name;
     scrollTo(0, 0);
     if (location.hash !== hash) {
@@ -368,7 +396,8 @@ function continueGame(mode) {
 window.addEventListener('hashchange', () => {
   const name = location.hash.slice(1);
   if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
+  if (name === 'maker') openMaker();
+  else if (isMode(name)) continueGame(name);
   else show('home');
 });
 
@@ -379,6 +408,7 @@ function tapHome(event) {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.id === 'statistics-button') return openStatistics(draw);     // in statistics-page.js
+  if (button.id === 'maker-button') return openMaker();
   if (button.id === 'variants-button') return find('variants-dialog').showModal();
   wakeSound();
   const mode = button.dataset.play || button.dataset.new;
@@ -394,7 +424,7 @@ function openNewDialog(mode) {
   const levels = Object.keys(MODES[mode].levels), willReplace = canContinue(readSavedGame(mode));
   if (levels.length === 1 && !willReplace) return newGame(mode, levels[0]);          // nothing to ask
   dialogMode = mode;
-  find('new-title').textContent = t('newGameIn', { name: t(mode) });
+  find('new-title').textContent = t('newGameIn', { name: (MODES[mode].isOwn && readOwnMap().name) || t(mode) });
   find('new-pick').hidden = levels.length === 1;
   find('level-list').innerHTML = levels.map(id =>
     `<button data-level="${id}"><b>${levels.length === 1 ? t('newGame') : t(id)}</b><small>${t(levels.length === 1 ? MODES[mode].about : LEVELS[id].about)}</small></button>`).join('');
@@ -429,7 +459,8 @@ find('night-start').addEventListener('click', () => {
   draw();
 });
 
-find('home-button').addEventListener('click', () => show('home'));
+// From trying your own map you go back to the map maker
+find('home-button').addEventListener('click', () => (view === 'tryMap' ? history.back() : show('home')));
 find('menu-button').addEventListener('click', () => {
   letGo();
   find('restart-button').textContent = t('startAgain');
@@ -496,14 +527,18 @@ window.addEventListener('blur', () => keys.clear());
 // The app can be put away at any moment
 document.addEventListener('visibilitychange', () => {
   letGo();
-  if (view !== 'home') saveGame();
-  if (view !== 'home' && !document.hidden && world.auto !== null) keepAwake(true);     // the browser lets go of it when the app is put away
+  if (isMode(view)) saveGame();
+  if (isMode(view) && !document.hidden && world.auto !== null) keepAwake(true);     // the browser lets go of it when the app is put away
 });
 
-fillSymbols(find('symbols'));
-drawPicture(find('picture'));
-useLanguage(draw);                 // see language.js; every text is ready after this
-const wanted = location.hash.slice(1);
-if (isMode(wanted)) continueGame(wanted);
-else draw();
-requestAnimationFrame(frame);
+// Called at the end of maker-screen.js, when every file is there
+function start() {
+  fillSymbols(find('symbols'));
+  drawPicture(find('picture'));
+  useLanguage(draw);                 // see language.js; every text is ready after this
+  const wanted = location.hash.slice(1);
+  if (wanted === 'maker') openMaker();
+  else if (isMode(wanted)) continueGame(wanted);
+  else draw();
+  requestAnimationFrame(frame);
+}
