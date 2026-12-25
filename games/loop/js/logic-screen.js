@@ -17,6 +17,9 @@
   INPUT.afterTap  keys to press after every tap (only Towers needs this)
   INPUT.oneButton true if a puzzle only knows one button: a long press is then an ordinary tap
   INPUT.swipe     true if a short swipe counts as a tap on the square where it started
+  INPUT.between   true if a short swipe from one square to the next counts as a tap on the line between them
+  INPUT.dragSecond  true if a drag is the second button, held down, and only a tap is the main one
+  INPUT.digits    gives the highest digit, for a puzzle that can light up all squares with the same digit
   INPUT.pick      true if you can also tap a square and then the square to go to, instead of dragging
   INPUT.dragOnly  true if a tap does nothing
   INPUT.numbers   gives how many number buttons there are, for a puzzle where you fill in numbers
@@ -33,6 +36,7 @@
   LOOK.unit       how many pixels of the page one pixel of the puzzle is. Usually the puzzle draws in the real pixels
                   of the screen. Untangle needs this, because its points have a fixed size.
   LOOK.textScale  makes the texts on the board larger or smaller
+  LOOK.outline    how wide the edge around shapes is, as a part of a square. Usually it is one pixel
   LOOK.follow     true if the picture must be drawn again when an enlarged board moves, see paper.scrolled
   LOOK.result     gives one more sentence for the pop-up at the end
   LOOK.rect       draws a rectangle its own way: (context, x, y, width, height, colour) => true, or false for the usual way
@@ -95,6 +99,7 @@ function drawSize() {
   paper.context.setTransform(sharpness, 0, 0, sharpness, 0, 0);
   find('board').style.width = size[0] * puzzlePixel + 'px';
   find('board').style.height = size[1] * puzzlePixel + 'px';
+  if (LOOK.outline) paper.outline = LOOK.outline * engine.squareSize();
   readColours();
   dropPicked();
   engine.drawPuzzle();
@@ -133,6 +138,7 @@ function draw() {
   for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button']) find(id).disabled = making;
   find('new-button').hidden = Boolean(MODES[view].daily);
   drawNumbers();
+  drawDigits();
   drawTools();
   if (making) {
     find('level-text').textContent = find('time-text').textContent = '';
@@ -172,6 +178,35 @@ function drawNumbers() {
   find('notes-button').hidden = false;
   find('notes-button').disabled = making || Boolean(game?.finished);
   find('notes-button').setAttribute('aria-pressed', notes);
+}
+
+// The digit buttons below the board, only for a puzzle with INPUT.digits. The puzzle lights up at most two digits.
+let litDigits = [];
+
+function drawDigits() {
+  if (!INPUT.digits) return;
+  const row = find('numbers'), highest = making || !game ? -1 : INPUT.digits(MODES[game.mode].levels[game.level]);
+  row.hidden = false;
+  if (Number(row.dataset.highest ?? -1) !== highest) {
+    row.dataset.highest = highest;
+    row.innerHTML = Array.from({ length: highest + 1 }, (_, digit) => `<button data-digit="${digit}">${digit}</button>`).join('');
+  }
+  if (game?.finished) litDigits = [];                // the puzzle also puts them out
+  for (const [digit, button] of [...row.children].entries()) {
+    button.setAttribute('aria-label', t('lightDigit', { n: digit }));
+    button.setAttribute('aria-pressed', litDigits.includes(digit));
+    button.disabled = making || Boolean(game?.finished);
+  }
+}
+
+// Lights up a digit or puts it out again. A third digit takes the place of the oldest one.
+function lightDigit(digit) {
+  if (!canPlay() || digit > INPUT.digits(MODES[game.mode].levels[game.level])) return;
+  const isLit = litDigits.includes(digit);
+  if (!isLit && litDigits.length === 2) press(0, 0, 48 + litDigits.shift());
+  press(0, 0, 48 + digit);                          // 48 is the key 0
+  litDigits = isLit ? litDigits.filter(other => other !== digit) : [...litDigits, digit];
+  drawDigits();
 }
 
 // The buttons to choose a tool, only for a puzzle with INPUT.tools
@@ -309,6 +344,7 @@ async function prepare(mode, work) {
   for (const name of Object.keys(LOOK.options ?? {})) useOption(name);
   const done = work();
   making = false;
+  litDigits = [];
   if (done === false) return show('home');
   if (INPUT.tools) chooseTool(tool);
   draw();                                           // makes the place for the board visible
@@ -472,7 +508,11 @@ function letGo(x, y) {
 function cancelTouch() {
   if (!touch) return;
   clearTimeout(touch.timer);
-  if (touch.buttons && canPlay()) press(-9999, -9999, touch.buttons.up);
+  if (touch.buttons && canPlay()) {
+    const before = engine.moveNumber();
+    press(-9999, -9999, touch.buttons.up);
+    if (engine.moveNumber() > before) press(0, 0, 0x213);     // in some puzzles that is a move: take it back
+  }
   touch = null;
 }
 
@@ -518,9 +558,10 @@ window.addEventListener('pointermove', event => {
   if (!touch || event.pointerId !== touch.id || !canPlay()) return;
   if (!touch.buttons) {
     if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < STILL) return;
+    if (INPUT.between) { touch.swiped = true; clearTimeout(touch.timer); return; }
     if (!INPUT.drag) { if (event.pointerType !== 'mouse' && !INPUT.swipe) cancelTouch(); return; }
     dropPicked();
-    decide(BUTTONS.main);
+    decide(INPUT.dragSecond ? BUTTONS.second : BUTTONS.main);
   }
   touch.moved = true;
   if (INPUT.drag) play(() => dragTo(event.clientX, event.clientY, touch.buttons.drag));
@@ -528,11 +569,17 @@ window.addEventListener('pointermove', event => {
 
 window.addEventListener('pointerup', event => {
   if (!touch || event.pointerId !== touch.id) return;
+  clearTimeout(touch.timer);
   if (!canPlay()) { touch = null; return; }
   if (!touch.buttons && (INPUT.pick || INPUT.dragOnly)) {
     touch = null;
     if (INPUT.pick) pickSquare(event.clientX, event.clientY);
     return;
+  }
+  if (touch.swiped) {
+    if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > 1.7 * engine.squareSize() * puzzlePixel) return cancelTouch();
+    touch.x = (touch.x + event.clientX) / 2;
+    touch.y = (touch.y + event.clientY) / 2;
   }
   // With notes on, a tap picks a square for notes. That is what the second button does.
   if (!touch.buttons) decide(notes ? BUTTONS.second : BUTTONS.main);
@@ -553,7 +600,8 @@ find('new-button').addEventListener('click', () => openNewDialog(game.mode));
 find('home-button').addEventListener('click', () => show('home'));
 find('notes-button').addEventListener('click', () => setNotes(!notes));
 find('numbers').addEventListener('click', event => {
-  const { number, tool: chosen } = event.target.closest('button')?.dataset ?? {};
+  const { number, digit, tool: chosen } = event.target.closest('button')?.dataset ?? {};
+  if (digit !== undefined) lightDigit(Number(digit));
   if (chosen !== undefined) { chooseTool(Number(chosen)); drawTools(); }
   if (number !== undefined) typeNumber(Number(number));
 });
@@ -654,6 +702,7 @@ document.addEventListener('keydown', event => {
     pressKey(KEYS[event.key] + (event.key.startsWith('Arrow') ? (event.ctrlKey ? WITH_CTRL : 0) + (event.shiftKey ? WITH_SHIFT : 0) : 0));
   } else if (INPUT.numbers && /^[0-9]$/.test(event.key)) typeNumber(Number(event.key));
   else if (INPUT.numbers && event.key.toLowerCase() === 'n') setNotes(!notes);
+  else if (INPUT.digits && /^[0-9]$/.test(event.key)) lightDigit(Number(event.key));
 });
 
 /* ---------- The clock ---------- */

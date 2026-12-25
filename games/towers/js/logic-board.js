@@ -20,6 +20,7 @@ const paper = {
   colours: [],                 // the colours of the puzzle, by number
   font: 'sans-serif',
   textScale: 1,                // makes the texts larger or smaller than the puzzle asks
+  outline: 1,                  // how wide the edge around a shape is, see LOOK.outline in logic-screen.js
   paintRect: null,             // the game's own way to draw rectangles, see LOOK.rect in logic-screen.js
   setTimer: () => {}           // called with true when something is moving, and with false when it stops
 };
@@ -52,7 +53,7 @@ const draw2d = work => (...values) => { if (paper.context) work(paper.context, .
 function fillAndOutline(context, fill, outline) {
   if (fill >= 0) { context.fillStyle = paper.colours[fill]; context.fill(); }
   if (outline < 0) return;
-  context.lineWidth = 1;
+  context.lineWidth = paper.outline;
   context.lineJoin = 'round';
   context.strokeStyle = paper.colours[outline];
   context.stroke();

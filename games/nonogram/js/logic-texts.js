@@ -22,6 +22,7 @@ for (const [key, versions] of Object.entries({
   // While playing
   doIt: { en: 'Do it', nl: 'Doe het', fr: 'Appliquer', de: 'Ausführen' },
   notes: { en: 'Notes', nl: 'Notities', fr: 'Notes', de: 'Notizen' },
+  lightDigit: { en: 'Light up {n}', nl: '{n} laten oplichten', fr: 'Mettre {n} en évidence', de: '{n} hervorheben' },
   erase: { en: 'Erase', nl: 'Wissen', fr: 'Effacer', de: 'Löschen' },
   hintStep: { en: 'You can go on here. Tap again to do it.', nl: 'Hier kun je verder. Tik nog eens om het te doen.', fr: 'Vous pouvez continuer ici. Touchez encore pour l’appliquer.', de: 'Hier geht es weiter. Tippe noch einmal, um es auszuführen.' },
   hintMistake: { en: 'Something is wrong here. Tap again to take it away.', nl: 'Hier klopt iets niet. Tik nog eens om het weg te halen.', fr: 'Il y a une erreur ici. Touchez encore pour l’enlever.', de: 'Hier stimmt etwas nicht. Tippe noch einmal, um es zu entfernen.' },

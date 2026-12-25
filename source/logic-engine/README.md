@@ -1,6 +1,7 @@
 # The engine of the logic puzzles
 
-Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game and Untangle are puzzles from
+Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game, Untangle, Net, Galaxies, Signpost, Tracks and
+Hidden dominoes (Dominosa) are puzzles from
 [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), forty small
 puzzles in the language C with the MIT licence. This folder turns them into something a web page can use.
 You do not need it to play or to change the pages.
@@ -43,6 +44,8 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
   moves back to the last board where it does;
 - boards made by our own code or fixed boards: a level can be a function, see `puzzleId()` in `logic-board.js`.
   Fifteen, Flip and Pegs have those;
+- a drag as the second button (`INPUT.dragSecond`, Galaxies), a swipe over a line (`INPUT.between`) or buttons that light up
+  a digit (`INPUT.digits`), both in Hidden dominoes, and thicker shapes (`LOOK.outline`, Net);
 - its own way to draw squares: `LOOK.rect`. Fifteen and Same Game have one.
 
 What the shared files cannot do yet: typing letters.

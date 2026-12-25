@@ -1,0 +1,13 @@
+/*
+  Tracks, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --rail: light-dark(#6a5f8c, #b9abdf);
+  --sleeper: light-dark(#b9905a, #8a6a3f);
+  --good: light-dark(#0b8f61, #7ff0c4);
+  --wrong-paper: light-dark(#ffe0e4, #5a1626);
+}

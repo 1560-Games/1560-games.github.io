@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+  Net, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+  The puzzle itself is by Simon Tatham and others (MIT licence, see the top of js/puzzle.js)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Net</title>
+  <meta name="claude:search" content="A playable network puzzle for phones and computers. Turn the tiles until every lamp is connected to the middle, without loose ends. Play a daily puzzle or Classic at four levels. Variants: Walls, Round the edge, and Giant. Hints show the next step. Dark cables on white tiles, connected cables light up in mint. Also known as NetWalk or FreeNet. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/logic.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- A small solved puzzle, for the start screen and the pop-up at the end. <use href="#solved"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="solved" viewBox="0 0 479 479"><g font-weight="700" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0h479v479h-479z" fill="var(--paper)"/><svg x="14" y="14" width="3" height="3" viewBox="14 14 3 3"><path d="M14 14h3v3h-3z" fill="var(--paper)"/><path d="M16 16h1v1h-1zM16 16h1v1h-1z" fill="var(--line)"/><path d="M14 14h3v3h-3z" fill="var(--ink)"/><path d="M16 16h1v1h-1z" fill="var(--wall)"/></svg><svg x="17" y="14" width="111" height="3" viewBox="17 14 111 3"><path d="M17 14h111v3h-111z" fill="var(--paper)"/><path d="M17 16h2v1h-2zM127 16h1v1h-1zM17 16h111v1h-111z" fill="var(--line)"/><path d="M17 14h111v3h-111zM17 14h4v3h-4zM125 14h3v3h-3z" fill="var(--ink)"/><path d="M17 16h111v1h-111zM17 16h2v1h-2zM127 16h1v1h-1z" fill="var(--wall)"/></svg><svg x="128" y="14" width="111" height="3" viewBox="128 14 111 3"><path d="M128 14h111v3h-111z" fill="var(--paper)"/><path d="M128 16h2v1h-2zM238 16h1v1h-1zM128 16h111v1h-111z" fill="var(--line)"/><path d="M128 14h111v3h-111zM128 14h4v3h-4zM236 14h3v3h-3z" fill="var(--ink)"/><path d="M128 16h111v1h-111zM128 16h2v1h-2zM238 16h1v1h-1z" fill="var(--wall)"/></svg><svg x="239" y="14" width="111" height="3" viewBox="239 14 111 3"><path d="M239 14h111v3h-111z" fill="var(--paper)"/><path d="M239 16h2v1h-2zM349 16h1v1h-1zM239 16h111v1h-111z" fill="var(--line)"/><path d="M239 14h111v3h-111zM239 14h4v3h-4zM347 14h3v3h-3z" fill="var(--ink)"/><path d="M239 16h111v1h-111zM239 16h2v1h-2zM349 16h1v1h-1z" fill="var(--wall)"/></svg><svg x="350" y="14" width="111" height="3" viewBox="350 14 111 3"><path d="M350 14h111v3h-111z" fill="var(--paper)"/><path d="M350 16h2v1h-2zM460 16h1v1h-1zM350 16h111v1h-111z" fill="var(--line)"/><path d="M350 14h111v3h-111zM350 14h4v3h-4zM458 14h3v3h-3z" fill="var(--ink)"/><path d="M350 16h111v1h-111zM350 16h2v1h-2zM460 16h1v1h-1z" fill="var(--wall)"/></svg><svg x="461" y="14" width="4" height="3" viewBox="461 14 4 3"><path d="M461 14h4v3h-4z" fill="var(--paper)"/><path d="M461 16h2v1h-2zM461 16h2v1h-2z" fill="var(--line)"/><path d="M461 14h4v3h-4z" fill="var(--ink)"/><path d="M461 16h2v1h-2z" fill="var(--wall)"/></svg><svg x="14" y="17" width="3" height="111" viewBox="14 17 3 111"><path d="M14 17h3v111h-3z" fill="var(--paper)"/><path d="M16 17h1v2h-1zM16 17h1v111h-1zM16 127h1v1h-1z" fill="var(--line)"/><path d="M14 17h3v111h-3zM14 17h3v4h-3zM14 125h3v3h-3z" fill="var(--ink)"/><path d="M16 17h1v111h-1zM16 17h1v2h-1zM16 127h1v1h-1z" fill="var(--wall)"/></svg><svg x="17" y="17" width="111" height="111" viewBox="17 17 111 111"><path d="M17 17h111v111h-111z" fill="var(--paper)"/><path d="M17 17h2v111h-2zM17 17h111v2h-111zM127 17h1v111h-1zM17 127h111v1h-111z" fill="var(--line)"/><path d="M78.5 78.5L130.5 78.5L130.5 68.5L78.5 68.5L68.5 68.5L68.5 78.5z" fill="var(--ink)"/><path d="M78.5 78.5L130.5 78.5L130.5 68.5L78.5 68.5L68.5 68.5L68.5 78.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M75.5 75.5L130.5 75.5L130.5 71.5L75.5 71.5L71.5 71.5L71.5 75.5z" fill="var(--power)"/><path d="M75.5 75.5L130.5 75.5L130.5 71.5L75.5 71.5L71.5 71.5L71.5 75.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M102.5 102.5L102.5 44.5L44.5 44.5L44.5 102.5z" fill="var(--ink)"/><path d="M102.5 102.5L102.5 44.5L44.5 44.5L44.5 102.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M100.5 100.5L100.5 46.5L46.5 46.5L46.5 100.5z" fill="var(--power)"/><path d="M100.5 100.5L100.5 46.5L46.5 46.5L46.5 100.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M17 17h4v111h-4zM17 17h111v4h-111zM125 17h3v4h-3zM17 125h4v3h-4z" fill="var(--ink)"/><path d="M17 17h2v111h-2zM17 17h111v2h-111zM127 17h1v2h-1zM17 127h2v1h-2z" fill="var(--wall)"/></svg><svg x="128" y="17" width="111" height="111" viewBox="128 17 111 111"><path d="M128 17h111v111h-111z" fill="var(--paper)"/><path d="M128 17h2v111h-2zM128 17h111v2h-111zM238 17h1v111h-1zM128 127h111v1h-111z" fill="var(--line)"/><path d="M189.5 78.5L189.5 68.5L179.5 68.5L127.5 68.5L127.5 78.5L179.5 78.5L179.5 130.5L189.5 130.5z" fill="var(--ink)"/><path d="M189.5 78.5L189.5 68.5L179.5 68.5L127.5 68.5L127.5 78.5L179.5 78.5L179.5 130.5L189.5 130.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M186.5 75.5L186.5 71.5L182.5 71.5L127.5 71.5L127.5 75.5L182.5 75.5L182.5 130.5L186.5 130.5z" fill="var(--power)"/><path d="M186.5 75.5L186.5 71.5L182.5 71.5L127.5 71.5L127.5 75.5L182.5 75.5L182.5 130.5L186.5 130.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M128 17h111v4h-111zM236 17h3v4h-3zM128 17h4v4h-4z" fill="var(--ink)"/><path d="M128 17h111v2h-111zM238 17h1v2h-1zM128 17h2v2h-2z" fill="var(--wall)"/></svg><svg x="239" y="17" width="111" height="111" viewBox="239 17 111 111"><path d="M239 17h111v111h-111z" fill="var(--paper)"/><path d="M239 17h2v111h-2zM239 17h111v2h-111zM349 17h1v111h-1zM239 127h111v1h-111z" fill="var(--line)"/><path d="M300.5 78.5L352.5 78.5L352.5 68.5L300.5 68.5L290.5 68.5L290.5 78.5z" fill="var(--ink)"/><path d="M300.5 78.5L352.5 78.5L352.5 68.5L300.5 68.5L290.5 68.5L290.5 78.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M297.5 75.5L352.5 75.5L352.5 71.5L297.5 71.5L293.5 71.5L293.5 75.5z" fill="var(--power)"/><path d="M297.5 75.5L352.5 75.5L352.5 71.5L297.5 71.5L293.5 71.5L293.5 75.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M324.5 102.5L324.5 44.5L266.5 44.5L266.5 102.5z" fill="var(--ink)"/><path d="M324.5 102.5L324.5 44.5L266.5 44.5L266.5 102.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M322.5 100.5L322.5 46.5L268.5 46.5L268.5 100.5z" fill="var(--power)"/><path d="M322.5 100.5L322.5 46.5L268.5 46.5L268.5 100.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M239 17h111v4h-111zM347 17h3v4h-3zM239 17h4v4h-4z" fill="var(--ink)"/><path d="M239 17h111v2h-111zM349 17h1v2h-1zM239 17h2v2h-2z" fill="var(--wall)"/></svg><svg x="350" y="17" width="111" height="111" viewBox="350 17 111 111"><path d="M350 17h111v111h-111z" fill="var(--paper)"/><path d="M350 17h2v111h-2zM350 17h111v2h-111zM460 17h1v111h-1zM350 127h111v1h-111z" fill="var(--line)"/><path d="M411.5 78.5L411.5 68.5L401.5 68.5L349.5 68.5L349.5 78.5L401.5 78.5L401.5 130.5L411.5 130.5z" fill="var(--ink)"/><path d="M411.5 78.5L411.5 68.5L401.5 68.5L349.5 68.5L349.5 78.5L401.5 78.5L401.5 130.5L411.5 130.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M408.5 75.5L408.5 71.5L404.5 71.5L349.5 71.5L349.5 75.5L404.5 75.5L404.5 130.5L408.5 130.5z" fill="var(--power)"/><path d="M408.5 75.5L408.5 71.5L404.5 71.5L349.5 71.5L349.5 75.5L404.5 75.5L404.5 130.5L408.5 130.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M458 17h3v111h-3zM350 17h111v4h-111zM350 17h4v4h-4zM458 125h3v3h-3z" fill="var(--ink)"/><path d="M460 17h1v111h-1zM350 17h111v2h-111zM350 17h2v2h-2zM460 127h1v1h-1z" fill="var(--wall)"/></svg><svg x="461" y="17" width="4" height="111" viewBox="461 17 4 111"><path d="M461 17h4v111h-4z" fill="var(--paper)"/><path d="M461 17h2v111h-2zM461 17h2v2h-2zM461 127h2v1h-2z" fill="var(--line)"/><path d="M461 17h4v111h-4zM461 17h4v4h-4zM461 125h4v3h-4z" fill="var(--ink)"/><path d="M461 17h2v111h-2zM461 17h2v2h-2zM461 127h2v1h-2z" fill="var(--wall)"/></svg><svg x="14" y="128" width="3" height="111" viewBox="14 128 3 111"><path d="M14 128h3v111h-3z" fill="var(--paper)"/><path d="M16 128h1v2h-1zM16 128h1v111h-1zM16 238h1v1h-1z" fill="var(--line)"/><path d="M14 128h3v111h-3zM14 128h3v4h-3zM14 236h3v3h-3z" fill="var(--ink)"/><path d="M16 128h1v111h-1zM16 128h1v2h-1zM16 238h1v1h-1z" fill="var(--wall)"/></svg><svg x="17" y="128" width="111" height="111" viewBox="17 128 111 111"><path d="M17 128h111v111h-111z" fill="var(--paper)"/><path d="M17 128h2v111h-2zM17 128h111v2h-111zM127 128h1v111h-1zM17 238h111v1h-111z" fill="var(--line)"/><path d="M78.5 189.5L78.5 179.5L68.5 179.5L68.5 189.5L68.5 241.5L78.5 241.5z" fill="var(--ink)"/><path d="M78.5 189.5L78.5 179.5L68.5 179.5L68.5 189.5L68.5 241.5L78.5 241.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M75.5 186.5L75.5 182.5L71.5 182.5L71.5 186.5L71.5 241.5L75.5 241.5z" fill="var(--power)"/><path d="M75.5 186.5L75.5 182.5L71.5 182.5L71.5 186.5L71.5 241.5L75.5 241.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M102.5 213.5L102.5 155.5L44.5 155.5L44.5 213.5z" fill="var(--ink)"/><path d="M102.5 213.5L102.5 155.5L44.5 155.5L44.5 213.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M100.5 211.5L100.5 157.5L46.5 157.5L46.5 211.5z" fill="var(--power)"/><path d="M100.5 211.5L100.5 157.5L46.5 157.5L46.5 211.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M17 128h4v111h-4zM17 128h4v4h-4zM17 236h4v3h-4z" fill="var(--ink)"/><path d="M17 128h2v111h-2zM17 128h2v2h-2zM17 238h2v1h-2z" fill="var(--wall)"/></svg><svg x="128" y="128" width="111" height="111" viewBox="128 128 111 111"><path d="M128 128h111v111h-111z" fill="var(--paper)"/><path d="M128 128h2v111h-2zM128 128h111v2h-111zM238 128h1v111h-1zM128 238h111v1h-111z" fill="var(--line)"/><path d="M189.5 189.5L189.5 179.5L189.5 127.5L179.5 127.5L179.5 179.5L179.5 189.5L179.5 241.5L189.5 241.5z" fill="var(--ink)"/><path d="M189.5 189.5L189.5 179.5L189.5 127.5L179.5 127.5L179.5 179.5L179.5 189.5L179.5 241.5L189.5 241.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M186.5 186.5L186.5 182.5L186.5 127.5L182.5 127.5L182.5 182.5L182.5 186.5L182.5 241.5L186.5 241.5z" fill="var(--power)"/><path d="M186.5 186.5L186.5 182.5L186.5 127.5L182.5 127.5L182.5 182.5L182.5 186.5L182.5 241.5L186.5 241.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/></svg><svg x="239" y="128" width="111" height="111" viewBox="239 128 111 111"><path d="M239 128h111v111h-111z" fill="var(--paper)"/><path d="M239 128h2v111h-2zM239 128h111v2h-111zM349 128h1v111h-1zM239 238h111v1h-111z" fill="var(--line)"/><path d="M300.5 189.5L352.5 189.5L352.5 179.5L300.5 179.5L290.5 179.5L290.5 189.5z" fill="var(--ink)"/><path d="M300.5 189.5L352.5 189.5L352.5 179.5L300.5 179.5L290.5 179.5L290.5 189.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M297.5 186.5L352.5 186.5L352.5 182.5L297.5 182.5L293.5 182.5L293.5 186.5z" fill="var(--power)"/><path d="M297.5 186.5L352.5 186.5L352.5 182.5L297.5 182.5L293.5 182.5L293.5 186.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M324.5 213.5L324.5 155.5L266.5 155.5L266.5 213.5z" fill="var(--ink)"/><path d="M324.5 213.5L324.5 155.5L266.5 155.5L266.5 213.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M322.5 211.5L322.5 157.5L268.5 157.5L268.5 211.5z" fill="var(--power)"/><path d="M322.5 211.5L322.5 157.5L268.5 157.5L268.5 211.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/></svg><svg x="350" y="128" width="111" height="111" viewBox="350 128 111 111"><path d="M350 128h111v111h-111z" fill="var(--paper)"/><path d="M350 128h2v111h-2zM350 128h111v2h-111zM460 128h1v111h-1zM350 238h111v1h-111z" fill="var(--line)"/><path d="M411.5 189.5L411.5 179.5L411.5 127.5L401.5 127.5L401.5 179.5L349.5 179.5L349.5 189.5L401.5 189.5L401.5 241.5L411.5 241.5z" fill="var(--ink)"/><path d="M411.5 189.5L411.5 179.5L411.5 127.5L401.5 127.5L401.5 179.5L349.5 179.5L349.5 189.5L401.5 189.5L401.5 241.5L411.5 241.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M408.5 186.5L408.5 182.5L408.5 127.5L404.5 127.5L404.5 182.5L349.5 182.5L349.5 186.5L404.5 186.5L404.5 241.5L408.5 241.5z" fill="var(--power)"/><path d="M408.5 186.5L408.5 182.5L408.5 127.5L404.5 127.5L404.5 182.5L349.5 182.5L349.5 186.5L404.5 186.5L404.5 241.5L408.5 241.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M458 128h3v111h-3zM458 128h3v4h-3zM458 236h3v3h-3z" fill="var(--ink)"/><path d="M460 128h1v111h-1zM460 128h1v2h-1zM460 238h1v1h-1z" fill="var(--wall)"/></svg><svg x="461" y="128" width="4" height="111" viewBox="461 128 4 111"><path d="M461 128h4v111h-4z" fill="var(--paper)"/><path d="M461 128h2v111h-2zM461 128h2v2h-2zM461 238h2v1h-2z" fill="var(--line)"/><path d="M461 128h4v111h-4zM461 128h4v4h-4zM461 236h4v3h-4z" fill="var(--ink)"/><path d="M461 128h2v111h-2zM461 128h2v2h-2zM461 238h2v1h-2z" fill="var(--wall)"/></svg><svg x="14" y="239" width="3" height="111" viewBox="14 239 3 111"><path d="M14 239h3v111h-3z" fill="var(--paper)"/><path d="M16 239h1v2h-1zM16 239h1v111h-1zM16 349h1v1h-1z" fill="var(--line)"/><path d="M14 239h3v111h-3zM14 239h3v4h-3zM14 347h3v3h-3z" fill="var(--ink)"/><path d="M16 239h1v111h-1zM16 239h1v2h-1zM16 349h1v1h-1z" fill="var(--wall)"/></svg><svg x="17" y="239" width="111" height="111" viewBox="17 239 111 111"><path d="M17 239h111v111h-111z" fill="var(--paper)"/><path d="M17 239h2v111h-2zM17 239h111v2h-111zM127 239h1v111h-1zM17 349h111v1h-111z" fill="var(--line)"/><path d="M78.5 300.5L78.5 290.5L78.5 238.5L68.5 238.5L68.5 290.5L68.5 300.5L68.5 352.5L78.5 352.5z" fill="var(--ink)"/><path d="M78.5 300.5L78.5 290.5L78.5 238.5L68.5 238.5L68.5 290.5L68.5 300.5L68.5 352.5L78.5 352.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M75.5 297.5L75.5 293.5L75.5 238.5L71.5 238.5L71.5 293.5L71.5 297.5L71.5 352.5L75.5 352.5z" fill="var(--power)"/><path d="M75.5 297.5L75.5 293.5L75.5 238.5L71.5 238.5L71.5 293.5L71.5 297.5L71.5 352.5L75.5 352.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M17 239h4v111h-4zM17 239h4v4h-4zM17 347h4v3h-4z" fill="var(--ink)"/><path d="M17 239h2v111h-2zM17 239h2v2h-2zM17 349h2v1h-2z" fill="var(--wall)"/></svg><svg x="128" y="239" width="111" height="111" viewBox="128 239 111 111"><path d="M128 239h111v111h-111z" fill="var(--paper)"/><path d="M128 239h2v111h-2zM128 239h111v2h-111zM238 239h1v111h-1zM128 349h111v1h-111z" fill="var(--line)"/><path d="M189.5 300.5L241.5 300.5L241.5 290.5L189.5 290.5L189.5 238.5L179.5 238.5L179.5 290.5L179.5 300.5L179.5 352.5L189.5 352.5z" fill="var(--ink)"/><path d="M189.5 300.5L241.5 300.5L241.5 290.5L189.5 290.5L189.5 238.5L179.5 238.5L179.5 290.5L179.5 300.5L179.5 352.5L189.5 352.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M186.5 297.5L241.5 297.5L241.5 293.5L186.5 293.5L186.5 238.5L182.5 238.5L182.5 293.5L182.5 297.5L182.5 352.5L186.5 352.5z" fill="var(--power)"/><path d="M186.5 297.5L241.5 297.5L241.5 293.5L186.5 293.5L186.5 238.5L182.5 238.5L182.5 293.5L182.5 297.5L182.5 352.5L186.5 352.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/></svg><svg x="239" y="239" width="111" height="111" viewBox="239 239 111 111"><path d="M239 239h111v111h-111z" fill="var(--paper)"/><path d="M239 239h2v111h-2zM239 239h111v2h-111zM349 239h1v111h-1zM239 349h111v1h-111z" fill="var(--line)"/><path d="M300.5 300.5L352.5 300.5L352.5 290.5L300.5 290.5L290.5 290.5L238.5 290.5L238.5 300.5L290.5 300.5L290.5 352.5L300.5 352.5z" fill="var(--ink)"/><path d="M300.5 300.5L352.5 300.5L352.5 290.5L300.5 290.5L290.5 290.5L238.5 290.5L238.5 300.5L290.5 300.5L290.5 352.5L300.5 352.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M297.5 297.5L352.5 297.5L352.5 293.5L297.5 293.5L293.5 293.5L238.5 293.5L238.5 297.5L293.5 297.5L293.5 352.5L297.5 352.5z" fill="var(--power)"/><path d="M297.5 297.5L352.5 297.5L352.5 293.5L297.5 293.5L293.5 293.5L238.5 293.5L238.5 297.5L293.5 297.5L293.5 352.5L297.5 352.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M324.5 324.5L324.5 266.5L266.5 266.5L266.5 324.5z" fill="var(--ink)"/><path d="M324.5 324.5L324.5 266.5L266.5 266.5L266.5 324.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M322.5 322.5L322.5 268.5L268.5 268.5L268.5 322.5z" fill="var(--ink)"/><path d="M322.5 322.5L322.5 268.5L268.5 268.5L268.5 322.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/></svg><svg x="350" y="239" width="111" height="111" viewBox="350 239 111 111"><path d="M350 239h111v111h-111z" fill="var(--paper)"/><path d="M350 239h2v111h-2zM350 239h111v2h-111zM460 239h1v111h-1zM350 349h111v1h-111z" fill="var(--line)"/><path d="M411.5 300.5L411.5 290.5L411.5 238.5L401.5 238.5L401.5 290.5L349.5 290.5L349.5 300.5L401.5 300.5z" fill="var(--ink)"/><path d="M411.5 300.5L411.5 290.5L411.5 238.5L401.5 238.5L401.5 290.5L349.5 290.5L349.5 300.5L401.5 300.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M408.5 297.5L408.5 293.5L408.5 238.5L404.5 238.5L404.5 293.5L349.5 293.5L349.5 297.5L404.5 297.5z" fill="var(--power)"/><path d="M408.5 297.5L408.5 293.5L408.5 238.5L404.5 238.5L404.5 293.5L349.5 293.5L349.5 297.5L404.5 297.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M458 239h3v111h-3zM458 239h3v4h-3zM458 347h3v3h-3z" fill="var(--ink)"/><path d="M460 239h1v111h-1zM460 239h1v2h-1zM460 349h1v1h-1z" fill="var(--wall)"/></svg><svg x="461" y="239" width="4" height="111" viewBox="461 239 4 111"><path d="M461 239h4v111h-4z" fill="var(--paper)"/><path d="M461 239h2v111h-2zM461 239h2v2h-2zM461 349h2v1h-2z" fill="var(--line)"/><path d="M461 239h4v111h-4zM461 239h4v4h-4zM461 347h4v3h-4z" fill="var(--ink)"/><path d="M461 239h2v111h-2zM461 239h2v2h-2zM461 349h2v1h-2z" fill="var(--wall)"/></svg><svg x="14" y="350" width="3" height="111" viewBox="14 350 3 111"><path d="M14 350h3v111h-3z" fill="var(--paper)"/><path d="M16 350h1v2h-1zM16 350h1v111h-1zM16 460h1v1h-1z" fill="var(--line)"/><path d="M14 350h3v111h-3zM14 350h3v4h-3zM14 458h3v3h-3z" fill="var(--ink)"/><path d="M16 350h1v111h-1zM16 350h1v2h-1zM16 460h1v1h-1z" fill="var(--wall)"/></svg><svg x="17" y="350" width="111" height="111" viewBox="17 350 111 111"><path d="M17 350h111v111h-111z" fill="var(--paper)"/><path d="M17 350h2v111h-2zM17 350h111v2h-111zM127 350h1v111h-1zM17 460h111v1h-111z" fill="var(--line)"/><path d="M78.5 411.5L130.5 411.5L130.5 401.5L78.5 401.5L78.5 349.5L68.5 349.5L68.5 401.5L68.5 411.5z" fill="var(--ink)"/><path d="M78.5 411.5L130.5 411.5L130.5 401.5L78.5 401.5L78.5 349.5L68.5 349.5L68.5 401.5L68.5 411.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M75.5 408.5L130.5 408.5L130.5 404.5L75.5 404.5L75.5 349.5L71.5 349.5L71.5 404.5L71.5 408.5z" fill="var(--power)"/><path d="M75.5 408.5L130.5 408.5L130.5 404.5L75.5 404.5L75.5 349.5L71.5 349.5L71.5 404.5L71.5 408.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M17 350h4v111h-4zM17 458h111v3h-111zM17 350h4v4h-4zM125 458h3v3h-3z" fill="var(--ink)"/><path d="M17 350h2v111h-2zM17 460h111v1h-111zM17 350h2v2h-2zM127 460h1v1h-1z" fill="var(--wall)"/></svg><svg x="128" y="350" width="111" height="111" viewBox="128 350 111 111"><path d="M128 350h111v111h-111z" fill="var(--paper)"/><path d="M128 350h2v111h-2zM128 350h111v2h-111zM238 350h1v111h-1zM128 460h111v1h-111z" fill="var(--line)"/><path d="M189.5 411.5L189.5 401.5L189.5 349.5L179.5 349.5L179.5 401.5L127.5 401.5L127.5 411.5L179.5 411.5z" fill="var(--ink)"/><path d="M189.5 411.5L189.5 401.5L189.5 349.5L179.5 349.5L179.5 401.5L127.5 401.5L127.5 411.5L179.5 411.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M186.5 408.5L186.5 404.5L186.5 349.5L182.5 349.5L182.5 404.5L127.5 404.5L127.5 408.5L182.5 408.5z" fill="var(--power)"/><path d="M186.5 408.5L186.5 404.5L186.5 349.5L182.5 349.5L182.5 404.5L127.5 404.5L127.5 408.5L182.5 408.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M128 458h111v3h-111zM128 458h4v3h-4zM236 458h3v3h-3z" fill="var(--ink)"/><path d="M128 460h111v1h-111zM128 460h2v1h-2zM238 460h1v1h-1z" fill="var(--wall)"/></svg><svg x="239" y="350" width="111" height="111" viewBox="239 350 111 111"><path d="M239 350h111v111h-111z" fill="var(--paper)"/><path d="M239 350h2v111h-2zM239 350h111v2h-111zM349 350h1v111h-1zM239 460h111v1h-111z" fill="var(--line)"/><path d="M300.5 411.5L352.5 411.5L352.5 401.5L300.5 401.5L300.5 349.5L290.5 349.5L290.5 401.5L290.5 411.5z" fill="var(--ink)"/><path d="M300.5 411.5L352.5 411.5L352.5 401.5L300.5 401.5L300.5 349.5L290.5 349.5L290.5 401.5L290.5 411.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M297.5 408.5L352.5 408.5L352.5 404.5L297.5 404.5L297.5 349.5L293.5 349.5L293.5 404.5L293.5 408.5z" fill="var(--power)"/><path d="M297.5 408.5L352.5 408.5L352.5 404.5L297.5 404.5L297.5 349.5L293.5 349.5L293.5 404.5L293.5 408.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M239 458h111v3h-111zM239 458h4v3h-4zM347 458h3v3h-3z" fill="var(--ink)"/><path d="M239 460h111v1h-111zM239 460h2v1h-2zM349 460h1v1h-1z" fill="var(--wall)"/></svg><svg x="350" y="350" width="111" height="111" viewBox="350 350 111 111"><path d="M350 350h111v111h-111z" fill="var(--paper)"/><path d="M350 350h2v111h-2zM350 350h111v2h-111zM460 350h1v111h-1zM350 460h111v1h-111z" fill="var(--line)"/><path d="M411.5 411.5L411.5 401.5L401.5 401.5L349.5 401.5L349.5 411.5L401.5 411.5z" fill="var(--ink)"/><path d="M411.5 411.5L411.5 401.5L401.5 401.5L349.5 401.5L349.5 411.5L401.5 411.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M408.5 408.5L408.5 404.5L404.5 404.5L349.5 404.5L349.5 408.5L404.5 408.5z" fill="var(--power)"/><path d="M408.5 408.5L408.5 404.5L404.5 404.5L349.5 404.5L349.5 408.5L404.5 408.5z" fill="none" stroke="var(--power)" stroke-width="5.6"/><path d="M435.5 435.5L435.5 377.5L377.5 377.5L377.5 435.5z" fill="var(--ink)"/><path d="M435.5 435.5L435.5 377.5L377.5 377.5L377.5 435.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M433.5 433.5L433.5 379.5L379.5 379.5L379.5 433.5z" fill="var(--power)"/><path d="M433.5 433.5L433.5 379.5L379.5 379.5L379.5 433.5z" fill="none" stroke="var(--ink)" stroke-width="5.6"/><path d="M458 350h3v111h-3zM350 458h111v3h-111zM458 350h3v4h-3zM350 458h4v3h-4z" fill="var(--ink)"/><path d="M460 350h1v111h-1zM350 460h111v1h-111zM460 350h1v2h-1zM350 460h2v1h-2z" fill="var(--wall)"/></svg><svg x="461" y="350" width="4" height="111" viewBox="461 350 4 111"><path d="M461 350h4v111h-4z" fill="var(--paper)"/><path d="M461 350h2v111h-2zM461 350h2v2h-2zM461 460h2v1h-2z" fill="var(--line)"/><path d="M461 350h4v111h-4zM461 350h4v4h-4zM461 458h4v3h-4z" fill="var(--ink)"/><path d="M461 350h2v111h-2zM461 350h2v2h-2zM461 460h2v1h-2z" fill="var(--wall)"/></svg><svg x="14" y="461" width="3" height="4" viewBox="14 461 3 4"><path d="M14 461h3v4h-3z" fill="var(--paper)"/><path d="M16 461h1v2h-1zM16 461h1v2h-1z" fill="var(--line)"/><path d="M14 461h3v4h-3z" fill="var(--ink)"/><path d="M16 461h1v2h-1z" fill="var(--wall)"/></svg><svg x="17" y="461" width="111" height="4" viewBox="17 461 111 4"><path d="M17 461h111v4h-111z" fill="var(--paper)"/><path d="M17 461h2v2h-2zM17 461h111v2h-111zM127 461h1v2h-1z" fill="var(--line)"/><path d="M17 461h111v4h-111zM125 461h3v4h-3zM17 461h4v4h-4z" fill="var(--ink)"/><path d="M17 461h111v2h-111zM127 461h1v2h-1zM17 461h2v2h-2z" fill="var(--wall)"/></svg><svg x="128" y="461" width="111" height="4" viewBox="128 461 111 4"><path d="M128 461h111v4h-111z" fill="var(--paper)"/><path d="M128 461h2v2h-2zM128 461h111v2h-111zM238 461h1v2h-1z" fill="var(--line)"/><path d="M128 461h111v4h-111zM236 461h3v4h-3zM128 461h4v4h-4z" fill="var(--ink)"/><path d="M128 461h111v2h-111zM238 461h1v2h-1zM128 461h2v2h-2z" fill="var(--wall)"/></svg><svg x="239" y="461" width="111" height="4" viewBox="239 461 111 4"><path d="M239 461h111v4h-111z" fill="var(--paper)"/><path d="M239 461h2v2h-2zM239 461h111v2h-111zM349 461h1v2h-1z" fill="var(--line)"/><path d="M239 461h111v4h-111zM347 461h3v4h-3zM239 461h4v4h-4z" fill="var(--ink)"/><path d="M239 461h111v2h-111zM349 461h1v2h-1zM239 461h2v2h-2z" fill="var(--wall)"/></svg><svg x="350" y="461" width="111" height="4" viewBox="350 461 111 4"><path d="M350 461h111v4h-111z" fill="var(--paper)"/><path d="M350 461h2v2h-2zM350 461h111v2h-111zM460 461h1v2h-1z" fill="var(--line)"/><path d="M350 461h111v4h-111zM458 461h3v4h-3zM350 461h4v4h-4z" fill="var(--ink)"/><path d="M350 461h111v2h-111zM460 461h1v2h-1zM350 461h2v2h-2z" fill="var(--wall)"/></svg><svg x="461" y="461" width="4" height="4" viewBox="461 461 4 4"><path d="M461 461h4v4h-4z" fill="var(--paper)"/><path d="M461 461h2v2h-2zM461 461h2v2h-2z" fill="var(--line)"/><path d="M461 461h4v4h-4z" fill="var(--ink)"/><path d="M461 461h2v2h-2z" fill="var(--wall)"/></svg></g></symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. logic-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="-6 -6 112 112" aria-hidden="true">
+      <g transform="rotate(-7 50 50)">
+        <rect class="shadow" y="2" width="103" height="103" rx="5"/>
+        <rect class="sheet" width="100" height="100" rx="4"/>
+        <use href="#solved" width="100" height="100"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in logic-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <!-- Only there when the squares are small on this screen, see zoom.js -->
+      <button id="zoom-button" class="round" data-label="zoom" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status"><span id="level-text"></span><span></span><span id="time-text"></span></p>
+
+    <!-- The puzzle draws the board on the canvas, see logic-board.js. The ring shows where a hint is. -->
+    <div id="stage" class="stage">
+      <div id="board" class="board">
+        <canvas id="picture" role="img" data-label="board"></canvas>
+        <div id="hint-ring" hidden></div>
+        <span id="probe"></span>
+      </div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <p class="legend" data-text="legend"></p>
+      <!-- Only for puzzles where you fill in numbers -->
+      <div id="numbers" class="numbers" hidden></div>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="notes-button" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span data-text="notes"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. logic-screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <!-- Tick boxes, for a puzzle that has choices: see LOOK.options in js/levels.js -->
+    <div id="option-list"></div>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <ul class="rules">
+      <li data-text="rule1"></li>
+      <li data-text="rule2"></li>
+      <li data-text="rule3"></li>
+      <li id="extra-rule"></li>
+    </ul>
+    <p data-text="touchRule"></p>
+    <p id="zoom-rule" data-text="zoomRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="madeBy"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg width="150" height="150" aria-hidden="true"><use href="#solved" width="150" height="150"/></svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js, logic-texts.js and language.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/logic-texts.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/logic-board.js"></script>
+  <script src="js/logic-game.js"></script>
+  <script src="js/logic-screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

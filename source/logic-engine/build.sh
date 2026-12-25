@@ -19,6 +19,11 @@ flip      flip       tree234.c
 pegs      pegs       tree234.c ../search.c
 samegame  same-game  ../search.c
 untangle  untangle   tree234.c
+net       net        findloop.c dsf.c tree234.c
+galaxies  galaxies   dsf.c
+signpost  signpost   dsf.c
+tracks    tracks     findloop.c dsf.c
+dominosa  hidden-dominoes findloop.c dsf.c laydomino.c
 "
 ALWAYS="drawing.c misc.c malloc.c random.c sort.c version.c"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

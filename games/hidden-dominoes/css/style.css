@@ -1,0 +1,12 @@
+/*
+  Hidden dominoes, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --domino: light-dark(#cdbdf5, #59469a);
+  --double: light-dark(#ffb3bd, #97243c);      /* two dominoes that are the same */
+  --lit: light-dark(#c4005a, #ffd24a);         /* a number that you light up */
+}
