@@ -147,6 +147,16 @@ function drawApple(pen, side = 0) {
   pen.stroke();
 }
 
+// Second chance: you still have yours
+function drawHeart(pen, colour) {
+  pen.fillStyle = colour;
+  pen.beginPath();
+  pen.moveTo(0, 3.6);
+  pen.bezierCurveTo(-7, -1, -3, -5.4, 0, -2);
+  pen.bezierCurveTo(3, -5.4, 7, -1, 0, 3.6);
+  pen.fill();
+}
+
 function drawWheel(pen) {
   const { wheel, stuck, apples } = game.world, players = handleColours(), { light, dark, rim, hub } = WHEEL_COLOURS;
   at(pen, FIELD.width / 2, FIELD.height / 2 + push, wheel.angle, () => {
@@ -181,12 +191,12 @@ function drawWheel(pen) {
 
 // Everything of one player, as the player at the bottom sees it. For the other one we turn the whole drawing around.
 function drawSide(pen, player) {
-  const { players, rule, turn, clock, rest, winner, score } = game.world, state = players[player];
+  const { players, turn, throws, chances, clock, rest, winner, score } = game.world, state = players[player];
   const colour = handleColours()[player], middle = FIELD.width / 2, bottom = FIELD.height;
-  const isMyTurn = rule !== 'turns' || turn === player;
+  const takesTurns = inTurns(game.world), isMyTurn = !takesTurns || turn === player;
 
   if (!isAlone()) {
-    pen.globalAlpha = winner === player ? .3 : rule === 'turns' && isMyTurn && rest <= 0 ? .2 : .09;
+    pen.globalAlpha = winner === player ? .3 : takesTurns && isMyTurn && rest <= 0 ? .2 : .09;
     pen.fillStyle = colour;
     pen.fillRect(0, bottom / 2, FIELD.width, bottom / 2);
     pen.globalAlpha = 1;
@@ -208,27 +218,26 @@ function drawSide(pen, player) {
     pen.textBaseline = 'middle';
     pen.fillText('+1', middle, bottom - 17);
   }
-  if (rest > 0 || state.left === 0) return;
+  if (rest > 0 || (!takesTurns && state.left === 0)) return;
 
   // The next knife. While you wait it comes up from below.
   if (state.flying === null) {
     pen.globalAlpha = isMyTurn ? 1 : .3;
-    const late = Math.min(1, state.wait / RELOAD) * 5 + (state.wait > RELOAD ? 9 : 0);
+    const late = Math.min(1, state.wait / RELOAD) * 5 ;
     at(pen, middle, bottom / 2 + START + late, 0, () => drawKnife(pen, colour));
     pen.globalAlpha = 1;
   }
-  if (rule === 'turns') {
-    if (isMyTurn) {
-      pen.fillStyle = colour;
-      pen.beginPath();
-      pen.roundRect(5, bottom - 8, 30 * Math.max(0, clock / TURN), 2.4, 1.2);
-      pen.fill();
-    }
-    return;
+  if (takesTurns && isMyTurn) {                        // the time you have left
+    pen.fillStyle = colour;
+    pen.beginPath();
+    pen.roundRect(5, bottom - 6, 30 * Math.max(0, clock / TURN), 2.4, 1.2);
+    pen.fill();
   }
-  // The other knives you still have, small, on the left
-  for (let i = 0; i < state.left - 1; i++) {
-    at(pen, 5 + (i % 6) * 5.2, bottom - (i < 6 ? 13 : 25), 0, () => { pen.scale(.5, .5); drawKnife(pen, colour); });
+  if (chances?.[player] > 0) at(pen, 9, bottom - 13, 0, () => drawHeart(pen, colour));
+  // The other knives you still have to throw, small, on the left. In turns only after the other player cut an apple.
+  const more = takesTurns ? (isMyTurn ? throws - 1 : 0) : state.left - 1, low = bottom - (takesTurns ? 19 : 13);
+  for (let i = 0; i < more; i++) {
+    at(pen, 7 + (i % 6) * 5.2, low - (i < 6 ? 0 : 12), 0, () => { pen.scale(.5, .5); drawKnife(pen, colour); });
   }
 }
 

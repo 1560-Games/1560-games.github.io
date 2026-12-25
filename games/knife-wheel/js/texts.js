@@ -19,13 +19,14 @@ const TEXTS = {
   alone: { en: 'Alone', nl: 'Alleen', fr: 'En solo', de: 'Allein' },
   aboutAlone: { en: 'Wheel after wheel, until you hit a knife', nl: 'Rad na rad, tot je een mes raakt', fr: 'Une roue après l’autre, jusqu’au choc', de: 'Rad für Rad, bis du ein Messer triffst' },
   aboutDaily: { en: 'The same wheels for everybody', nl: 'Voor iedereen dezelfde raderen', fr: 'Les mêmes roues pour tout le monde', de: 'Für alle die gleichen Räder' },
-  aboutPlain: { en: 'Throw all your knives first', nl: 'Gooi als eerste al je messen', fr: 'Lancez tous vos couteaux en premier', de: 'Wirf als Erster alle deine Messer' },
+  race: { en: 'Race', nl: 'Om het snelst', fr: 'Course', de: 'Wettlauf' },
+  aboutRace: { en: 'Both at once, six knives each', nl: 'Allebei tegelijk, elk zes messen', fr: 'En même temps, six couteaux chacun', de: 'Beide gleichzeitig, je sechs Messer' },
   turns: { en: 'Take turns', nl: 'Om de beurt', fr: 'Chacun son tour', de: 'Abwechselnd' },
   aboutTurns: { en: 'One knife each, until somebody hits one', nl: 'Elk één mes, tot iemand er een raakt', fr: 'Un couteau chacun, jusqu’au premier choc', de: 'Je ein Messer, bis jemand eins trifft' },
   apples: { en: 'Apples', nl: 'Appels', fr: 'Pommes', de: 'Äpfel' },
-  aboutApples: { en: 'Cut an apple to save a knife', nl: 'Raak een appel en spaar een mes uit', fr: 'Coupez une pomme, économisez un couteau', de: 'Triff einen Apfel und spar ein Messer' },
+  aboutApples: { en: 'Cut one, and the other throws twice', nl: 'Raak er een en de ander gooit twee keer', fr: 'Coupez-en une, l’autre lance deux fois', de: 'Triff einen, und der andere wirft zweimal' },
   gentle: { en: 'Second chance', nl: 'Tweede kans', fr: 'Deuxième chance', de: 'Zweite Chance' },
-  aboutGentle: { en: 'Hitting a knife only costs you time', nl: 'Een mes raken kost je alleen tijd', fr: 'Toucher un couteau ne coûte que du temps', de: 'Ein Messer zu treffen kostet nur Zeit' },
+  aboutGentle: { en: 'One mistake per round is forgiven', nl: 'Eén fout per ronde is vergeven', fr: 'Une erreur pardonnée par manche', de: 'Ein Fehler pro Runde wird verziehen' },
   wild: { en: 'Wild wheel', nl: 'Wild rad', fr: 'Roue folle', de: 'Wildes Rad' },
   aboutWild: { en: 'It speeds up, stops and turns back', nl: 'Het versnelt, stopt en keert om', fr: 'Elle accélère, s’arrête et repart', de: 'Es rast, stoppt und dreht um' },
 
@@ -54,11 +55,11 @@ const TEXTS = {
     fr: 'Posez le téléphone entre vous. La moitié haute de l’écran est pour le joueur du haut, la moitié basse pour celui du bas. Au clavier, W lance pour le joueur du haut.',
     de: 'Legt das Handy zwischen euch. Die obere Hälfte des Bildschirms gehört dem Spieler oben, die untere dem Spieler unten. Auf der Tastatur wirft W für den Spieler oben.'
   },
-  ruleRound: {
-    en: 'You both throw at the same time. Whoever gets rid of seven knives first wins the round. If you hit a knife, the round goes to the other player.',
-    nl: 'Jullie gooien tegelijk. Wie als eerste zeven messen kwijt is, wint de ronde. Raak je een mes, dan is de ronde voor de ander.',
-    fr: 'Vous lancez en même temps. Le premier à placer ses sept couteaux gagne la manche. Si vous touchez un couteau, la manche va à l’autre.',
-    de: 'Ihr werft gleichzeitig. Wer zuerst sieben Messer los ist, gewinnt die Runde. Triffst du ein Messer, geht die Runde an den anderen.'
+  ruleRace: {
+    en: 'In Race, you both throw at the same time. Whoever gets rid of six knives first wins the round. If you hit a knife, the round goes to the other player.',
+    nl: 'Bij Om het snelst gooien jullie tegelijk. Wie als eerste zes messen kwijt is, wint de ronde. Raak je een mes, dan is de ronde voor de ander.',
+    fr: 'Avec Course, vous lancez en même temps. Le premier à placer ses six couteaux gagne la manche. Si vous touchez un couteau, la manche va à l’autre.',
+    de: 'Bei Wettlauf werft ihr gleichzeitig. Wer zuerst sechs Messer los ist, gewinnt die Runde. Triffst du ein Messer, geht die Runde an den anderen.'
   },
   ruleGoal: {
     en: 'Five rounds win the match.',
@@ -67,22 +68,22 @@ const TEXTS = {
     de: 'Mit fünf Runden gewinnst du die Partie.'
   },
   ruleTurns: {
-    en: 'In Take turns, you throw one knife each. Whoever hits a knife loses the round. The bar shows how long you have: after six seconds your knife goes by itself.',
-    nl: 'Bij Om de beurt gooi je elk één mes. Wie een mes raakt, verliest de ronde. De balk toont hoeveel tijd je hebt: na zes seconden vliegt je mes vanzelf.',
-    fr: 'Avec Chacun son tour, vous lancez un couteau chacun. Celui qui touche un couteau perd la manche. La barre montre le temps : après six secondes, le couteau part tout seul.',
-    de: 'Bei Abwechselnd werft ihr je ein Messer. Wer ein Messer trifft, verliert die Runde. Der Balken zeigt deine Zeit: Nach sechs Sekunden fliegt das Messer von selbst.'
+    en: 'You take turns and throw one knife each. Whoever hits a knife loses the round. The bar shows how long you have: after six seconds your knife goes by itself.',
+    nl: 'Jullie gooien om de beurt één mes. Wie een mes raakt, verliest de ronde. De balk toont hoeveel tijd je hebt: na zes seconden vliegt je mes vanzelf.',
+    fr: 'Vous lancez un couteau chacun à votre tour. Celui qui touche un couteau perd la manche. La barre montre le temps : après six secondes, le couteau part tout seul.',
+    de: 'Ihr werft abwechselnd je ein Messer. Wer ein Messer trifft, verliert die Runde. Der Balken zeigt deine Zeit: Nach sechs Sekunden fliegt das Messer von selbst.'
   },
   ruleApples: {
-    en: 'In Apples, every apple you cut saves you one knife.',
-    nl: 'Bij Appels spaart elke appel die je raakt je een mes uit.',
-    fr: 'Avec Pommes, chaque pomme coupée vous économise un couteau.',
-    de: 'Bei Äpfel spart dir jeder getroffene Apfel ein Messer.'
+    en: 'In Apples, every apple you cut gives the other player an extra knife to throw in the next turn.',
+    nl: 'Bij Appels moet de ander voor elke appel die je raakt een mes extra gooien in de volgende beurt.',
+    fr: 'Avec Pommes, chaque pomme coupée oblige l’autre à lancer un couteau de plus au tour suivant.',
+    de: 'Bei Äpfel muss der andere für jeden Apfel, den du triffst, im nächsten Zug ein Messer mehr werfen.'
   },
   ruleGentle: {
-    en: 'In Second chance, a knife that hits another one comes back to you, and you wait a moment before you can throw again.',
-    nl: 'Bij Tweede kans krijg je een mes dat een ander raakt terug, en wacht je even voor je weer kunt gooien.',
-    fr: 'Avec Deuxième chance, un couteau qui en touche un autre vous revient, et vous attendez un moment avant de relancer.',
-    de: 'Bei Zweite Chance kommt ein Messer, das ein anderes trifft, zu dir zurück, und du wartest kurz bis zum nächsten Wurf.'
+    en: 'In Second chance, the first knife you hit in a round is forgiven. The heart shows that you still have your chance.',
+    nl: 'Bij Tweede kans is het eerste mes dat je in een ronde raakt vergeven. Het hartje toont dat je je kans nog hebt.',
+    fr: 'Avec Deuxième chance, le premier couteau que vous touchez dans une manche est pardonné. Le cœur montre qu’il vous reste votre chance.',
+    de: 'Bei Zweite Chance wird dir das erste Messer, das du in einer Runde triffst, verziehen. Das Herz zeigt, dass du deine Chance noch hast.'
   },
   ruleAlone: {
     en: 'Every knife in the wheel is a point, and an apple gives two more. When all your knives are in, the next wheel comes, a little harder. The game ends when you hit a knife.',

@@ -19,11 +19,11 @@ const LEVELS = {
 };
 // Two people on one phone choose the rules instead of a level
 const FRIEND_RULES = {
-  classic: { rule: 'plain', about: 'aboutPlain' },
-  turns:   { rule: 'turns', about: 'aboutTurns' },
-  apples:  { rule: 'apples', about: 'aboutApples' },
-  gentle:  { rule: 'gentle', about: 'aboutGentle' },
-  wild:    { rule: 'wild', about: 'aboutWild' }
+  turns:  { rule: 'turns', about: 'aboutTurns' },
+  apples: { rule: 'apples', about: 'aboutApples' },
+  gentle: { rule: 'gentle', about: 'aboutGentle' },
+  wild:   { rule: 'wild', about: 'aboutWild' },
+  race:   { rule: 'race', about: 'aboutRace' }
 };
 const ALONE_LEVELS = {
   easy:   { about: 'aboutAloneEasy' },
@@ -35,13 +35,13 @@ const ALONE_LEVELS = {
 // rule: see rules.js. friend: for two people.
 const MODES = {
   friend:   { about: 'aboutFriend', levels: FRIEND_RULES, noScore: true, picksRules: true, friend: true },
-  computer: { about: 'aboutComputer', levels: LEVELS, noScore: true, rule: 'plain' },
+  computer: { about: 'aboutComputer', levels: LEVELS, noScore: true, rule: 'turns' },
   alone:    { about: 'aboutAlone', levels: ALONE_LEVELS, rule: 'alone' },
   daily:    { about: 'aboutDaily', levels: { medium: { about: 'aboutAloneMedium' } }, daily: true, rule: 'alone' },
-  turns:    { about: 'aboutTurns', levels: LEVELS, noScore: true, variant: true, rule: 'turns' },
   apples:   { about: 'aboutApples', levels: LEVELS, noScore: true, variant: true, rule: 'apples' },
   gentle:   { about: 'aboutGentle', levels: LEVELS, noScore: true, variant: true, rule: 'gentle' },
-  wild:     { about: 'aboutWild', levels: LEVELS, noScore: true, variant: true, rule: 'wild' }
+  wild:     { about: 'aboutWild', levels: LEVELS, noScore: true, variant: true, rule: 'wild' },
+  race:     { about: 'aboutRace', levels: LEVELS, noScore: true, variant: true, rule: 'race' }
 };
 
 function makeWorld(mode, level, seed) {
@@ -52,6 +52,25 @@ function makeWorld(mode, level, seed) {
 // won: did the player at the bottom win? Alone, score is the number of points.
 const detailsOf = ({ world }) => (world.rule === 'alone' ? { score: world.score[0], wheels: world.round - 1 } :
   { won: world.over === 0, points: world.score, clashes: world.clashes });
+
+/* ---------- From before 25 December 2026, 11:00 ----------
+   In the first hours on the website both players threw at the same time, which is now the variant Race, and taking
+   turns was a variant. This runs once: it gives finished games their new name, and forgets matches that were not
+   finished, because those cannot go on with the new rules. Alone and Daily did not change. */
+function updateOldGames() {
+  const key = STORAGE_NAME + '.version';
+  if (load(key) === 2) return;
+  const newNames = { computer: 'race', turns: 'computer' }, list = load(STORAGE_NAME + '.statistics');
+  if (Array.isArray(list)) {
+    save(STORAGE_NAME + '.statistics', list.map(played => (played.mode === 'friend' && played.level === 'classic' ?
+      { ...played, level: 'race' } : { ...played, mode: newNames[played.mode] ?? played.mode })));
+  }
+  for (const mode of ['friend', 'computer', 'turns', 'apples', 'gentle', 'wild']) {
+    if (load(`${STORAGE_NAME}.game.${mode}`)) save(`${STORAGE_NAME}.game.${mode}`, null);
+  }
+  save(key, 2);
+}
+updateOldGames();
 
 /* ---------- Statistics ----------
    What the statistics page shows, see statistics-page.js. */

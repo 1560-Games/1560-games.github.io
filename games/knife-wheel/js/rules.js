@@ -7,7 +7,8 @@
   2 pi, about 6.28). Nothing here touches the page.
 
   The world is:
-    rule       'plain' or one of the variants: 'turns', 'apples', 'gentle', 'wild'. Or 'alone': one player.
+    rule       'turns', where the players throw one by one. Or one of the variants: 'apples', 'gentle' and 'wild',
+               also in turns, and 'race', at the same time. Or 'alone': one player.
     level      a key of COMPUTERS or ALONE, or null with two players
     score      [bottom, top]: the rounds each player has won. With 'alone': [points, 0]
     round      counts the rounds, from 1. With 'alone' these are the wheels
@@ -16,9 +17,11 @@
     stuck      the knives in the wheel: { angle, player }. The angle turns along with the wheel, so it never changes.
                player is null for a knife that was there from the start
     apples     the angles of the apples on the rim
-    players    [bottom, top], each with left (knives), flying (how far the tip still is from the middle of the
+    players    [bottom, top], each with left (knives, only in 'race' and 'alone'), flying (how far the tip still is from the middle of the
                wheel, or null) and wait (seconds until the next throw). With 'alone' there is only one
-    turn       only with 'turns': who may throw, and clock: how many seconds are left for it
+    turn       in turns: who may throw. throws: how many knives in this turn. owed: how many extra ones the other
+               player gets in the next turn. clock: how many seconds are left to throw
+    chances    only with 'gentle': [bottom, top], how many clashes are still forgiven in this round
     rest       after a round: seconds until the next one. winner: who won it, or null
     clashes    [bottom, top]: how often each player hit another knife
     plan       what the computer player is up to, see moveComputer()
@@ -28,14 +31,14 @@
 const FIELD = { width: 100, height: 160 };
 const WHEEL = 24;                  // its radius
 const GOAL = 5;                    // rounds to win
-const KNIVES = 7;                  // for each player, in each round
+const KNIVES = 6;                  // for each player, in each round of a race
+const HURDLES = 5;                 // knives that are there from the start of a race. Without them, tapping blindly would win
 const GAP = .17;                   // knives closer together than this touch each other
 const APPLE = .2;                  // a knife this close to an apple cuts it
 const APPLES = 4;
 const START = 56, KNIFE_SPEED = 330;    // where the tip starts, away from the middle, and how fast it flies
 const RELOAD = .12;                // seconds between your throws
-const PENALTY = 1.2;               // the wait after a clash, in 'gentle'
-const TURN = 6;                    // seconds to throw, in 'turns'
+const TURN = 6;                    // seconds to throw, when you take turns
 const REST = 1.8;
 
 // How the wheel turns: between the speeds slow and fast, another speed after `short` to `long` seconds,
@@ -56,6 +59,7 @@ const COMPUTERS = {
 };
 
 const FULL = 2 * Math.PI;
+const inTurns = ({ rule }) => rule !== 'race' && rule !== 'alone';
 
 // How far two angles are apart, the short way round: from 0 to pi
 function apart(a, b) {
@@ -81,14 +85,14 @@ function newRound(world) {
   world.dice = { seed: world.seed + round * 7919, step: 0 };
   world.wheel = { angle: roll(world) * FULL, speed: 0, wanted: roll(world) < .5 ? 1 : -1, left: 0 };
   Object.assign(world, { stuck: [], apples: [], rest: 0, winner: null, plan: null });
-  if (isAlone) {
-    for (let i = 0; i < Math.min(round - 1, 6); i++) world.stuck.push({ angle: freePlace(world, GAP * 2.2), player: null });
-  }
+  const there = isAlone ? Math.min(round - 1, 6) : rule === 'race' ? HURDLES : 0;
+  for (let i = 0; i < there; i++) world.stuck.push({ angle: freePlace(world, GAP * 2.2), player: null });
   for (let i = 0; i < (isAlone ? 1 : rule === 'apples' ? APPLES : 0); i++) world.apples.push(freePlace(world, GAP * 2.2));
   const left = isAlone ? Math.min(5 + round, 11) : KNIVES;
   world.players = (isAlone ? [0] : [0, 1]).map(() => ({ left, flying: null, wait: 0 }));
-  // Taking turns: the first throw is the easiest, so the players take turns with that as well
-  if (rule === 'turns') { world.turn = (world.seed + round) % 2; world.clock = TURN; }
+  if (rule === 'gentle') world.chances = [1, 1];
+  // The first throw is the easiest, so the players take turns with that as well
+  if (inTurns(world)) Object.assign(world, { turn: (world.seed + round) % 2, throws: 1, owed: 0, clock: TURN });
 }
 
 // Somewhere on the rim, not too close to a knife or an apple
@@ -103,7 +107,7 @@ function freePlace(world, room) {
 
 function canThrow(world, player) {
   const { flying, wait } = world.players[player];
-  return world.over === null && world.rest <= 0 && flying === null && wait <= 0 && (world.rule !== 'turns' || world.turn === player);
+  return world.over === null && world.rest <= 0 && flying === null && wait <= 0 && (!inTurns(world) || world.turn === player);
 }
 
 // Returns whether the knife really went
@@ -129,7 +133,7 @@ function playKnives(world, seconds) {
     return events;
   }
   if (world.level && world.rule !== 'alone') moveComputer(world, seconds, events);
-  if (world.rule === 'turns' && world.players[world.turn].flying === null) {
+  if (inTurns(world) && world.players[world.turn].flying === null) {
     world.clock -= seconds;
     if (world.clock <= 0 && throwKnife(world, world.turn)) events.push({ type: 'throw', player: world.turn });   // too late: it goes by itself
   }
@@ -141,8 +145,8 @@ function playKnives(world, seconds) {
     if (state.flying > WHEEL) continue;
     state.flying = null;
     state.wait = RELOAD;
-    if (land(world, player, events)) ready[player] = state.left === 0;
-    else if (world.rule === 'gentle') state.wait = PENALTY;
+    if (land(world, player, events)) ready[player] = !inTurns(world) && state.left === 0;
+    else if (world.chances?.[player] > 0) { world.chances[player]--; nextTurn(world); }     // forgiven once
     else lost[player] = true;
   }
   if (world.rule === 'alone') {
@@ -170,6 +174,11 @@ function turnWheel(world, seconds) {
   wheel.angle = (wheel.angle + wheel.speed * seconds) % FULL;
 }
 
+// The other player's turn. A cut apple gives them an extra knife to throw.
+function nextTurn(world) {
+  Object.assign(world, { turn: 1 - world.turn, throws: 1 + world.owed, owed: 0, clock: TURN });
+}
+
 // A knife arrives at the wheel. Returns false when it hits another knife.
 function land(world, player, events) {
   const angle = landing(player, world.wheel.angle), state = world.players[player];
@@ -180,16 +189,17 @@ function land(world, player, events) {
   }
   world.stuck.push({ angle, player });
   if (world.rule === 'alone') world.score[0]++;
-  if (world.rule === 'turns') { world.turn = 1 - player; world.clock = TURN; }
-  else state.left--;
   const apple = world.apples.findIndex(place => apart(place, angle) < APPLE);
   if (apple === -1) events.push({ type: 'stick', player });
   else {
     world.apples.splice(apple, 1);
     if (world.rule === 'alone') world.score[0] += 2;
-    else state.left = Math.max(0, state.left - 1);
+    else world.owed++;
     events.push({ type: 'apple', player });
   }
+  if (!inTurns(world)) state.left--;
+  else if (--world.throws === 0) nextTurn(world);
+  else world.clock = TURN;
   return true;
 }
 

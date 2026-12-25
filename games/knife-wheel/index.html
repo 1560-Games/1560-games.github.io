@@ -7,7 +7,7 @@
 <head>
   <meta charset="utf-8">
   <title>Knife Wheel</title>
-  <meta name="claude:search" content="A playable knife throwing game for two people on one phone. Tap to throw your knives at a turning wheel, without hitting the knives that are already in it. Also against the computer at four levels, alone, or a daily game. Variants: take turns, apples, second chance and a wild wheel. In English, Dutch, French and German.">
+  <meta name="claude:search" content="A playable knife throwing game for two people on one phone. Take turns to throw a knife at a turning wheel, without hitting the knives that are already in it. Also against the computer at four levels, alone, or a daily game. Variants: apples, second chance, a wild wheel, and a race where both throw at once. In English, Dutch, French and German.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
@@ -116,11 +116,11 @@
     <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
     <p data-text="ruleThrow"></p>
     <p data-text="ruleFriend" data-mode="friend"></p>
-    <p data-text="ruleRound" data-mode="friend computer apples wild"></p>
-    <p data-text="ruleTurns" data-mode="turns friend"></p>
+    <p data-text="ruleTurns" data-mode="friend computer apples gentle wild"></p>
     <p data-text="ruleApples" data-mode="apples friend"></p>
     <p data-text="ruleGentle" data-mode="gentle friend"></p>
-    <p data-text="ruleGoal" data-mode="friend computer turns apples gentle wild"></p>
+    <p data-text="ruleRace" data-mode="race friend"></p>
+    <p data-text="ruleGoal" data-mode="friend computer apples gentle wild race"></p>
     <p data-text="ruleAlone" data-mode="alone daily"></p>
     <p class="promise" data-text="promise"></p>
     <button class="main-button" data-close data-text="backToGame"></button>
