@@ -1,0 +1,14 @@
+/*
+  1560 Games Tilting maze, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* The board leans a little when you drag, see leanBoard() in screen.js. Its corners may then stick out. */
+.stage { overflow: visible; }
+#board { border-radius: 10px; box-shadow: 0 6px 20px rgb(12 6 32 / .35); }
+.arrows button { -webkit-touch-callout: none; }
+
+/* Room for the long French and German names on a small phone */
+@media (max-width: 400px) { .home h1 { font-size: 38px; } }
+@media (max-width: 340px) { .home h1 { font-size: 34px; } #status-middle { font-size: 24px; } }

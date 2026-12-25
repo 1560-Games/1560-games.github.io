@@ -1,0 +1,75 @@
+/*
+  Letter wheel, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* A crossword on a sheet of paper, and below it a cart wheel with a letter on every spoke.
+   The other parts are in common.css and word-game.css. The page loads those first, so a rule here wins. */
+
+:root {
+  --square: light-dark(#e4dcf5, #44366f);       /* a square that is still empty */
+  --found: light-dark(#ffd88a, #8a661a);        /* a square with a letter */
+  --on-found: light-dark(#231744, #ffffff);
+  --wood: light-dark(#e9c79a, #6d4c2b);         /* the wheel */
+  --wood-dark: light-dark(#b98a55, #a5784a);
+  --knob: light-dark(#fff7ea, #2b1f16);         /* the letters on the wheel */
+  --on-knob: light-dark(#2f1d0c, #fff3e2);
+}
+
+/* ---------- Start screen ---------- */
+.picture text { font-size: 19px; fill: var(--on-found); }
+.picture .under { fill: #0c0620; opacity: .4; }
+.picture .open { fill: var(--found); }
+.picture .shut { fill: var(--square); }
+.picture .rim { fill: var(--wood); stroke: var(--wood-dark); stroke-width: 5; }
+.picture .spoke { stroke: var(--wood-dark); stroke-width: 5; }
+.picture .knob { fill: var(--knob); }
+.picture .on-knob { fill: var(--on-knob); }
+.picture .trail { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- The puzzle ---------- */
+.sheet { height: 100%; padding: 10px; border-radius: 14px; background: var(--paper); color: var(--ink); overflow: hidden; }
+.sheet > div { width: 100%; height: 100%; display: grid; place-items: center; container-type: size; }
+#board span span, .crossword span { display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 18%; background: var(--square); font-size: calc(var(--size) * .62); line-height: 1; font-weight: 800; }
+#board .open { background: var(--found); color: var(--on-found); }
+#board .fresh { animation: hop .28s ease-in-out 2 alternate; }
+.crossword { --gap: 3px; --size: min(42px, calc((100cqw + var(--gap)) / var(--across) - var(--gap)), calc((100cqh + var(--gap)) / var(--down) - var(--gap))); display: grid; grid-template-columns: repeat(var(--across), var(--size)); grid-template-rows: repeat(var(--down), var(--size)); gap: var(--gap); }
+/* The variant with a letter in the middle: the words next to each other, as many as fit. drawPuzzle() sets --size */
+.list { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: calc(var(--size) * .4) calc(var(--size) * .8); max-width: 100%; }
+.list .row { display: flex; gap: 2px; }
+.words { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.words b { padding: 6px 14px; border-radius: 16px; background: var(--found); color: var(--on-found); font-size: 20px; }
+
+/* ---------- The word you are making. It lies over the message. ---------- */
+.talk { display: grid; }
+.talk > * { grid-area: 1 / 1; }
+.message.behind { visibility: hidden; }
+#word { place-self: center; padding: 3px 16px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: 24px; line-height: 1.3; font-weight: 800; letter-spacing: .08em; }
+
+/* ---------- The wheel ---------- */
+.wheel { position: relative; width: clamp(176px, 34vh, 270px); aspect-ratio: 1; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wheel .rim { fill: none; stroke: var(--wood); stroke-width: 12; }
+.wheel .edge { fill: none; stroke: var(--wood-dark); stroke-width: 2; }
+#spokes path { stroke: var(--wood); stroke-width: 7; }
+.wheel .hub { fill: var(--wood-dark); }
+#line { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+#letters { position: absolute; inset: 0; container-type: size; }
+#letters button { position: absolute; width: 24cqw; height: 24cqw; margin: -12cqw 0 0 -12cqw; padding: 0; border-radius: 50%; background: var(--knob); color: var(--on-knob); box-shadow: 0 0 0 2px var(--wood-dark), 0 3px 0 2px rgb(12 6 32 / .35); font-size: 13cqw; line-height: 1; font-weight: 800; touch-action: none; }
+#letters .middle { background: var(--found); color: var(--on-found); }
+#letters .picked { background: var(--accent); color: var(--on-accent); }
+.tools { margin-top: 12px; }
+
+.shake { animation: shake .3s linear; }
+@keyframes hop { to { transform: translateY(-5px); } }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .shake, #board .fresh { animation: none; } }
+
+/* Low screens */
+@media (max-height: 620px) and (orientation: portrait) {
+  .message { min-height: 42px; }
+  .tools { margin-top: 6px; }
+}
+@media (min-width: 700px) and (max-height: 430px) {
+  .wheel { width: clamp(150px, 46vh, 190px); }
+  .tools { margin-top: 6px; }
+}

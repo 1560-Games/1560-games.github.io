@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Stacking tower, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stacking tower</title>
+  <meta name="claude:search" content="A playable tower stacking game for phones and computers. Tap to drop the swinging blocks and build the highest tower you can, with real balance: it wobbles, leans and topples. Three levels, a daily tower that is the same for everyone, building by hand with all kinds of shapes, and two players in turns on one phone. Variants with wind, a rocking base and on the moon. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. arcade-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <rect x="14" y="8" width="132" height="104" rx="9" fill="#8fcbf0"/>
+      <g fill="#fff" opacity=".65"><circle cx="36" cy="44" r="6"/><circle cx="44" cy="41" r="8"/><circle cx="53" cy="44" r="6"/><circle cx="118" cy="62" r="5"/><circle cx="125" cy="59" r="7"/><circle cx="133" cy="62" r="5"/></g>
+      <path d="M14 100q28-24 62-8 34-20 70 2v9a9 9 0 0 1-9 9H23a9 9 0 0 1-9-9z" fill="#8fcfa4"/>
+      <path d="M14 101h132v2a9 9 0 0 1-9 9H23a9 9 0 0 1-9-9z" fill="#4f9d62"/>
+      <path d="M14 14h132v4H14z" fill="#f0b323"/>
+      <path d="M98 16v16" stroke="#241a36" stroke-width="1.4"/><rect x="93" y="12.5" width="10" height="7" rx="2" fill="#241a36"/>
+      <g stroke-width="1.4" stroke-linejoin="round">
+        <path d="M58 94h44v8H58z" fill="#a5683c" stroke="#5d3417"/>
+        <path d="M64 82h31v12H64z" fill="#2f8fe0" stroke="#17508a"/>
+        <path d="M67 70h30v12H67z" fill="#f0b323" stroke="#8f6400"/>
+        <path d="M63 58h31v12H63z" fill="#2fa866" stroke="#176038"/>
+        <path d="M0 0h29v12H0z" fill="#e5486d" stroke="#8f1f3d" transform="translate(67.5 45.5) rotate(2)"/>
+        <path d="M83 30h30v12H83z" fill="#9458d6" stroke="#532a85"/>
+      </g>
+      <path d="M66 84.500h27M69 72.500h26M65 60.500h27M70 48.300l25 .9M85 32.500h26" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in arcade-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="pause-button" class="round" data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="status-left"></span>
+      <span id="status-middle"></span>
+      <span id="status-right"></span>
+    </p>
+
+    <!-- drawBoard() in screen.js draws on the canvas -->
+    <div id="stage" class="stage">
+      <canvas id="board" role="img" data-label="board"></canvas>
+      <p id="wait-text" class="wait-text" role="status"></p>
+    </div>
+
+    <div class="controls">
+    </div>
+  </main>
+  <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
+  <i id="colour-probe"></i>
+
+  <!-- <dialog> is the browser's own pop-up window. arcade-screen.js opens it with showModal(). The game waits meanwhile. -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-pick"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="sound">
+      <span data-text="sound"></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
+    <p data-text="aboutDaily" data-mode="daily"></p>
+    <p data-text="ruleDrop" data-mode="daily classic friend shapes windy rocking moon"></p>
+    <p data-text="ruleBuild" data-mode="build"></p>
+    <p data-text="ruleLives" data-mode="daily classic build shapes windy rocking moon"></p>
+    <p data-text="ruleExact" data-mode="daily classic windy rocking moon"></p>
+    <p data-text="ruleFaster" data-mode="daily classic friend shapes windy rocking moon"></p>
+    <p data-text="ruleFriend" data-mode="friend"></p>
+    <p data-text="aboutWindy" data-mode="windy"></p>
+    <p data-text="aboutRocking" data-mode="rocking"></p>
+    <p data-text="aboutMoon" data-mode="moon"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button" data-text="playAgain"></button>
+    <button id="other-button" class="plain-button"></button>
+    <button id="end-home-button" class="plain-button" data-text="backToStart"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/arcade-texts.js"></script>
+  <script src="js/solid.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/arcade-game.js"></script>
+  <script src="js/arcade-sound.js"></script>
+  <script src="js/arcade-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

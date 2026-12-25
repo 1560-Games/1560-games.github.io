@@ -1,0 +1,8 @@
+/*
+  1560 Games Mini golf, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* The ball starts near the bottom, so the first words stand above it */
+.wait-text { margin-bottom: 52%; }

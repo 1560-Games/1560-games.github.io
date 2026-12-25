@@ -1,0 +1,10 @@
+/*
+  1560 Games Stacking tower, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* The first words stand between the crane and the tower */
+.wait-text { margin-bottom: 78%; }
+/* Room for the long names on a small phone */
+@media (max-width: 400px) { .home h1 { font-size: 42px; } }

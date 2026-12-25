@@ -81,9 +81,9 @@ function drawHome() {
 function describeBest(mode) {
   const { levels, daily, noScore } = MODES[mode];
   if (noScore) return '';
-  if (daily) return bestScore(mode) ? t('bestToday', { n: bestScore(mode) }) : '';
+  if (daily) return bestScore(mode) ? t('bestToday', { n: scoreText(mode, bestScore(mode)) }) : '';
   const played = Object.keys(levels).filter(level => bestScore(mode, level));
-  const scores = played.map(level => (Object.keys(levels).length > 1 ? t(level) + ' ' : '') + bestScore(mode, level));
+  const scores = played.map(level => (Object.keys(levels).length > 1 ? t(level) + ' ' : '') + scoreText(mode, bestScore(mode, level)));
   return scores.length ? t('bestScores', { scores: scores.join(', ') }) : '';
 }
 
@@ -327,9 +327,9 @@ function askLevel(mode) {
   const { levels } = MODES[mode], names = Object.keys(levels);
   if (names.length === 1) return newGame(mode, names[0]);
   dialogMode = mode;
-  const { picksRules } = MODES[mode];
+  const { picksRules, asksPlayers } = MODES[mode];
   find('new-title').textContent = picksRules ? t(mode) : t('newGameIn', { name: t(mode) });
-  find('new-pick').textContent = t(picksRules ? 'pickRules' : 'pickLevel');
+  find('new-pick').textContent = t(picksRules ? 'pickRules' : asksPlayers ? 'pickPlayers' : 'pickLevel');
   find('level-list').innerHTML = names.map(id =>
     `<button data-level="${id}"><b>${t(id)}</b><small>${t(levels[id].about)}</small></button>`).join('');
   find('new-warning').hidden = !canContinue(readSavedGame(mode));
@@ -386,14 +386,16 @@ function showEnd() {
   find('end-score').textContent = big;
   find('end-text').textContent = text ?? describeResult();
   find('other-button').hidden = Object.keys(MODES[game.mode].levels).length === 1;
-  find('other-button').textContent = t(MODES[game.mode].picksRules ? 'otherRules' : 'otherLevel');
+  const { picksRules, asksPlayers } = MODES[game.mode];
+  find('other-button').textContent = t(picksRules ? 'otherRules' : asksPlayers ? 'otherPlayers' : 'otherLevel');
   find('end-dialog').showModal();
 }
 
 // Was it your best score?
 function describeResult() {
-  const { daily } = MODES[game.mode], { score } = detailsOf(game), level = t(game.level), n = bestScore(game.mode, game.level);
-  return score >= n ? t(daily ? 'isBestToday' : 'isBestLevel', { level }) : t(daily ? 'yourBestToday' : 'yourBestLevel', { n, level });
+  const { daily } = MODES[game.mode], { score } = detailsOf(game), level = t(game.level), best = bestScore(game.mode, game.level);
+  const n = scoreText(game.mode, best);
+  return isAsGood(game.mode, score, best) ? t(daily ? 'isBestToday' : 'isBestLevel', { level }) : t(daily ? 'yourBestToday' : 'yourBestLevel', { n, level });
 }
 
 find('again-button').addEventListener('click', () => {
