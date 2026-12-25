@@ -1,0 +1,13 @@
+/*
+  Row shift, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --tile: light-dark(#6a3fd0, #7d5ae0);
+  --number: #ffffff;
+  --tray: light-dark(#e4daf8, #191031);
+  --arrow: light-dark(#a48fdb, #7f6bb8);
+}

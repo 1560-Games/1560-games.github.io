@@ -111,7 +111,7 @@ function askEngineForHint() {
   const found = engine.findHint();
   if (!found) return null;
   game.hints++;
-  return { mistake: found === 2, back: engine.movesBack(), place: readHintPlace() };
+  return { mistake: found === 2, back: engine.movesBack(), kind: engine.hintKind?.(), place: readHintPlace() };
 }
 
 const readHintPlace = () => [...new Int32Array(engine.memory.buffer, engine.hintPlace(), 4)];

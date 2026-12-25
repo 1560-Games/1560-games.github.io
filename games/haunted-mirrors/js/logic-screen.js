@@ -56,6 +56,7 @@
   LOOK.circle     the same for a circle: (context, x, y, radius, fill, outline)
   LOOK.text       the same for a text around the middle x, y: (context, x, y, size, text, colour, align)
   LOOK.hideLeft   how much of the left side of the picture stays hidden, counted in squares
+  LOOK.hintText   gives the key of the words for a hint, from the number `kind` in the C code (only Quarter turn)
   LOOK.canLose    true if a game is lost when there are no moves left. Then there is no undo, because every answer
                   tells something (only Colour code)
 */
@@ -399,7 +400,7 @@ function askHint() {
     placeRing(find('hint-ring'), hint.place);
     showInMiddle(find('hint-ring'));
   }
-  say(hint.back ? t('hintBack', { n: hint.back }) : t(hint.mistake ? 'hintMistake' : 'hintStep'), true);
+  say(hint.back ? t('hintBack', { n: hint.back }) : t(hint.mistake ? 'hintMistake' : LOOK.hintText?.(hint.kind) ?? 'hintStep'), true);
   draw();
 }
 

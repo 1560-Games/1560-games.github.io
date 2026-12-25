@@ -1,0 +1,11 @@
+/*
+  Rolling cube, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --edge: light-dark(#3b2a72, #cbbcf0);
+  --paint: light-dark(#8f63f0, #7446e0);
+}

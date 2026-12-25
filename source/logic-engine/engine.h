@@ -11,6 +11,7 @@ typedef struct {
     bool mistake;           /* true if the step corrects something that is wrong */
     bool dead_end;          /* true if there is no way to go on from here: some moves must be taken back */
     int x, y, w, h;         /* the place on the picture, in pixels */
+    int kind;               /* a number for LOOK.hintText in js/levels.js, for a step that needs its own explanation */
 } hint_step;
 
 /* Every file in puzzles/ has this function. It compares the board with the solution, and fills in
@@ -18,10 +19,12 @@ typedef struct {
    `solution` is NULL if Simon Tatham's code cannot solve the puzzle itself. */
 bool find_hint(const game_state *now, const game_state *solution, const game_drawstate *ds, hint_step *hint);
 
-/* Only puzzles that need them have these four. engine.c has an answer for the others. */
+/* Only puzzles that need them have these five. engine.c has an answer for the others. */
 bool is_stuck(const game_state *now);       /* are there no moves left, although it is not solved? */
 int count_of(const game_state *now);        /* the number above the board, such as the score */
 bool needs_solution(void);                  /* false if find_hint() works without a solution, which saves time */
+bool draw_all(void);                        /* true if every change needs the whole picture again, because lines go over the
+                                               edge of their square */
 /* Called before every tap, drag and key. It can change them, for example to give a colour button its meaning. */
 void before_press(const game_state *now, game_ui *ui, const game_drawstate *ds, int *x, int *y, int *button);
 
@@ -37,6 +40,7 @@ typedef struct {
     int (*moves)(const unsigned char *board, int *list);        /* fills in all moves, and returns how many */
     void (*apply)(unsigned char *board, int move);
     int (*cost)(const unsigned char *board);                    /* 0 is solved, -1 is hopeless, lower is better */
+    int longest;                                                /* gives up after so many moves. 0 is LONGEST_PATH */
 } search_rules;
 
 /* Gives the next move towards a solved board, or -1 if none was found. It keeps at most `widest` boards

@@ -1,0 +1,13 @@
+/*
+  Net slide, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --lamp-off: light-dark(#b8aedb, #6b5aa0);
+  --power: light-dark(#0b8f61, #7ff0c4);
+  --wall: light-dark(#c8102e, #ff8c9b);
+  --arrow: light-dark(#a48fdb, #7f6bb8);
+}

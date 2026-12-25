@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  search.c: looks many moves ahead, for the hints of Pegs and Same Game.
+  search.c: looks many moves ahead, for the hints of Pegs, Same Game and other puzzles with moves.
 
   This is a "beam search". It starts with the board of now and makes all boards that are one move further.
   Of those it keeps the most promising ones, makes all boards one move further again, and so on, until a board
@@ -50,7 +50,7 @@ static int search(const search_rules *rules, const unsigned char *start, int wid
     seen = snewn(seen_size, unsigned long long);
     memcpy(now, start, size);
 
-    for (depth = 0; depth < LONGEST_PATH && count && !found; depth++) {
+    for (depth = 0; depth < (rules->longest ? rules->longest : LONGEST_PATH) && count && !found; depth++) {
         int candidates = 0, i, j;
         memset(seen, 0, seen_size * sizeof(*seen));
         for (i = 0; i < count && !found; i++) {
@@ -118,7 +118,7 @@ int find_next_move(const search_rules *rules, const unsigned char *board, int wi
 {
     int i, width;
     if (rules->size == path_size)
-        for (i = 0; i < path_length; i++)
+        for (i = path_length - 1; i >= 0; i--)                  /* from the end, in case a board comes back on the way */
             if (!memcmp(path_boards[i], board, path_size)) return path_moves[i];
     for (width = 30; ; width *= 8) {
         int result;

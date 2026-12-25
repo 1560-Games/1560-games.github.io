@@ -170,15 +170,22 @@ void FOR_JS(drawPuzzle)(void) { midend_force_redraw(me); }
 __attribute__((weak)) void before_press(const game_state *now, game_ui *ui, const game_drawstate *ds,
                                         int *x, int *y, int *button) {}
 
+__attribute__((weak)) bool draw_all(void) { return false; }
+
 /* button: a number from puzzles.h. Returns 1 if the puzzle did something with it. */
 int FOR_JS(press)(int x, int y, int button)
 {
     bool handled = false;
     before_press(me->states[me->statepos - 1].state, me->ui, me->drawstate, &x, &y, &button);
     midend_process_key(me, x, y, button, &handled);
+    if (draw_all()) midend_force_redraw(me);
     return handled;
 }
-void FOR_JS(passTime)(float seconds) { midend_timer(me, seconds); }
+void FOR_JS(passTime)(float seconds) 
+{
+    midend_timer(me, seconds);
+    if (draw_all()) midend_force_redraw(me);
+}
 void FOR_JS(restartPuzzle)(void) { midend_restart_game(me); }
 int FOR_JS(isSolved)(void) { return midend_status(me) > 0; }
 int FOR_JS(canUndo)(void) { return midend_can_undo(me); }
@@ -237,6 +244,7 @@ int FOR_JS(findHint)(void)
     return moves_back ? 3 : !found ? 0 : hint.mistake ? 2 : 1;
 }
 int FOR_JS(movesBack)(void) { return moves_back; }
+int FOR_JS(hintKind)(void) { return hint.kind; }
 /* Four numbers: x, y, width and height of the place on the picture */
 int *FOR_JS(hintPlace)(void)
 {
@@ -270,6 +278,6 @@ void FOR_JS(doHint)(void)
     if (me->ui) me->ourgame->changed_state(me->ui, old, next);
     me->anim_time = 0;
     midend_finish_move(me);
-    midend_redraw(me);
+    if (draw_all()) midend_force_redraw(me); else midend_redraw(me);
     midend_set_timer(me);
 }

@@ -38,6 +38,13 @@ map       colour-map dsf.c
 mosaic    mosaic
 range     line-of-sight dsf.c
 undead    haunted-mirrors
+cube      rolling-cube ../search.c
+sixteen   row-shift  ../search.c
+netslide  net-slide  tree234.c ../search.c
+twiddle   quarter-turn ../search.c
+slant     slant      findloop.c dsf.c
+palisade  palisade   divvy.c dsf.c
+pearl     pearl-loop grid.c loopgen.c penrose.c hat.c tree234.c dsf.c tdq.c
 "
 ALWAYS="drawing.c misc.c malloc.c random.c sort.c version.c"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

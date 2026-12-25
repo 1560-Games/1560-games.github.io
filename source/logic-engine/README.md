@@ -2,9 +2,10 @@
 
 Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game, Untangle, Net, Galaxies, Signpost, Tracks,
 Hidden dominoes (Dominosa), Filling, Flood, Colour code (Guess), Sum blocks (Keen), Unequal, Singles, Rectangles, Beams and
-balls (Black Box), Inertia, Magnets, Colour the map (Map), Mosaic, Line of sight (Range) and Haunted mirrors (Undead) come
-from [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), forty small puzzles
-in the language C with the MIT licence. This folder turns them into something a web page can use.
+balls (Black Box), Inertia, Magnets, Colour the map (Map), Mosaic, Line of sight (Range), Haunted mirrors (Undead),
+Rolling cube (Cube), Row shift (Sixteen), Net slide (Netslide), Quarter turn (Twiddle), Slant, Palisade and Pearl loop
+(Pearl) come from [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/),
+forty small puzzles in the language C with the MIT licence. This folder turns them into something a web page can use.
 You do not need it to play or to change the pages.
 
 ## How it works
@@ -12,7 +13,8 @@ You do not need it to play or to change the pages.
 ```
 upstream/*.c     Simon Tatham's code, not changed in any way (version 20230410.71cf891, from Ubuntu's sgt-puzzles)
 puzzles/*.c      for each puzzle: which step does a hint give?
-search.c         looks many moves ahead, for the hints of Pegs and Same Game
+search.c         looks many moves ahead, for the hints of puzzles with moves, such as Pegs and Rolling cube
+puzzles/slide-rows.h  what Sixteen and Netslide have in common
 engine.c         connects the two with our page: drawing, touching, saving, undo
 small-libc.c     short versions of four functions of C itself. Without these every puzzle is about 40% bigger
 build.sh         translates all this to WebAssembly, and writes it as text in js/puzzle.js of each game
@@ -67,12 +69,21 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
 - hints that do not need the solution first: `needs_solution()` that answers false. Flood has it, because working out the
   solution of a big board takes long.
 
+- sliding whole rows with a finger, one step for every square: `puzzles/slide-rows.h` (Row shift and Net slide). In Rolling
+  cube `before_press()` turns a swipe into a tap beside the cube;
+- its own words with a hint: `hint->kind` in the C code and `LOOK.hintText` (Quarter turn: which way to turn);
+- lines that go over the edge of their square: `draw_all()`. Then the whole picture is drawn again at every change (Slant
+  and Net slide);
+- a colour of our own for some shapes: a number higher than the last `COL_...`, see the arrows in `puzzles/sixteen.c`.
+
 What the shared files cannot do yet: typing letters.
 
 Leave out the folder `kaios` of the collection: it has code for ads.
 
 ## Careful
 
+- A hint of `search.c` is a guess at a good way, not always the shortest. The levels stop where it still works: on boards of
+  6 by 6 of Row shift it often finds nothing, and blocks of 3 by 3 in Quarter turn only work close to the solution.
 - `newPuzzle()` in `engine.c` tells the puzzle the kind of board before it gives the puzzle itself. Without that, the
   choices of the previous board linger: until 25 December 2026 Net could keep its "Round the edge" on a normal board.
 
