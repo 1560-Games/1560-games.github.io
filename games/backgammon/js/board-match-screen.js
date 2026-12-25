@@ -22,6 +22,7 @@
                             function, and stops when isGone() is true. drawTable() comes after it.
     forgetTaps()            puts back everything the player had picked up
     playsItself(moves)      true when the game should do the only move there is without a tap. 'pass' always does
+    endDetails()            HTML to show below that sentence at the end, for a game of one round, such as a table of points
     pauseBefore(move)       milliseconds to wait before such a move, or before a move of the computer
   Extra options are in OPTIONS in modes.js: a list of { name, only }. The texts are called name and nameInfo.
 */
@@ -394,7 +395,7 @@ function showEnd() {
   const { finished, rounds, goal, players } = game;
   find('end-title').textContent = endTitle();
   find('end-text').textContent = describeEnd();
-  find('end-scores').innerHTML = goal ? scoreTable(Array.from({ length: players }, (_, player) => nameOf(player)), rounds) : '';
+  find('end-scores').innerHTML = goal ? scoreTable(Array.from({ length: players }, (_, player) => nameOf(player)), rounds) : typeof endDetails === 'function' ? endDetails() : '';
   find('next-button').textContent = t(finished ? 'playAnother' : 'nextRound');
   find('end-dialog').showModal();
   find('end-scores').firstElementChild?.scrollTo(0, 1e6);

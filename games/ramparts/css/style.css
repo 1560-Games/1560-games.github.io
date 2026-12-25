@@ -1,0 +1,125 @@
+/*
+  Roads and Ramparts, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the map and the tiles. Buttons, pop-ups and the start screen are in common.css and board-match.css,
+  which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  /* The colours of the players, the same in every theme. Every colour also has its own sign on the flag. */
+  --k0: #d8302a; --k1: #1a5fc4; --k2: #f6bd1b; --k3: #7b2fc0;
+}
+
+/* ---------- The tiles: a painted landscape, the same in every theme ---------- */
+.tile { display: block; stroke: none; width: 100%; height: 100%; }
+.land { fill: #b4bf72; }
+.patch { fill: #c6c57c; }
+.furrows { fill: none; stroke: #a3ab60; stroke-width: 1.6; }
+.verge { fill: none; stroke: #8b7748; stroke-width: 14; }
+.road { fill: none; stroke: #f4e7c3; stroke-width: 10; }
+.verge2 { fill: #f4e7c3; stroke: #8b7748; stroke-width: 2; }
+.bank { fill: none; stroke: #7c9a63; stroke-width: 24; }
+.water { fill: none; stroke: #4b9cb8; stroke-width: 18; }
+ellipse.bank { fill: #7c9a63; stroke: none; }
+ellipse.water { fill: #4b9cb8; stroke: none; }
+.rail { stroke: #7a4a35; stroke-width: 4; stroke-linecap: round; }
+.town { fill: #ecd6bd; }
+.wall { fill: none; stroke: #7d4436; stroke-width: 7; }
+.stones { fill: none; stroke: #c98a6c; stroke-width: 3; stroke-dasharray: 5 3; }
+.gate { fill: #f4e7c3; stroke: #7d4436; stroke-width: 4; }
+.h0 { fill: #c9523c; } .h1 { fill: #de9553; } .h2 { fill: #9c4237; }
+.window { fill: #fff1d0; } .door { fill: #4a2620; }
+.tower { fill: #d8cbb4; stroke: #6e5a48; stroke-width: 1.2; }
+.roof { fill: #3f5570; }
+.clock { fill: #f7c531; stroke: #6e5a48; stroke-width: 1; }
+.millbody { fill: #a9674a; } .hill { fill: #98a657; }
+.sails { stroke: #fff8e8; stroke-width: 3.4; } .axle { fill: #3a2a20; }
+.trunk { fill: #7b5a3a; } .leaves { fill: #6f8f45; }
+.hull { fill: #7a4030; } .sail { fill: #fff8e8; }
+
+.f0 { --colour: var(--k0); --on: #ffffff; } .f1 { --colour: var(--k1); --on: #ffffff; }
+.f2 { --colour: var(--k2); --on: #3a2700; } .f3 { --colour: var(--k3); --on: #ffffff; }
+.pole { fill: none; stroke: #2b1b12; stroke-width: 3; stroke-linecap: round; }
+.cloth { fill: var(--colour); stroke: #ffffff; stroke-width: 2; }
+.sign { fill: var(--on); }
+.shade { fill: #2b1b12; fill-opacity: .45; }
+
+/* ---------- The map ----------
+   .board is a point in the middle of the stage. Everything on it has its place from --x, --y and --cell, see screen.js */
+.stage { overflow: hidden; border-radius: 14px; background: var(--ground-deep); touch-action: none; cursor: grab; }
+.board { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.place { position: absolute; left: calc((var(--x) - .5) * var(--cell)); top: calc((var(--y) - .5) * var(--cell)); width: var(--cell); height: var(--cell); }
+/* Half a pixel bigger, so that no line shows between two tiles */
+.place .tile { width: calc(100% + .6px); height: calc(100% + .6px); }
+.sea { position: absolute; left: calc(var(--size) * var(--cell) / -2); top: calc(var(--size) * var(--cell) / -2); width: calc(var(--size) * var(--cell)); aspect-ratio: 1; border-radius: 6px; background: light-dark(#6d59b0, #3f3168); box-shadow: 0 0 0 5px #e9d9a6, 0 0 0 200vmax #4b9cb8; }
+
+.last { z-index: 1; }
+.last::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--colour, #ffffff); outline: 1.5px solid #ffffff; outline-offset: -4px; }
+.spot { z-index: 2; padding: 0; background: none; }
+.spot::before { content: ""; position: absolute; inset: 7%; border-radius: 12%; border: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent); }
+.spot.fits::before { background: color-mix(in srgb, var(--accent) 26%, transparent); border-color: var(--accent); }
+.spot.unseen::before { display: none; }
+.spot:focus-visible { outline-offset: -4px; }
+.ghost { z-index: 3; padding: 0; background: none; box-shadow: 0 0 0 3px var(--accent), 0 4px 14px 2px rgb(12 6 32 / .6); }
+.landing { z-index: 4; animation: land .32s ease-out; }
+@keyframes land { from { scale: 1.45; opacity: .3; } }
+/* Finished: it lights up in the colour of whoever gets the points */
+.done::before { content: ""; position: absolute; z-index: 1; inset: 0; background: var(--colour, #ffffff); opacity: .42; }
+.gain { z-index: 6; display: flex; gap: 4px; justify-content: center; align-items: center; pointer-events: none; animation: rise 1.3s ease-out both; }
+.gain b { padding: 0 11px; border-radius: 18px; background: var(--colour); color: var(--on); border: 2px solid #ffffff; font-size: 21px; line-height: 32px; box-shadow: 0 3px 10px rgb(12 6 32 / .5); }
+@keyframes rise { from { translate: 0 14px; opacity: 0; } 25% { opacity: 1; } to { translate: 0 -12px; } }
+
+/* ---------- The tile in your hand ---------- */
+.hand { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: center; }
+.big-tile { position: relative; width: 128px; height: 128px; }
+.big-tile > .tile { border-radius: 6px; }
+.big-tile.waiting { opacity: .55; }
+.ring { position: absolute; width: 40px; height: 40px; translate: -50% -50%; padding: 0; border-radius: 50%; background: none; display: grid; place-items: center; }
+.ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 3px solid #ffffff; background: color-mix(in srgb, var(--colour) 55%, transparent); box-shadow: 0 0 0 1.5px #2b1b12; }
+.ring[aria-pressed="true"]::before { background: #ffffff; inset: 3px; }
+.ring svg { position: relative; width: 34px; height: 34px; stroke: none; }
+.ring .pole { stroke: #2b1b12; }
+.ring:focus-visible { outline-color: #ffffff; outline-offset: -2px; }
+.hand-buttons { display: grid; gap: 7px; }
+.hand-buttons > button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border-radius: 22px; background: var(--ground-deep); font-weight: 700; line-height: 1.1; }
+.hand-buttons > .main { background: var(--accent); color: var(--on-accent); }
+.hand-buttons > button:disabled { opacity: .45; }
+.left { text-align: center; font-size: 14px; font-weight: 600; opacity: .9; }
+.pick { display: flex; justify-content: center; gap: 6px; }
+.pick button { width: 44px; height: 44px; padding: 0; border-radius: 6px; overflow: hidden; background: none; border: 3px solid transparent; }
+.pick button svg { stroke: none; }
+.pick [aria-pressed="true"] { border-color: var(--accent); }
+.message { min-height: 46px; font-size: 14px; }
+
+/* The marks next to the names are the flags. */
+.mark { width: 14px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1.5px #ffffff; }
+.m0 { background: var(--k0); } .m1 { background: var(--k1); } .m2 { background: var(--k2); } .m3 { background: var(--k3); }
+.count { white-space: nowrap; font-size: 16px; }
+.player .count small { display: inline; margin-left: 2px; font-size: 13px; opacity: 1; }
+.small-flag { width: 11px; height: 13px; margin-right: 1px; vertical-align: -2px; fill: currentColor; stroke: currentColor; stroke-width: 1.5; }
+.scores { margin-bottom: 14px; font-size: 15px; }
+/* Three names on a narrow phone: the points go below the name */
+@media (max-width: 480px) {
+  .players:has(:nth-child(3)) .player { flex-wrap: wrap; justify-content: center; gap: 0 6px; padding-inline: 4px; }
+  .players:has(:nth-child(3)) .player b { flex: 0 1 auto; }
+}
+
+@media (max-height: 660px) and (orientation: portrait) {
+  .hand { grid-template-columns: 108px minmax(0, 1fr); }
+  .big-tile { width: 108px; height: 108px; }
+  .hand-buttons { gap: 5px; }
+  .hand-buttons > button { min-height: 40px; }
+  .left:has(+ .pick:not([hidden])) { display: none; }
+}
+@media (max-width: 340px) { .hand { gap: 8px; } .hand-buttons > button { font-size: 14px; } }
+@media (min-width: 640px) and (orientation: landscape) { .hand { grid-template-columns: 116px minmax(0, 1fr); gap: 10px; } .big-tile { width: 116px; height: 116px; } }
+/* A phone held sideways */
+@media (min-width: 640px) and (max-height: 430px) {
+  .hand { grid-template-columns: 100px minmax(0, 1fr); }
+  .big-tile { width: 100px; height: 100px; }
+  .hand-buttons { gap: 4px; }
+  .hand-buttons > button { min-height: 38px; font-size: 14px; }
+  .left:has(+ .pick:not([hidden])) { display: none; }
+  .message { min-height: 38px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .landing, .gain { animation: none; } }
