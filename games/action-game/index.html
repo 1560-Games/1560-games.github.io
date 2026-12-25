@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!--
+  Loose Ends, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Loose Ends</title>
+  <meta name="claude:search" content="A playable trial of a top-down action game in 8-bit pixel art, for phones and computers. A hitman in a charcoal suit with a red scarf fights through one old district at night, and the game has no end. Walk with your thumb, pull enemies in with a grappling wire, and let four moves or weapons work by themselves: fist, open hand, foot, leg kick, knife and pistol. Every beaten enemy makes the hero stronger, streets that are beaten can be fought in alone with auto-fight, and beating the boss opens a tougher night. Four levels, and variants with bare hands, without guns, without the wire, with one life or against the clock. No blood. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the street run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- The pixel icons, filled by fillSymbols() in sprites.js -->
+  <svg id="symbols" width="0" height="0" style="position: absolute" aria-hidden="true"></svg>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- A piece of the street, drawn by drawPicture() in draw-screen.js -->
+    <canvas id="picture" class="picture" width="160" height="84" aria-hidden="true"></canvas>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <p class="trial" data-text="trial"></p>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <canvas id="street"></canvas>
+    <div class="over">
+      <header class="top">
+        <button id="home-button" class="round" data-label="backToStart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1><span id="place-text"></span><small id="night-text"></small></h1>
+        <span id="time-text"></span>
+        <button id="menu-button" class="round" data-label="optionsAndRules">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </header>
+      <div class="numbers">
+        <div id="health" role="img"><i id="health-bar"></i><svg style="fill: #fff"><use href="#health"/></svg><span id="health-text"></span></div>
+        <div><svg style="fill: var(--recovery)" role="img" data-label="recovery"><use href="#recovery"/></svg><span id="recovery-text"></span></div>
+        <div><svg style="fill: var(--damage)" role="img" data-label="damage"><use href="#damage"/></svg><span id="damage-text"></span></div>
+        <div><svg style="fill: var(--speed)" role="img" data-label="speed"><use href="#speed"/></svg><span id="speed-text"></span></div>
+      </div>
+      <div class="row">
+        <!-- The four moves and weapons in use, filled by draw() in screen.js. A tap opens the pop-up to change them. -->
+        <button id="gear-button" class="slots" data-label="gear"></button>
+        <!-- How strong you are, and how strong you should be for the boss -->
+        <div class="goal">
+          <p><span data-text="strength"></span><b id="strength-text"></b></p>
+          <p id="boss-goal"><span data-text="collector"></span><b id="needs-text"></b></p>
+          <p id="open-text"></p>
+        </div>
+      </div>
+
+      <!-- The name of the street, for a moment, when you walk into it -->
+      <div id="banner" class="banner" aria-live="polite"><b id="banner-name"></b><span id="banner-text"></span></div>
+
+      <!-- Short messages, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <button id="auto-button" class="extra-button" data-label="autoLabel" aria-pressed="false" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#auto"/></svg><span data-text="auto"></span>
+      </button>
+      <button id="night-button" class="extra-button" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#moon"/></svg><span id="night-button-text"></span>
+      </button>
+      <button id="wire-button" data-label="wireLabel">
+        <i id="wire-fill"></i>
+        <svg class="icon" aria-hidden="true"><use href="#wire"/></svg>
+        <span data-text="wire"></span>
+      </button>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). The fight waits meanwhile. -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-pick" data-text="pickLevel"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- Filled by drawGear() in gear-screen.js -->
+  <dialog id="gear-dialog" aria-labelledby="gear-title">
+    <h2 id="gear-title" tabindex="-1" autofocus></h2>
+    <p id="gear-text"></p>
+    <ul id="gear-list" class="gear-list"></ul>
+    <button id="gear-close" class="main-button" data-close></button>
+  </dialog>
+
+  <dialog id="night-dialog" aria-labelledby="night-title">
+    <h2 id="night-title"></h2>
+    <p data-text="nextNightText"></p>
+    <button id="night-start" class="main-button"></button>
+    <button class="plain-button" data-close data-text="notNow"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="left-handed">
+      <span><span data-text="leftHanded"></span><small data-text="leftHandedInfo"></small></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="sound">
+      <span data-text="sound"></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="ruleGoal"></p>
+    <p data-text="ruleWeapons"></p>
+    <p data-text="ruleWire"></p>
+    <p data-text="ruleReach"></p>
+    <p data-text="ruleGunman"></p>
+    <p data-text="rulePages"></p>
+    <p data-text="ruleAuto"></p>
+    <p data-text="ruleSafe"></p>
+    <p data-text="ruleKeys"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-text"></p>
+    <dl id="end-facts" class="facts"></dl>
+    <button id="again-button" class="main-button" data-text="playAgain"></button>
+    <button class="plain-button" data-close data-text="backToStart"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/gear.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/draw-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="js/gear-screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

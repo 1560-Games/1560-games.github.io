@@ -60,3 +60,14 @@ applyLook();                                       // at once, before anything i
 window.addEventListener('load', tellPhone);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tellPhone);
 window.addEventListener('pageshow', event => { if (event.persisted) { applyLook(); tellPhone(); } });
+
+// The test mode, for whoever comments on the games: see test-mode.js. This file is on every page, so it
+// starts there. Players without test mode do not load anything extra.
+{
+  let isTester = false;
+  try { isTester = localStorage.getItem('playfield.testMode') !== null; } catch { /* no storage, no test mode */ }
+  const address = new URL('test-mode.js', document.currentScript.src);
+  if (isTester) document.addEventListener('DOMContentLoaded', () => {
+    document.body.append(Object.assign(document.createElement('script'), { src: address }));
+  });
+}

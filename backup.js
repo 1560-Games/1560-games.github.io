@@ -61,9 +61,11 @@
 
   function replaceEverything() {
     const before = { ...localStorage };
+    const testMode = before['playfield.testMode'];     // belongs to this device, not to the copy
     const fill = saved => {
       localStorage.clear();
       for (const [name, value] of Object.entries(saved)) localStorage.setItem(name, value);
+      if (testMode) localStorage.setItem('playfield.testMode', testMode);
     };
     try {
       fill(opened.saved);

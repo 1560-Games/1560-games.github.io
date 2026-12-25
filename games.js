@@ -28,6 +28,9 @@ const GROUPS = {
 // name, about: in four languages, see language.js. Keep about short: the cards are small.
 //        \u00AD in a long word is an invisible place where it may be broken off with a hyphen.
 // Dutch: waiting for a check by a native speaker. French and German: NOT CHECKED yet by a speaker.
+// A game with trial: true is not finished. Only the test mode shows it, see test-mode.js.
+const TEST_KEY = 'playfield.testMode';
+const TEST_MODE = load(TEST_KEY) !== null;
 const GAMES = [
   { id: 'sudoku', group: 'puzzles', daily: 'playfield.sudoku.daily',
     name: { en: 'Sudoku', nl: 'Sudoku', fr: 'Sudoku', de: 'Sudoku' },
@@ -167,6 +170,9 @@ const GAMES = [
   { id: 'army', group: 'boardGames', friend: true, daily: 'army.game.daily',
     name: { en: 'Pike and Powder', nl: 'Piek en kruit', fr: 'Piques et poudre', de: 'Pike und Pulver' },
     about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } },
+  { id: 'action-game', group: 'action', trial: true,
+    name: { en: 'Loose Ends', nl: 'Loose Ends', fr: 'Loose Ends', de: 'Loose Ends' },
+    about: { en: 'Clear the old town, night after night', nl: 'Ruim de oude stad op, nacht na nacht', fr: 'Nettoyez la vieille ville, nuit après nuit', de: 'Räum die Altstadt auf, Nacht für Nacht' } },
   { id: 'snake', group: 'action', quick: true, daily: 'snake.game.daily',
     name: { en: 'Snake', nl: 'Snake', fr: 'Snake', de: 'Snake' },
     about: { en: 'Eat apples and grow', nl: 'Eet appels en groei', fr: 'Mangez des pommes et grandissez', de: 'Friss Äpfel und wachse' } },
@@ -188,7 +194,7 @@ const GAMES = [
   { id: 'hedgehog', group: 'action', quick: true, daily: 'hedgehog.game.daily',
     name: { en: 'Hedgehog Walk', nl: 'Egel op stap', fr: 'Hérisson en route', de: 'Igel unterwegs' },
     about: { en: 'Across the road and the river', nl: 'Over de weg en het water', fr: 'Traversez la route et la rivière', de: 'Über die Straße und den Fluss' } }
-];
+].filter(game => TEST_MODE || !game.trial);
 
 // The other words on the start screen. language.js expects them under the name TEXTS.
 const TEXTS = {

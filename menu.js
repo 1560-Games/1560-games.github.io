@@ -205,5 +205,16 @@ lookDialog.addEventListener('change', event => saveLook({ ...readLook(), [event.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 window.addEventListener('pageshow', event => { if (event.persisted) draw(); });
 
+/* ---------- The test mode ----------
+   Seven quick taps on the name at the top switch it on. Then you also see the games that are still a
+   trial, and a button to comment. Its menu switches it off again, see test-mode.js. */
+let nameTaps = [];
+document.querySelector('h1').addEventListener('click', event => {
+  nameTaps = [...nameTaps, event.timeStamp].slice(-7);
+  if (TEST_MODE || nameTaps.length < 7 || event.timeStamp - nameTaps[0] > 4000) return;
+  save(TEST_KEY, {});
+  location.reload();
+});
+
 useLanguage(draw);   // see language.js
 draw();
