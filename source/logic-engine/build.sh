@@ -31,6 +31,13 @@ keen      sum-blocks latin.c matching.c tree234.c dsf.c
 unequal   unequal    latin.c matching.c tree234.c
 singles   singles    latin.c matching.c tree234.c dsf.c
 rect      rectangles
+blackbox  beams-and-balls
+inertia   inertia
+magnets   magnets    laydomino.c
+map       colour-map dsf.c
+mosaic    mosaic
+range     line-of-sight dsf.c
+undead    haunted-mirrors
 "
 ALWAYS="drawing.c misc.c malloc.c random.c sort.c version.c"
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

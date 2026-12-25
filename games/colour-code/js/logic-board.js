@@ -20,9 +20,11 @@ const paper = {
   colours: [],                 // the colours of the puzzle, by number
   font: 'sans-serif',
   textScale: 1,                // makes the texts larger or smaller than the puzzle asks
+  line: 1,                     // how wide a thin line is, see LOOK.line in logic-screen.js
   outline: 1,                  // how wide the edge around a shape is, see LOOK.outline in logic-screen.js
   paintRect: null,             // the game's own way to draw rectangles, see LOOK.rect in logic-screen.js
   paintCircle: null,           // the same for circles, see LOOK.circle
+  paintText: null,             // the same for texts, see LOOK.text
   setTimer: () => {}           // called with true when something is moving, and with false when it stops
 };
 
@@ -61,8 +63,8 @@ function fillAndOutline(context, fill, outline) {
 }
 
 const kept = [null];           // pieces of the picture that the puzzle wants to put back later
-// Those are copied in real pixels, which do not know that a part at the left may be hidden (LOOK.hideLeft)
-const shift = () => paper.context?.getTransform?.().e ?? 0;
+// Those are copied in real pixels, which do not know that a part at the left or top may be hidden (LOOK.hideLeft, LOOK.crop)
+const shift = () => { const { e = 0, f = 0 } = paper.context?.getTransform?.() ?? {}; return [e, f]; };
 
 const drawing = {
   js_rect: draw2d((context, x, y, width, height, colour) => {
@@ -74,7 +76,7 @@ const drawing = {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
-    context.lineWidth = width;
+    context.lineWidth = width === 1 ? paper.line : width;
     context.lineCap = 'round';
     context.strokeStyle = paper.colours[colour];
     context.stroke();
@@ -95,6 +97,7 @@ const drawing = {
   // align: 1 is centred and 2 is right, and 0x100 more means that y is the middle instead of the foot of the letters
   js_text: draw2d((context, x, y, size, fixed, align, colour, place) => {
     const text = readText(place);
+    if (paper.paintText?.(context, x, y, size, text, colour, ['left', 'center', 'right'][align & 3])) return;
     context.font = `600 ${size * paper.textScale}px ${fixed ? 'monospace' : paper.font}`;
     context.fillStyle = paper.colours[colour];
     context.textAlign = ['left', 'center', 'right'][align & 3];
@@ -112,10 +115,14 @@ const drawing = {
   js_unclip: draw2d(context => context.restore()),
   js_keep: (number, x, y, width, height) => {
     const place = number || kept.length;
-    kept[place] = paper.context?.getImageData(x + shift(), y, width, height);
+    const [left, top] = shift();
+    kept[place] = paper.context?.getImageData(x + left, y + top, width, height);
     return place;
   },
-  js_put_back: draw2d((context, number, x, y) => { if (kept[number]) context.putImageData(kept[number], x + shift(), y); }),
+  js_put_back: draw2d((context, number, x, y) => {
+    const [left, top] = shift();
+    if (kept[number]) context.putImageData(kept[number], x + left, y + top);
+  }),
   js_status: () => {},         // a line of English text; our own page has its own
   js_timer: on => paper.setTimer(Boolean(on)),
   js_stopped: place => { throw Error(`The puzzle stopped: ${readText(place)}`); }

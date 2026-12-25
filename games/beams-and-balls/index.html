@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+  Beams and balls, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+  The puzzle itself is by Simon Tatham and others (MIT licence, see the top of js/puzzle.js)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Beams and balls</title>
+  <meta name="claude:search" content="A playable deduction puzzle for phones and computers. Send beams into a box and work out from where they come out where the balls are hidden. Play a daily puzzle, Classic at four levels, or the variants Unknown number and Giant. With hints. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/logic.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- A small solved puzzle, for the start screen and the pop-up at the end. <use href="#solved"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="solved" viewBox="20 20 360 360"><g font-weight="700" text-anchor="middle" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0h400v400h-400z" fill="var(--paper)"/><path d="M74.5 74.5L74.5 24.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M74.5 24.5L325.5 24.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M325.5 24.5L325.5 74.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M325.5 74.5L375.5 74.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M375.5 74.5L375.5 325.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M375.5 325.5L325.5 325.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M325.5 325.5L325.5 375.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M325.5 375.5L74.5 375.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M74.5 375.5L74.5 325.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M74.5 325.5L24.5 325.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M24.5 325.5L24.5 74.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M24.5 74.5L74.5 74.5" fill="none" stroke="var(--line-strong)" stroke-width="2.5"/><path d="M75 75h50v50h-50z" fill="var(--box)"/><path d="M75.5 75.5L75.5 124.5L124.5 124.5L124.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M81 100.5a19.6 19.6 0 1 0 39.1 0a19.6 19.6 0 1 0 -39.1 0z" fill="var(--ball)"/><path d="M89.5 94.1a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0z" fill="#fff"/><path d="M82.7 100.5a17.8 17.8 0 1 0 35.7 0a17.8 17.8 0 1 0 -35.7 0z" fill="var(--ball)"/><path d="M90.4 94.6a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0z" fill="#fff"/><path d="M75 125h50v50h-50z" fill="var(--box)"/><path d="M75.5 125.5L75.5 174.5L124.5 174.5L124.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M77.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M77.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M79.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M79.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M75 175h50v50h-50z" fill="var(--box)"/><path d="M75.5 175.5L75.5 224.5L124.5 224.5L124.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M77.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M77.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M79.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M79.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M75 225h50v50h-50z" fill="var(--box)"/><path d="M75.5 225.5L75.5 274.5L124.5 274.5L124.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M77.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M77.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M79.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M79.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M75 275h50v50h-50z" fill="var(--box)"/><path d="M75.5 275.5L75.5 324.5L124.5 324.5L124.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M77.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M77.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M79.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M79.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M125 75h50v50h-50z" fill="var(--box)"/><path d="M125.5 75.5L125.5 124.5L174.5 124.5L174.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M127.5 100.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M127.5 100.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M129.5 100.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M129.5 100.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M125 125h50v50h-50z" fill="var(--box)"/><path d="M125.5 125.5L125.5 174.5L174.5 174.5L174.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M127.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M127.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M129.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M129.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M125 175h50v50h-50z" fill="var(--box)"/><path d="M125.5 175.5L125.5 224.5L174.5 224.5L174.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M127.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M127.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M129.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M129.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M125 225h50v50h-50z" fill="var(--box)"/><path d="M125.5 225.5L125.5 274.5L174.5 274.5L174.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M127.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M127.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M129.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M129.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M125 275h50v50h-50z" fill="var(--box)"/><path d="M125.5 275.5L125.5 324.5L174.5 324.5L174.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M127.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M127.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M129.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M129.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M175 75h50v50h-50z" fill="var(--box)"/><path d="M175.5 75.5L175.5 124.5L224.5 124.5L224.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M177.5 100.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M177.5 100.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M179.5 100.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M179.5 100.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M175 125h50v50h-50z" fill="var(--box)"/><path d="M175.5 125.5L175.5 174.5L224.5 174.5L224.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M177.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M177.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M179.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M179.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M175 175h50v50h-50z" fill="var(--box)"/><path d="M175.5 175.5L175.5 224.5L224.5 224.5L224.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M177.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M177.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M179.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M179.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M175 225h50v50h-50z" fill="var(--box)"/><path d="M175.5 225.5L175.5 274.5L224.5 274.5L224.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M177.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M177.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M179.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M179.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M175 275h50v50h-50z" fill="var(--box)"/><path d="M175.5 275.5L175.5 324.5L224.5 324.5L224.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M177.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M177.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M179.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M179.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M225 75h50v50h-50z" fill="var(--box)"/><path d="M225.5 75.5L225.5 124.5L274.5 124.5L274.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M227.5 100.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M227.5 100.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M229.5 100.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M229.5 100.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M225 125h50v50h-50z" fill="var(--box)"/><path d="M225.5 125.5L225.5 174.5L274.5 174.5L274.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M227.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M227.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M229.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M229.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M225 175h50v50h-50z" fill="var(--box)"/><path d="M225.5 175.5L225.5 224.5L274.5 224.5L274.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M227.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M227.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M229.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M229.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M225 225h50v50h-50z" fill="var(--box)"/><path d="M225.5 225.5L225.5 274.5L274.5 274.5L274.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M231 250.5a19.6 19.6 0 1 0 39.1 0a19.6 19.6 0 1 0 -39.1 0z" fill="var(--ball)"/><path d="M239.5 244.1a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0z" fill="#fff"/><path d="M232.7 250.5a17.8 17.8 0 1 0 35.7 0a17.8 17.8 0 1 0 -35.7 0z" fill="var(--ball)"/><path d="M240.4 244.6a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0z" fill="#fff"/><path d="M225 275h50v50h-50z" fill="var(--box)"/><path d="M225.5 275.5L225.5 324.5L274.5 324.5L274.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M227.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M227.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M229.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M229.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M275 75h50v50h-50z" fill="var(--box)"/><path d="M275.5 75.5L275.5 124.5L324.5 124.5L324.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M281 100.5a19.6 19.6 0 1 0 39.1 0a19.6 19.6 0 1 0 -39.1 0z" fill="var(--ball)"/><path d="M289.5 94.1a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0z" fill="#fff"/><path d="M282.7 100.5a17.8 17.8 0 1 0 35.7 0a17.8 17.8 0 1 0 -35.7 0z" fill="var(--ball)"/><path d="M290.4 94.6a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0z" fill="#fff"/><path d="M275 125h50v50h-50z" fill="var(--box)"/><path d="M275.5 125.5L275.5 174.5L324.5 174.5L324.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M277.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M277.5 150.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M279.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M279.5 150.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M275 175h50v50h-50z" fill="var(--box)"/><path d="M275.5 175.5L275.5 224.5L324.5 224.5L324.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M277.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M277.5 200.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M279.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M279.5 200.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M275 225h50v50h-50z" fill="var(--box)"/><path d="M275.5 225.5L275.5 274.5L324.5 274.5L324.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M277.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M277.5 250.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M279.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M279.5 250.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M275 275h50v50h-50z" fill="var(--box)"/><path d="M275.5 275.5L275.5 324.5L324.5 324.5L324.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M277.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="var(--box)"/><path d="M277.5 300.5a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M279.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--box)"/><path d="M279.5 300.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="none" stroke="var(--box)" stroke-width="2"/><path d="M75 25h50v50h-50z" fill="var(--paper)"/><path d="M75.5 25.5L75.5 74.5L124.5 74.5L124.5 25.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M92 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" fill="var(--ink)"/><path d="M125 25h50v50h-50z" fill="var(--paper)"/><path d="M125.5 25.5L125.5 74.5L174.5 74.5L174.5 25.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M140 42.5L152.5 42.5L152.5 42.5A7.5 7.5 0 0 1 152.5 57.5L140 57.5M146.3 51.3L140 57.5L146.3 63.8" fill="none" stroke="var(--ink)" stroke-width="3.5"/><path d="M175 25h50v50h-50z" fill="var(--paper)"/><path d="M175.5 25.5L175.5 74.5L224.5 74.5L224.5 25.5z" fill="none" stroke="var(--line)" stroke-width="2"/><text x="200" y="59.5" font-size="25" fill="var(--ink)">1</text><path d="M225 25h50v50h-50z" fill="var(--paper)"/><path d="M225.5 25.5L225.5 74.5L274.5 74.5L274.5 25.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M240 42.5L252.5 42.5L252.5 42.5A7.5 7.5 0 0 1 252.5 57.5L240 57.5M246.3 51.3L240 57.5L246.3 63.8" fill="none" stroke="var(--ink)" stroke-width="3.5"/><path d="M275 25h50v50h-50z" fill="var(--paper)"/><path d="M275.5 25.5L275.5 74.5L324.5 74.5L324.5 25.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M292 50a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" fill="var(--ink)"/><path d="M325 75h50v50h-50z" fill="var(--paper)"/><path d="M325.5 75.5L325.5 124.5L374.5 124.5L374.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M325 125h50v50h-50z" fill="var(--paper)"/><path d="M325.5 125.5L325.5 174.5L374.5 174.5L374.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M340 142.5L352.5 142.5L352.5 142.5A7.5 7.5 0 0 1 352.5 157.5L340 157.5M346.3 151.3L340 157.5L346.3 163.8" fill="none" stroke="var(--ink)" stroke-width="3.5"/><path d="M325 175h50v50h-50z" fill="var(--paper)"/><path d="M325.5 175.5L325.5 224.5L374.5 224.5L374.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M325 225h50v50h-50z" fill="var(--paper)"/><path d="M325.5 225.5L325.5 274.5L374.5 274.5L374.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M330 250a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z" fill="var(--accent)"/><path d="M342 250a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" fill="var(--on-accent)"/><path d="M325 275h50v50h-50z" fill="var(--paper)"/><path d="M325.5 275.5L325.5 324.5L374.5 324.5L374.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M275 325h50v50h-50z" fill="var(--paper)"/><path d="M275.5 325.5L275.5 374.5L324.5 374.5L324.5 325.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M225 325h50v50h-50z" fill="var(--paper)"/><path d="M225.5 325.5L225.5 374.5L274.5 374.5L274.5 325.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M175 325h50v50h-50z" fill="var(--paper)"/><path d="M175.5 325.5L175.5 374.5L224.5 374.5L224.5 325.5z" fill="none" stroke="var(--line)" stroke-width="2"/><text x="200" y="359.5" font-size="25" fill="var(--ink)">2</text><path d="M125 325h50v50h-50z" fill="var(--paper)"/><path d="M125.5 325.5L125.5 374.5L174.5 374.5L174.5 325.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M75 325h50v50h-50z" fill="var(--paper)"/><path d="M75.5 325.5L75.5 374.5L124.5 374.5L124.5 325.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M25 275h50v50h-50z" fill="var(--paper)"/><path d="M25.5 275.5L25.5 324.5L74.5 324.5L74.5 275.5z" fill="none" stroke="var(--line)" stroke-width="2"/><text x="50" y="309.5" font-size="25" fill="var(--ink)">2</text><path d="M25 225h50v50h-50z" fill="var(--paper)"/><path d="M25.5 225.5L25.5 274.5L74.5 274.5L74.5 225.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M25 175h50v50h-50z" fill="var(--paper)"/><path d="M25.5 175.5L25.5 224.5L74.5 224.5L74.5 175.5z" fill="none" stroke="var(--line)" stroke-width="2"/><text x="50" y="209.5" font-size="25" fill="var(--ink)">1</text><path d="M25 125h50v50h-50z" fill="var(--paper)"/><path d="M25.5 125.5L25.5 174.5L74.5 174.5L74.5 125.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M25 75h50v50h-50z" fill="var(--paper)"/><path d="M25.5 75.5L25.5 124.5L74.5 124.5L74.5 75.5z" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M42 100a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z" fill="var(--ink)"/><path d="M29 48.5a19.6 19.6 0 1 0 39.1 0a19.6 19.6 0 1 0 -39.1 0z" fill="var(--ball)"/><path d="M37.5 42.1a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0z" fill="#fff"/><path d="M27.5 48.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0z" fill="var(--own)"/><path d="M39.1 49.6L46.4 56.9L59 41.2" fill="none" stroke="var(--paper)" stroke-width="4.6"/></g></symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. logic-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="-6 -6 112 112" aria-hidden="true">
+      <g transform="rotate(-7 50 50)">
+        <rect class="shadow" y="2" width="103" height="103" rx="5"/>
+        <rect class="sheet" width="100" height="100" rx="4"/>
+        <use href="#solved" width="100" height="100"/>
+      </g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in logic-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <!-- Only there when the squares are small on this screen, see zoom.js -->
+      <button id="zoom-button" class="round" data-label="zoom" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status"><span id="level-text"></span><span id="count-text"></span><span id="time-text"></span></p>
+
+    <!-- The puzzle draws the board on the canvas, see logic-board.js. The ring shows where a hint is. -->
+    <div id="stage" class="stage">
+      <div id="board" class="board">
+        <canvas id="picture" role="img" data-label="board"></canvas>
+        <div id="hint-ring" hidden></div>
+        <span id="probe"></span>
+      </div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <p class="legend" data-text="legend"></p>
+      <!-- Only for puzzles where you fill in numbers -->
+      <div id="numbers" class="numbers" hidden></div>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="notes-button" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span data-text="notes"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. logic-screen.js opens it with showModal(). -->
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <!-- Tick boxes, for a puzzle that has choices: see LOOK.options in js/levels.js -->
+    <div id="option-list"></div>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <ul class="rules">
+      <li data-text="rule1"></li>
+      <li data-text="rule2"></li>
+      <li data-text="rule3"></li>
+      <li data-text="rule4"></li>
+      <li id="extra-rule"></li>
+    </ul>
+    <p data-text="touchRule"></p>
+    <p id="zoom-rule" data-text="zoomRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="madeBy"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg width="150" height="150" aria-hidden="true"><use href="#solved" width="150" height="150"/></svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js, logic-texts.js and language.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/logic-texts.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/logic-board.js"></script>
+  <script src="js/logic-game.js"></script>
+  <script src="js/logic-screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

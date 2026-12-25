@@ -1,0 +1,15 @@
+/*
+  Inertia, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --edge: light-dark(#625780, #bdb2da);        /* the edge of gems and stops */
+  --wall: light-dark(#8d80b5, #6b5ba0);
+  --wall-light: light-dark(#b3a8d4, #8676bf);
+  --ball: light-dark(#0f9d6c, #7ff0c4);
+  --mine: light-dark(#c8102e, #ff6b7d);
+  --gem: light-dark(#4cc3f0, #7fd3f7);
+}

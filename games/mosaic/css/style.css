@@ -1,0 +1,11 @@
+/*
+  Mosaic, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --open: light-dark(#d9d0ee, #54458a);    /* squares that are still open */
+  --faint: light-dark(#8c82a8, #8479a6);   /* numbers that are ready */
+}

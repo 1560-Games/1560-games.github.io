@@ -52,6 +52,7 @@
 .numbers.two-rows { grid-auto-flow: row; grid-template-columns: repeat(var(--half), minmax(0, 1fr)); }
 .numbers.two-rows button { height: 42px; }
 .numbers svg.sign { width: 34px; height: 34px; }   /* a colour, see logic-colours.js */
+.numbers .check.wide { font-size: 18px; }
 .numbers .check { background: var(--accent); color: var(--on-accent); }
 .numbers [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 

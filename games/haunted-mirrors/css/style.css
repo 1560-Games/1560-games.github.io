@@ -1,0 +1,13 @@
+/*
+  Haunted mirrors, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: the colours of this puzzle, and its buttons. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --done: light-dark(#b9b1cd, #65568f);   /* numbers you marked as ready */
+}
+@media (max-width: 380px) { .home h1 { font-size: 40px; } }   /* a long name */
+.numbers svg.sign { width: 40px; height: 40px; }
+.numbers.small svg.sign { width: 24px; height: 24px; }

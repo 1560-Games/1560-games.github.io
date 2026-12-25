@@ -1,0 +1,17 @@
+/*
+  Colour the map, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: the colours of this puzzle, and its buttons. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --land: light-dark(#ffffff, #6a5b98);       /* regions without a colour */
+  --border: #231744;                          /* borders */
+  --wrong-spot: #c8102e;                      /* two neighbours with the same colour */
+}
+/* The chosen colour gets a ring: the button itself already has a colour of its own */
+.numbers button { background: none; }
+.numbers [aria-pressed="true"] { background: none; }
+.numbers [aria-pressed="true"] .sign { outline: 4px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+.numbers svg.sign { width: 40px; height: 40px; }

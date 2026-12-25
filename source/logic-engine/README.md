@@ -1,7 +1,8 @@
 # The engine of the logic puzzles
 
 Bridges, Light Up, Loop, Tents, Towers, Fifteen, Flip, Pegs, Same Game, Untangle, Net, Galaxies, Signpost, Tracks,
-Hidden dominoes (Dominosa), Filling, Flood, Colour code (Guess), Sum blocks (Keen), Unequal, Singles and Rectangles come
+Hidden dominoes (Dominosa), Filling, Flood, Colour code (Guess), Sum blocks (Keen), Unequal, Singles, Rectangles, Beams and
+balls (Black Box), Inertia, Magnets, Colour the map (Map), Mosaic, Line of sight (Range) and Haunted mirrors (Undead) come
 from [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/), forty small puzzles
 in the language C with the MIT licence. This folder turns them into something a web page can use.
 You do not need it to play or to change the pages.
@@ -43,7 +44,7 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
 - hints for a puzzle that Simon Tatham's code cannot solve itself: `search.c`. If it finds no way, the hint takes
   moves back to the last board where it does;
 - boards made by our own code or fixed boards: a level can be a function, see `puzzleId()` in `logic-board.js`.
-  Fifteen, Flip and Pegs have those;
+  Fifteen, Flip, Pegs and Inertia have those;
 - a drag as the second button (`INPUT.dragSecond`, Galaxies), a swipe over a line (`INPUT.between`) or buttons that light up
   a digit (`INPUT.digits`), both in Hidden dominoes, and thicker shapes (`LOOK.outline`, Net);
 - its own way to draw squares or circles: `LOOK.rect` (Fifteen, Same Game) and `LOOK.circle` (Colour code);
@@ -51,9 +52,18 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
   empties a square. Filling has both;
 - buttons with colours and signs: `INPUT.colours`, with `shared/logic-colours.js`. Flood and Colour code have them;
 - a button to have your row checked: `INPUT.check`, and a left part of the picture that we do not show: `LOOK.hideLeft`.
-  Both in Colour code;
+  Both in Colour code. In Beams and balls the button checks the whole board, and `INPUT.checkedWrong` is the message;
 - a game that you can lose, without undo: `LOOK.canLose`. Colour code is one;
-- another place or button for a touch, just before the puzzle gets it: `before_press()`. Flood, Colour code and Rectangles;
+- another place or button for a touch, just before the puzzle gets it: `before_press()`. Flood, Colour code and Rectangles.
+  In Colour the map it even turns a tap into the end of a drag, because the original only knows dragging colours;
+- its own way to write texts: `LOOK.text`. With it a puzzle can show drawings where the C code writes a letter or number:
+  the monsters of Haunted mirrors and the signs of Colour the map. `puzzles/map.c` and `puzzles/undead.c` also replace
+  a drawing function of the puzzle with `#define`, so `upstream/` stays as it is;
+- other pictures on the number buttons: `INPUT.numberPicture` and `INPUT.numberName` (Haunted mirrors), and keys that the
+  puzzle gets as soon as it is on the screen: `INPUT.startKeys`;
+- buttons to choose a tool: `INPUT.tools`. The puzzle gets the key 1, 2, ... Colour the map chooses its colour with it;
+- swiping anywhere on the board, in eight directions: `INPUT.flick` (Inertia);
+- less empty edge around the board: `LOOK.crop`, and thicker thin lines: `LOOK.line`;
 - hints that do not need the solution first: `needs_solution()` that answers false. Flood has it, because working out the
   solution of a big board takes long.
 

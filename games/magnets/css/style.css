@@ -1,0 +1,14 @@
+/*
+  Magnets, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  js/levels.js says which part of the board gets which colour.
+*/
+:root {
+  --empty: light-dark(#ddd5f0, #54458a);      /* dominoes that are still open */
+  --neutral: light-dark(#8a8398, #756c8c);    /* dominoes that are no magnet */
+  --positive: light-dark(#c9283e, #cf3349);
+  --negative: light-dark(#2a55b8, #3a68d0);
+  --done: light-dark(#b9b1cd, #65568f);       /* numbers you marked as ready */
+}
