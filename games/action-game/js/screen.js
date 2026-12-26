@@ -62,8 +62,8 @@ function drawHome() {
    Changing the page costs more time than drawing on the canvas, so set() only
    touches it when something is really different from the last time. */
 
-// A street of your own map can have a name of its own
-const streetName = street => street?.label ?? t(street?.name ?? 'safeHouse');
+// A street of your own map can have a name of its own, and in a district that the game made it has a title from district.js
+const streetName = street => street?.label ?? t(street?.title ?? street?.name ?? 'safeHouse');
 
 let shown = {};
 function set(name, value, change) {
@@ -230,7 +230,7 @@ function showStreet(time) {
   const needs = street < 0 ? 0 : needsOf(world, street), strength = Math.round(strengthOf(hero));
   const banner = find('banner');
   find('banner-name').textContent = streetName(world.map.streets[street]);
-  find('banner-text').textContent = street < 0 ? t('night', { night: world.night }) : t('streetNeeds', { needs: short(needs), strength: short(strength) });
+  find('banner-text').textContent = street < 0 ? t(game.district ? 'nightDistrict' : 'night', { night: world.night, number: game.district?.number }) : t('streetNeeds', { needs: short(needs), strength: short(strength) });
   banner.classList.toggle('weak', strength < needs * .75);
   banner.classList.remove('shown');
   void banner.offsetWidth;                     // the browser only starts the same animation again after a look at the page
@@ -464,6 +464,7 @@ find('home-button').addEventListener('click', () => (view === 'tryMap' ? history
 find('menu-button').addEventListener('click', () => {
   letGo();
   find('restart-button').textContent = t('startAgain');
+  find('own-streets-option').hidden = !MODES[game.mode].isMade || !canPlay('own');
   find('menu-dialog').showModal();
 });
 
@@ -475,7 +476,7 @@ find('restart-button').addEventListener('click', () => {
   newGame(game.mode, game.level);
 });
 
-for (const [id, name] of [['left-handed', 'leftHanded'], ['sound', 'sound']]) {
+for (const [id, name] of [['left-handed', 'leftHanded'], ['sound', 'sound'], ['own-streets', 'ownStreets']]) {
   find(id).checked = settings[name];
   find(id).addEventListener('change', () => {
     settings[name] = find(id).checked;

@@ -21,11 +21,13 @@ const saveKey = mode => `${STORAGE_NAME}.game.${mode}`;   // each mode has its o
 // options:   what is different in the fight, see makeWorld() in rules.js
 // oneLife:   losing ends the game
 // isOwn:     plays the map that you made yourself, see own-map.js
+// isMade:    the game makes another district for every night, see district.js
 // The city has no end. The variants are short: they take place in one night, with the same weapons from start to
 // finish, and are won when the boss is beaten.
 const ONE_LEVEL = { medium: LEVELS.medium };
 const armed = (...ids) => ({ noChests: true, weapons: ids.map(id => ({ id, level: 1 })) });
 const MODES = {
+  districts: { about: 'aboutDistricts', levels: LEVELS, isEndless: true, isMade: true },
   city:      { about: 'aboutCity', levels: LEVELS, isEndless: true },
   own:       { about: 'aboutOwn', levels: LEVELS, isEndless: true, isOwn: true },
   // From the map maker: strong enough to see everything, and nothing is kept
@@ -42,13 +44,25 @@ const isMode = name => Object.hasOwn(MODES, name);
 let game = null;         // what is saved
 let world = null;        // the fight that is going on
 
-const settings = { leftHanded: false, sound: true, ...load(SETTINGS_KEY) };
+const settings = { leftHanded: false, sound: true, ownStreets: true, ...load(SETTINGS_KEY) };
 
 // The map that you made, or null
 const MAP_KEY = STORAGE_NAME + '.map';
 const readOwnMap = () => readMap(load(MAP_KEY));
 const saveOwnMap = file => save(MAP_KEY, JSON.parse(writeMap(file)));
-const mapOf = mode => (MODES[mode].isOwn ? buildMap(readOwnMap()) : OLD_TOWN);
+
+// The map of a saved game. Making a district takes a moment, so the last one is kept.
+let made = { key: null, map: null };
+function mapOf({ mode, district }) {
+  if (MODES[mode].isOwn) return buildMap(readOwnMap());
+  if (!MODES[mode].isMade) return OLD_TOWN;
+  const key = JSON.stringify(district);
+  if (made.key !== key) made = { key, map: makeDistrict(district.number, district.ownMap && readMap(district.ownMap)) };
+  return made.map;
+}
+// Another district for the next night. It keeps its own copy of your map, so changing that does not change this night.
+const newDistrict = mode => (MODES[mode].isMade ? { number: newNumber(), ownMap: settings.ownStreets && canPlay('own') ? JSON.parse(writeMap(readOwnMap())) : null } : undefined);
+
 // Is this mode there? Your own map is only there when it is ready to play.
 function canPlay(mode) {
   const file = MODES[mode].isOwn && readOwnMap();
@@ -83,6 +97,7 @@ function saveGame() {
 function readSavedGame(mode) {
   const saved = load(saveKey(mode));
   if (!saved || saved.mode !== mode || !MODES[mode].levels[saved.level] || !canPlay(mode)) return null;
+  if (MODES[mode].isMade && !(Number.isInteger(saved.district?.number) && saved.district.number > 0)) return null;
   if (saved.pages) saved.pages.recovery ??= 0;                 // games from before there was recovery
   // and from before there were as many kinds of enemies
   for (const list of [saved.beaten, saved.autoBeaten]) for (const kind of Object.keys(ENEMIES)) if (list) list[kind] ??= 0;
@@ -94,12 +109,12 @@ function readSavedGame(mode) {
 
 // Games from an older trial go on in this one
 function bringUpToDate(saved) {
-  const { gear } = saved, { version, groups } = mapOf(saved.mode);
+  const { gear } = saved, { version, groups } = mapOf(saved);
   for (; gear.parts > 0; gear.parts--) improve(gear);         // upgrade parts used to wait until you used them
   if (saved.mapVersion !== version) {
     // The map is different now, so the streets have to be beaten again. In Old town the boss does not: the number of that
     // group was 8 in the first version and 14 in the second. The second one had the same streets as now.
-    const oldBoss = saved.mapVersion === 2 ? 14 : 8, isCity = !MODES[saved.mode].isOwn;
+    const oldBoss = saved.mapVersion === 2 ? 14 : 8, isCity = saved.mode === 'city' || Boolean(MODES[saved.mode].variant);
     const kept = isCity && saved.mapVersion === 2 ? saved.cleared.filter(number => number < oldBoss) : [];
     saved.cleared = isCity && saved.cleared.includes(oldBoss) ? [...kept, groups.length - 1] : kept;
     if (!isCity) saved.opened = [];
@@ -122,10 +137,10 @@ const emptyCounts = () => ({
 });
 
 function startGame(mode, level = 'medium') {
-  const { options = {} } = MODES[mode];
+  const { options = {} } = MODES[mode], district = newDistrict(mode);
   game = {
     mode, level, night: 1, pages: { health: 0, damage: 0, recovery: 0, speed: 0, ...options.pages },
-    gear: newGear(options.weapons?.map(({ id }) => id)), mapVersion: mapOf(mode).version, cleared: [], opened: [], ...emptyCounts(), finished: false, won: false
+    gear: newGear(options.weapons?.map(({ id }) => id)), district, mapVersion: mapOf({ mode, district }).version, cleared: [], opened: [], ...emptyCounts(), finished: false, won: false
   };
   enterCity();
   saveGame();
@@ -138,12 +153,13 @@ function continueSaved(saved) {
 
 function enterCity() {
   const { level, night, pages, cleared, opened, gear } = game;
-  world = makeWorld(mapOf(game.mode), { ...MODES[game.mode].options, level, night, pages, cleared, opened, weapons: weaponsOf(gear), seed: Date.now() | 0 });
+  world = makeWorld(mapOf(game), { ...MODES[game.mode].options, level, night, pages, cleared, opened, weapons: weaponsOf(gear), seed: Date.now() | 0 });
 }
 
 // After the last boss. Everything you have stays, but the streets have to be beaten again.
 function startNextNight() {
-  Object.assign(game, { night: game.night + 1, cleared: [], opened: [] });
+  Object.assign(game, { night: game.night + 1, cleared: [], opened: [], district: newDistrict(game.mode) });
+  game.mapVersion = mapOf(game).version;
   enterCity();
   saveGame();
 }
@@ -237,11 +253,11 @@ function makeStatistics() {
   };
 }
 
-// The city and your own map go on after this, but their counting starts again
+// The games without an end go on after this, but their counting starts again
 function clearStatistics() {
   save(STATISTICS_KEY, []);
   save(BEST_KEY, {});
-  for (const mode of ['city', 'own']) {
+  for (const mode of ['districts', 'city', 'own']) {
     const saved = readSavedGame(mode);
     if (saved) save(saveKey(mode), { ...saved, ...emptyCounts(), counted: undefined });
   }

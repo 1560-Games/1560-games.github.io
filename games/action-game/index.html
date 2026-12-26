@@ -7,7 +7,7 @@
 <head>
   <meta charset="utf-8">
   <title>Loose Ends</title>
-  <meta name="claude:search" content="A playable trial of a top-down action game in 8-bit pixel art, for phones and computers. A hitman in a charcoal suit with a red scarf fights through one old district at night, and the game has no end. Walk with your thumb, pull enemies in with a grappling wire, and let four moves or weapons work by themselves: fist, open hand, foot, leg kick, knife and pistol. Every beaten enemy makes the hero stronger, streets that are beaten can be fought in alone with auto-fight, and beating the boss opens a tougher night. Four levels, and variants with bare hands, without guns, without the wire, with one life or against the clock. No blood. In English, Dutch, French and German.">
+  <meta name="claude:search" content="A playable trial of a top-down action game in 8-bit pixel art, for phones and computers. A hitman in a charcoal suit with a red scarf fights through a different district every night, and the game has no end. Walk with your thumb, pull enemies in with a grappling wire, and let four moves or weapons work by themselves: fist, open hand, foot, leg kick, knife and pistol. Every beaten enemy makes the hero stronger, streets that are beaten can be fought in alone with auto-fight, and beating the boss opens a tougher night. Four levels, and variants with bare hands, without guns, without the wire, with one life or against the clock. No blood. In English, Dutch, French and German.">
   <!-- viewport-fit=cover lets the street run behind the phone's status bar; style.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
@@ -166,6 +166,11 @@
       <input type="checkbox" id="sound">
       <span data-text="sound"></span>
     </label>
+    <!-- Only when there is a map from the map maker -->
+    <label class="option" id="own-streets-option">
+      <input type="checkbox" id="own-streets">
+      <span><span data-text="ownStreets"></span><small data-text="ownStreetsInfo"></small></span>
+    </label>
     <button id="restart-button" class="plain-button"></button>
     <h2 data-text="howToPlay"></h2>
     <p data-text="ruleGoal"></p>
@@ -227,6 +232,7 @@
   <script src="js/rules.js"></script>
   <script src="js/gear.js"></script>
   <script src="js/own-map.js"></script>
+  <script src="js/district.js"></script>
   <script src="js/game.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/sprites.js"></script>

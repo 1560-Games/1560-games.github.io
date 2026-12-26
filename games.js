@@ -307,7 +307,7 @@ const GAMES = [
     about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } },
   { id: 'action-game', group: 'action', trial: true,
     name: { en: 'Loose Ends', nl: 'Loose Ends', fr: 'Loose Ends', de: 'Loose Ends' },
-    about: { en: 'Clear the old town, night after night', nl: 'Ruim de oude stad op, nacht na nacht', fr: 'Nettoyez la vieille ville, nuit après nuit', de: 'Räum die Altstadt auf, Nacht für Nacht' } },
+    about: { en: 'A new district to clear every night', nl: 'Elke nacht een nieuwe wijk opruimen', fr: 'Chaque nuit, un nouveau quartier à nettoyer', de: 'Jede Nacht ein neues Viertel aufräumen' } },
   { id: 'belfries', group: 'action', quick: true, friend: true, daily: 'belfries.game.daily',
     name: { en: 'Belfries and Bastions', nl: 'Belfort en bolwerk', fr: 'Beffrois et bastions', de: 'Belfriede und Bastionen' },
     about: { en: 'Link towers and take the whole map', nl: 'Verbind torens en verover de kaart', fr: 'Reliez des tours et prenez toute la carte', de: 'Verbinde Türme und erobere die Karte' } },

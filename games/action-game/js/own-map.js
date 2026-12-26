@@ -18,7 +18,7 @@ const SAFE_HEIGHT = 5.5;                       // the safe house: nothing can st
 //   w, h      a block: x and y are its top left corner. Without them x and y are the middle.
 //   grows     you can change its size
 //   page      somebody to beat: what they teach the hero, unless the map says something else
-//   A border goes across the whole street, and starts the next one above it. `look` is one of the four in LOOKS.
+//   A border goes across the whole street, and starts the next one above it. `look` is one of those in LOOKS.
 const THINGS = {
   wall: { w: 5, h: 2.5, grows: true }, water: { w: 3, h: 2, grows: true },
   car: { w: 1.9, h: 4.1 }, tree: { w: 1.3, h: 1.3 }, crate: { w: 1.6, h: 1 }, pillar: { w: .9, h: 1 },
@@ -26,13 +26,12 @@ const THINGS = {
   runner: { page: 'health' }, gunman: { page: 'damage' }, turret: { page: 'damage' }, stash: { page: 'recovery' }, barrel: {}, collector: {},
   border: {}
 };
-const STREET_LOOKS = ['gateStreet', 'marketStreet', 'churchStreet', 'towerSquare'];
+const STREET_LOOKS = ['gateStreet', 'marketStreet', 'churchStreet', 'towerSquare', 'quayStreet', 'parkStreet'];
 const STREET_NEEDS = [10, 20, 42, 75];         // the advised strength, for each row of STRENGTHS in rules.js
 const CARS_IN_COLOUR = 3;
 const TOGETHER = 4.5;                          // enemies this close to each other are one group
 
 const isEnemy = ({ kind }) => Object.hasOwn(ENEMIES, kind);
-const between = (low, value, high) => Math.max(low, Math.min(high, value));
 
 /* ---------- From a map file to a map for the game ---------- */
 

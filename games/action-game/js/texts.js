@@ -9,10 +9,10 @@
 const TEXTS = {
   gameName: { en: 'Loose Ends', nl: 'Loose Ends', fr: 'Loose Ends', de: 'Loose Ends' },
   trial: {
-    en: 'Trial: one district, without an end',
-    nl: 'Proefversie: één wijk, zonder einde',
-    fr: 'Version d’essai : un quartier, sans fin',
-    de: 'Testversion: ein Viertel, ohne Ende'
+    en: 'Trial: new districts, without an end',
+    nl: 'Proefversie: nieuwe wijken, zonder einde',
+    fr: 'Version d’essai : de nouveaux quartiers, sans fin',
+    de: 'Testversion: neue Viertel, ohne Ende'
   },
 
   // Ways to play
@@ -35,6 +35,27 @@ const TEXTS = {
   bestTimes: { en: 'Best: {times}', nl: 'Beste: {times}', fr: 'Record : {times}', de: 'Rekord: {times}' },
   progress: { en: '{level}, {time}', nl: '{level}, {time}', fr: '{level}, {time}', de: '{level}, {time}' },
   progressCity: { en: '{level}, night {night}, strength {strength}', nl: '{level}, nacht {night}, kracht {strength}', fr: '{level}, nuit {night}, force {strength}', de: '{level}, Nacht {night}, Stärke {strength}' },
+
+  // The districts that the game makes itself, see district.js
+  districts: { en: 'New districts', nl: 'Nieuwe wijken', fr: 'Nouveaux quartiers', de: 'Neue Viertel' },
+  aboutDistricts: { en: 'A different district every night', nl: 'Elke nacht een andere wijk', fr: 'Chaque nuit un autre quartier', de: 'Jede Nacht ein anderes Viertel' },
+  nightDistrict: { en: 'Night {night}, district {number}', nl: 'Nacht {night}, wijk {number}', fr: 'Nuit {night}, quartier {number}', de: 'Nacht {night}, Viertel {number}' },
+  ownStreets: { en: 'Streets from your own map', nl: 'Straten uit je eigen kaart', fr: 'Des rues de votre carte', de: 'Straßen aus deiner eigenen Karte' },
+  ownStreetsInfo: { en: 'One of them is in every new district, from the next night on', nl: 'In elke nieuwe wijk zit er één, vanaf de volgende nacht', fr: 'Il y en a une dans chaque nouveau quartier, dès la nuit prochaine', de: 'Eine davon ist in jedem neuen Viertel, ab der nächsten Nacht' },
+  smithStreet: { en: 'Smith Street', nl: 'Smedenstraat', fr: 'Rue des Forgerons', de: 'Schmiedegasse' },
+  wallStreet: { en: 'Rampart Street', nl: 'Vestingstraat', fr: 'Rue des Remparts', de: 'Wallgasse' },
+  bakerStreet: { en: 'Baker’s Lane', nl: 'Bakkersstraat', fr: 'Rue des Boulangers', de: 'Bäckergasse' },
+  clothStreet: { en: 'Cloth Street', nl: 'Lakenstraat', fr: 'Rue des Drapiers', de: 'Tuchgasse' },
+  abbeyStreet: { en: 'Abbey Street', nl: 'Abdijstraat', fr: 'Rue de l’Abbaye', de: 'Klostergasse' },
+  bellStreet: { en: 'Bell Street', nl: 'Klokstraat', fr: 'Rue de la Cloche', de: 'Glockengasse' },
+  quayStreet: { en: 'Old Quay', nl: 'Oude Kaai', fr: 'Vieux Quai', de: 'Alter Kai' },
+  fishStreet: { en: 'Fish Quay', nl: 'Viskaai', fr: 'Quai aux Poissons', de: 'Fischkai' },
+  ferryStreet: { en: 'Ferry Quay', nl: 'Veerkaai', fr: 'Quai du Bac', de: 'Fährkai' },
+  parkStreet: { en: 'Park Street', nl: 'Parkstraat', fr: 'Rue du Parc', de: 'Parkstraße' },
+  gardenStreet: { en: 'Garden Street', nl: 'Tuinstraat', fr: 'Rue des Jardins', de: 'Gartenstraße' },
+  limeStreet: { en: 'Lime Tree Street', nl: 'Lindestraat', fr: 'Rue des Tilleuls', de: 'Lindenstraße' },
+  quayStreetLook: { en: 'Grey wood', nl: 'Grijs hout', fr: 'Bois gris', de: 'Graues Holz' },
+  parkStreetLook: { en: 'Green', nl: 'Groen', fr: 'Vert', de: 'Grün' },
 
   // While playing
   wire: { en: 'Wire', nl: 'Kabel', fr: 'Câble', de: 'Seil' },

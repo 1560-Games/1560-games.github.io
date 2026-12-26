@@ -41,6 +41,16 @@ const LOOKS = {
     stone: [16, 16], shift: 0, road: '#6a2f47', roadLight: '#80405a', roadDark: '#4d2036', joint: '#2f1324',
     pavement: '#94606a', pavementDark: '#784a55', kerb: '#d09a8c',
     roof: '#2c1a30', roofDark: '#201224', roofLight: '#5a3350', brick: '#6d3a4c', brickDark: '#4f2738'
+  },
+  quayStreet: {                                // long wooden planks, blue roofs
+    stone: [32, 6], shift: 16, road: '#5d5566', roadLight: '#71687a', roadDark: '#4d4657', joint: '#2b2838',
+    pavement: '#6f8fa8', pavementDark: '#587389', kerb: '#b4d0de',
+    roof: '#223a66', roofDark: '#192c50', roofLight: '#3a5c92', brick: '#a39a8c', brickDark: '#7b7369'
+  },
+  parkStreet: {                                // grass-green slabs, brown roofs
+    stone: [12, 12], shift: 6, road: '#3f6650', roadLight: '#4f7a5f', roadDark: '#345643', joint: '#25402f',
+    pavement: '#a39a72', pavementDark: '#857d5a', kerb: '#d6cc9c',
+    roof: '#4d3a2c', roofDark: '#3a2b21', roofLight: '#735843', brick: '#8c8f5e', brickDark: '#686b45'
   }
 };
 // y is in metres

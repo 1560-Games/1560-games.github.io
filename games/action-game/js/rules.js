@@ -109,6 +109,7 @@ const LEVELS = {
 
 /* ---------- Small calculations ---------- */
 
+const between = (low, value, high) => Math.max(low, Math.min(high, value));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // The direction from a to b, as an arrow with length 1
@@ -300,12 +301,23 @@ function walk(world, person, x, y, speed) {
 
 const SQUARE = .5;
 
+// 1 for every square where somebody can stand, 0 where a block is in the way
+function openSquares(blocks, across, down) {
+  const open = new Uint8Array(across * down).fill(1), space = .38;
+  for (const block of blocks) {
+    // Only the squares around the block need a look
+    const [left, right] = [block.x - space, block.x + block.w + space].map(x => between(0, Math.floor(x / SQUARE), across - 1));
+    const [top, bottom] = [block.y - space, block.y + block.h + space].map(y => between(0, Math.floor(y / SQUARE), down - 1));
+    for (let row = top; row <= bottom; row++) for (let column = left; column <= right; column++) {
+      if (isInside({ x: (column + .5) * SQUARE, y: (row + .5) * SQUARE }, block, space)) open[row * across + column] = 0;
+    }
+  }
+  return open;
+}
+
 function makeRoutes(world, target) {
   const across = world.map.width / SQUARE, down = world.map.height / SQUARE;
-  world.open ??= Uint8Array.from({ length: across * down }, (_, square) => {
-    const middle = { x: (square % across + .5) * SQUARE, y: (Math.floor(square / across) + .5) * SQUARE };
-    return world.blocked.some(block => isInside(middle, block, .38)) ? 0 : 1;
-  });
+  world.open ??= openSquares(world.blocked, across, down);
   const steps = new Int16Array(across * down).fill(-1), queue = new Int16Array(across * down);
   const start = Math.min(down - 1, Math.floor(target.y / SQUARE)) * across + Math.min(across - 1, Math.floor(target.x / SQUARE));
   let last = 0;                                // the end of the queue
