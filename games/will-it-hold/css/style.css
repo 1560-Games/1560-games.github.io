@@ -24,6 +24,6 @@
 .controls .cable { height: 5px; background: #2d2740; }
 #test-button { background: var(--accent); color: var(--on-accent); font-size: 18px; }
 
-#result-dialog { text-align: center; }
+#result-dialog, #solution-dialog { text-align: center; }
 
 @media (max-width: 340px) { .controls button { font-size: 12.5px; } .controls small { font-size: 11px; } .status { font-size: 13.5px; } #status-middle { font-size: 19px; } }

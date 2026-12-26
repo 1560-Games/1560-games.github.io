@@ -16,7 +16,7 @@
     player, number   whose turn it is, and which stand this is. Both count from 0.
     balls    used at this stand
     cleared, tumbled   stands without a can left, and cans that fell, in the whole game
-    bodies   everything solid, see solid.js. Also: kind, wide, high, and start (where a can began) and gone (seconds since it fell)
+    bodies   everything solid, see solid.js. Also: kind, wide, high, and start and from (how high and where a can began), damage (of wood, 1 is broken) and gone (seconds since it fell)
     flight   null, or how long the ball has been on its way
     calm     for how long nothing has moved
     wait, next   seconds before the game goes on
@@ -29,8 +29,13 @@ const CANNON = { x: 1.25, y: -1.15, length: 1.15 };
 const FASTEST = 19, SLOWEST = 5;           // how fast the ball leaves the cannon
 const MOST_BALLS = 6;                      // after this many you write down one more, and go on
 const LONGEST = 7;                         // seconds before the next ball may go, even if something still wobbles
-const WEIGHTS = { can: .45, wood: .55, stone: 2.2, glass: .8, steel: 1, ball: 3 };
+const WEIGHTS = { can: .32, wood: .55, stone: 2.2, glass: .8, steel: 1, ball: 5 };
 const GLASS_BREAKS = 2.6;                  // how hard a push may be
+// Wood breaks after a few bumps, or at once after a hard one. Soft bumps do not count. A large block can take more than a thin beam.
+const WOOD_FEELS = 2, WOOD_TAKES = 5, WOOD_TAKES_MORE = 4;
+const PUSHED = .72;                        // a can that slid this far is out as well
+const KEEPS_GOING = .6;                    // the part of its speed that the ball keeps when it goes through wood
+const TIPPED = .75;                        // a can that leans this far (radians) is out, see watchCan()
 const REWARD = 2, MOST_STOCK = 8;          // without end: balls you get for a cleared stand
 
 const COURSES = { easy: EASY, medium: MEDIUM, hard: HARD };
@@ -54,7 +59,7 @@ function buildStand(world) {
   const ground = { ...makeBody(0, boxShape(60, 4), 0, 2, { fixed: true }), kind: 'ground' };
   world.bodies = [ground, ...pieces.map(({ kind, x, bottom, wide, high }, i) => {
     const y = -bottom - high / 2, body = makeBody(i + 1, boxShape(wide, high), x, y, { density: WEIGHTS[kind], fixed: kind === 'steel' });
-    return { ...body, kind, wide, high, ...(kind === 'can' && { start: y, gone: null }) };
+    return { ...body, kind, wide, high, ...(kind === 'can' && { start: y, from: x, gone: null }) };
   })];
   Object.assign(world, { balls: 0, flight: null, calm: 0 });
   lastPushes = new Map();                  // solid.js remembers the pushes of the stand before
@@ -111,11 +116,19 @@ function fly(world, seconds, events) {
   const { rule } = world, ball = ballOf(world);
   world.flight += seconds;
   if (ball) ball.right += world.wind * seconds;
+  const before = ball && { right: ball.right, down: ball.down };
   const touches = stepSolids(world.bodies, seconds, { pull: { right: 0, down: rule.pull }, friction: FRICTION });
   for (const { one, two, push, x, y } of touches) {
     for (const body of [one, two]) if (body.kind === 'glass' && !body.broken && push > GLASS_BREAKS) {
       body.broken = true;
       events.push({ type: 'glass', x: body.x, y: body.y, wide: body.wide, high: body.high });
+    }
+    for (const body of [one, two]) if (body.kind === 'wood' && !body.broken && push > WOOD_FEELS) {
+      body.damage = (body.damage ?? 0) + push / woodTakes(body);
+      if (body.damage < 1) continue;
+      body.broken = true;
+      events.push({ type: 'wood', x: body.x, y: body.y, wide: body.wide, high: body.high });
+      if (one === ball || two === ball) for (const way of ['right', 'down']) ball[way] = Math.abs(ball[way]) > Math.abs(before[way]) * KEEPS_GOING ? ball[way] : before[way] * KEEPS_GOING;
     }
     if (push > 1.2 && !(one.hadHit && two.hadHit)) {
       events.push({ type: 'bump', x, y, strength: push });
@@ -133,11 +146,13 @@ function fly(world, seconds, events) {
   if (world.calm > .25 || world.flight > LONGEST) endFlight(world, events);
 }
 
+const woodTakes = ({ wide, high }) => WOOD_TAKES + WOOD_TAKES_MORE * Math.min(1, wide * high);
+
 // A can is out when it lies on its side or has fallen down, and also when it ends up leaning against something.
-// A can that only slid a bit still stands.
+// Pushed further than its own width counts too. A can that only slid a bit still stands.
 function watchCan(world, can, seconds, events) {
   if (can.gone !== null) { can.gone += seconds; return; }
-  const isOut = Math.abs(can.angle) > (world.calm > .15 ? .25 : 1) || can.y - can.start > .75 || Math.abs(can.x - 6) > 10;
+  const isOut = Math.abs(can.angle) > (world.calm > .15 ? .25 : TIPPED) || can.y - can.start > .75 || Math.abs(can.x - (can.from ?? can.x)) > PUSHED || Math.abs(can.x - 6) > 10;
   if (!isOut) return;
   can.gone = 0;
   world.tumbled++;

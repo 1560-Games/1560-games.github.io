@@ -54,16 +54,16 @@ const TEXTS = {
 
   // How to play
   ruleShoot: {
-    en: 'Put your finger anywhere, pull back and let go. The ball goes the other way. Further back is harder. Changed your mind? Go back to where you began. On a computer, arrow keys and Enter work too.',
-    nl: 'Zet je vinger om het even waar, trek naar achter en laat los. De bal gaat de andere kant op. Verder naar achter is harder. Bedenk je je? Ga terug naar waar je begon. Op een computer werken de pijltjes en Enter ook.',
-    fr: 'Posez le doigt n’importe où, tirez en arrière et lâchez. La balle part de l’autre côté. Plus vous tirez, plus c’est fort. Vous changez d’avis ? Revenez au point de départ. Sur ordinateur, les flèches et Entrée marchent aussi.',
-    de: 'Setz den Finger irgendwo hin, zieh zurück und lass los. Die Kugel fliegt in die andere Richtung. Weiter zurück ist stärker. Doch nicht? Geh zurück zum Anfang. Am Computer gehen auch Pfeiltasten und Enter.'
+    en: 'Put your finger anywhere, pull back and let go. The ball goes the other way. Further back is harder, and close to the edge of the screen a short pull is enough. Changed your mind? Go back to where you began. On a computer, arrow keys and Enter work too.',
+    nl: 'Zet je vinger om het even waar, trek naar achter en laat los. De bal gaat de andere kant op. Verder naar achter is harder, en dicht bij de rand van het scherm volstaat een korte trek. Bedenk je je? Ga terug naar waar je begon. Op een computer werken de pijltjes en Enter ook.',
+    fr: 'Posez le doigt n’importe où, tirez en arrière et lâchez. La balle part de l’autre côté. Plus vous tirez, plus c’est fort, et près du bord de l’écran un petit geste suffit. Vous changez d’avis ? Revenez au point de départ. Sur ordinateur, les flèches et Entrée marchent aussi.',
+    de: 'Setz den Finger irgendwo hin, zieh zurück und lass los. Die Kugel fliegt in die andere Richtung. Weiter zurück ist stärker, und nah am Bildschirmrand reicht ein kurzer Zug. Doch nicht? Geh zurück zum Anfang. Am Computer gehen auch Pfeiltasten und Enter.'
   },
   ruleGoal: {
-    en: 'Knock over all cans. A can also counts when it falls down or ends up leaning against something.',
-    nl: 'Gooi alle blikken om. Een blik telt ook als het naar beneden valt of schuin tegen iets blijft staan.',
-    fr: 'Renversez toutes les boîtes. Une boîte compte aussi si elle tombe ou reste penchée contre quelque chose.',
-    de: 'Wirf alle Dosen um. Eine Dose zählt auch, wenn sie herunterfällt oder schräg an etwas lehnt.'
+    en: 'Knock over all cans. A can also counts when it falls down, is pushed off its place or ends up leaning against something.',
+    nl: 'Gooi alle blikken om. Een blik telt ook als het naar beneden valt, van zijn plaats wordt geduwd of schuin tegen iets blijft staan.',
+    fr: 'Renversez toutes les boîtes. Une boîte compte aussi si elle tombe, est poussée hors de sa place ou reste penchée contre quelque chose.',
+    de: 'Wirf alle Dosen um. Eine Dose zählt auch, wenn sie herunterfällt, von ihrem Platz geschoben wird oder schräg an etwas lehnt.'
   },
   ruleFewest: {
     en: 'Use as few balls as you can. After six balls you write down seven and go on.',
@@ -78,10 +78,10 @@ const TEXTS = {
     de: 'Die Zahl oben zeigt, wie viele Kugeln du noch hast. Jede geschaffte Bude gibt zwei dazu, bis zu acht.'
   },
   ruleThings: {
-    en: 'Wood is light. Stone is heavy. Glass breaks when you hit it hard. Dark steel with bolts never moves.',
-    nl: 'Hout is licht. Steen is zwaar. Glas breekt als je het hard raakt. Donker staal met bouten beweegt nooit.',
-    fr: 'Le bois est léger. La pierre est lourde. Le verre casse si vous le frappez fort. L’acier foncé à boulons ne bouge jamais.',
-    de: 'Holz ist leicht. Stein ist schwer. Glas zerbricht, wenn du es hart triffst. Dunkler Stahl mit Bolzen bewegt sich nie.'
+    en: 'Wood is light, and breaks after a hard hit or a few softer ones: the cracks show how close it is. Stone is heavy. Glass breaks when you hit it hard. Dark steel with bolts never moves.',
+    nl: 'Hout is licht en breekt na één harde of enkele zachtere treffers: aan de barsten zie je hoe ver het is. Steen is zwaar. Glas breekt als je het hard raakt. Donker staal met bouten beweegt nooit.',
+    fr: 'Le bois est léger et casse après un coup fort ou quelques coups plus faibles : les fissures montrent où il en est. La pierre est lourde. Le verre casse si vous le frappez fort. L’acier foncé à boulons ne bouge jamais.',
+    de: 'Holz ist leicht und bricht nach einem harten oder ein paar schwächeren Treffern: Die Risse zeigen, wie weit es ist. Stein ist schwer. Glas zerbricht, wenn du es hart triffst. Dunkler Stahl mit Bolzen bewegt sich nie.'
   },
   ruleWind: {
     en: 'The green arrow shows the wind for the next ball. The dots already count with it.',

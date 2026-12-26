@@ -7,10 +7,12 @@
 
   The world is:
     course   a name from COURSES in sites.js, or 'new' (made from the seed)
-    seed, amount, made    the dice, the number of new places, and what they can be, see makeSite()
+    seed, amount, made    the dice, the number of new places, and what they can be, see newPlace()
+    place    { number, site }: the place itself. It is saved with the game, so a later version of makeSite() changes nothing.
     only     the one material you may use, or null
     vehicle  the vehicle for every place, or null: then the place decides
-    counts   what the score is: 'cost', 'bars', 'tonnes' or null
+    counts   what the score is: 'cost', 'part' (cost as a part of the budgets), 'bars', 'tonnes' or null
+    margin   the budget is this many times the price of the example, so it can always be met
     number   which place this is, from 0
     bars     what you built: [{ x1, y1, x2, y2, kind, use, force }]. use and force are the largest ones of the last ride.
     history  the bars before every change, for Undo
@@ -19,7 +21,8 @@
     factor   how much heavier the vehicle is than normal, for Strongest bridge
     result   what the last ride showed: { held, use, kind, isPushed, sag, loose, tonnes }
     sag      how far the road went down, in metres
-    done     the score of every finished place. goals: of those, how many reached the goal.
+    done     the score of every finished place. asked: the budgets of those. goals: how many reached the goal.
+    looked   did you look at the solution of this place? helped: how many places you finished after looking
     crash    while falling: { points, links, pieces, wheels, time }
     over     null or 'finished'
 */
@@ -28,27 +31,45 @@ const SPEED = 7;                   // of the vehicle, in metres per second
 const MOST_HISTORY = 60;
 const FALL_SECONDS = 2.6;
 
-function makeBridgeWorld({ course, seed, amount = 0, made = {}, only = null, vehicle = null, counts = 'cost' }) {
+function makeBridgeWorld({ course, seed, amount = 0, made = {}, only = null, vehicle = null, counts = 'cost', margin = 1.25, looked = false }) {
   return {
-    course, seed, amount, made, only, vehicle, counts, number: 0, bars: [], history: [], phase: 'build', front: 0, factor: 1,
-    result: null, sag: 0, done: [], goals: 0, crash: null, over: null
+    course, seed, amount, made, only, vehicle, counts, margin, looked, helped: 0, place: null, number: 0, bars: [], history: [], phase: 'build', front: 0, factor: 1,
+    result: null, sag: 0, done: [], asked: [], goals: 0, crash: null, over: null
   };
 }
 
 const sitesIn = ({ course, amount }) => COURSES[course]?.length ?? amount;
 
-// The place and its example are worked out once, and not saved with the game
-let known = { key: null };
-function siteOf(world) {
-  const { course, seed, number, made, only, vehicle, counts } = world, key = JSON.stringify([course, seed, number, made, only, vehicle, counts]);
-  if (known.key !== key) {
-    const site = COURSES[course]?.[number] ?? makeSite(seed + number * 7919, { ...made, only });
-    known = { key, site: vehicle ? { ...site, vehicle } : site };
-    known.example = makeExample(known.site, only, counts === 'bars');
-  }
-  return known.site;
+/* A new place from makeSite(). In a row of places each one gets another building block, in an order that the seed decides,
+   and the gaps get wider on the way. */
+function newPlace({ seed, number, amount, made, only }) {
+  const names = Object.keys(BLOCKS).map((name, i) => [seededRandom(seed, 500 + i), name]).sort((a, b) => a[0] - b[0]).map(([, name]) => name);
+  const { spans } = made, from = spans && amount > 1 ? Math.floor(number / amount * spans.length) : 0;
+  return makeSite(seed + number * 7919, { ...made, ...(spans && amount > 1 && { spans: spans.slice(from, from + 2) }), ...(amount > 1 && { blocks: [names[number % names.length]] }) }, only);
 }
-const exampleOf = world => { siteOf(world); return known.example; };
+
+function siteOf(world) {
+  const { course, number, vehicle } = world;
+  if (world.place?.number !== number) {
+    const site = COURSES[course]?.[number] ?? newPlace(world);
+    world.place = { number, site: vehicle ? { ...site, vehicle } : site };
+  }
+  return world.place.site;
+}
+
+// The example is worked out once for every place
+let known = { site: null };
+function exampleOf(world) {
+  const site = siteOf(world), { only, counts } = world;
+  if (known.site !== site || known.only !== only || known.counts !== counts) known = { site, only, counts, example: makeExample(site, only, counts === 'bars') };
+  return known.example;
+}
+
+// A game from an older version can have bars that do not fit in its place any more
+function dropMisfits(world) {
+  if ([world.bars, ...world.history].flat().every(piece => !whyNot(world, piece))) return;
+  Object.assign(world, { bars: [], history: [], result: null });
+}
 
 /* ---------- Building ---------- */
 
@@ -56,7 +77,21 @@ const isEnd = ({ x1, y1, x2, y2 }, x, y) => (x1 === x && y1 === y) || (x2 === x 
 const isSameBar = (one, two) => isEnd(one, two.x1, two.y1) && isEnd(one, two.x2, two.y2);
 const costNow = world => Math.ceil(costOf(siteOf(world), world.bars) / 10) * 10;
 const scoreNow = world => (world.counts === 'bars' ? world.bars.length : costNow(world));
-const goalOf = world => { const example = exampleOf(world); return world.counts === 'bars' ? example?.bars.length : example?.cost; };
+// What you may spend, or how many bars you may use. The example always stays within it.
+function goalOf(world) {
+  const example = exampleOf(world), { margin = 1.25 } = world;
+  if (!example) return undefined;
+  return world.counts === 'bars' ? Math.floor(example.bars.length * margin) : Math.ceil(example.cost * margin / 50) * 50;
+}
+// Shows the solution, or builds it. After that this place does not count as won.
+const lookAtExample = world => { world.looked = true; };
+function buildExample(world) {
+  if (world.phase !== 'build') return [];
+  lookAtExample(world);
+  remember(world);
+  world.bars = exampleOf(world).bars.map(piece => ({ ...piece }));
+  return [{ type: 'build' }];
+}
 const isTooDear = world => { const { budget } = siteOf(world); return Boolean(budget) && costNow(world) > budget; };
 
 // Does this joint lie on the bar, not at an end?
@@ -205,10 +240,12 @@ function acceptBridge(world) {
   if (world.phase !== 'held') return [];
   const goal = goalOf(world), score = world.counts === 'tonnes' ? world.result.tonnes : scoreNow(world);
   world.done.push(score);
-  if (world.counts !== 'tonnes' && goal && score <= goal) world.goals++;
+  (world.asked ??= []).push(goal);
+  if (world.looked) world.helped = (world.helped ?? 0) + 1;
+  else if (world.counts !== 'tonnes' && goal && score <= goal) world.goals++;
   if (world.number + 1 === sitesIn(world)) { world.over = 'finished'; return [{ type: 'over' }]; }
   world.number++;
-  Object.assign(world, { bars: [], history: [], result: null });
+  Object.assign(world, { bars: [], history: [], result: null, looked: false });
   backToBuilding(world);
   return [{ type: 'next' }];
 }

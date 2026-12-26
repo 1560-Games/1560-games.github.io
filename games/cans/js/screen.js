@@ -12,6 +12,7 @@ const SOUNDS = {
   bump:    { tone: [180, 100], time: .08, volume: .12, shape: 'triangle' },
   can:     { tone: [1500, 700], time: .16, volume: .05, shape: 'square' },
   glass:   { hiss: 5200, time: .3, volume: .35 },
+  wood:    { hiss: 900, time: .22, volume: .5 },
   cleared: { tone: [523, 1046], time: .4, volume: .08, shape: 'triangle' },
   enough:  { tone: [300, 200], time: .3, volume: .06, shape: 'triangle' }
 };
@@ -56,12 +57,20 @@ const onTap = () => {};
 
 /* ---------- Aiming ----------
    Pull back anywhere on the screen and let go: the ball goes the other way.
-   Pull further for a harder shot. Go back to where you began to change your mind. */
+   Pull further for a harder shot. Go back to where you began to change your mind.
+   Close to the edge of the screen there is less room to pull. There a shorter pull is full power already. */
 
-const FULL_PULL = 170, LEAST_PULL = 14;      // pixels
+const FULL_PULL = 140, SHORTEST_FULL = 26, LEAST_PULL = 12, EDGE = 14;      // pixels
 let aim = null;                    // { angle, power }, or null
 let pull = null;                   // { pointer, x, y }
 let barrel = -.7;                  // where the cannon points now
+
+// How far the finger can go from here in this direction, before it reaches the edge of the screen
+function roomFrom({ x, y }, right, down) {
+  const far = Math.hypot(right, down), along = (place, way, size) => (Math.abs(way) < 1e-6 ? Infinity : ((way < 0 ? place : size - place) - EDGE) / Math.abs(way / far));
+  return Math.min(along(x, right, innerWidth), along(y, down, innerHeight));
+}
+const fullPull = (from, right, down) => Math.max(SHORTEST_FULL, Math.min(FULL_PULL, roomFrom(from, right, down)));
 
 const letGoOfAim = () => { aim = pull = null; };
 
@@ -73,7 +82,7 @@ find('game').addEventListener('pointerdown', event => {
 window.addEventListener('pointermove', event => {
   if (pull?.pointer !== event.pointerId) return;
   const right = pull.x - event.clientX, down = pull.y - event.clientY, far = Math.hypot(right, down);
-  aim = far < LEAST_PULL ? null : { angle: turnedRight(Math.atan2(down, right)), power: Math.min(1, (far - LEAST_PULL) / (FULL_PULL - LEAST_PULL)) };
+  aim = far < LEAST_PULL ? null : { angle: turnedRight(Math.atan2(down, right)), power: Math.min(1, (far - LEAST_PULL) / (fullPull(pull, -right, -down) - LEAST_PULL)) };
 });
 window.addEventListener('pointerup', event => {
   if (pull?.pointer !== event.pointerId) return;
@@ -138,8 +147,8 @@ function onEvent({ type, x, y, angle, balls, par }) {
     lastDots.push({ x: fromX, y: fromY });
   }
   if (type === 'puff') for (let i = 0; i < 5; i++) smoke.push({ x, y, right: Math.random() * 2 - 1, down: -Math.random(), size: .25, age: 0 });
-  if (type === 'can' || type === 'glass') {
-    const looks = type === 'can' ? ['#ffe27a', '#ffffff', '#ff8aa5'] : ['#d9f4ff', '#a8def5', '#ffffff'];
+  if (type === 'can' || type === 'glass' || type === 'wood') {
+    const looks = { can: ['#ffe27a', '#ffffff', '#ff8aa5'], glass: ['#d9f4ff', '#a8def5', '#ffffff'], wood: ['#d9a05f', '#b87a3d', '#8a5a2b'] }[type];
     if (!isCalm.matches) for (let i = 0; i < 12; i++) bits.push({ x: x + Math.random() * .6 - .3, y: y + Math.random() - .5, right: Math.random() * 6 - 3, down: -Math.random() * 5, look: looks[i % 3], age: 0 });
   }
   if (type === 'cleared') showBanner(t(balls === 1 ? 'oneBall' : 'allDown'), world.stock !== null ? t('moreBalls', { n: REWARD }) : balls === 1 ? '' : t('balls', { n: balls }) + (par ? `  \u00B7  ${t('par', { n: par })}` : ''));
@@ -247,9 +256,25 @@ function drawBody(pen, body) {
     if (kind === 'glass') mark(-long * .3, -thick * .2, long * .05, -thick * .2);
     if (kind === 'stone') { mark(-long * .3, -thick * .2, -long * .12, -thick * .2); mark(long * .1, thick * .18, long * .32, thick * .18); }
     pen.stroke();
+    if (kind === 'wood' && body.damage > .2) drawCracks(pen, body);
     if (kind === 'steel') for (const way of [-1, 1]) disc(pen, '#c7cee4', isTall ? 0 : way * (long / 2 - .16), isTall ? way * (long / 2 - .16) : 0, .055);
   }
   pen.restore();
+}
+
+// Wood that was hit shows how close it is to breaking
+function drawCracks(pen, { wide, high, damage, id }) {
+  const amount = Math.ceil(damage * 4);
+  pen.strokeStyle = '#3d2410'; pen.lineWidth = .045; pen.lineJoin = 'round';
+  pen.beginPath();
+  for (let i = 0; i < amount; i++) {
+    const at = way => (seededRandom(id * 9 + i, way) - .5) * .8, isTall = high > wide, along = at(1);
+    [-.46, -.12, .16, .46].slice(0, i % 2 ? 3 : 4).forEach((aside, j) => {
+      const bend = along + at(j + 2) * .22;
+      pen[j ? 'lineTo' : 'moveTo']((isTall ? aside : bend) * wide, (isTall ? bend : aside) * high);
+    });
+  }
+  pen.stroke();
 }
 
 function drawCannon(pen, now) {

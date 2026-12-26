@@ -7,7 +7,7 @@
   A stand is a list of pieces: { kind, x, bottom, wide, high }. x is the middle of the piece, bottom how high it
   stands above the ground. The cannon is on the left, at x = 1. Pieces go from about x = 4 to x = 11.5.
     can     has to fall over
-    wood    a beam or a box, light
+    wood    a beam or a box, light. Breaks after a hard hit or a few softer ones
     stone   heavy, a ball hardly moves it
     glass   breaks when it is hit hard
     steel   is bolted down and never moves

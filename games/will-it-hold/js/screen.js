@@ -37,17 +37,17 @@ const placeText = world => t('placeOf', { n: world.number + 1, all: sitesIn(worl
 function statusTexts() {
   const { world } = game, { budget, vehicle } = siteOf(world);
   const middle = isCounting('bars') ? t('bars', { n: world.bars.length }) : euros(costNow(world));
-  const right = budget ? t('budget', { n: euros(budget) }) : world.counts ? t('goal', { n: isCounting('bars') ? goalOf(world) : euros(goalOf(world)) }) : '';
+  const right = isCounting('bars') ? t('goal', { n: goalOf(world) }) : budget || world.counts ? t('budget', { n: euros(budget ?? goalOf(world)) }) : '';
   return [sitesIn(world) > 1 ? placeText(world) : `${t(vehicle)} ${VEHICLES[vehicle].tonnes.toLocaleString(language)} t`, middle, right];
 }
 
 const describeSaved = ({ mode, level, world }) => (MODES[mode].daily ? t('bars', { n: world.bars.length }) : t(level) + (sitesIn(world) > 1 ? ', ' + placeText(world) : ''));
 
 function endTexts() {
-  const { done, goals, counts } = game.world, score = totalOf(done);
+  const { done, goals, counts, helped } = game.world, score = detailsOf(game).score ?? totalOf(done), result = helped ? t('lookedEnd') : describeResult();
   if (!counts) return { title: t('bridgeDone'), big: '✓', text: '' };
-  if (counts === 'tonnes') return { title: t('bridgeDone'), big: t('tonnes', { n: score }) };
-  return { title: t(done.length > 1 ? 'allDone' : 'bridgeDone'), big: scoreText(game.mode, score) + (counts === 'bars' ? ' ' + t('barsWord') : ''), text: `${t('goalsReached', { n: goals, all: done.length })} ${describeResult()}` };
+  if (counts === 'tonnes') return { title: t('bridgeDone'), big: t('tonnes', { n: score }), text: result };
+  return { title: t(done.length > 1 ? 'allDone' : 'bridgeDone'), big: (counts === 'part' && helped ? euros(score) : scoreText(game.mode, score)) + (counts === 'bars' ? ' ' + t('barsWord') : ''), text: `${t('goalsReached', { n: goals, all: done.length })} ${result}` };
 }
 
 const onSwipe = () => {};          // fingers and keys are handled below
@@ -72,7 +72,7 @@ function drawTools() {
   for (const button of find('materials').children) {
     const name = button.dataset.tool;
     button.setAttribute('aria-pressed', name === tool);
-    button.disabled = !isOn || Boolean(world.only && name !== 'erase' && name !== world.only);
+    button.disabled = !isOn || Boolean(name !== 'erase' && !allowedAt(siteOf(world), world.only).includes(name));
   }
   find('undo-button').disabled = !isOn || !world.history.length;
   find('example-button').disabled = !isOn;
@@ -92,10 +92,26 @@ find('materials').addEventListener('click', event => {
   if (button) press(() => pickTool(button.dataset.tool));
 });
 find('undo-button').addEventListener('click', () => press(() => doNow(undo(game.world))));
+
+// The solution: behind your own bridge, or built for you. The second tap hides it again.
+const solutionBox = find('solution-dialog');
 find('example-button').addEventListener('click', () => press(() => {
-  showsExample = !showsExample;
-  if (showsExample) showBanner(t('exampleShown'), isCounting('bars') ? t('bars', { n: goalOf(game.world) }) : euros(exampleOf(game.world).cost));
+  if (showsExample) { showsExample = false; return; }
+  find('solution-warning').hidden = !game.world.counts || Boolean(game.world.looked);
+  solutionBox.showModal();
 }));
+function openSolution(action) {
+  const { world } = game, { bars, cost, tonnes } = exampleOf(world);
+  solutionBox.close();
+  action(world);
+  if (MODES[game.mode].daily) save(LOOKED_KEY, game.date);
+  showBanner(t('exampleShown'), [isCounting('bars') ? t('bars', { n: bars.length }) : euros(cost), ...(tonnes ? [t('tonnes', { n: tonnes })] : [])].join('  \u00B7  '));
+  saveGame();
+  goOn();
+  drawTools();
+}
+find('solution-show').addEventListener('click', () => openSolution(world => { lookAtExample(world); showsExample = true; }));
+find('solution-build').addEventListener('click', () => openSolution(world => { showsExample = false; doNow(buildExample(world)); }));
 find('test-button').addEventListener('click', () => press(testNow));
 
 function testNow() {
@@ -153,14 +169,14 @@ find('stage').addEventListener('pointerdown', event => {
   if (!isBuilding()) return;
   cursor = null;
   const place = placeOf(event), dot = dotNear(place);
-  finger = { pointer: event.pointerId, isSecond: Boolean(start) };
+  finger = { pointer: event.pointerId, isSecond: Boolean(start), place };
   if (tool === 'erase') { if (!wasWaiting) eraseAt(place); return; }
   if (!start) start = dot;
   end = dot;
 });
 window.addEventListener('pointermove', event => {
   if (finger?.pointer !== event.pointerId || !isBuilding()) return;
-  const place = placeOf(event);
+  const place = finger.place = placeOf(event);
   if (tool === 'erase') return eraseAt(place);
   if (start) end = dotNear(place) ?? end;
 });
@@ -221,8 +237,17 @@ function onShow() {
   cursor = null;
   showsExample = false;
   hideBanner();
+  dropMisfits(game.world);
   if (game.world.phase !== 'build') backToBuilding(game.world);
-  tool = game.world.only ?? 'timber';
+  arrive();
+}
+
+// At a new place: pick a material that is for sale here, and say what will drive over the bridge
+function arrive() {
+  const { world } = game, site = siteOf(world);
+  tool = ['timber', 'steel', 'cable'].find(name => allowedAt(site, world.only).includes(name));
+  showBanner(vehicleText(world), site.without ? t('noMaterial', { name: t(site.without) }) : sitesIn(world) > 1 ? placeText(world) : '');
+  banner.age = .2;                 // the game still waits, so it would stay pale
   drawTools();
 }
 
@@ -231,7 +256,7 @@ function onEvent({ type, reason, x, y }) {
   if (type === 'no' && reason !== 'noLength') showBanner(t(reason));
   if (type === 'splash' && !isCalm.matches) for (let i = 0; i < 40; i++) drops.push({ x: x + Math.random() * 1.6 - .8, y, right: Math.random() * 3 - 1.5, down: -1.5 - Math.random() * 3, age: 0 });
   if (type === 'held' || type === 'fell') { drawBoard(pen, 0); showResult(); }
-  if (type === 'next') { fitBoard(); showsExample = false; showBanner(placeText(world), vehicleText(world)); saveGame(); }
+  if (type === 'next') { showsExample = false; arrive(); fitBoard(); saveGame(); }
   if (type === 'build' || type === 'erase') saveGame();
 }
 const vehicleText = world => { const { vehicle } = siteOf(world); return t('vehicleOf', { name: t(vehicle), n: VEHICLES[vehicle].tonnes.toLocaleString(language) }); };
@@ -247,7 +272,10 @@ function showResult() {
   find('result-big').textContent = !held ? '' : isCounting('tonnes') ? t('tonnes', { n: tonnes }) : isCounting('bars') ? t('bars', { n: world.bars.length }) : euros(costNow(world));
   const lines = [];
   if (held) {
-    if (world.counts && !isCounting('tonnes')) lines.push(t(scoreNow(world) < goal ? 'underGoal' : scoreNow(world) === goal ? 'onGoal' : 'overGoal', { n: isCounting('bars') ? goal : euros(goal) }));
+    if (isCounting('bars')) lines.push(t(scoreNow(world) < goal ? 'underGoal' : scoreNow(world) === goal ? 'onGoal' : 'overGoal', { n: goal }));
+    else if (isCounting('tonnes')) lines.push(t('ourTonnes', { n: exampleOf(world).tonnes }));
+    else if (world.counts) lines.push(t(scoreNow(world) <= goal && !world.looked ? 'inBudget' : 'overBudget', { n: euros(goal) }), ...(!world.looked && scoreNow(world) < exampleOf(world).cost ? [t('cheaperThanOurs', { n: euros(exampleOf(world).cost) })] : []));
+    if (world.counts && world.looked) lines.push(t('lookedText'));
     if (kind) lines.push(t(isCounting('tonnes') ? 'weakest' : 'busiest', { name: t(kind), percent: percentText(use), way: t(isPushed ? 'pushed' : 'pulled') }));
     lines.push(t('sagText', { n: Math.round(sag * 1000) }));
   } else if (loose) lines.push(t('whyLoose'));
@@ -277,8 +305,16 @@ resultBox.addEventListener('close', () => {
 /* ---------- Drawing ---------- */
 
 const LOOKS = {
-  light: { sky: ['#a9dcf5', '#eef9ff'], rock: '#8d7a6b', edge: '#6d5c50', grass: '#69b15c', water: '#3f97cf', wave: '#8fcdee', dot: 'rgb(36 26 54 / .32)', keep: 'rgb(214 48 86 / .16)', text: '#241a36' },
-  dark:  { sky: ['#171a3c', '#343a70'], rock: '#4a4050', edge: '#332b3a', grass: '#2f6b40', water: '#1f567f', wave: '#4c8db8', dot: 'rgb(255 255 255 / .38)', keep: 'rgb(255 120 150 / .2)', text: '#ffffff' }
+  light: { sky: ['#a9dcf5', '#eef9ff'], rock: '#8d7a6b', edge: '#6d5c50', grass: '#69b15c', water: '#3f97cf', wave: '#8fcdee', dot: 'rgb(36 26 54 / .45)', keep: 'rgb(214 48 86 / .16)', text: '#241a36' },
+  dark:  { sky: ['#171a3c', '#343a70'], rock: '#4a4050', edge: '#332b3a', grass: '#2f6b40', water: '#1f567f', wave: '#4c8db8', dot: 'rgb(255 255 255 / .5)', keep: 'rgb(255 120 150 / .2)', text: '#ffffff' }
+};
+// The land around a new place, see SCENE_NAMES in sites.js. In the dark all of it gets darker.
+const SCENES = {
+  meadow:  { sky: ['#a9dcf5', '#eef9ff'], rock: '#8d7a6b', edge: '#6d5c50', grass: '#69b15c', water: '#3f97cf' },
+  canyon:  { sky: ['#ffdcae', '#fff4e0'], rock: '#b5643c', edge: '#8a4526', grass: '#d9a066', water: '#3fa79c' },
+  winter:  { sky: ['#c4d9ea', '#f3f8fc'], rock: '#8793a3', edge: '#66717f', grass: '#f4f8fc', water: '#6ba3c4' },
+  city:    { sky: ['#b7d3ea', '#f4f7fa'], rock: '#9aa0a8', edge: '#757b84', grass: '#c2c7cf', water: '#4c86ad' },
+  evening: { sky: ['#8f74bd', '#ffc6a0'], rock: '#7a6278', edge: '#5b475a', grass: '#5a9a66', water: '#5570a8' }
 };
 const DARK = '#241a36';
 const BARS = { timber: ['#c98a45', .2], steel: ['#7f8db0', .17], cable: ['#2d2740', .075] };
@@ -294,7 +330,34 @@ const line = (pen, look, width, ...places) => {
 };
 
 function drawBoard(pen, time) {
-  const { world } = game, site = siteOf(world), { width, height } = boardSize(), look = LOOKS[colours.isDark ? 'dark' : 'light'];
+  const { world } = game, site = siteOf(world), { width, height } = boardSize(), look = { ...LOOKS[colours.isDark ? 'dark' : 'light'], ...SCENES[site.scene] };
+  drawWorld(pen, time, world, site, look, width, height);
+  if (world.phase === 'ride' || world.phase === 'fall') drawKey(pen, width);
+  if (world.phase === 'build') {
+    const glass = drawGlass(pen, world, site, look, width, height);
+    drawPrice(pen, world, width, glass);
+  }
+  drawBanner(pen, time, width, height, .22);
+}
+
+/* A finger hides the dots under it, and in a wide place they are close together. So while you build, a round window
+   in the top corner shows that spot larger. Gives where it is, so the price can go beside it, or null. */
+const GLASS = 54, GLASS_DOTS = 46;           // pixels: the radius, and how far apart the dots are in it
+function drawGlass(pen, world, site, look, width, height) {
+  const unit = canvas.clientWidth / width;
+  if (!finger?.place || !unit || unit > GLASS_DOTS * .75) return null;
+  const radius = GLASS / unit, scale = GLASS_DOTS / unit, fingerX = finger.place.x + sideOf(site), fingerY = finger.place.y + roadHeight(site);
+  const isRight = fingerX < width / 2, x = isRight ? width - radius - .15 : radius + .15, y = radius + .15;
+  pen.save();
+  pen.beginPath(); pen.arc(x, y, radius, 0, 2 * Math.PI); pen.clip();
+  pen.translate(x, y); pen.scale(scale, scale); pen.translate(-fingerX, -fingerY);
+  drawWorld(pen, 0, world, site, look, width, height);
+  pen.restore();
+  pen.strokeStyle = '#ffffff'; pen.lineWidth = 3 / unit; pen.beginPath(); pen.arc(x, y, radius, 0, 2 * Math.PI); pen.stroke();
+  return { isRight, wide: radius * 2 + .3 };
+}
+
+function drawWorld(pen, time, world, site, look, width, height) {
   const side = sideOf(site), top = roadHeight(site);
   pen.save();
   pen.translate(side, top);
@@ -312,17 +375,15 @@ function drawBoard(pen, time) {
   }
   drops = drops.filter(({ age }) => age < .9);
   pen.restore();
-  if (world.phase === 'ride' || world.phase === 'fall') drawKey(pen, width);
-  drawBanner(pen, time, width, height, .22);
 }
 
 function drawPlace(pen, site, look, side, top, bottom) {
-  const { span, down, pier, keep } = site, sky = pen.createLinearGradient(0, -top, 0, down);
+  const { span, down, piers = [], keep, rocks } = site, sky = pen.createLinearGradient(0, -top, 0, down);
   sky.addColorStop(0, look.sky[0]); sky.addColorStop(1, look.sky[1]);
   pen.fillStyle = sky; pen.fillRect(-side, -top, span + side * 2, top + bottom);
   const water = down + .35;
-  if (pier) {
-    const [x, y] = pier;
+  drawBackdrop(pen, site, -side, span + side, water);
+  for (const [x, y] of piers) {
     pen.fillStyle = look.edge; pen.beginPath(); pen.moveTo(x - .32, y + .12); pen.lineTo(x + .32, y + .12); pen.lineTo(x + .5, bottom); pen.lineTo(x - .5, bottom); pen.fill();
     pen.fillStyle = look.rock; pen.fillRect(x - .45, y + .08, .9, .24);
   }
@@ -341,7 +402,44 @@ function drawPlace(pen, site, look, side, top, bottom) {
     line(pen, look.grass, .16, [from, .14], [to - (wall ? 0 : .1), .14]);
     line(pen, '#4a4658', .2, [from - .2, 0], [to + (wall ? .2 : 0), 0]);
   }
+  // Ledges below the fixed points inside the gap, and towers below the high ones
+  for (const [x1, y1, x2] of ledgesOf(site)) {
+    const isLeft = x2 < span / 2, from = isLeft ? -.1 : x1 - .3, to = isLeft ? x2 + .3 : span + .1;
+    pen.fillStyle = look.rock; pen.fillRect(from, y1 + .1, to - from, bottom - y1);
+    line(pen, look.edge, .08, [isLeft ? to : from, y1 + .1], [isLeft ? to : from, bottom]);
+    line(pen, look.grass, .12, [from + .1, y1 + .14], [to - .05, y1 + .14]);
+  }
+  for (const [x, y] of rocks) if (y < 0) {
+    pen.fillStyle = look.edge; pen.beginPath(); pen.moveTo(x - .2, y + .1); pen.lineTo(x + .2, y + .1); pen.lineTo(x + .34, .12); pen.lineTo(x - .34, .12); pen.fill();
+    pen.strokeStyle = look.rock; pen.lineWidth = .07; pen.beginPath();
+    for (let i = y + .8; i < -.2; i += .7) { pen.moveTo(x - .2, i); pen.lineTo(x + .2, i); }
+    pen.stroke();
+  }
+  if (site.up === 0) drawWires(pen, side, span);
   if (keep) drawKeep(pen, keep, look, water);
+  if (colours.isDark && site.scene) { pen.fillStyle = 'rgb(16 14 48 / .5)'; pen.fillRect(-side, -top, span + side * 2, top + bottom); }
+}
+
+// Power lines right above the road: the reason that you cannot build there
+function drawWires(pen, side, span) {
+  for (const x of [-side + .35, span + side - .35]) { line(pen, '#5b4a3a', .14, [x, .05], [x, -2.45]); line(pen, '#5b4a3a', .1, [x - .3, -2.3], [x + .3, -2.3]); }
+  pen.strokeStyle = 'rgb(36 26 54 / .75)'; pen.lineWidth = .04; pen.beginPath();
+  for (const aside of [-.25, .25]) { pen.moveTo(-side + .35 + aside, -2.33); pen.quadraticCurveTo(span / 2, -1.95, span + side - .35 + aside, -2.33); }
+  pen.stroke();
+}
+
+// What lies far behind the bridge
+function drawBackdrop(pen, { scene, span }, left, right, water) {
+  const dice = i => seededRandom(span * 31, i), bottom = water + .1;
+  if (scene === 'evening') disc(pen, '#ffe9a8', span * .7, water - 1.6, .9);
+  if (scene === 'meadow' || scene === 'evening') for (let i = 0, x = left; x < right + 2; i++, x += 2.4) { pen.fillStyle = scene === 'meadow' ? '#b9dfb0' : '#8a6a9c'; pen.beginPath(); pen.ellipse(x, bottom, 2.2, 1 + dice(i) * 1.6, 0, Math.PI, 2 * Math.PI); pen.fill(); }
+  if (scene === 'canyon') for (let i = 0, x = left; x < right; i++, x += 2.8) { const high = 1.4 + dice(i) * 2.6; pen.fillStyle = i % 2 ? '#e6a878' : '#dc9566'; pen.beginPath(); pen.moveTo(x - .5, bottom); pen.lineTo(x, bottom - high); pen.lineTo(x + 1.6, bottom - high); pen.lineTo(x + 2.2, bottom); pen.fill(); }
+  if (scene === 'winter') for (let i = 0, x = left; x < right; i++, x += 1.1) { const high = 1 + dice(i) * 1.3; pen.fillStyle = '#9db8c4'; pen.beginPath(); pen.moveTo(x, bottom); pen.lineTo(x + .5, bottom - high); pen.lineTo(x + 1, bottom); pen.fill(); }
+  if (scene === 'city') for (let i = 0, x = left; x < right; i++, x += 1.3) {
+    const high = 1 + dice(i) * 3;
+    pen.fillStyle = i % 2 ? '#aebccb' : '#9fafc1'; pen.fillRect(x, bottom - high, 1.2, high);
+    pen.fillStyle = '#e9f0f6'; for (let y = bottom - high + .25; y < bottom - .3; y += .5) for (const aside of [.22, .7]) pen.fillRect(x + aside, y, .22, .22);
+  }
 }
 
 // The part that stays free for boats, with a small sailing boat
@@ -445,10 +543,14 @@ function drawNewBar(pen, world) {
   const piece = newBar(), isGood = !whyNot(world, piece), from = [start.x, start.y], to = [end.x, end.y];
   if (isGood) drawBar(pen, tool, from, to, .75); else line(pen, '#d63056', .12, from, to);
   ring(end, isGood ? '#17a673' : '#d63056', .42);
-  // The length and the price at the top, where no finger is in the way
-  const site = siteOf(world), text = isGood ? `${metresText(lengthOf(piece))}  \u00B7  ${euros(priceOf(piece))}` : t(whyNot(world, piece)), { width } = boardSize(), size = width / 24;
+}
+
+// The length and the price at the top, where no finger is in the way
+function drawPrice(pen, world, width, glass) {
+  if (!start || !end || isDot(start, end) || !MATERIALS[tool]) return;
+  const piece = newBar(), isGood = !whyNot(world, piece), text = isGood ? `${metresText(lengthOf(piece))}  \u00B7  ${euros(priceOf(piece))}` : t(whyNot(world, piece)), size = width / 24;
   pen.font = `700 ${size}px ${colours.font}`; pen.textAlign = 'center'; pen.textBaseline = 'middle';
-  const wide = pen.measureText(text).width + size * 1.4, x = site.span / 2, y = -roadHeight(site) + size * 1.2;
+  const wide = pen.measureText(text).width + size * 1.4, x = glass ? (width - glass.wide) / 2 + (glass.isRight ? 0 : glass.wide) : width / 2, y = size * 1.2;
   pen.fillStyle = 'rgb(36 26 54 / .88)'; pen.beginPath(); pen.roundRect(x - wide / 2, y - size * .85, wide, size * 1.7, size * .5); pen.fill();
   pen.fillStyle = '#ffffff'; pen.fillText(text, x, y + size * .05);
 }
@@ -467,7 +569,7 @@ function drawKey(pen, width) {
 /* ---------- The vehicles ----------
    heightAt gives how far the road is down under an axle. The axles are at their true places. */
 
-const PAINT = { van: ['#e5486d', '#8f2442'], truck: ['#2f8fe0', '#17508a'], lorry: ['#f0a323', '#8f6400'], train: ['#2fa866', '#176038'] };
+const PAINT = { bus: ['#f2c230', '#8f6400'], crane: ['#f08a24', '#8a4a08'], van: ['#e5486d', '#8f2442'], truck: ['#2f8fe0', '#17508a'], lorry: ['#f0a323', '#8f6400'], train: ['#2fa866', '#176038'] };
 
 function drawVehicle(pen, world, heightAt) {
   const vehicle = vehicleOf(world), { axles, nose } = vehicle, front = world.front, tail = tailOf(vehicle);
@@ -484,8 +586,16 @@ function paintVehicle(pen, world, wheels, nose, back, base) {
   pen.rotate(angle > Math.PI ? angle - 2 * Math.PI : angle);
   const box = (x, y, wide, high, fill, round = .08) => { pen.fillStyle = DARK; pen.beginPath(); pen.roundRect(x - .04, y - .04, wide + .08, high + .08, round); pen.fill(); pen.fillStyle = fill; pen.beginPath(); pen.roundRect(x, y, wide, high, round); pen.fill(); };
   const window = (x, y, wide, high) => { pen.fillStyle = '#d6f1ff'; pen.beginPath(); pen.roundRect(x, y, wide, high, .05); pen.fill(); };
-  if (name === 'van') { box(-back, -.95, long, .85, look, .16); window(right - .62, -.82, .48, .34); }
-  else if (name === 'train') {
+  if (name === 'van') { box(-back, -.95, long, .85, look, .16); window(right - .62, -.82, .48, .34); } else if (name === 'bus') {
+    box(-back, -1.45, long, 1.3, look, .14);
+    for (let x = -back + .15; x < right - .9; x += .62) window(x, -1.25, .5, .45);
+    window(right - .55, -1.25, .43, .62);
+  } else if (name === 'crane') {
+    box(-back, -.5, long, .42, look, .06);
+    box(right - .7, -1, .7, .9, look, .12); window(right - .45, -.88, .34, .32);
+    box(-back + .3, -1.15, .95, .7, '#ffd866', .08);
+    pen.save(); pen.translate(-back + .7, -1.2); pen.rotate(-.05); pen.fillStyle = DARK; pen.fillRect(-.3, -.2, long + .15, .3); pen.fillStyle = look; pen.fillRect(-.25, -.15, long + .05, .2); pen.restore();
+  } else if (name === 'train') {
     box(-back, -1.35, long, 1.2, look, .14);
     pen.fillStyle = '#ffd866'; pen.fillRect(-back, -.55, long, .14);
     window(right - .62, -1.18, .45, .42); window(-back + .17, -1.18, .45, .42);
