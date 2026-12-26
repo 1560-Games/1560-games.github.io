@@ -8,6 +8,9 @@
 .ages { border: 0; padding: 0; }
 .ages legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
 .ages div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 14px; background: var(--ground-deep); }
+/* A level with a longer name, which has the whole width */
+.ages .wide { grid-column: 1 / -1; }
+.ages .wide span { min-height: 40px; }
 .ages label { position: relative; cursor: pointer; }
 /* The radio button itself is invisible and lies over the whole field, so it still works with the keyboard */
 .ages input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

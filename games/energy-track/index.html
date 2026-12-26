@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--
+  Energy track, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Energy track</title>
+  <meta name="claude:search" content="A playable physics game for school about work and energy. Choose the height, the spring or the force that gives a cart the right speed, get it through a loop, and set energy bars so that nothing gets lost. Four levels, new exercises every time, a daily round and a statistics page. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/lab.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. lab-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <svg class="picture" viewBox="0 -2 120 68" aria-hidden="true">
+      <path class="track-line" d="M4 22H22C44 22 42 60 64 60H116"/>
+      <path class="car" d="M8 2H30L27.500 13H10.500Z"/><circle class="tyre" cx="14" cy="15.500" r="4"/><circle class="tyre" cx="25" cy="15.500" r="4"/>
+      <path class="bar-one" d="M74 34h10v18H74z"/><path class="bar-two" d="M88 14h10v38H88z"/><path class="car" d="M102 26h10v26h-10z"/>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- Easy to expert, filled by drawHome() in lab-screen.js -->
+      <div id="level-picker" class="level-picker" role="group" data-label="level"></div>
+      <!-- One row per mode, filled by drawHome() in lab-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- One button for each topic -->
+      <div id="topic-list" class="topic-list" role="group" data-label="topics"></div>
+      <!-- Other ways to play, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="number-text"></span>
+      <span id="middle-text" class="middle"></span>
+      <span id="score-text"></span>
+    </p>
+
+    <p id="question" class="question"></p>
+
+    <!-- scenes.js draws the picture. It shows what the question already says, so screen readers skip it. -->
+    <div id="stage" class="stage"><svg id="scene" class="scene" viewBox="0 0 120 80" aria-hidden="true"></svg></div>
+
+    <div class="controls">
+      <!-- Short messages, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <!-- Answering. data-kind says how: number, step, choice or toggle, see lab-game.js -->
+      <div id="typing">
+        <button id="hint-button" class="hint" data-label="hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.9 1.2-.9 2h-5.2c0-.8-.3-1.5-.9-2z"/></svg>
+        </button>
+        <div id="fields" class="fields" role="group" data-label="answer"></div>
+        <button id="less-button" class="step-button" data-label="less">−</button>
+        <button id="more-button" class="step-button" data-label="more">+</button>
+        <button id="test-button" class="test"></button>
+        <div id="keys" class="keys" role="group" data-label="keys"></div>
+      </div>
+
+      <!-- After the last try: the sum and the way on -->
+      <div id="result" class="result" hidden>
+        <p id="solution" class="solution"></p>
+        <button id="next-button" class="main-button"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. lab-screen.js opens it with showModal(). -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="hint-dialog" aria-labelledby="hint-title">
+    <h2 id="hint-title" data-text="hint"></h2>
+    <p id="hint-text"></p>
+    <button id="hint-show" class="main-button"></button>
+    <button id="hint-cancel" class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="howToPlay"></h2>
+    <p data-text="ruleTest"></p>
+    <p id="mode-rule"></p>
+    <p data-text="rulePaper"></p>
+    <p data-text="ruleLevels"></p>
+    <p data-text="ruleRounding"></p>
+    <button id="restart-button" class="plain-button"></button>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <!-- One mark for every exercise of a round: at once, later, or not -->
+    <div id="end-marks" class="end-marks" aria-hidden="true"></div>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button id="end-home-button" class="plain-button" data-text="backToStart"></button>
+  </dialog>
+
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/lab-texts.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/lab-game.js"></script>
+  <script src="js/lab-drawing.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/lab-screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

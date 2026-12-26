@@ -11,6 +11,8 @@
   - <div data-age-picker></div> stands on the start screen.
   - screen.js calls useAges(draw) once, before the first draw(), and drawAges() in its drawHome().
   - The levels of the game have the ids in AGES. chosenAge() gives the one the player picked.
+  - A game may add a level of its own: AGES.grade2 = '' in its exercises.js. The name then comes from
+    its texts.js and gets a row of its own.
   The choice is remembered for all these games together. Nobody is asked for a real age: any age
   can be picked at any moment, and it stays on the device.
 */
@@ -22,7 +24,8 @@ const FIRST_AGE = 'age12';             // until the player picks one
 
 function chosenAge() {
   const age = load(AGE_KEY);
-  return Object.hasOwn(AGES, age ?? '') ? age : FIRST_AGE;
+  if (Object.hasOwn(AGES, age ?? '')) return age;
+  return age === 'grade2' ? 'age14' : FIRST_AGE;         // the school level of the physics lab, picked there
 }
 
 // Shows which age is picked. The words change with the language, so call this on every redraw.
@@ -33,6 +36,7 @@ function drawAges() {
     for (const input of picker.querySelectorAll('input')) {
       input.checked = input.value === chosenAge();
       input.setAttribute('aria-label', t(input.value));
+      if (!AGES[input.value]) input.nextElementSibling.textContent = t(input.value);
     }
   }
 }
@@ -41,7 +45,7 @@ function drawAges() {
 function useAges(redraw) {
   for (const picker of document.querySelectorAll('[data-age-picker]')) {
     picker.innerHTML = `<fieldset class="ages"><legend></legend><div>${Object.entries(AGES).map(([age, name]) =>
-      `<label><input type="radio" name="age" value="${age}"><span>${name}</span></label>`).join('')}</div><small></small></fieldset>`;
+      `<label${name ? '' : ' class="wide"'}><input type="radio" name="age" value="${age}"><span>${name}</span></label>`).join('')}</div><small></small></fieldset>`;
     picker.addEventListener('change', event => {
       save(AGE_KEY, event.target.value);
       redraw();

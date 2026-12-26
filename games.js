@@ -15,7 +15,8 @@ const GROUPS = {
   numbers: { en: 'Number puzzles', nl: 'Getallenpuzzels', fr: 'Puzzles de chiffres', de: 'Zahlenrätsel' },
   logic: { en: 'Logic puzzles', nl: 'Logische puzzels', fr: 'Puzzles de logique', de: 'Logikrätsel' },
   shapes: { en: 'Shapes and colours', nl: 'Vormen en kleuren', fr: 'Formes et couleurs', de: 'Formen und Farben' },
-  science: { en: 'Maths and physics', nl: 'Wiskunde en fysica', fr: 'Maths et physique', de: 'Mathe und Physik' },
+  science: { en: 'Physics', nl: 'Fysica', fr: 'Physique', de: 'Physik' },
+  maths: { en: 'Maths', nl: 'Wiskunde', fr: 'Maths', de: 'Mathe' },
   cards: { en: 'Card games', nl: 'Kaartspellen', fr: 'Jeux de cartes', de: 'Kartenspiele' },
   boards: { en: 'Board games', nl: 'Bordspellen', fr: 'Jeux de société', de: 'Brettspiele' },
   words: { en: 'Words and quiz', nl: 'Woord en quiz', fr: 'Mots et quiz', de: 'Wörter und Quiz' },
@@ -23,12 +24,23 @@ const GROUPS = {
 };
 // The game whose picture stands for each group
 const GROUP_PICTURES = {
-  numbers: 'sudoku', logic: 'queens', shapes: 'block-puzzle', science: 'physics',
+  numbers: 'sudoku', logic: 'queens', shapes: 'block-puzzle', science: 'physics', maths: 'target-number',
   cards: 'klondike', boards: 'chess', words: 'crossword', action: 'snake'
 };
 
+// The themes within a section, each with a heading of its own. A game says in `part` where it stands.
+// Only the physics games have them so far: the themes of physics at school, and then the games you play by feel.
+const PARTS = {
+  mixed: { en: 'A bit of everything', nl: 'Van alles wat', fr: 'Un peu de tout', de: 'Von allem etwas' },
+  motion: { en: 'Motion', nl: 'Beweging', fr: 'Mouvement', de: 'Bewegung' },
+  forces: { en: 'Forces and equilibrium', nl: 'Krachten en evenwicht', fr: 'Forces et équilibre', de: 'Kräfte und Gleichgewicht' },
+  energy: { en: 'Work and energy', nl: 'Arbeid en energie', fr: 'Travail et énergie', de: 'Arbeit und Energie' },
+  pressure: { en: 'Pressure', nl: 'Druk', fr: 'Pression', de: 'Druck' },
+  build: { en: 'Building and throwing', nl: 'Bouwen en gooien', fr: 'Construire et lancer', de: 'Bauen und werfen' }
+};
+
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['belfries', 'drums', 'borders', 'clover', 'crossword', 'knock-on', 'dunes', 'eels', 'trivia'];
+const NEW_GAMES = ['graph-ride', 'free-body', 'energy-track', 'hoist', 'under-pressure', 'force-knot', 'belfries', 'drums', 'borders'];
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
@@ -37,11 +49,18 @@ const ALSO = {
   chess: 'schaak schach', 'water-sort': 'water sort', 'target-number': 'arithmetic calculate rekenen school calcul rechnen',
   physics: 'science lever motion school wetenschap sciences', 'cross-sums': 'kakuro', nonogram: 'picture puzzle griddler',
   tower: 'stack build', 'will-it-hold': 'bridge brug pont brücke build', waffles: 'tower defense defence', belfries: 'towers conquer supply lines strategy castle strategie kasteel château burg', gables: 'platform jump cat',
-  hangman: 'galgje pendu galgenmännchen', 'tilt-maze': 'marble labyrinth', 'soap-bubbles': 'bubble shooter', 'button-box': 'match three'
+  hangman: 'galgje pendu galgenmännchen', 'tilt-maze': 'marble labyrinth', 'soap-bubbles': 'bubble shooter', 'button-box': 'match three',
+  'graph-ride': 'speed acceleration braking circular motion school snelheid versnelling remmen beweging cirkelbeweging vitesse accélération freinage geschwindigkeit beschleunigung bremsen',
+  'free-body': 'free body diagram moment lever equilibrium reaction centre of gravity school vrijmaken hefboom evenwicht reactiekracht zwaartepunt levier équilibre freischneiden hebel schwerpunkt',
+  'energy-track': 'kinetic potential spring conservation work school kinetische potentiële veer arbeid cinétique ressort travail feder',
+  hoist: 'power efficiency gears pulley transmission crane school vermogen rendement tandwiel katrol overbrenging kraan puissance rendement engrenage poulie leistung wirkungsgrad zahnrad flaschenzug',
+  'under-pressure': 'hydraulics pneumatics gas buoyancy school hydraulica pneumatica opdrijfkracht archimedes boyle pascal hydraulique poussée hydraulik auftrieb',
+  'force-knot': 'vectors resultant components friction cables school vectoren resultante ontbinden wrijving kabels vecteurs frottement vektoren reibung seile'
 };
 
 // id:    the name of the game's folder, and of its picture
 // group: in which section it stands, see GROUPS
+// part:  under which heading in that section, see PARTS. Leave it out in a section without headings.
 // daily: the name under which the game saves its puzzle of the day, for the "Today" row. Leave it
 //        out if the game has none. The saved game needs a date (such as 20261223) and finished.
 // quick: true when a game takes about five minutes on a middle level. friend: true when two people
@@ -200,10 +219,28 @@ const GAMES = [
   { id: 'cross-sums', group: 'numbers', daily: 'crosssums.game.daily',
     name: { en: 'Cross sums', nl: 'Kruis\u00ADsommen', fr: 'Sommes croisées', de: 'Kreuz\u00ADsummen' },
     about: { en: 'A crossword with digits and sums', nl: 'Een kruiswoord met cijfers en sommen', fr: 'Des mots croisés avec des chiffres', de: 'Ein Kreuzworträtsel mit Ziffern' } },
-  { id: 'physics', group: 'science', quick: true, daily: 'physics.game.daily',
+  { id: 'physics', group: 'science', part: 'mixed', quick: true, daily: 'physics.game.daily',
     name: { en: 'Physics lab', nl: 'Fysicalab', fr: 'Labo de physique', de: 'Physik\u00ADlabor' },
     about: { en: 'Work it out, then test it', nl: 'Bereken het en test het', fr: 'Calculez, puis testez', de: 'Berechne es und teste es' } },
-  { id: 'target-number', group: 'science', quick: true, daily: 'targetnumber.game.daily',
+  { id: 'graph-ride', group: 'science', part: 'motion', quick: true, daily: 'graphride.game.daily',
+    name: { en: 'Ride the graph', nl: 'Rijd de grafiek', fr: 'Suivez la courbe', de: 'Fahr die Kurve' },
+    about: { en: 'Set the speed and pass the gates on time', nl: 'Stel de snelheid in en haal de poorten', fr: 'Réglez la vitesse, passez les portes à temps', de: 'Stell das Tempo ein und triff die Tore' } },
+  { id: 'free-body', group: 'science', part: 'forces', quick: true, daily: 'freebody.game.daily',
+    name: { en: 'Set it free', nl: 'Maak het vrij', fr: 'Isolez le corps', de: 'Schneide es frei' },
+    about: { en: 'Draw the forces, find the balance', nl: 'Teken de krachten, zoek het evenwicht', fr: 'Placez les forces, trouvez l’équilibre', de: 'Zeichne die Kräfte, finde das Gleichgewicht' } },
+  { id: 'energy-track', group: 'science', part: 'energy', quick: true, daily: 'energytrack.game.daily',
+    name: { en: 'Energy track', nl: 'Energiebaan', fr: 'Piste d’énergie', de: 'Energiebahn' },
+    about: { en: 'From height to speed, and what is lost', nl: 'Van hoogte naar snelheid, en wat verloren gaat', fr: 'De la hauteur à la vitesse, et les pertes', de: 'Von Höhe zu Tempo, und was verloren geht' } },
+  { id: 'hoist', group: 'science', part: 'energy', quick: true, daily: 'hoist.game.daily',
+    name: { en: 'Hoisting works', nl: 'Hijswerk', fr: 'Au treuil', de: 'Hebewerk' },
+    about: { en: 'Lift it with motors, gears and pulleys', nl: 'Hijs met motoren, tandwielen en katrollen', fr: 'Levez avec moteurs, engrenages et poulies', de: 'Heben mit Motor, Zahnrad und Rolle' } },
+  { id: 'under-pressure', group: 'science', part: 'pressure', quick: true, daily: 'underpressure.game.daily',
+    name: { en: 'Under pressure', nl: 'Onder druk', fr: 'Sous pression', de: 'Unter Druck' },
+    about: { en: 'Water, air and oil that push back', nl: 'Water, lucht en olie die terugduwen', fr: 'L’eau, l’air et l’huile qui poussent', de: 'Wasser, Luft und Öl, die drücken' } },
+  { id: 'force-knot', group: 'science', part: 'forces', quick: true, daily: 'forceknot.game.daily',
+    name: { en: 'Knot of forces', nl: 'Krachten\u00ADknoop', fr: 'Nœud de forces', de: 'Kräfte\u00ADknoten' },
+    about: { en: 'Pull until nothing moves', nl: 'Trek tot niets meer beweegt', fr: 'Tirez jusqu’à ce que rien ne bouge', de: 'Ziehe, bis sich nichts mehr bewegt' } },
+  { id: 'target-number', group: 'maths', quick: true, daily: 'targetnumber.game.daily',
     name: { en: 'Target number', nl: 'Doelgetal', fr: 'Nombre cible', de: 'Zielzahl' },
     about: { en: 'Reach the target, for every age', nl: 'Reken naar het doel, voor elke leeftijd', fr: 'Atteignez la cible, à tout âge', de: 'Rechne zum Ziel, für jedes Alter' } },
   { id: 'secret-word', group: 'words', quick: true, daily: 'secretword.game.daily',
@@ -347,22 +384,22 @@ const GAMES = [
   { id: 'minigolf', group: 'action', quick: true, friend: true, daily: 'minigolf.game.daily',
     name: { en: 'Mini golf', nl: 'Minigolf', fr: 'Minigolf', de: 'Minigolf' },
     about: { en: 'Into the cup in few strokes', nl: 'In zo weinig mogelijk slagen', fr: 'En un minimum de coups', de: 'Mit wenigen Schlägen ins Loch' } },
-  { id: 'tower', group: 'science', quick: true, friend: true, daily: 'tower.game.daily',
+  { id: 'tower', group: 'science', part: 'build', quick: true, friend: true, daily: 'tower.game.daily',
     name: { en: 'Stacking tower', nl: 'Stapeltoren', fr: 'Tour à empiler', de: 'Stapelturm' },
     about: { en: 'How high can you build?', nl: 'Hoe hoog kun jij bouwen?', fr: 'Jusqu’où irez-vous ?', de: 'Wie hoch kannst du bauen?' } },
   { id: 'pool', group: 'action', quick: true, friend: true, daily: 'pool.game.daily',
     name: { en: 'Pool', nl: 'Pool', fr: 'Billard', de: 'Poolbillard' },
     about: { en: 'Pot all the balls', nl: 'Speel alle ballen in de gaten', fr: 'Empochez toutes les billes', de: 'Versenke alle Kugeln' } },
-  { id: 'cans', group: 'science', quick: true, friend: true, daily: 'cans.game.daily',
+  { id: 'cans', group: 'science', part: 'build', quick: true, friend: true, daily: 'cans.game.daily',
     name: { en: 'Tumbling Cans', nl: 'Blikken om', fr: 'Chamboule-tout', de: 'Dosenwerfen' },
     about: { en: 'Aim, shoot, and knock them all over', nl: 'Mik, schiet en gooi alles om', fr: 'Visez, tirez, renversez tout', de: 'Zielen, schießen, alles umwerfen' } },
-  { id: 'knock-on', group: 'science', quick: true, daily: 'knockon.game.daily',
+  { id: 'knock-on', group: 'science', part: 'build', quick: true, daily: 'knockon.game.daily',
     name: { en: 'Knock-On', nl: 'Van het een komt het ander', fr: 'De fil en aiguille', de: 'Eins führt zum anderen' },
     about: { en: 'Build a chain reaction that rings the bell', nl: 'Bouw een kettingreactie tot de bel rinkelt', fr: 'Créez une réaction en chaîne vers la cloche', de: 'Baue eine Kettenreaktion bis zur Glocke' } },
   { id: 'clover', group: 'action', quick: false, daily: 'clover.game.daily',
     name: { en: 'Clover and Clay', nl: 'Klei en klaver', fr: 'Trèfle et terre', de: 'Klee und Lehm' },
     about: { en: 'A small farm, through four seasons', nl: 'Een kleine boerderij, vier seizoenen lang', fr: 'Une petite ferme au fil des quatre saisons', de: 'Ein kleiner Hof durch vier Jahreszeiten' } },
-  { id: 'will-it-hold', group: 'science', quick: false, daily: 'willithold.game.daily',
+  { id: 'will-it-hold', group: 'science', part: 'build', quick: false, daily: 'willithold.game.daily',
     name: { en: 'Will It Hold?', nl: 'Houdt het?', fr: 'Ça tiendra ?', de: 'Hält das?' },
     about: { en: 'Build a bridge that carries the truck', nl: 'Bouw een brug die de vrachtwagen draagt', fr: 'Construisez un pont pour le camion', de: 'Baue eine Brücke für den Lastwagen' } },
   { id: 'button-box', group: 'shapes', quick: true, friend: true, daily: 'buttonbox.game.daily',

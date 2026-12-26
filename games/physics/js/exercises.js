@@ -19,6 +19,10 @@
 
 const TOPICS = ['seesaw', 'motion', 'slope', 'beam'];
 
+// A level of our own next to the ages of ages.js: mechanics as in the Flemish curriculum for 14 to 16 years. So: starting
+// up and pulling, but no thrown balls. It is empty here because its name depends on the language, see texts.js.
+AGES.grade2 = '';
+
 const GRAVITY = 10;               // m/s², for 14 and 15 years: easy to calculate with
 const EXACT_GRAVITY = 9.81;       // from 16 years
 const ROUNDING = 0.02;            // how far off an answer may be from 16 years
@@ -57,6 +61,9 @@ function until(make, isGood) {
 const round = (number, decimals = 1) => Math.round(number * 10 ** decimals) / 10 ** decimals;
 const isMultiple = (number, step) => Math.abs(number / step - Math.round(number / step)) < 1e-9;
 const degrees = angle => angle * Math.PI / 180;
+
+// One of two ages: the school level uses their exercises too
+const oneOf = (...makers) => dice => pick(dice, makers)(dice);
 
 /* ---------- Seesaw ----------
    Balance: mass × distance is the same on both sides. */
@@ -144,6 +151,14 @@ const motion = {
   }
 };
 
+// From standing still, faster and faster: x = a × s² ÷ 2
+motion.grade2 = dice => {
+  const { a, s, x } = until(() => { const a = between(dice, 0.5, 6, 0.5), s = between(dice, 2, 12); return { a, s, x: a * s * s / 2 }; }, ({ x }) => x >= 4 && x <= 200 && isMultiple(x, 0.5));
+  return dice() < 0.5
+    ? { type: 'motionStart', values: { a, s }, answer: x, unit: 'm', miss: 'flag', solution: '{a} × {s}² ÷ 2 = {answer}' }
+    : { type: 'motionPull', values: { s, x }, answer: a, unit: 'm/s²', miss: 'drive', solution: '2 × {x} ÷ {s}² = {answer}' };
+};
+
 /* ---------- Slope ---------- */
 
 const slope = {
@@ -219,6 +234,10 @@ const beam = {
     return { ...shared, values: { f, a, l }, answer: round(f * a * (l - a) / l), solution: '{f} × {a} × ({l} − {a}) ÷ {l} = {answer}' };
   }
 };
+
+seesaw.grade2 = oneOf(seesaw.age14, seesaw.age16);
+slope.grade2 = oneOf(slope.age14, slope.age16);
+beam.grade2 = oneOf(beam.age12, beam.age14);
 
 const MAKERS = { seesaw, motion, slope, beam };
 

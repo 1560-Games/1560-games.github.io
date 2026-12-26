@@ -1,0 +1,22 @@
+/*
+  Energy track, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Almost everything is in common.css and lab.css. Here is only what this game adds. */
+.scene text.tiny { font-size: 4.2px; font-weight: 600; fill: var(--ink-soft); }
+.scene .hill { fill: var(--floor); }
+.scene .track { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.scene .gate { fill: none; stroke: #e0457b; stroke-width: 1.6; }
+.scene .goal { fill: none; stroke: var(--good); stroke-width: 1.4; }
+.scene .meter { fill: var(--floor); }
+.scene .fill { fill: #ffc53d; }
+.scene .bar { fill: var(--box); }
+.scene .bar.chosen { stroke: #7ff0c4; stroke-width: 1.4; }
+.scene .bar.good { fill: #2fc48f; }
+.scene .bar.bad { fill: var(--wrong); }
+
+.picture .track-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.picture .car { fill: var(--accent); }
+.picture .tyre { fill: #231744; }
+.picture .bar-one { fill: #f59bc0; }
+.picture .bar-two { fill: #ffc53d; }

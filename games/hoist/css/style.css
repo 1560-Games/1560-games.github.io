@@ -1,0 +1,43 @@
+/*
+  Hoisting works, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Almost everything is in common.css and lab.css. Here is only what this game adds. */
+.scene .mast { fill: none; stroke: var(--metal); stroke-width: 2.6; }
+.scene .shaft { fill: none; stroke: var(--metal); stroke-width: 2.2; }
+.scene .rope.thick { stroke-width: 1.2; }
+.scene .goal { fill: none; stroke: var(--good); stroke-width: 1.4; }
+.scene text.goal-text { fill: var(--box); }
+.scene text.plain { stroke: none; fill: #231744; }
+.scene .spoke-line { fill: none; stroke: var(--paper); stroke-width: .8; }
+.scene .metal.light { fill: var(--floor); }
+.scene .dial { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+.scene .screen { fill: #231744; }
+.scene text.on-screen { stroke: none; fill: #7ff0c4; font-weight: 800; }
+.scene .ghost { fill: none; stroke: var(--good); stroke-width: 1; stroke-dasharray: 2.5 2; }
+.scene .smoke { fill: var(--ink-soft); opacity: .45; }
+.scene .person { fill: #e0457b; }
+.scene .car { fill: #e0457b; }
+.scene .hill { fill: var(--stone); }
+
+.scene .gear { fill: var(--box); }
+.scene .gear.asked { fill: #7ff0c4; stroke: #231744; stroke-width: .3; }
+.scene .gear.front { fill: #ffc53d; }
+.scene .hole { fill: var(--paper); }
+.scene .belt { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+
+.scene .pipe { fill: none; stroke: var(--metal); stroke-width: 4; }
+.scene .pipe-water { fill: none; stroke: var(--water); stroke-width: 2.4; }
+.scene .tank { fill: var(--floor); stroke: var(--metal); stroke-width: 1.4; }
+
+/* The stream of power that splits */
+.scene .stream { fill: #ffe3a0; }
+.scene .stream-out { fill: var(--floor); }
+.scene .stream-done { fill: #ffc53d; }
+.scene .heat { fill: #f2a3a3; }
+
+.picture .mast-line { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.picture .rope-line { fill: none; stroke: #fff; stroke-width: 1.6; }
+.picture .wheel-one { fill: #ffc53d; }
+.picture .load { fill: var(--accent); }
+.picture .hole-one { fill: #45307d; }

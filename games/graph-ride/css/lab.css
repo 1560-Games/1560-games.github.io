@@ -1,0 +1,216 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  lab.css: how the physics games for school look. Load it after common.css and before the game's own style.css.
+  Change it only in games/shared/, and then run "node shared/check-texts.js --copy".
+*/
+
+/* ---------- Colours ----------
+   In the pictures, mint is always what you must find, and violet what is given. */
+:root {
+  --box: #7a4fe0;
+  --floor: light-dark(#ded5f3, #3b2d64);
+  --wood: light-dark(#c98f4e, #d9a262);
+  --stone: light-dark(#8f86a8, #8d83ab);
+  --metal: light-dark(#b9b4cb, #6f6690);
+  --water: light-dark(#7db8ea, #3f78b0);
+  --oil: light-dark(#e3b84d, #b98c22);
+  --gas: light-dark(#f3d3e0, #6b3a55);
+  --wrong: light-dark(#c2264f, #ff8aa5);
+  --good: light-dark(#0c7a54, #7ff0c4);        /* mint, but darker on white paper so that it can be read */
+}
+
+/* ---------- Start screen ---------- */
+.home { gap: 14px; }
+.home h1 { font-size: clamp(36px, 11.5vw, 48px); }
+.picture { display: block; width: 100%; height: clamp(90px, 17vh, 280px); overflow: visible; }
+.level-picker { display: grid; grid-template-columns: repeat(4, auto); gap: 3px; padding: 3px; border-radius: 14px; background: var(--ground-deep); }
+.level-picker button { min-height: 44px; padding: 0 2px; font-size: 15px; border-radius: 11px; background: none; font-weight: 700; }
+.level-picker [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+.topic-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.topic-list button { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; min-height: 60px; padding: 8px 12px; border-radius: 14px; background: var(--paper); color: var(--ink); text-align: left; }
+.topic-list svg { width: 32px; height: 32px; color: var(--own); }
+.topic-list b, .topic-list small { display: block; line-height: 1.25; }
+.topic-list b { font-size: 16px; }
+
+sub { font-size: .7em; line-height: 0; }
+
+/* ---------- While playing ---------- */
+.game { grid-template: "top" auto "status" auto "question" auto "stage" minmax(150px, 1fr) "controls" auto / minmax(0, 1fr); }
+.status .middle { font-size: 20px; line-height: 1.2; font-weight: 800; }
+.question { grid-area: question; padding-bottom: 8px; font-size: 17px; line-height: 1.32; text-wrap: pretty; }
+.stage { grid-area: stage; min-height: 150px; border-radius: 14px; overflow: hidden; background: var(--paper); }
+.scene { display: block; overflow: visible; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+
+.message { min-height: 32px; padding: 5px 0; text-align: center; font-weight: 600; line-height: 1.3; }
+/* The answer. Which parts there are depends on data-kind: number, step, choice or toggle. */
+#typing { display: grid; gap: 8px; }
+#typing[data-kind="number"] { grid-template: "hint fields test" auto "keys keys keys" auto / 48px minmax(0, 1fr) auto; }
+#typing[data-kind="step"] { grid-template: "fields fields fields fields" auto "hint less more test" auto / 48px minmax(0, 1fr) minmax(0, 1fr) auto; }
+#typing[data-kind="choice"], #typing[data-kind="toggle"] { grid-template: "fields fields" auto "hint test" auto / 48px minmax(0, 1fr); }
+#typing[data-kind="number"]:has(.hint[hidden]) { grid-template: "fields test" auto "keys keys" auto / minmax(0, 1fr) auto; }
+#typing[data-kind="step"]:has(.hint[hidden]) { grid-template: "fields fields fields" auto "less more test" auto / minmax(0, 1fr) minmax(0, 1fr) auto; }
+#typing[data-kind="choice"]:has(.hint[hidden]), #typing[data-kind="toggle"]:has(.hint[hidden]) { grid-template: "fields" auto "test" auto / minmax(0, 1fr); }
+#typing:not([data-kind="number"]) .keys, #typing:not([data-kind="step"]) .step-button { display: none; }
+#typing button { min-height: 50px; border-radius: 12px; }
+.hint { grid-area: hint; display: grid; place-items: center; padding: 0; background: var(--ground-deep); }
+.test { grid-area: test; min-width: 104px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.step-button { padding: 0; background: var(--ground-deep); font-size: 26px; font-weight: 800; }
+#less-button { grid-area: less; }
+#more-button { grid-area: more; }
+.step-button:disabled { opacity: .4; }
+
+.fields { grid-area: fields; display: flex; gap: 6px; }
+.field { flex: 1 1 0; display: grid; align-content: center; justify-items: center; padding: 2px; background: var(--paper); color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.field small { font-size: 13px; }
+.field b { font-size: 22px; font-weight: 800; }
+.field:not(:only-child) b { font-size: 17px; }
+.field i { font-size: .75em; font-style: normal; font-weight: 600; color: var(--ink-soft); }
+.field[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
+.field.right { background: #7ff0c4; color: #231744; }
+.field.right i, .field.right small { color: #231744; }
+/* The field you are changing gets the room it needs */
+.fields:has(.field:nth-child(5)) { gap: 4px; }
+.fields:has(.field:nth-child(5)) .field i { display: none; }
+
+[data-kind="choice"] .fields { display: grid; gap: 6px; }
+.choice { display: grid; gap: 3px; }
+.choice small { color: inherit; font-weight: 600; }
+.choice div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+/* Three rows of choices: their names stand on the left, that saves height */
+[data-kind="choice"] .fields:has(.choice:nth-child(3)) .choice { grid-template-columns: 62px 1fr; align-items: center; }
+[data-kind="choice"] .fields:has(.choice:nth-child(3)) small { line-height: 1.15; hyphens: auto; }
+#typing .option-button { min-height: 44px; min-width: 0; padding: 4px 2px; font-size: 15px; white-space: nowrap; background: var(--ground-deep); font-weight: 700; line-height: 1.2; }
+#typing .option-button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 3px var(--accent); }
+[data-kind="toggle"] .fields { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+#typing[data-kind="toggle"] .option-button { min-width: 0; font-size: 18px; }
+.touchable { touch-action: none; cursor: pointer; }
+
+.keys { grid-area: keys; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+#typing .keys button { display: grid; place-items: center; min-height: 48px; padding: 0; background: var(--ground-deep); font-size: 22px; font-weight: 700; }
+.keys button:active { background: var(--own); }
+.testing button { opacity: .5; }
+
+/* The solution takes the place of the keys, at the same height, so the picture does not jump */
+.result { display: grid; align-content: space-between; min-height: 152px; gap: 8px; }
+.solution small { font-weight: 500; font-size: 15px; }
+.solution { display: grid; place-content: center; padding: 10px 12px; border-radius: 12px; background: var(--paper); color: var(--ink); text-align: center; font-size: 17px; font-weight: 700; line-height: 1.4; }
+
+.solution.long { font-size: 14px; line-height: 1.3; }
+.solution.long small { font-size: 13px; }
+
+/* ---------- The pictures, see scenes.js ----------
+   One unit is 1/120 of the width, about 2.7 pixels on a phone */
+.scene text { font-size: 5.2px; font-weight: 700; text-anchor: middle; fill: var(--ink); stroke: var(--paper); stroke-width: 1.4; paint-order: stroke; stroke-linejoin: round; }
+.scene text.start { text-anchor: start; }
+.scene text.end { text-anchor: end; }
+.scene text.large { font-size: 7px; }
+.scene text.answer, .scene text.size.asked { fill: var(--good); font-weight: 800; }
+.scene text.on-box, .scene text.on-asked { stroke: none; }
+.scene text.on-box { fill: #fff; font-size: 5px; }
+.scene text.on-asked { fill: #231744; font-size: 5px; }
+.scene text.small { font-size: 4.2px; }
+.scene text.on-floor, .scene text.size { stroke: var(--floor); }
+.scene text.on-ramp { stroke: none; fill: #fff; }
+.scene text.wrong { fill: var(--wrong); }
+.scene text.soft { fill: var(--ink-soft); font-weight: 600; }
+.scene path { stroke-linecap: round; stroke-linejoin: round; }
+.floor { fill: var(--floor); }
+.plank { fill: var(--wood); }
+.support, .tower { fill: var(--stone); }
+.ramp { fill: var(--stone); }
+.box { fill: var(--box); stroke: var(--paper); stroke-width: .5; }
+.box.asked { fill: #7ff0c4; stroke: #231744; }
+.line, path.size, .dots, .arrow { fill: none; stroke: var(--ink); stroke-width: 1; }
+.arrow.asked { stroke: var(--good); stroke-width: 1.5; }
+.arrow.heavy { stroke-width: 1.8; }
+.pole { fill: none; stroke: var(--ink); stroke-width: 1; }
+.flag { fill: #e0457b; }
+.wheel { fill: var(--ink); }
+.spoke { stroke: var(--paper); stroke-width: .7; }
+.bump { fill: #ffc53d; stroke: #231744; stroke-width: .6; }
+.basket { fill: var(--wood); stroke: var(--ink); stroke-width: .6; }
+.ball { fill: #e0457b; stroke: var(--paper); stroke-width: .4; }
+.trail { fill: var(--ink-soft); }
+.pillar { fill: var(--stone); }
+.pillar.asked { fill: #7ff0c4; stroke: #231744; stroke-width: .5; }
+.crack { fill: none; stroke: #231744; stroke-width: 1; }
+.beam { fill: none; stroke: var(--wood); }
+
+.arrow.given { stroke: var(--box); stroke-width: 1.5; }
+.arrow.wrong { stroke: var(--wrong); stroke-width: 1.5; }
+.arrow.off { stroke: var(--metal); stroke-width: 1.2; }
+.arrow.reaction { stroke: #e0457b; stroke-width: 1.5; }
+.hatch { fill: none; stroke: var(--ink-soft); stroke-width: .5; }
+.spring { fill: none; stroke: var(--ink); stroke-width: .9; }
+.rope { fill: none; stroke: var(--ink); stroke-width: .8; }
+.metal { fill: var(--metal); stroke: var(--ink); stroke-width: .4; }
+.water { fill: var(--water); }
+.oil { fill: var(--oil); }
+.gas { fill: var(--gas); }
+.glass { fill: none; stroke: var(--ink); stroke-width: 1; }
+.grid { fill: none; stroke: var(--floor); stroke-width: .35; }
+.axis { fill: none; stroke: var(--ink-soft); stroke-width: .6; }
+.curve { fill: none; stroke: var(--box); stroke-width: 1.3; }
+.curve.asked { stroke: var(--good); }
+.curve.trace { stroke: #e0457b; }
+.area { fill: #7ff0c4; opacity: .35; }
+.handle { fill: #7ff0c4; stroke: #231744; stroke-width: .6; }
+.handle.chosen { stroke-width: 1.3; }
+.ring { fill: none; stroke: var(--wood); stroke-width: 1.8; }
+
+/* Little room for the names of the topics */
+@media (max-width: 400px), (min-width: 700px) and (orientation: landscape) {
+  .topic-list button { padding: 8px; column-gap: 6px; }
+  .topic-list b { font-size: clamp(13px, 4.2vw, 15px); }
+  .topic-list svg { width: 22px; height: 22px; }
+}
+
+/* ---------- Pop-ups ---------- */
+#end-dialog { text-align: center; }
+.big-score { font-size: 32px; line-height: 1.1; font-weight: 800; }
+.end-marks { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.end-marks i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--peer); color: var(--ink-soft); font-style: normal; font-weight: 800; font-size: 18px; }
+.end-marks .full { background: #7ff0c4; color: #231744; }
+.end-marks .half { box-shadow: inset 0 0 0 3px #7ff0c4; color: var(--ink); }
+
+/* ---------- Wide screens: picture on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(60vh, 420px); position: sticky; top: 20vh; align-self: start; }
+  .game {
+    max-width: 1060px;
+    min-height: 370px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage question" auto "stage controls" 1fr / minmax(0, 1fr) minmax(300px, 380px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .game { min-height: 330px; padding-block: 8px; }
+  .top h1 { font-size: 24px; }
+  .question { font-size: 15px; }
+  .message { min-height: 22px; padding: 2px 0; font-size: 14px; }
+  .keys { gap: 5px; }
+  #typing { gap: 5px; }
+  #typing button, #typing .keys button { min-height: 40px; }
+  .result { min-height: 134px; }
+}
+/* Low or narrow phones */
+@media (max-width: 340px), (max-height: 600px) and (orientation: portrait) {
+  .question { font-size: 16px; }
+  .top h1 { font-size: 26px; }
+  #typing .keys button { min-height: 44px; }
+  .result { min-height: 152px; }
+}
+@media (max-width: 340px) {
+  #typing .option-button { font-size: 13px; }
+  .test { min-width: 84px; padding: 0 10px; }
+  .mode { gap: 8px; padding: 10px; }
+  .mode h2 { font-size: 18px; }
+}

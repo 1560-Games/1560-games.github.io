@@ -142,6 +142,18 @@ const TEXTS = {
     fr: 'Le robot avance de {v} mètres par seconde. Il roule pendant {s} secondes. À combien de mètres du départ placez-vous le drapeau ?',
     de: 'Der Roboter fährt jede Sekunde {v} Meter. Er fährt {s} Sekunden lang. Wie viele Meter vom Start entfernt stellst du die Fahne auf?'
   },
+  motionStart: {
+    en: 'The robot starts from standing still and speeds up by {a} m/s². It drives for {s} seconds. How many metres from the start do you put the flag?',
+    nl: 'De robot vertrekt uit stilstand met een versnelling van {a} m/s². Hij rijdt {s} seconden. Op hoeveel meter van de start zet je de vlag?',
+    fr: 'Le robot part de l’arrêt avec une accélération de {a} m/s². Il roule pendant {s} secondes. À combien de mètres du départ placez-vous le drapeau ?',
+    de: 'Der Roboter startet aus dem Stand mit einer Beschleunigung von {a} m/s². Er fährt {s} Sekunden lang. Wie viele Meter vom Start entfernt stellst du die Fahne auf?'
+  },
+  motionPull: {
+    en: 'The robot starts from standing still and must be at the flag, {x} metres away, after {s} seconds. Which constant acceleration does it need?',
+    nl: 'De robot vertrekt uit stilstand en moet na {s} seconden bij de vlag zijn, {x} meter verder. Welke constante versnelling heeft hij nodig?',
+    fr: 'Le robot part de l’arrêt et doit être au drapeau, à {x} mètres, après {s} secondes. De quelle accélération constante a-t-il besoin ?',
+    de: 'Der Roboter startet aus dem Stand und soll nach {s} Sekunden an der Fahne sein, {x} Meter entfernt. Welche konstante Beschleunigung braucht er?'
+  },
   motionTime: {
     en: 'The robot drives {v} metres every second. The flag is {x} metres away. After how many seconds must the robot stop?',
     nl: 'De robot rijdt elke seconde {v} meter. De vlag staat {x} meter verder. Na hoeveel seconden moet de robot stoppen?',
@@ -273,6 +285,8 @@ const TEXTS = {
   seesawThreeHint: { en: 'Work out mass × distance for both boxes on the left and add them up. The right side must give the same.', nl: 'Bereken massa × afstand voor beide dozen links en tel op. Rechts moet hetzelfde uitkomen.', fr: 'Calculez masse × distance pour les deux boîtes à gauche et additionnez. À droite, il faut le même résultat.', de: 'Berechne Masse × Abstand für beide Kisten links und addiere. Rechts muss das Gleiche herauskommen.' },
   seesawPlankHint: { en: 'The plank acts as one box at its centre of mass. It helps the left side: add its mass × distance there.', nl: 'De plank werkt als één doos in haar zwaartepunt. Ze helpt links mee: tel daar haar massa × afstand bij op.', fr: 'La planche agit comme une seule boîte placée à son centre de gravité. Elle aide le côté gauche : ajoutez-y sa masse × distance.', de: 'Das Brett wirkt wie eine Kiste in seinem Schwerpunkt. Es hilft links: Addiere dort seine Masse × Abstand.' },
   motionFarHint: { en: 'Every second gives the same number of metres. Multiply by the number of seconds.', nl: 'Elke seconde komen er evenveel meters bij. Vermenigvuldig met het aantal seconden.', fr: 'Chaque seconde ajoute le même nombre de mètres. Multipliez par le nombre de secondes.', de: 'Jede Sekunde kommen gleich viele Meter dazu. Multipliziere mit der Anzahl der Sekunden.' },
+  motionStartHint: { en: 'From standing still: x = a × t² ÷ 2.', nl: 'Vanuit stilstand: x = a × t² ÷ 2.', fr: 'Depuis l’arrêt : x = a × t² ÷ 2.', de: 'Aus dem Stand: x = a × t² ÷ 2.' },
+  motionPullHint: { en: 'x = a × t² ÷ 2, so a = 2 × x ÷ t².', nl: 'x = a × t² ÷ 2, dus a = 2 × x ÷ t².', fr: 'x = a × t² ÷ 2, donc a = 2 × x ÷ t².', de: 'x = a × t² ÷ 2, also a = 2 × x ÷ t².' },
   motionTimeHint: { en: 'How many times does one second of driving fit in the whole distance?', nl: 'Hoeveel keer past één seconde rijden in de hele afstand?', fr: 'Combien de fois une seconde de trajet entre-t-elle dans toute la distance ?', de: 'Wie oft passt eine Sekunde Fahrt in die ganze Strecke?' },
   motionSpeedHint: { en: 'Divide the distance fairly over all the seconds.', nl: 'Verdeel de afstand eerlijk over alle seconden.', fr: 'Partagez la distance en parts égales entre toutes les secondes.', de: 'Verteile die Strecke gleichmäßig auf alle Sekunden.' },
   motionMeetHint: { en: 'Every second, the gap shrinks by both speeds together.', nl: 'Elke seconde wordt de afstand kleiner met beide snelheden samen.', fr: 'Chaque seconde, l’écart diminue des deux vitesses additionnées.', de: 'Jede Sekunde wird der Abstand um beide Geschwindigkeiten zusammen kleiner.' },
@@ -295,6 +309,9 @@ const TEXTS = {
   beamBothHint: { en: 'Both moments are largest in the middle, so add them up: q × l² ÷ 8 and F × l ÷ 4.', nl: 'Beide momenten zijn het grootst in het midden, dus tel ze op: q × l² ÷ 8 en F × l ÷ 4.', fr: 'Les deux moments sont maximaux au milieu, additionnez-les donc : q × l² ÷ 8 et F × l ÷ 4.', de: 'Beide Momente sind in der Mitte am größten, also addiere sie: q × l² ÷ 8 und F × l ÷ 4.' },
 
   /* ---------- What goes wrong. The key is `miss` in exercises.js, with High or Low behind it ---------- */
+
+  // The level that follows the curriculum, see AGES.grade2 in exercises.js
+  grade2: { en: 'Mechanics at school, 14–16', nl: 'Mechanica, 2de graad', fr: 'Mécanique, 2e degré', de: 'Mechanik in der Schule, 14–16' },
 
   tipHigh: { en: 'Too much: the right side goes down.', nl: 'Te veel: de rechterkant zakt.', fr: 'Trop : le côté droit descend.', de: 'Zu viel: Die rechte Seite sinkt.' },
   tipLow: { en: 'Too little: the left side goes down.', nl: 'Te weinig: de linkerkant zakt.', fr: 'Pas assez : le côté gauche descend.', de: 'Zu wenig: Die linke Seite sinkt.' },

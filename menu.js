@@ -144,9 +144,17 @@ const pageTop = title => `
   <a class="back" href="#" aria-label="${t('backToAll')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1>${title}</h1>`;
 
+// The games of a section, under the headings of PARTS when they have a part. A heading without games stays away.
+function cardsInParts(games) {
+  if (!games.some(game => game.part)) return cards(games);
+  return Object.keys(PARTS).map(part => [part, games.filter(game => game.part === part)])
+    .filter(([, found]) => found.length)
+    .map(([part, found]) => `<h2>${t(PARTS[part])}</h2>${cards(found)}`).join('');
+}
+
 function sectionPage(id) {
   const filters = filterRow(inSection(id));        // also forgets a filter that does not fit here
-  return pageTop(t(GROUPS[id])) + filters + randomButton() + cards(listedGames());
+  return pageTop(t(GROUPS[id])) + filters + randomButton() + cardsInParts(listedGames());
 }
 
 function todayPage() {
@@ -166,7 +174,7 @@ function findGames(words) {
   const starts = game => plain(t(game.name)).startsWith(words.join(' '));
   return shownGames()
     .filter(game => {
-      const text = plain([...Object.values(game.name), t(game.about), t(GROUPS[game.group]), ALSO[game.id] ?? ''].join(' '));
+      const text = plain([...Object.values(game.name), t(game.about), t(GROUPS[game.group]), game.part ? t(PARTS[game.part]) : '', ALSO[game.id] ?? ''].join(' '));
       return words.every(word => text.includes(word));
     })
     .sort((a, b) => starts(b) - starts(a));

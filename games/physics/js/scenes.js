@@ -119,13 +119,13 @@ function seesawScene({ type, values, answer, unit }, given, p, off) {
 // One robot and a flag. Also used by the marble: what moves is given by `mover`.
 function robotScene({ type, values, answer }, given, p, off) {
   const ground = 58, start = 12, end = 72;                               // `end` is the right place, seen from the start
-  const q = during(p, 0, 0.85), placesFlag = type === 'motionFar';
+  const q = during(p, 0, 0.85), fromRest = type === 'motionStart' || type === 'motionPull', placesFlag = type === 'motionFar' || type === 'motionStart';
   const stops = placesFlag ? end : Math.min(end * off, 98), flagAt = placesFlag ? (given === null ? 92 : Math.min(end * off, 96)) : end;
-  const way = stops * q, clock = type === 'motionTime' ? given : values.s;
-  const speed = type === 'motionSpeed' ? asked(given, 'm/s') : `${values.v} m/s`;
-  return floor(ground) + flag(start + flagAt, ground, placesFlag ? asked(given, 'm') : `${values.x} m`, placesFlag) +
+  const way = stops * (fromRest ? q * q : q), clock = type === 'motionTime' ? given : values.s;
+  const speed = type === 'motionSpeed' ? asked(given, 'm/s') : type === 'motionPull' ? asked(given, 'm/s²') : type === 'motionStart' ? withUnit(values.a, 'm/s²') : `${values.v} m/s`;
+  return floor(ground) + flag(start + flagAt, ground, placesFlag ? asked(given, 'm') : withUnit(values.x, 'm'), placesFlag) +
     robot(start + way, ground, way * 22) +
-    text(start + way - 1, ground - 25, speed, type === 'motionSpeed' ? 'answer' : '') +
+    text(Math.max(17, start + way - 1), ground - 25, speed, type === 'motionSpeed' || type === 'motionPull' ? 'answer' : '') +
     text(60, 73, p > 0 ? withUnit(Math.round(clock * q * 10) / 10, 's') : type === 'motionTime' ? '? s' : `${values.s} s`, type === 'motionTime' ? 'answer on-floor large' : 'on-floor large');
 }
 
@@ -259,7 +259,7 @@ function bendingScene({ type, values, unit }, given, p, off) {
 
 const SCENES = {
   seesawAdd: seesawScene, seesawDistance: seesawScene, seesawMass: seesawScene, seesawThree: seesawScene, seesawPlank: seesawScene,
-  motionFar: robotScene, motionTime: robotScene, motionSpeed: robotScene, motionMeet: meetScene,
+  motionFar: robotScene, motionStart: robotScene, motionPull: robotScene, motionTime: robotScene, motionSpeed: robotScene, motionMeet: meetScene,
   motionTower: flightScene, motionTowerSpeed: flightScene, motionAngle: flightScene, motionAngleSpeed: flightScene,
   slopeFar: marbleScene, slopeHeight: marbleScene, slopePull: crateScene, slopeFriction: crateScene, slopeAngle: crateScene,
   beamMiddle: pillarScene, beamStack: pillarScene, beamRight: pillarScene, beamLeft: pillarScene, beamTwo: pillarScene,

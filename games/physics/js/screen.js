@@ -303,7 +303,7 @@ find('menu-button').addEventListener('click', () => {
   if (testing) return;
   const { seconds, mistakes, daily } = MODES[game.mode];
   find('mode-rule').textContent = t(seconds ? 'ruleClock' : mistakes ? 'ruleLives' : 'ruleRound');
-  find('rounding-rule').hidden = game.level !== 'age16';
+  find('rounding-rule').hidden = game.level !== 'age16' && game.level !== 'grade2';
   find('restart-button').hidden = Boolean(daily);
   find('restart-button').textContent = t('startAgain');
   find('menu-dialog').showModal();
