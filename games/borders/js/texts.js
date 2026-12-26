@@ -13,7 +13,7 @@ const TEXTS = {
   gameName: { en: 'Banners and Borders', nl: 'Vaandels en grenzen', fr: 'Bannières et frontières', de: 'Banner und Grenzen' },
 
   // Ways to play
-  classicAbout: { en: 'Hold two thirds of the Low Countries', nl: 'Verover twee derde van de Lage Landen', fr: 'Tenez deux tiers des Pays-Bas de 1560', de: 'Halte zwei Drittel der Niederlande von 1560' },
+  classicAbout: { en: 'Hold two thirds of the Low Countries', nl: 'Verover twee derde van de Lage Landen', fr: 'Tenez deux tiers des anciens Pays-Bas', de: 'Halte zwei Drittel der alten Niederlande' },
   short: { en: 'Short', nl: 'Kort', fr: 'Court', de: 'Kurz' },
   shortAbout: { en: 'The most regions after eight rounds', nl: 'De meeste streken na acht rondes', fr: 'Le plus de régions après huit tours', de: 'Die meisten Gebiete nach acht Runden' },
   newLand: { en: 'New land', nl: 'Nieuw land', fr: 'Terre nouvelle', de: 'Neues Land' },

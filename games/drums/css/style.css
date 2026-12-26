@@ -1,0 +1,91 @@
+/*
+  Drums at Dawn, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the map and the buttons below it. Other buttons, pop-ups and the start screen are in common.css and
+  board-match.css, which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  /* The colours of the players, the same in every theme. Every colour also has its own shape on the map.
+     --k is for the soldiers, --t for the land around them. */
+  --k0: #c4261f; --k1: #1a5fc4; --k2: #b97a00; --k3: #6f2bb0;
+}
+.k0 { --k: var(--k0); --t: #f2a79b; } .k1 { --k: var(--k1); --t: #a3c6f0; }
+.k2 { --k: var(--k2); --t: #f7d368; } .k3 { --k: var(--k3); --t: #cfb0ea; }
+.nobody { --k: #6d6656; --t: #e6dfcb; }
+
+/* ---------- The map ---------- */
+.stage { border-radius: 14px; background: #7fae62; overflow: hidden; touch-action: manipulation; }
+/* --u is one unit of the drawing. The board is as big as fits, in width and in height */
+.board { --u: min(100cqw / var(--wide), 100cqh / var(--high)); position: relative; width: calc(var(--u) * var(--wide)); height: calc(var(--u) * var(--high)); }
+.board > svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
+.stage.snow { background: #cfdde3; }
+#land { cursor: pointer; }
+#pieces { pointer-events: none; }
+.ground { fill: #a5cf83; } .ground.dark { fill: #9cc77a; }
+.land1 { fill: #8dbd70; } .land1.dark { fill: #86b669; } .land3 { fill: #58a9c6; } .land3.dark { fill: #52a3c1; }
+.cold { fill: #eef4f7; } .cold.dark { fill: #e4edf2; } .cold.land1 { fill: #dfeae6; } .cold.land3 { fill: #b5ddee; } .cold.land3.dark { fill: #aed8ea; }
+.leaves { fill: #2f7d46; } .trunk { stroke: #70502f; stroke-width: 3; } .hill { fill: #b79a6a; } .hill + .hill { fill: #a5875a; } .rock { fill: #d9c9a8; }
+.wave { fill: none; stroke: #c4e8f3; stroke-width: 2; stroke-linecap: round; } .crack { fill: none; stroke: #ffffff; stroke-width: 1.6; stroke-linecap: round; }
+.square { fill: var(--t); stroke: var(--k); stroke-width: 2.5; }
+.wall { fill: #fff6df; stroke: #2b1b3f; stroke-width: 1.3; stroke-linejoin: round; } .wall.castle { fill: #cfc8bb; } .gate { fill: #5a4132; } .roof { fill: #c0552f; stroke: #2b1b3f; stroke-width: 1.3; stroke-linejoin: round; }
+.pole { fill: none; stroke: #2b1b3f; stroke-width: 2.2; stroke-linecap: round; } .flag { fill: var(--k); stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: round; }
+.canvas { fill: #ffd84a; stroke: #2b1b3f; stroke-width: 1.2; } .poles { fill: none; stroke: #2b1b3f; stroke-width: 1.6; }
+
+/* ---------- The soldiers ---------- */
+.shape > * { fill: var(--k); stroke: #ffffff; stroke-width: 2; stroke-linejoin: round; }
+.line { fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; } .full, .wheel, .skin { fill: #ffffff; } .wheel { stroke: var(--k); stroke-width: 1.6; } .skin { stroke: var(--k); stroke-width: 1.2; }
+.health rect { fill: #231744; stroke: #ffffff; stroke-width: 1.2; } .health text { font: 800 11.5px system-ui, sans-serif; text-anchor: middle; fill: #ffffff; }
+.asleep .shape, .asleep > :not(.shape, .health) { opacity: .62; }
+.new { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.3); } }
+.lost { font: 900 22px system-ui, sans-serif; text-anchor: middle; fill: #ffffff; stroke: #a3130d; stroke-width: 5; paint-order: stroke; stroke-linejoin: round; animation: rise .8s ease-out both; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-9px); } }
+
+/* ---------- Where you can tap ---------- */
+.spot { position: absolute; translate: -50% -50%; width: calc(var(--u) * 40); aspect-ratio: 1; padding: 0; border-radius: 6px; background: none; display: grid; place-items: center; }
+.spot::before { content: ""; box-sizing: border-box; }
+.spot.awake::before { width: 100%; height: 100%; border-radius: 9px; border: 2px solid #ffffff; box-shadow: 0 0 0 1px #2b1b3f; }
+.spot.walk::before { width: 34%; height: 34%; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 1.5px #2b1b3f; }
+.spot.chosen::before { width: 100%; height: 100%; border-radius: 9px; border: 3.5px solid var(--accent); box-shadow: 0 0 0 1.5px #2b1b3f; }
+.spot.enemy::before { width: 100%; height: 100%; border-radius: 9px; border: 3px dashed #ffffff; box-shadow: 0 0 0 1.5px #a3130d, inset 0 0 0 1.5px #a3130d; }
+.spot.enemy.chosen::before { border: 4px solid #a3130d; box-shadow: 0 0 0 1.5px #ffffff, inset 0 0 0 1.5px #ffffff; }
+.spot.wanted::before { width: 60%; height: 60%; background: var(--accent); }
+.spot.unseen::before { visibility: hidden; }
+.spot:focus-visible { outline-color: #ffffff; }
+.news { position: absolute; z-index: 2; inset: auto 8px 8px; margin: 0 auto; width: fit-content; max-width: calc(100% - 16px); padding: 4px 12px; border-radius: 12px; background: #231744; color: #ffffff; font-size: 13.5px; line-height: 1.3; font-weight: 600; text-align: center; text-wrap: balance; pointer-events: none; }
+
+/* ---------- The buttons ---------- */
+.more { display: flex; gap: 5px; } .more:empty { display: none; }
+.buy { flex: 1; min-width: 0; min-height: 62px; padding: 3px 0; border-radius: 12px; background: var(--ground-deep); display: grid; justify-items: center; align-content: center; gap: 1px; font-size: 14px; font-weight: 700; }
+.buy[aria-disabled="true"] { opacity: .5; }
+.buy .kind { width: 34px; height: 34px; }  .buy .poles { stroke: #ffffff; }
+.kind { flex: none; stroke: none; } .coin { width: 13px; height: 13px; margin-left: 2px; vertical-align: -1.5px; fill: #ffd84a; stroke: #7a5200; stroke-width: 1.6; }
+.actions { display: flex; gap: 7px; min-height: 50px; }
+.choice-button { flex: 1; min-height: 50px; padding: 0 6px; border-radius: 25px; background: var(--ground-deep); font-weight: 700; line-height: 1.1; }
+.choice-button.main { background: var(--accent); color: var(--on-accent); }
+.choice-button.off { opacity: .45; }
+.choice-button.wanted, .buy.wanted { outline: 3px solid #ffffff; outline-offset: 2px; }
+.message { min-height: 44px; font-size: 14.5px; }
+
+/* ---------- The names, and the pop-up with the soldiers ---------- */
+.mark { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px #ffffff; }
+.m0 { background: var(--k0); } .m1 { background: var(--k1); border-radius: 3px; } .m2 { background: var(--k2); rotate: 45deg; border-radius: 2px; width: 12px; height: 12px; } .m3 { background: var(--k3); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.count { white-space: nowrap; font-size: 17px; }
+.player .count small { display: inline; margin-left: 2px; font-size: 13px; opacity: 1; }
+.kinds-list { list-style: none; padding: 0; margin: 0 0 14px; } .kinds-list li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgb(0 0 0 / .12); } .kinds-list .kind { width: 44px; height: 44px; }
+.kinds-list b { font-size: 17px; } .kinds-list small { display: block; font-size: 13.5px; font-weight: 600; } .kinds-list p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.35; }
+.scores { margin-bottom: 14px; font-size: 15px; }
+
+@media (max-width: 480px) {
+  .players:has(:nth-child(3)) .player { flex-wrap: wrap; justify-content: center; gap: 0 6px; padding-inline: 4px; }
+  .players:has(:nth-child(3)) .player b { flex: 0 1 auto; }
+}
+@media (max-width: 340px) { .choice-button { font-size: 14px; } .actions { gap: 5px; } }
+@media (max-height: 660px) and (orientation: portrait) { .choice-button, .actions { min-height: 44px; } .buy { min-height: 54px; } .buy .kind { width: 28px; height: 28px; } .message { min-height: 40px; } }
+/* A phone held sideways */
+@media (min-width: 640px) and (max-height: 430px) {
+  .choice-button { min-height: 44px; font-size: 14px; } .message { min-height: 38px; font-size: 13px; } .buy { min-height: 50px; font-size: 13px; } .buy .kind { width: 26px; height: 26px; }
+  .home h1 { font-size: 27px; padding-right: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .new, .lost { animation: none; } }
