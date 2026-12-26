@@ -14,7 +14,7 @@
 (() => {
   // The address of the relay, such as https://1560-comments.example.workers.dev
   // As long as it is empty, players see no button and nothing is sent.
-  const RELAY = '';
+  const RELAY = 'https://1560-comments.1560-games.workers.dev';
   const LONGEST_TEXT = 1000;      // the relay has the same limit
 
   const folder = new URL('./', document.currentScript.src).href;
