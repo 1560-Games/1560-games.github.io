@@ -24,7 +24,7 @@
 //           see the README. Measure again after changing one of the numbers above.
 // vary:     do not always start the game in the same way
 const COMPUTER_LEVELS = {
-  beginner: { depth: 1, seconds: 1, mistake: 60, overlook: .12, rating: 700 },
+  beginner: { depth: 1, seconds: 1, mistake: 110, overlook: .2, rating: 425 },
   easy:     { depth: 2, seconds: 1, mistake: 80, overlook: .08, rating: 900 },
   medium:   { depth: 2, seconds: 1, mistake: 30, overlook: .015, rating: 1350 },
   hard:     { depth: 4, seconds: 1.5, mistake: 12, overlook: 0, rating: 1900 },

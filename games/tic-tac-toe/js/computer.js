@@ -14,7 +14,7 @@
 // miss:    how often it does not think at all and plays just anything (0.5 is half of the time)
 // seconds: the longest it may think. It starts with looking 1 move ahead, then 2, then 3...
 const COMPUTER_LEVELS = {
-  easy:   { depth: 1, miss: .45, seconds: 1 },
+  easy:   { depth: 1, miss: .75, seconds: 1 },
   medium: { depth: 2, miss: .1, seconds: 1 },
   hard:   { depth: 30, miss: 0, seconds: .8 }
 };

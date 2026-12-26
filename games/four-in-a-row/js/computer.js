@@ -15,7 +15,7 @@
      mistake:  how far it may misjudge a move. A line with two discs is worth 4, with three 24.
      overlook: how often it does not look ahead at a move at all, from 0 to 1 */
 const COMPUTER_LEVELS = {
-  beginner: { depth: 2, mistake: 30, overlook: .35 },
+  beginner: { depth: 2, mistake: 60, overlook: .8 },
   easy:     { depth: 2, mistake: 16, overlook: .12 },
   medium:   { depth: 4, mistake: 10, overlook: .03 },
   hard:     { depth: 7, mistake: 4, overlook: 0 },

@@ -16,7 +16,7 @@ function makeComputer(rules) {
   //   games:   how many times it plays on for each choice, at most, and seconds: the longest time for that
   //   rounds:  how many rounds further it plays
   const LEVELS = {
-    easy:   { mistake: 4.5, games: 0 },
+    easy:   { mistake: 10, games: 0 },
     medium: { mistake: 1.2, games: 0 },
     hard:   { mistake: .6, games: 10, seconds: .5, rounds: 1 },
     expert: { mistake: .6, games: 260, seconds: 1.3, rounds: 3 }

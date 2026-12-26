@@ -21,7 +21,7 @@
 // overlook: the chance that it does not notice a move at all
 // vary:     do not always start the game in the same way
 const COMPUTER_LEVELS = {
-  beginner: { depth: 1, seconds: 1, mistake: 60, overlook: .2 },
+  beginner: { depth: 1, seconds: 1, mistake: 120, overlook: .35 },
   easy:     { depth: 2, seconds: 1, mistake: 40, overlook: .06 },
   medium:   { depth: 3, seconds: 1, mistake: 30, overlook: .03 },
   hard:     { depth: 6, seconds: 1.5, mistake: 10, overlook: 0 },

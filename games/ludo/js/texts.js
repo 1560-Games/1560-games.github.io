@@ -28,7 +28,7 @@ const TEXTS = {
   partnersAbout: { en: 'Two against two, home together', nl: 'Twee tegen twee, samen naar huis', fr: 'Deux contre deux, on rentre ensemble', de: 'Zwei gegen zwei, gemeinsam ins Ziel' },
 
   // Levels
-  easyInfo: { en: 'Often just picks a piece', nl: 'Kiest vaak zomaar een pion', fr: 'Choisit souvent un pion au hasard', de: 'Nimmt oft irgendeine Figur' },
+  easyInfo: { en: 'Just picks a piece and rarely hits', nl: 'Kiest zomaar een pion en slaat zelden', fr: 'Choisit un pion au hasard et prend rarement', de: 'Nimmt irgendeine Figur und schlägt selten' },
   mediumInfo: { en: 'Hits when it can and hurries home', nl: 'Slaat als het kan en haast zich naar huis', fr: 'Prend dès qu’il peut et se dépêche', de: 'Schlägt, wenn es geht, und beeilt sich' },
   hardInfo: { en: 'Also watches out for your pieces', nl: 'Let ook op voor jouw pionnen', fr: 'Se méfie aussi de vos pions', de: 'Nimmt sich auch vor deinen Figuren in Acht' },
   fairPlay: { en: 'The die is equally fair for everyone. The computer cannot see the next throw.', nl: 'De dobbelsteen is voor iedereen even eerlijk. De computer kent de volgende worp niet.', fr: 'Le dé est équitable pour tous. L’ordinateur ne connaît pas le prochain lancer.', de: 'Der Würfel ist für alle gleich fair. Der Computer kennt den nächsten Wurf nicht.' },

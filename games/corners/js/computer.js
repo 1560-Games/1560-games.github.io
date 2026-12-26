@@ -13,7 +13,7 @@ function makeComputer(rules) {
   //   mistake: how far its judgement can be off, in squares
   //   ideas:   how many of its best ideas it plays on, and `turns` how far
   const LEVELS = {
-    easy:   { mistake: 9, ideas: 0 },
+    easy:   { mistake: 15, ideas: 0 },
     medium: { mistake: 3.5, ideas: 0 },
     hard:   { mistake: .5, ideas: 0 },
     expert: { mistake: 0, ideas: 14, turns: 4 }

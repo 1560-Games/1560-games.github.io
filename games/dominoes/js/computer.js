@@ -9,6 +9,7 @@
 */
 
 function makeComputer(rules) {
+  const POOR = .6;                                         // how often the easy level lays the tile it had better kept
   const GAMES = 200;                                       // how many times the hard level plays on for each move
   const SECONDS = .7;                                      // and the longest time for that
 
@@ -34,10 +35,11 @@ function makeComputer(rules) {
     return points;
   }
 
-  function chooseByEye(table, moves) {
+  // With `worst` it picks the move that looks worst instead of best
+  function chooseByEye(table, moves, worst = false) {
     let best = moves[0], top = -Infinity;
     for (const move of moves) {
-      const points = judge(table, move);
+      const points = judge(table, move) * (worst ? -1 : 1);
       if (points > top) { top = points; best = move; }
     }
     return best;
@@ -102,7 +104,7 @@ function makeComputer(rules) {
   function choose(table, level, random) {
     const moves = rules.allowedMoves(table);
     if (moves.length === 1) return moves[0];
-    if (level === 'easy' && random() < .8) return moves[Math.floor(random() * moves.length)];
+    if (level === 'easy') return random() < POOR ? chooseByEye(table, moves, true) : moves[Math.floor(random() * moves.length)];
     return level === 'hard' ? chooseByPlaying(table, moves, random) : chooseByEye(table, moves);
   }
 
