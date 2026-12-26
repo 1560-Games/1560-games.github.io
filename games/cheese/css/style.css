@@ -1,0 +1,6 @@
+/*
+  1560 Games Runaway Cheese, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+#status-right { white-space: nowrap; font-size: min(1em, 4.6vw); }   /* a time takes more room than a score */
