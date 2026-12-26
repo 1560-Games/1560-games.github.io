@@ -17,13 +17,14 @@
     stuck      the knives in the wheel: { angle, player }. The angle turns along with the wheel, so it never changes.
                player is null for a knife that was there from the start
     apples     the angles of the apples on the rim
+    toys       the toys on the rim, which you must not hit: { angle, kind }, see TOYS
     players    [bottom, top], each with left (knives, only in 'race' and 'alone'), flying (how far the tip still is from the middle of the
                wheel, or null) and wait (seconds until the next throw). With 'alone' there is only one
     turn       in turns: who may throw. throws: how many knives in this turn. owed: how many extra ones the other
                player gets in the next turn. clock: how many seconds are left to throw
     chances    only with 'gentle': [bottom, top], how many clashes are still forgiven in this round
     rest       after a round: seconds until the next one. winner: who won it, or null
-    clashes    [bottom, top]: how often each player hit another knife
+    clashes    [bottom, top]: how often each player hit another knife or a toy
     plan       what the computer player is up to, see moveComputer()
     over       null, or who won: 0 or 1. With 'alone' it is 0.
 */
@@ -36,6 +37,8 @@ const HURDLES = 5;                 // knives that are there from the start of a 
 const GAP = .17;                   // knives closer together than this touch each other
 const APPLE = .2;                  // a knife this close to an apple cuts it
 const APPLES = 4;
+const TOYS = ['bear', 'duck'];     // the first one comes on the second wheel, both from the fifth on
+const TOY = .26;                   // a knife this close to a toy hits it
 const START = 56, KNIFE_SPEED = 330;    // where the tip starts, away from the middle, and how fast it flies
 const RELOAD = .12;                // seconds between your throws
 const TURN = 6;                    // seconds to throw, when you take turns
@@ -66,7 +69,10 @@ function apart(a, b) {
   const away = Math.abs(a - b) % FULL;
   return Math.min(away, FULL - away);
 }
-const isFree = (world, angle, room = GAP) => world.stuck.every(knife => apart(knife.angle, angle) >= room);
+// `?? []` is for games that were saved before 26 December 2026, when there were no toys yet
+const toyAt = (world, angle, room = TOY) => (world.toys ?? []).find(toy => apart(toy.angle, angle) < room);
+const isFree = (world, angle, room = GAP) =>
+  world.stuck.every(knife => apart(knife.angle, angle) >= room) && !toyAt(world, angle, TOY + room - GAP);
 
 // A number from 0 to 1. The same seed gives the same wheels, which the Daily game needs. seededRandom() is in arcade-game.js.
 const roll = ({ dice }) => seededRandom(dice.seed, dice.step++);
@@ -84,10 +90,11 @@ function newRound(world) {
   // Every round has its own dice. Otherwise a slow player would get other wheels in the Daily game than a quick one.
   world.dice = { seed: world.seed + round * 7919, step: 0 };
   world.wheel = { angle: roll(world) * FULL, speed: 0, wanted: roll(world) < .5 ? 1 : -1, left: 0 };
-  Object.assign(world, { stuck: [], apples: [], rest: 0, winner: null, plan: null });
+  Object.assign(world, { stuck: [], apples: [], toys: [], rest: 0, winner: null, plan: null });
   const there = isAlone ? Math.min(round - 1, 6) : rule === 'race' ? HURDLES : 0;
   for (let i = 0; i < there; i++) world.stuck.push({ angle: freePlace(world, GAP * 2.2), player: null });
   for (let i = 0; i < (isAlone ? 1 : rule === 'apples' ? APPLES : 0); i++) world.apples.push(freePlace(world, GAP * 2.2));
+  if (rule !== 'race') addToys(world);
   const left = isAlone ? Math.min(5 + round, 11) : KNIVES;
   world.players = (isAlone ? [0] : [0, 1]).map(() => ({ left, flying: null, wait: 0 }));
   if (rule === 'gentle') world.chances = [1, 1];
@@ -100,6 +107,17 @@ function freePlace(world, room) {
   for (;;) {
     const angle = roll(world) * FULL;
     if (isFree(world, angle, room) && world.apples.every(apple => apart(apple, angle) >= room)) return angle;
+  }
+}
+
+// The toys have dice of their own, so that the rest of the wheel does not depend on them
+function addToys(world) {
+  const { seed, round } = world, dice = { seed: seed + round * 7919 + 1000003, step: 0 };
+  const amount = round === 1 ? 0 : round < 5 ? 1 : 2;
+  while (world.toys.length < amount) {
+    const angle = roll({ dice }) * FULL;
+    const fits = isFree(world, angle, TOY + .06) && world.apples.every(apple => apart(apple, angle) >= TOY + .14);
+    if (fits) world.toys.push({ angle, kind: TOYS[(round + world.toys.length) % TOYS.length] });
   }
 }
 
@@ -179,12 +197,13 @@ function nextTurn(world) {
   Object.assign(world, { turn: 1 - world.turn, throws: 1 + world.owed, owed: 0, clock: TURN });
 }
 
-// A knife arrives at the wheel. Returns false when it hits another knife.
+// A knife arrives at the wheel. Returns false when it hits another knife or a toy.
 function land(world, player, events) {
   const angle = landing(player, world.wheel.angle), state = world.players[player];
   if (!isFree(world, angle)) {
     world.clashes[player]++;
-    events.push({ type: 'clash', player });
+    const toy = toyAt(world, angle);
+    events.push(toy ? { type: 'squeak', player, kind: toy.kind } : { type: 'clash', player });
     return false;
   }
   world.stuck.push({ angle, player });

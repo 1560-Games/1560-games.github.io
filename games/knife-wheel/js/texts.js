@@ -61,6 +61,12 @@ const TEXTS = {
     fr: 'Avec Course, vous lancez en même temps. Le premier à placer ses six couteaux gagne la manche. Si vous touchez un couteau, la manche va à l’autre.',
     de: 'Bei Wettlauf werft ihr gleichzeitig. Wer zuerst sechs Messer los ist, gewinnt die Runde. Triffst du ein Messer, geht die Runde an den anderen.'
   },
+  ruleToys: {
+    en: 'After the first wheel there is a teddy bear or a rubber duck on the rim, and later both. Hitting a toy counts as hitting a knife.',
+    nl: 'Na het eerste rad zit er een knuffelbeer of een badeend op de rand, en later allebei. Speelgoed raken telt als een mes raken.',
+    fr: 'Après la première roue, un ours en peluche ou un canard de bain est posé sur le bord, et plus tard les deux. Toucher un jouet compte comme toucher un couteau.',
+    de: 'Nach dem ersten Rad sitzt ein Teddybär oder eine Badeente auf dem Rand, später beide. Ein Spielzeug zu treffen zählt wie ein Messer.'
+  },
   ruleGoal: {
     en: 'Five rounds win the match.',
     nl: 'Met vijf rondes win je de partij.',
@@ -98,8 +104,8 @@ const TEXTS = {
   bottomWins: { en: 'The player at the bottom wins!', nl: 'De speler onderaan wint!', fr: 'Le joueur du bas gagne !', de: 'Der Spieler unten gewinnt!' },
   topWins: { en: 'The player at the top wins!', nl: 'De speler bovenaan wint!', fr: 'Le joueur du haut gagne !', de: 'Der Spieler oben gewinnt!' },
   wellPlayed: { en: 'Well played', nl: 'Goed gespeeld', fr: 'Bien joué', de: 'Gut gespielt' },
-  noClash: { en: 'Nobody hit a knife.', nl: 'Niemand raakte een mes.', fr: 'Personne n’a touché un couteau.', de: 'Niemand hat ein Messer getroffen.' },
-  clashes: { en: ['Knives hit: {n}', 'Knives hit: {n}'], nl: ['Messen geraakt: {n}', 'Messen geraakt: {n}'], fr: ['Couteaux touchés : {n}', 'Couteaux touchés : {n}'], de: ['Getroffene Messer: {n}', 'Getroffene Messer: {n}'] },
+  noClash: { en: 'Nobody made a mistake.', nl: 'Niemand maakte een fout.', fr: 'Personne n’a fait d’erreur.', de: 'Niemand hat einen Fehler gemacht.' },
+  clashes: { en: ['{n} mistake', '{n} mistakes'], nl: ['{n} fout', '{n} fouten'], fr: ['{n} erreur', '{n} erreurs'], de: ['{n} Fehler', '{n} Fehler'] },
 
   // The statistics page. The columns are narrow, so keep it short.
   statBottom: { en: 'Bottom', nl: 'Onder', fr: 'Bas', de: 'Unten' },

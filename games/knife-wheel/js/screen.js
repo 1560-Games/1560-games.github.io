@@ -12,6 +12,7 @@ const SOUNDS = {
   stick:   { tone: [190, 90], time: .09, volume: .12, shape: 'triangle' },
   apple:   { tone: [620, 1240], time: .14, volume: .06 },
   clash:   { tone: [1900, 1500], time: .22, volume: .05 },
+  squeak:  { tone: [900, 1700], time: .18, volume: .07, shape: 'triangle' },
   point:   { tone: [523, 1046], time: .3, volume: .06 },
   cleared: { tone: [523, 1046], time: .3, volume: .06 },
   lost:    { tone: [250, 90], time: .35, volume: .08 }
@@ -71,17 +72,20 @@ const playStep = seconds => playKnives(game.world, seconds);
 /* ---------- Small effects ---------- */
 
 let bits = [];                     // what flies away: knives that hit another one, and halves of apples
+let squeezed = null;               // the toy that was just hit: { kind, age }
 let push = 0;                      // the wheel moves a little when a knife lands. Up is less than 0
 
 function onShow() {
+  squeezed = null;
   bits = [];
   push = 0;
 }
 
-function onEvent({ type, player }) {
+function onEvent({ type, player, kind }) {
   const down = player === 0 ? 1 : -1, y = FIELD.height / 2 + down * WHEEL;     // away from the wheel, towards the player
   if ((type === 'stick' || type === 'apple') && !isCalm.matches) push = -1.6 * down;
-  if (type === 'clash') bits.push({ kind: 'knife', player, x: 50, y, right: Math.random() < .5 ? -26 : 26, down: 62 * down, turn: 9, age: 0 });
+  if (type === 'squeak') squeezed = { kind, age: 0 };
+  if (type === 'clash' || type === 'squeak') bits.push({ kind: 'knife', player, x: 50, y, right: Math.random() < .5 ? -26 : 26, down: 62 * down, turn: 9, age: 0 });
   if (type === 'apple') for (const side of [-1, 1]) bits.push({ kind: 'apple', side, x: 50, y, right: 34 * side, down: 30 * down, turn: 6 * side, age: 0 });
   if (type === 'start') bits = [];
 }
@@ -147,6 +151,45 @@ function drawApple(pen, side = 0) {
   pen.stroke();
 }
 
+// The toys sit on the rim: their feet at 0, 0 and their head up, about 13 high
+function dot(pen, colour, x, y, wide, high = wide) {
+  pen.fillStyle = colour;
+  pen.beginPath();
+  pen.ellipse(x, y, wide, high, 0, 0, FULL);
+  pen.fill();
+}
+
+function drawBear(pen) {
+  const brown = '#a8683a', light = '#f0cfa4', dark = '#3a2212';
+  for (const side of [-1, 1]) {
+    dot(pen, brown, side * 3.1, -1.6, 2.1, 1.8);     // feet
+    dot(pen, brown, side * 3.9, -5, 1.4, 2);         // arms
+    dot(pen, brown, side * 2.9, -12, 1.6);           // ears
+    dot(pen, light, side * 2.9, -12, .8);
+  }
+  dot(pen, brown, 0, -4, 3.9, 4);
+  dot(pen, light, 0, -3.8, 2.3, 2.5);
+  dot(pen, brown, 0, -9.4, 4, 3.5);
+  dot(pen, light, 0, -8.4, 1.9, 1.5);
+  dot(pen, dark, 0, -9, .8, .6);
+  for (const side of [-1, 1]) dot(pen, dark, side * 1.7, -10.3, .5);
+}
+
+function drawDuck(pen) {
+  const yellow = '#ffc926', orange = '#ee7a1a';
+  pen.fillStyle = yellow;                            // tail
+  pen.beginPath();
+  pen.moveTo(-3, -4);
+  pen.lineTo(-6.2, -7.4);
+  pen.lineTo(-.5, -6.4);
+  pen.fill();
+  dot(pen, yellow, 0, -3.4, 5.2, 3.6);
+  dot(pen, '#eda900', -1, -3.8, 2.6, 1.6);           // wing
+  dot(pen, orange, 5, -8.8, 1.9, .9);                // beak
+  dot(pen, yellow, 1.8, -9.2, 3.1);
+  dot(pen, '#231744', 2.8, -9.9, .55);
+}
+
 // Second chance: you still have yours
 function drawHeart(pen, colour) {
   pen.fillStyle = colour;
@@ -158,7 +201,7 @@ function drawHeart(pen, colour) {
 }
 
 function drawWheel(pen) {
-  const { wheel, stuck, apples } = game.world, players = handleColours(), { light, dark, rim, hub } = WHEEL_COLOURS;
+  const { wheel, stuck, apples, toys = [] } = game.world, players = handleColours(), { light, dark, rim, hub } = WHEEL_COLOURS;
   at(pen, FIELD.width / 2, FIELD.height / 2 + push, wheel.angle, () => {
     // The knives and apples first: then the wheel covers their tips, and they are really in it
     for (const { angle, player } of stuck) {
@@ -167,6 +210,14 @@ function drawWheel(pen) {
     }
     for (const angle of apples) {
       at(pen, Math.cos(angle) * (WHEEL + 3.4), Math.sin(angle) * (WHEEL + 3.4), angle + Math.PI / 2, () => drawApple(pen));
+    }
+    for (const { angle, kind } of toys) {
+      // A toy that was hit is not hurt: it is squeezed for a moment and springs back
+      const flat = squeezed?.kind === kind ? .3 * Math.exp(-squeezed.age * 5) * Math.cos(squeezed.age * 22) : 0;
+      at(pen, Math.cos(angle) * (WHEEL - 1), Math.sin(angle) * (WHEEL - 1), angle + Math.PI / 2, () => {
+        pen.scale(1 + flat, 1 - flat);
+        if (kind === 'bear') drawBear(pen); else drawDuck(pen);
+      });
     }
     for (let i = 0; i < 12; i++) {
       pen.fillStyle = i % 2 ? light : dark;
@@ -248,6 +299,7 @@ function drawBoard(pen, time) {
   drawSide(pen, 0);
   if (!isAlone()) at(pen, width, height, Math.PI, () => drawSide(pen, 1));
 
+  if (squeezed) squeezed.age += time;
   push *= Math.max(0, 1 - time * 14);
   drawWheel(pen);
   for (const bit of bits) {
