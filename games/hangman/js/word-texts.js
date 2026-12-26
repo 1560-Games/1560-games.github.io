@@ -35,6 +35,12 @@ Object.assign(TEXTS, {
   timeLeft: { en: 'Time left {time}', nl: 'Resterende tijd {time}', fr: 'Temps restant {time}', de: 'Restzeit {time}' },
   timeUp: { en: 'Time is up!', nl: 'De tijd is om!', fr: 'Temps écoulé !', de: 'Die Zeit ist um!' },
   keyboard: { en: 'Keyboard', nl: 'Toetsenbord', fr: 'Clavier', de: 'Tastatur' },
+  keyboardAbout: {
+    en: 'Your choice counts for all word games.',
+    nl: 'Je keuze geldt voor alle woordspellen.',
+    fr: 'Votre choix vaut pour tous les jeux de mots.',
+    de: 'Deine Wahl gilt für alle Wortspiele.'
+  },
   enter: { en: 'Enter', nl: 'Enter', fr: 'Valider', de: 'Enter' },
   eraseLetter: { en: 'Erase a letter', nl: 'Letter wissen', fr: 'Effacer une lettre', de: 'Buchstaben löschen' },
   bestScoreNew: { en: 'That is your best score.', nl: 'Dat is je beste score.', fr: 'C’est votre meilleur score.', de: 'Das ist dein bestes Ergebnis.' },

@@ -11,13 +11,13 @@
    all colours of the games out of those two. The lightness is the same in every theme,
    so text stays equally readable. oklch(lightness strength hue) is a way to write a colour.
    Violet, the standard, has no rule here: those colours are in common.css of the games. */
-/* .color-... is for the round samples in the pop-up on the home screen */
+/* .color-... is for the samples in the pop-up on the home screen */
 :root[data-color="blue"], .color-blue     { --hue: 250; --soft: .95; --accent: #ffd866; --landing: light-dark(#e0a400, #fff0bd); }
 :root[data-color="green"], .color-green    { --hue: 162; --soft: .55; --accent: #ffd866; --landing: light-dark(#e0a400, #fff0bd); }
 :root[data-color="coffee"], .color-coffee   { --hue: 55;  --soft: .42; --accent: #7ff0c4; }
 :root[data-color="graphite"], .color-graphite { --hue: 260; --soft: .13; --accent: #7ff0c4; }
 
-:root[data-color], [class^="color-"]:not(.color-violet) {
+:root[data-color]:not([data-color="own"]), [class^="color-"]:not(.color-violet, .color-own) {
   --ground:      light-dark(oklch(37% calc(.121 * var(--soft)) var(--hue)), oklch(20% calc(.053 * var(--soft)) var(--hue)));
   --ground-deep: light-dark(oklch(31% calc(.104 * var(--soft)) var(--hue)), oklch(30% calc(.082 * var(--soft)) var(--hue)));
   --paper:       light-dark(#ffffff, oklch(26% calc(.069 * var(--soft)) var(--hue)));
@@ -35,9 +35,22 @@
   --edge:        light-dark(oklch(25% calc(.081 * var(--soft)) var(--hue)), oklch(16% calc(.049 * var(--soft)) var(--hue)));
 }
 /* The sample of the standard colours, for when another theme is on */
-.color-violet { --ground: light-dark(#43307a, #17102b); --accent: #7ff0c4; }
+.color-violet { --ground: light-dark(#43307a, #17102b); --paper: light-dark(#ffffff, #251b41); --ink: light-dark(#231744, #f5f2fd); --own: light-dark(#6a3fd0, #bda4ff); --picture: light-dark(#e4dcfa, #3a2d63); --accent: #7ff0c4; }
 /* The digits you fill in must differ from the printed ones, also in a grey theme */
 :root[data-color="graphite"] { --own: light-dark(#1d5fd0, #8fbcff); }
+/* Your own colours. look.js sets --ground, --paper, --ink, --accent, --own and a few more, the others are mixed from those. */
+:root[data-color="own"], .color-own {
+  --ink-soft:    color-mix(in oklab, var(--ink) 74%, var(--paper));
+  --line:        color-mix(in oklab, var(--ink) 20%, var(--paper));
+  --line-strong: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  --peer:        color-mix(in oklab, var(--own) 13%, var(--paper));
+  --same:        color-mix(in oklab, var(--own) 36%, var(--paper));
+  --picture:     color-mix(in oklab, var(--own) 20%, var(--paper));
+  --light:       color-mix(in oklab, var(--own) 14%, #e9e9ec);
+  --dark:        color-mix(in oklab, var(--own) 45%, #85858c);
+  --edge:        color-mix(in oklab, var(--own) 18%, #101014);
+  --landing:     var(--accent);
+}
 /* Queens draws thin lines over coloured areas, so they must stay see-through */
 :root[data-color]:has(.area-0) { --line: rgb(35 23 68 / .22); --line-strong: light-dark(#231744, #0e0820); }
 

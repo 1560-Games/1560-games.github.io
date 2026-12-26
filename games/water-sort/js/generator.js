@@ -137,6 +137,35 @@ function solve(tubes, height, limit = 60000) {
   return null;
 }
 
+// The least number of pours that sorts everything, or null if that takes too long to find out. solve() is faster but
+// may take a detour; this one never overrates what is still needed, so the first solution it meets is a shortest one.
+// It is "async" for the same reason as makePuzzle() below.
+async function fewestPours(start, height, limit = 400000) {
+  const queues = [], fewest = new Map([[nameOf(start), 0]]);   // the least pours to every situation so far
+  const add = (tubes, count) => (queues[count + poursNeeded(tubes)] ??= []).push({ tubes, count });
+  let lastBreak = Date.now();
+  add(start, 0);
+  for (let score = 0; score < queues.length; score++) {
+    while (queues[score]?.length) {
+      const { tubes, count } = queues[score].pop();
+      if (fewest.get(nameOf(tubes)) < count) continue;         // found a shorter way to it in the meantime
+      if (isSorted(tubes, height)) return count;
+      for (const pour of usefulPours(tubes, height)) {
+        const next = afterPour(tubes, pour, height), name = nameOf(next);
+        if ((fewest.get(name) ?? Infinity) <= count + 1) continue;
+        if (fewest.size >= limit) return null;
+        fewest.set(name, count + 1);
+        add(next, count + 1);
+      }
+      if (Date.now() - lastBreak > 25) {
+        await new Promise(resolve => setTimeout(resolve));
+        lastBreak = Date.now();
+      }
+    }
+  }
+  return null;
+}
+
 /* ---------- Making a puzzle ---------- */
 
 // Dice that always give the same throws for the same starting number (the "seed").

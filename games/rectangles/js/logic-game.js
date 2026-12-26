@@ -88,6 +88,7 @@ function afterMove() {
       game.stuck = isStuck();                      // the end of the game, but the board is not cleared
       game.finished ||= game.stuck;
     }
+    if (game.finished) delete game.points;         // the puzzle is over, so there is nothing to go back to
   }
   saveGame();
 }
@@ -99,6 +100,38 @@ const isStuck = () => Boolean(engine.isStuck());
 function tick() {
   game.seconds++;
   if (game.seconds % 10 === 0) saveGame();
+}
+
+/* ---------- Save points ----------
+   Try something out, and go back when it turns out wrong. They are in the saved game, as long as the puzzle is not
+   finished. One point is { number, moves, seconds, picture, board }: the board as a text and a tiny picture of it.
+   The point without a number is where you were just before you went back. */
+
+const MOST_POINTS = 12;                            // each takes a few kilobytes of the browser's storage
+
+function addPoint(picture) {
+  const points = game.points ??= [];
+  const number = Math.max(0, ...points.map(point => point.number ?? 0)) + 1;
+  points.push({ number, moves: engine.moveNumber() - 1, seconds: game.seconds, picture, board: saveBoard() });
+  saveGame();
+  return number;
+}
+
+// Goes back to a point. Returns false if that fails. The clock and the number of hints go on, so it is no trick for a best time.
+function goToPoint(point, picture) {
+  const now = saveBoard(), others = game.points.filter(({ number }) => number);
+  if (!others.some(({ board }) => board === now)) {
+    others.push({ moves: engine.moveNumber() - 1, seconds: game.seconds, picture, board: now });
+  }
+  if (!openBoard(point.board)) return false;
+  game.points = others;
+  saveGame();
+  return true;
+}
+
+function removePoint(point) {
+  game.points = game.points.filter(other => other !== point);
+  saveGame();
 }
 
 /* ---------- Hints ---------- */

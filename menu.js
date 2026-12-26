@@ -106,12 +106,27 @@ function filterRow() {
     ${button('', t('allOfThem'))}${useful.map(name => button(name, t(GROUPS[name] ?? name))).join('')}</div>`;
 }
 
+// The games in the list now: without the ones you hide, and only what fits the filter
+const listedGames = () => shownGames().filter(game => !filter || fits(game, filter));
+
+// Opens one of those games by chance
+const randomButton = () => (listedGames().length < 2 ? '' : `
+  <button id="random-button" class="random">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01" stroke-width="2.6"/></svg>
+    ${t('randomGame')}</button>`);
+
+function openRandomGame() {
+  const last = load('playfield.last')?.id;         // not the one you just played
+  const games = listedGames().filter(game => game.id !== last);
+  location.href = `games/${games[Math.floor(Math.random() * games.length)].id}/index.html`;
+}
+
 // The favourites first, then one heading per group. A favourite also stays in its own group,
 // so every game has a fixed place. Headings without games stay away.
 // With a filter on, there is only the list of games that fit.
 function gameList() {
   if (!shownGames().length) return `<p class="no-games">${t('noGames')}</p>`;
-  if (filter) return section(t(GROUPS[filter] ?? filter), shownGames().filter(game => fits(game, filter)));
+  if (filter) return section(t(GROUPS[filter] ?? filter), listedGames());
   const starred = favourites.map(id => shownGames().find(game => game.id === id)).filter(Boolean);
   return (starred.length ? section(t('favourites'), starred) : '') +
     Object.keys(GROUPS)
@@ -124,7 +139,7 @@ function draw() {
   if (filter && !shownGames().some(game => fits(game, filter))) filter = '';   // its last game was hidden
   // The rows you can swipe stay where they were
   const swiped = [...document.querySelectorAll('.swipe')].map(row => row.scrollLeft);
-  document.getElementById('groups').innerHTML = continueCard() + todayRow() + filterRow() + gameList();
+  document.getElementById('groups').innerHTML = continueCard() + todayRow() + filterRow() + randomButton() + gameList();
   document.querySelectorAll('.swipe').forEach((row, i) => { row.scrollLeft = swiped[i] ?? 0; });
   document.getElementById('slogan').textContent = t('slogan', { n: GAMES.length });   // also the hidden games
   drawLookChoices();
@@ -132,6 +147,7 @@ function draw() {
 }
 
 document.getElementById('groups').addEventListener('click', event => {
+  if (event.target.closest('#random-button')) return openRandomGame();
   const button = event.target.closest('[data-filter]');
   if (!button) return;
   filter = button.dataset.filter;
@@ -192,14 +208,55 @@ function drawLookChoices() {
   for (const [part, names] of Object.entries(LOOK_CHOICES)) {
     document.getElementById(part + '-choice').innerHTML = names.map(name => `
       <label class="${part}-${name}"><input type="radio" name="${part}" value="${name}" ${look[part] === name ? 'checked' : ''}>
-        ${part === 'color' ? `<i></i>${t(name)}` : `<span>${t(name)}</span>`}</label>`).join('');
+        ${part === 'color' ? `<i class="sample"><b>7</b></i>${t(name)}` : `<span>${t(name)}</span>`}</label>`).join('');
   }
+  document.getElementById('own-colors').hidden = look.color !== 'own';
+  document.getElementById('light-or-dark').hidden = look.color === 'own';
+  document.getElementById('own-colors').innerHTML = Object.keys(OWN_PARTS).map(part => `
+    <label>${t('own' + part[0].toUpperCase() + part.slice(1))} <input type="color" data-part="${part}" value="${look.own[part]}"></label>`).join('') +
+    `<p>${t('ownAbout')}</p>`;
+  drawOwnSample(look.own);
+}
+
+function drawOwnSample(own) {
+  const sample = document.querySelector('.color-own');
+  for (const [name, color] of Object.entries(ownVariables(own))) sample.style.setProperty(name, color);
+}
+
+// The colours of the page as it is now, as a start for your own
+function colorsNow() {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+  const probe = document.body.appendChild(document.createElement('i')), own = {};
+  for (const [part, variable] of Object.entries(OWN_PARTS)) {
+    probe.style.color = `var(${variable})`;
+    canvas.fillStyle = getComputedStyle(probe).color;
+    canvas.fillRect(0, 0, 1, 1);
+    own[part] = '#' + [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).map(value => value.toString(16).padStart(2, '0')).join('');
+  }
+  probe.remove();
+  return own;
 }
 
 const lookDialog = document.getElementById('look-dialog');
 document.getElementById('look-button').addEventListener('click', () => lookDialog.showModal());
 document.getElementById('look-done').addEventListener('click', () => lookDialog.close());
-lookDialog.addEventListener('change', event => saveLook({ ...readLook(), [event.target.name]: event.target.value }));
+lookDialog.addEventListener('change', event => {
+  if (event.target.dataset.part) return;           // see below
+  const look = readLook(), { name, value } = event.target;
+  if (value === 'own' && !look.hasOwn) Object.assign(look, { own: colorsNow(), hasOwn: true });
+  saveLook({ ...look, [name]: value });
+  if (name !== 'color') return;
+  drawLookChoices();
+  document.querySelector(`#color-choice [value="${value}"]`).focus({ preventScroll: true });
+});
+// While you choose a colour, the page changes along
+lookDialog.addEventListener('input', event => {
+  const { part } = event.target.dataset, look = readLook();
+  if (!part) return;
+  look.own[part] = event.target.value;
+  saveLook({ ...look, hasOwn: true });
+  drawOwnSample(look.own);
+});
 
 // Coming back to this page: there may be a new tick, or a new day
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });

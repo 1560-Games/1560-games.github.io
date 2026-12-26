@@ -30,6 +30,10 @@
 .key-row button { flex: 0 1 calc((100% - (var(--most) - 1) * 5px) / var(--most)); height: 46px; padding: 0; display: grid; place-items: center; border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 19px; font-weight: 700; }
 .key-row .wide { flex: 1 0 44px; background: var(--ground-deep); color: var(--on-ground); font-size: 14px; }
 .key-row button:active { background: var(--same); }
+/* The choice of keyboard, in the pop-up with the rules */
+.keyboard-choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.keyboard-choice button { min-height: 48px; border-radius: 10px; background: var(--peer); font-size: 15px; font-weight: 700; }
+.keyboard-choice [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 /* ---------- Pop-ups ---------- */
 .rules { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }

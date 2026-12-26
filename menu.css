@@ -13,12 +13,14 @@
   --ink: light-dark(#231744, #f5f2fd);
   --ink-soft: light-dark(#625780, #bdb2da);
   --picture: light-dark(#e4dcfa, #3a2d63);
+  --own: light-dark(#6a3fd0, #bda4ff);
   --accent: #7ff0c4;
+  --on-accent: #231744;
 }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 body {
   background: var(--ground);
-  color: #ffffff;
+  color: var(--on-ground);
   font: 16px/1.4 system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
@@ -72,16 +74,30 @@ dialog p { color: var(--ink-soft); }
 /* Each choice is a real radio button, made invisible. Its label is the button you see. */
 dialog input { position: absolute; opacity: 0; }
 dialog label { position: relative; cursor: pointer; }
-.colors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .colors label { display: grid; justify-items: center; gap: 4px; font-size: 13px; }
-.colors i { width: 46px; height: 46px; border-radius: 50%; border: 9px solid var(--ground); background: var(--accent); }
-.colors :checked + i { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+/* A sample is a tiny start screen: a card with a picture on the background, and a button */
+.sample { position: relative; width: 100%; height: 58px; border-radius: 10px; background: var(--ground); box-shadow: 0 0 0 1px rgb(128 128 128 / .5); }
+.sample::before { content: ""; position: absolute; inset: 9px 30% 9px 9px; border-radius: 6px; background: linear-gradient(var(--picture) 56%, var(--paper) 56%); }
+.sample::after { content: ""; position: absolute; right: 8px; top: 21px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
+.sample b { position: absolute; z-index: 1; left: 18px; top: 15px; font-size: 13px; font-style: normal; line-height: 1; color: var(--own); }
+/* The ring has the colour of the pop-up, not of the sample */
+.colors :checked + .sample { outline: 3px solid var(--ring); outline-offset: 3px; }
+/* One row per part with a colour of your own */
+#own-colors label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid var(--picture); font-weight: 600; }
+#own-colors input { position: static; opacity: 1; flex: none; width: 64px; height: 40px; padding: 0; border: 2px solid var(--ink-soft); border-radius: 10px; background: none; cursor: pointer; }
+#own-colors input::-webkit-color-swatch-wrapper { padding: 0; }
+#own-colors input::-webkit-color-swatch { border: 0; border-radius: 7px; }
+#own-colors { margin-top: 18px; }
+#own-colors p { font-size: 14px; }
+#look-dialog { --ring: var(--ink); }
+#look-dialog [hidden] { display: none; }
 .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .choices span { display: grid; place-items: center; min-height: 46px; padding: 4px 6px; border-radius: 10px; background: var(--picture); text-align: center; font-weight: 600; line-height: 1.15; }
-.choices :checked + span { background: var(--accent); color: #231744; }
+.choices :checked + span { background: var(--accent); color: var(--on-accent); }
 dialog :focus-visible + * { outline: 3px solid var(--ink); outline-offset: 2px; }
-.main-button { width: 100%; min-height: 48px; margin-top: 22px; border-radius: 10px; background: var(--accent); color: #231744; font-weight: 700; }
+.main-button { width: 100%; min-height: 48px; margin-top: 22px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
 /* ---------- Continue playing and Today ---------- */
 .continue { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-right: 14px; border-radius: 16px; overflow: hidden; background: var(--paper); color: var(--ink); text-decoration: none; }
@@ -89,7 +105,7 @@ dialog :focus-visible + * { outline: 3px solid var(--ink); outline-offset: 2px; 
 .continue span { flex: 1; line-height: 1.25; }
 .continue small { display: block; font-size: 14px; color: var(--ink-soft); }
 .continue b { font-size: 19px; }
-.play { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: #231744; }
+.play { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
 .play svg { width: 26px; height: 26px; fill: currentColor; }
 
 /* One row that you can swipe. It runs on to the edge of the screen, so you see there is more. */
@@ -107,9 +123,13 @@ h2 small { margin-left: 6px; font-size: 15px; font-weight: 600; opacity: .8; }
 
 /* ---------- Filters ---------- */
 .filters { margin-top: 22px; gap: 8px; }
-.filters button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--ground-deep); color: var(--on-ground); font-size: 15px; font-weight: 600; }
-.filters [aria-pressed="true"] { background: var(--accent); color: #231744; }
+.filters button, .random { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--ground-deep); color: var(--on-ground); font-size: 15px; font-weight: 600; }
+.filters [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .filters :focus-visible { outline-offset: -3px; outline-color: var(--on-ground); }
+
+/* A random game out of the list below it */
+.random { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 12px; }
+.random svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- My games ---------- */
 dialog .my-game { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--picture); }

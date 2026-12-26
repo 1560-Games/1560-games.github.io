@@ -115,6 +115,28 @@ function drawKeys(lookOf, { enter = false } = {}) {
   }
 }
 
+// The choice of keyboard, in the pop-up with the rules. Only for games with a keyboard.
+function addKeyboardChoice() {
+  const box = document.createElement('div');
+  box.innerHTML = `<h2 data-text="keyboard"></h2>
+    <div id="keyboard-choice" class="keyboard-choice">${Object.keys(KEYBOARDS).map(name =>
+      `<button data-keyboard="${name}">${name.toUpperCase()}</button>`).join('')}</div>
+    <p class="promise" data-text="keyboardAbout"></p>`;
+  find('rules').after(box);
+  box.addEventListener('click', event => {
+    const { keyboard } = event.target.dataset;
+    if (!keyboard) return;
+    save(KEYBOARD_KEY, keyboard);
+    drawKeyboardChoice();
+    draw();
+  });
+}
+
+function drawKeyboardChoice() {
+  const now = keyboardName(game.language);
+  for (const button of document.querySelectorAll('[data-keyboard]')) button.setAttribute('aria-pressed', button.dataset.keyboard === now);
+}
+
 /* ---------- Starting and ending a game ---------- */
 
 function startNew(mode, level, extra) {
@@ -219,12 +241,14 @@ function tapHome(event) {
 }
 
 function startScreen() {
+  if (find('keys')) addKeyboardChoice();
   find('home').addEventListener('click', tapHome);
   find('variant-list').addEventListener('click', tapHome);
   find('home-button').addEventListener('click', () => show('home'));
   find('new-button').addEventListener('click', () => askNew(game.mode));
   find('menu-button').addEventListener('click', () => {
     find('rules').innerHTML = rulesNow().map(rule => `<li>${t(rule)}</li>`).join('');
+    if (find('keyboard-choice')) drawKeyboardChoice();
     find('menu-dialog').showModal();
   });
   find('level-list').addEventListener('click', event => {

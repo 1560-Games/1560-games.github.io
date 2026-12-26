@@ -172,7 +172,7 @@ function draw() {
   find('mode-title').textContent = t(view);
   find('cover').hidden = !making;
   find('board').hidden = making;
-  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button']) find(id).disabled = making;
+  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button', 'points-button']) find(id).disabled = making;
   find('new-button').hidden = Boolean(MODES[view].daily);
   drawNumbers();
   drawColours();
@@ -187,6 +187,8 @@ function draw() {
   if (readColours()) engine.drawPuzzle();
   find('undo-button').disabled = game.finished || !engine.canUndo();
   find('undo-button').hidden = Boolean(LOOK.canLose);
+  find('points-button').disabled = game.finished;
+  find('points-count').textContent = game.points?.length || '';
   find('hint-button').disabled = game.finished;
   find('hint-button').hidden = Boolean(MODES[view].points);     // a hint shows how to clear the board, not how to score
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
@@ -500,6 +502,68 @@ function showStuck() {
   if (view !== game?.mode || making || game.finished || !isStuck() || !find('stuck-dialog') || document.querySelector('dialog[open]')) return;
   find('stuck-dialog').showModal();
 }
+
+/* ---------- Save points ----------
+   The button and the pop-up are the same in every puzzle, so they are made here. See logic-game.js. */
+
+find('undo-button').insertAdjacentHTML('afterend', `<button id="points-button">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg>
+  <span data-text="savePoint"></span><b id="points-count"></b></button>`);
+find('points-button').hidden = Boolean(LOOK.canLose);        // there every answer tells something
+document.body.insertAdjacentHTML('beforeend', `<dialog id="points-dialog" aria-labelledby="points-title">
+  <h2 id="points-title" data-text="savePoints"></h2>
+  <p data-text="savePointsAbout"></p>
+  <button id="add-point" class="main-button" data-text="addPoint"></button>
+  <ul id="point-list" class="point-list"></ul>
+  <button class="plain-button" data-close data-text="backToGame"></button>
+</dialog>`);
+
+function drawPoints() {
+  const points = game.points ?? [];
+  find('add-point').disabled = points.length >= MOST_POINTS;
+  find('point-list').innerHTML = points.map(({ number, moves, seconds, picture }, i) => {
+    const name = number ? t('pointNumber', { n: number }) : t('pointBefore');
+    return `<li>
+      <button class="go" data-point="${i}"><img src="${picture}" alt=""><span><b>${name}</b><small>${t('moves', { n: moves })}, ${formatTime(seconds)}</small></span></button>
+      <button class="round" data-remove="${i}" aria-label="${t('removePoint', { name })}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </li>`;
+  }).reverse().join('');                            // the newest first
+}
+
+// A tiny picture of the board, to recognise a point
+function tinyPicture() {
+  const picture = find('picture'), size = 120 / Math.max(picture.width, picture.height);
+  const tiny = Object.assign(document.createElement('canvas'), { width: Math.ceil(picture.width * size), height: Math.ceil(picture.height * size) });
+  const context = tiny.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(picture, 0, 0, tiny.width, tiny.height);
+  return tiny.toDataURL('image/webp', .7);
+}
+
+find('points-button').addEventListener('click', () => {
+  if (!canPlay()) return;
+  drawPoints();
+  find('points-dialog').showModal();
+  find('points-dialog').scrollTop = 0;
+});
+find('add-point').addEventListener('click', () => {
+  const number = addPoint(tinyPicture());
+  find('points-dialog').close();
+  draw();
+  say(t('pointSaved', { n: number }));
+});
+find('point-list').addEventListener('click', event => {
+  const { point, remove } = event.target.closest('button')?.dataset ?? {};
+  if (remove !== undefined) {
+    removePoint(game.points[remove]);
+    drawPoints();
+    draw();
+  }
+  if (point === undefined) return;
+  const chosen = game.points[point], picture = tinyPicture();
+  find('points-dialog').close();
+  prepare(game.mode, () => goToPoint(chosen, picture));
+});
 
 /* ---------- Going from screen to screen ----------
    The part of the address after # holds the screen, for example index.html#classic.

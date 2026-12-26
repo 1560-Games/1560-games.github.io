@@ -371,6 +371,8 @@ const TEXTS = {
   addFavourite: { en: 'Add {name} to your favourites', nl: '{name} bij je favorieten zetten', fr: 'Ajouter aux favoris : {name}', de: '{name} zu den Favoriten hinzufügen' },
   removeFavourite: { en: 'Remove {name} from your favourites', nl: '{name} uit je favorieten halen', fr: 'Retirer des favoris : {name}', de: '{name} aus den Favoriten entfernen' },
 
+  randomGame: { en: 'Random game', nl: 'Willekeurig spel', fr: 'Jeu au hasard', de: 'Zufälliges Spiel' },
+
   // The pop-up for colours and fonts, see look.js
   look: { en: 'Colours and font', nl: 'Kleuren en lettertype', fr: 'Couleurs et police', de: 'Farben und Schrift' },
   lookAbout: { en: 'Your choice counts for all games.', nl: 'Je keuze geldt voor alle spellen.', fr: 'Votre choix vaut pour tous les jeux.', de: 'Deine Wahl gilt für alle Spiele.' },
@@ -380,6 +382,17 @@ const TEXTS = {
   green: { en: 'Green', nl: 'Groen', fr: 'Vert', de: 'Grün' },
   coffee: { en: 'Coffee', nl: 'Koffie', fr: 'Café', de: 'Kaffee' },
   graphite: { en: 'Grey', nl: 'Grijs', fr: 'Gris', de: 'Grau' },
+  own: { en: 'Your own', nl: 'Eigen', fr: 'Les vôtres', de: 'Eigene' },
+  ownGround: { en: 'Background', nl: 'Achtergrond', fr: 'Fond', de: 'Hintergrund' },
+  ownPaper: { en: 'Boards and cards', nl: 'Borden en kaarten', fr: 'Grilles et cartes', de: 'Spielfelder und Karten' },
+  ownAccent: { en: 'Buttons', nl: 'Knoppen', fr: 'Boutons', de: 'Tasten' },
+  ownOwn: { en: 'What you fill in', nl: 'Wat je zelf invult', fr: 'Ce que vous remplissez', de: 'Was du ausfüllst' },
+  ownAbout: {
+    en: 'The text turns light or dark by itself, so you can always read it.',
+    nl: 'De tekst wordt vanzelf licht of donker, zodat je hem altijd kunt lezen.',
+    fr: 'Le texte devient clair ou sombre tout seul, pour rester lisible.',
+    de: 'Der Text wird von selbst hell oder dunkel, damit du ihn immer lesen kannst.'
+  },
   lightOrDark: { en: 'Light or dark', nl: 'Licht of donker', fr: 'Clair ou sombre', de: 'Hell oder dunkel' },
   phone: { en: 'As phone', nl: 'Als telefoon', fr: 'Auto', de: 'Wie Handy' },
   light: { en: 'Light', nl: 'Licht', fr: 'Clair', de: 'Hell' },

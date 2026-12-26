@@ -344,6 +344,16 @@ function openNewDialog(mode) {
   find('new-dialog').showModal();
 }
 
+// Adds the least possible number of pours to the pop-up. Working that out can take a few seconds on a phone.
+async function showFewest(text) {
+  const solved = game;
+  solved.fewest ??= await fewestPours(tubesBefore(solved.history.length), heightNow());
+  if (game !== solved) return;
+  saveGame();
+  if (solved.fewest === null || find('win-text').textContent !== text) return;
+  find('win-text').textContent = text + ' ' + (solved.history.length <= solved.fewest ? t('fewestReached') : t('fewestPours', { n: solved.fewest }));
+}
+
 function showResult() {
   const best = updateBest(), { daily } = MODES[game.mode];
   let text = t('levelInTime', { level: t(game.level), time: formatTime(game.seconds) }) +
@@ -351,6 +361,7 @@ function showResult() {
   if (best === game.seconds && !game.hints) text += ' ' + t('yourBestTime');
   else if (best !== undefined) text += ' ' + t('yourBest', { time: formatTime(best) });
   find('win-text').textContent = text;
+  showFewest(text);
   find('again-button').textContent = t(daily ? 'backToStart' : 'playAnother');
   find('win-dialog').showModal();
 }

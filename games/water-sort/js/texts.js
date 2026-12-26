@@ -30,6 +30,8 @@ const TEXTS = {
 
   // While playing
   pours: { en: ['{n} pour', '{n} pours'], nl: ['{n} stap', '{n} stappen'], fr: ['{n} coup', '{n} coups'], de: ['{n} Zug', '{n} Züge'] },
+  fewestPours: { en: ['It can be done in {n} pour.', 'It can be done in {n} pours.'], nl: ['Het kan in {n} stap.', 'Het kan in {n} stappen.'], fr: ['C’est possible en {n} coup.', 'C’est possible en {n} coups.'], de: ['Es geht in {n} Zug.', 'Es geht in {n} Zügen.'] },
+  fewestReached: { en: 'Fewer pours is not possible!', nl: 'Met minder stappen kan het niet!', fr: 'Impossible de faire mieux !', de: 'Mit weniger Zügen geht es nicht!' },
   tapFrom: { en: 'Tap a tube, then the tube to pour into.', nl: 'Tik op een buisje en dan op het buisje waarin je wilt gieten.', fr: 'Touchez un tube, puis celui dans lequel verser.', de: 'Tippe auf ein Röhrchen und dann auf das, in das du gießen willst.' },
   stuck: { en: 'You cannot pour any more. Take back a few pours.', nl: 'Je kunt niet meer gieten. Neem een paar stappen terug.', fr: 'Plus rien à verser. Annulez quelques coups.', de: 'Du kannst nichts mehr umgießen. Nimm ein paar Züge zurück.' },
   doIt: { en: 'Do it', nl: 'Doe het', fr: 'Appliquer', de: 'Ausführen' },

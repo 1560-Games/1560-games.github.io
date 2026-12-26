@@ -9,19 +9,33 @@
 
 /* ---------- Letters ---------- */
 
-// The letters of each language, in the rows of its keyboard. The puzzles use capitals without accents, like a
+// The keyboards you can choose, with the extra German letters where a German keyboard of that kind has room for them.
+const KEYBOARDS = {
+  qwerty: ['QWERTYUIOPÜ', 'ASDFGHJKLÖÄ', 'ZXCVBNM'],
+  azerty: ['AZERTYUIOPÜ', 'QSDFGHJKLMÖ', 'WXCVBNÄ'],
+  qwertz: ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNM']
+};
+
+// The letters of each language. The puzzles use capitals without accents, like a
 // crossword does: É counts as E, Ç as C, Œ as OE and the Dutch IJ as I and J. Only German Ä, Ö and Ü are letters
 // of their own, and ß becomes SS.
-const KEYBOARDS = {
-  en: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'],
-  nl: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'],
-  fr: ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'],
-  de: ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNM']
-};
-const lettersOf = language => [...KEYBOARDS[language].join('')].sort();
+const lettersOf = language => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + (language === 'de' ? 'ÄÖÜ' : '')];
 
-// Somebody who plays in Dutch on a Belgian phone is used to the French keyboard.
-const keyboardOf = language => KEYBOARDS[language === 'nl' && navigator.languages?.includes('nl-BE') ? 'fr' : language];
+// The keyboard the player chose, for all word games together. Never rename the key, or everyone loses their choice.
+const KEYBOARD_KEY = 'playfield.keyboard';
+
+// The name of the keyboard on the screen. Without a choice it is the usual one for the language. Somebody who plays
+// in Dutch on a Belgian phone is used to the French keyboard.
+function keyboardName(language) {
+  const chosen = load(KEYBOARD_KEY);
+  if (Object.hasOwn(KEYBOARDS, chosen ?? '')) return chosen;
+  if (language === 'fr' || (language === 'nl' && navigator.languages?.includes('nl-BE'))) return 'azerty';
+  return language === 'de' ? 'qwertz' : 'qwerty';
+}
+
+// Its rows, with only the letters that the language uses
+const keyboardOf = language => KEYBOARDS[keyboardName(language)]
+  .map(row => [...row].filter(letter => lettersOf(language).includes(letter)).join(''));
 
 // "Pâtes" -> "PATES", "Straße" -> "STRASSE", and in German "Bär" -> "BÄR"
 function plainWord(word, language) {
