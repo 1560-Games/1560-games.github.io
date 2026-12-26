@@ -10,9 +10,10 @@
 function makeComputer(rules) {
   // The levels, from weak to strong:
   //   random:   the chance that it just picks a piece
+  //   gentle:   does not hit anybody when it can also do something else
   //   careful:  how much it minds that a piece can be hit
   const LEVELS = {
-    easy:   { random: .75, careful: 0 },
+    easy:   { random: 1, careful: 0, gentle: true },
     medium: { random: .15, careful: 0 },
     hard:   { random: 0, careful: 1 }
   };
@@ -52,8 +53,18 @@ function makeComputer(rules) {
     return points + (risk(table) - risk(after)) * 1.1 * careful;
   }
 
+  function doesHit(table, piece) {
+    const player = rules.moverOf(table), to = rules.goalOf(table, player, table.tokens[player][piece], table.die);
+    return rules.hitsAt(table, player, to).length > 0;
+  }
+
   function choose(table, level, random) {
-    const moves = rules.allowedMoves(table), { random: chance, careful } = LEVELS[level];
+    let moves = rules.allowedMoves(table);
+    const { random: chance, careful, gentle } = LEVELS[level];
+    if (gentle) {
+      const friendly = moves.filter(move => !doesHit(table, Number(move)));
+      if (friendly.length) moves = friendly;
+    }
     if (moves.length === 1) return moves[0];
     if (random() < chance) return moves[Math.floor(random() * moves.length)];
     let best = moves[0], top = -Infinity;

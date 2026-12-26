@@ -15,7 +15,7 @@ function makeComputer(rules) {
   //   counts:  does it see that no tile is left for a hole?
   //   ideas:   how many of its best ideas it plays on
   const LEVELS = {
-    easy:   { mistake: 7, counts: false, ideas: 0 },
+    easy:   { mistake: 10, counts: false, ideas: 0 },
     medium: { mistake: 2.5, counts: false, ideas: 0 },
     hard:   { mistake: 0, counts: true, ideas: 0 },
     expert: { mistake: 0, counts: true, ideas: 9 }

@@ -11,9 +11,10 @@
 const STATISTICS_KEY = 'playfield.chess.statistics';   // do not change after release, see game.js
 
 // The list of finished games, oldest first. One game looks like this:
-//   { mode: 'computer', level: 'easy', human: 1, clock: '5+0', winner: 1, reason: 'checkmate',
+//   { mode: 'computer', level: 'easy', rating: 900, human: 1, clock: '5+0', winner: 1, reason: 'checkmate',
 //     moves: 34, help: false, date: '2026-12-23T21:30:00.000Z' }
 // `moves` counts a move of white and one of black together, `help` means undo or a hint was used.
+// `rating` is the strength of the level at that moment, because a level can change later.
 function readStatistics() {
   try {
     const list = JSON.parse(localStorage.getItem(STATISTICS_KEY));
@@ -78,6 +79,10 @@ const START_RATING = 1200;     // see firstRating()
 // How many points you should get on average: 0.5 against an equal player, 0.76 when you are 200 stronger
 const expectedPoints = (rating, opponent) => 1 / (1 + 10 ** ((opponent - rating) / 400));
 
+// How strong the computer was in a game. Games from before 26 December 2026 do not have that number.
+// The beginner level was stronger then.
+const ratingOfOpponent = ({ level, rating }) => rating ?? (level === 'beginner' ? 700 : COMPUTER_LEVELS[level].rating);
+
 // The rating that fits the first games: the one where the expected points match the real points.
 // We add two imaginary draws against START_RATING. Otherwise ten wins would mean "endlessly strong".
 function firstRating(games) {
@@ -98,7 +103,7 @@ function estimateRating(list = readStatistics()) {
   const games = list
     .filter(finished => finished.mode === 'computer' && !finished.help && COMPUTER_LEVELS[finished.level])
     .map(finished => ({
-      opponent: COMPUTER_LEVELS[finished.level].rating,
+      opponent: ratingOfOpponent(finished),
       points: !finished.winner ? .5 : finished.winner === finished.human ? 1 : 0
     }));
   if (games.length < GAMES_NEEDED) return { rating: null, change: 0, missing: GAMES_NEEDED - games.length };

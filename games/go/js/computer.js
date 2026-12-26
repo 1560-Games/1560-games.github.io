@@ -17,7 +17,7 @@ function makeComputer(rules) {
   //   careless: the chance that it just puts a stone somewhere near the others
   //   games:    how many random games our own player tries, and `seconds` is the longest time for them
   const LEVELS = {
-    easy:   { strength: 1, mistake: 20, careless: .45, games: 60, seconds: 1 },
+    easy:   { strength: 1, mistake: 35, careless: .7, games: 25, seconds: 1 },
     medium: { strength: 1, mistake: 9, careless: .15, games: 500, seconds: 1 },
     hard:   { strength: 1, mistake: 0, careless: 0, games: 3000, seconds: 1.2 },
     expert: { strength: 8, mistake: 0, careless: 0, games: 40000, seconds: 2.2 }

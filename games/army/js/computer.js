@@ -18,7 +18,7 @@
 // mistake: how far off its judgement can be; a captain is worth 32
 // overlook: the chance that it does not notice a move at all
 const COMPUTER_LEVELS = {
-  beginner: { guesses: 1, depth: 1, seconds: 1, forget: .5, mistake: 30, overlook: .25 },
+  beginner: { guesses: 1, depth: 1, seconds: 1, forget: .5, mistake: 100, overlook: .5 },
   easy:     { guesses: 3, depth: 1, seconds: 1, forget: .25, mistake: 12, overlook: .08 },
   medium:   { guesses: 8, depth: 1, seconds: 1, forget: .05, mistake: 3, overlook: 0 },
   hard:     { guesses: 14, depth: 2, seconds: 1.2, forget: 0, mistake: 1, overlook: 0 },

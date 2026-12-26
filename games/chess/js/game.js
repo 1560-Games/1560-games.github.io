@@ -176,7 +176,7 @@ function playMove(text) {
 function countWhenOver() {
   if (!result || game.counted || MODES[game.mode].variant) return;
   const { mode, level, human, clock, moves, help } = game;
-  addToStatistics({ mode, level, human, clock: clock ?? null, ...result, moves: countMoves(moves), help: Boolean(help), date: new Date().toISOString() });
+  addToStatistics({ mode, level, rating: COMPUTER_LEVELS[level]?.rating, human, clock: clock ?? null, ...result, moves: countMoves(moves), help: Boolean(help), date: new Date().toISOString() });
   game.counted = true;
 }
 

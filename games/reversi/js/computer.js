@@ -13,10 +13,11 @@
 //   seconds:  it stops thinking after this time, with the best move so far
 //   mistake:  how far its judgement of a move can be off, so that it makes mistakes
 //   overlook: the chance that it does not notice a move at all
+//   missCorner: the chance that it does not notice that it can take a corner. Not when the fewest discs win
 //   greedy:   only counts discs, as most people do in their first games
 //   vary:     not always the same first moves
 const COMPUTER_LEVELS = {
-  beginner: { depth: 1, seconds: 1, mistake: 2, overlook: .2, greedy: true },
+  beginner: { depth: 1, seconds: 1, mistake: 2, overlook: .2, greedy: true, missCorner: .85 },
   easy:     { depth: 1, seconds: 1, mistake: 35, overlook: .12 },
   medium:   { depth: 2, seconds: 1, mistake: 32, overlook: .05 },
   hard:     { depth: 3, seconds: 1.5, mistake: 12, overlook: 0 },
@@ -176,8 +177,9 @@ function makeComputer(rules) {
   const around = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 
   // For the weaker levels: judge every move, but make mistakes on purpose.
-  function chooseLikeAPerson(moves, { depth, mistake, overlook }) {
-    const noticed = moves.filter(() => Math.random() >= overlook);
+  function chooseLikeAPerson(moves, { depth, mistake, overlook, missCorner = 0 }) {
+    const chanceToMiss = square => (position.aim > 0 && corners.includes(square) ? Math.max(overlook, missCorner) : overlook);
+    const noticed = moves.filter(square => Math.random() >= chanceToMiss(square));
     let best = -Infinity, bestMove = moves[0];
     for (const square of noticed.length ? noticed : moves) {
       let score = tryMove(square, position.turn, depth, -INFINITE, INFINITE);

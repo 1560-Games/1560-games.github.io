@@ -14,7 +14,7 @@ function makeComputer(rules) {
   //   mistake:  how far its judgement of a move can be off, so that it makes mistakes. A piece is worth 100
   //   overlook: the chance that it does not notice a move at all
   const LEVELS = {
-    easy:   { depth: 1, mistake: 90, overlook: .35 },
+    easy:   { depth: 1, mistake: 190, overlook: .5 },
     medium: { depth: 1, mistake: 15, overlook: .04 },
     hard:   { depth: 2, mistake: 30, overlook: .03 },
     expert: { depth: 30, mistake: 0, overlook: 0 }

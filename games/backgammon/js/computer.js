@@ -14,7 +14,7 @@ function makeComputer(rules) {
   //   mistake: how far its judgement of a position can be off. 1 is the difference between even and a sure win
   //   ahead:   how many of its best ideas it checks against all throws of the other player
   const LEVELS = {
-    easy:   { mistake: .5, ahead: 0 },
+    easy:   { mistake: .8, ahead: 0 },
     medium: { mistake: .14, ahead: 0 },
     hard:   { mistake: .06, ahead: 0 },
     expert: { mistake: 0, ahead: 6 }
