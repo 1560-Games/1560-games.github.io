@@ -1,0 +1,19 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  save-points.css: the button and the pop-up of save-points.js. The page loads it after common.css.
+  The original is in games/shared/. Change only that one, and then run "node shared/check-texts.js --copy".
+*/
+#points-button { position: relative; }
+#points-count { position: absolute; top: 0; left: calc(50% + 8px); min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 12px; line-height: 18px; }
+#points-count:empty { display: none; }
+
+.point-list { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; gap: 8px; }
+.point-list:empty { display: none; }
+.point-list li { display: flex; align-items: center; gap: 4px; }
+.point-list .go { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 10px; background: var(--peer); text-align: left; }
+.point-list .go b, .point-list .go small { display: block; }
+.point-list img { flex: none; width: 64px; height: 64px; object-fit: contain; border-radius: 6px; background: var(--paper); }
+.point-list .round { flex: none; background: none; color: inherit; }
+#add-point:disabled { opacity: .5; }

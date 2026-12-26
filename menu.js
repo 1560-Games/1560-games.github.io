@@ -17,23 +17,26 @@ const savedHidden = load(HIDDEN_KEY);
 let hidden = Array.isArray(savedHidden) ? savedHidden : [];
 const shownGames = () => GAMES.filter(game => !hidden.includes(game.id));
 
-// A card is an ordinary link to the game's own page. t() gives a text in the player's language.
+// Every link to a game has its id in data-game, for game-info.js. t() gives a text in the player's language.
+const gameLink = (game, name, inside, address = '') =>
+  `<a class="${name}" href="games/${game.id}/index.html${address}" data-game="${game.id}" draggable="false">${inside}</a>`;
+const picture = id => `<img src="pictures/${id}.svg" alt="" draggable="false">`;
+
 const card = game => {
   const isFavourite = favourites.includes(game.id), name = t(game.name);
   return `
-  <li><a class="card" href="games/${game.id}/index.html">
-    <img src="pictures/${game.id}.svg" alt="">
+  <li>${gameLink(game, 'card', `${picture(game.id)}
     <h3>${name}</h3>
-    <p>${t(game.about)}</p>
-  </a>
+    <p>${t(game.about)}</p>`)}
   <button class="star" data-star="${game.id}" aria-pressed="${isFavourite}" aria-label="${t(isFavourite ? 'removeFavourite' : 'addFavourite', { name })}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 17l-5.5 3 1.2-6.2L3.1 9.5l6.2-.8z"/></svg>
   </button></li>`;
 };
+const cards = games => `<ul class="cards">${games.map(card).join('')}</ul>`;
 
-const section = (title, games) => `
-  <h2>${title}</h2>
-  <ul class="cards">${games.map(card).join('')}</ul>`;
+// A row of small round pictures that you can swipe
+const smallRow = games => `
+  <ul class="today swipe">${games.map(game => `<li>${gameLink(game, '', `${picture(game.id)}${t(game.name)}`)}</li>`).join('')}</ul>`;
 
 /* ---------- Continue playing and Today ---------- */
 
@@ -44,12 +47,9 @@ function continueCard() {
   try { last = JSON.parse(localStorage.getItem('playfield.last')); } catch { /* nothing to continue */ }
   const game = shownGames().find(game => game.id === last?.id);
   if (!game) return '';
-  return `
-  <a class="continue" href="games/${game.id}/index.html#${encodeURIComponent(last.mode)}">
-    <img src="pictures/${game.id}.svg" alt="">
+  return gameLink(game, 'continue', `${picture(game.id)}
     <span><small>${t('continuePlaying')}</small> <b>${t(game.name)}</b></span>
-    <i class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></i>
-  </a>`;
+    <i class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></i>`, '#' + encodeURIComponent(last.mode));
 }
 
 // The ids of the games whose puzzle of today is finished. We remember them, so a tick
@@ -69,47 +69,124 @@ function finishedToday() {
   return done.ids;
 }
 
-// One round button per game with a daily puzzle. ?play=daily starts it, see all-games.js.
-function todayRow() {
-  const done = finishedToday(), games = shownGames().filter(game => game.daily);
-  if (!games.length) return '';
-  return `
-  <h2>${t('todaysPuzzles')} <small>${games.filter(game => done.includes(game.id)).length} / ${games.length}</small></h2>
-  <ul class="today swipe">${games.map(game => `
-    <li><a href="games/${game.id}/index.html?play=daily" class="${done.includes(game.id) ? 'done' : ''}">
-      <img src="pictures/${game.id}.svg" alt="">
-      ${t(game.name)}${done.includes(game.id) ? `<span class="for-readers">, ${t('finishedToday')}</span>
-      <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>` : ''}
-    </a></li>`).join('')}</ul>`;
+// The games with a daily puzzle: first those you still have to do, then the finished ones. In both parts your
+// favourites come first, then what you played last (all-games.js remembers that), then what you ever played.
+function dailyGames(done) {
+  const recent = load('playfield.recent') ?? [], place = (list, id) => (list.includes(id) ? list.indexOf(id) : list.length);
+  let played = [];
+  try { played = Object.keys(localStorage); } catch { /* then without that */ }
+  const order = [game => done.includes(game.id), game => place(favourites, game.id), game => place(recent, game.id), game => !played.includes(game.daily)];
+  return shownGames().filter(game => game.daily).sort((a, b) => {
+    for (const part of order) if (part(a) !== part(b)) return part(a) - part(b);
+    return 0;                                      // the order of games.js
+  });
 }
 
-/* ---------- The list ---------- */
+// One round button per daily puzzle. ?play=daily starts it, see all-games.js.
+const dailyButtons = (games, done) => games.map(game => {
+  const isDone = done.includes(game.id);
+  return `<li>${gameLink(game, isDone ? 'done' : '', `${picture(game.id)}
+      ${t(game.name)}${isDone ? `<span class="for-readers">, ${t('finishedToday')}</span>
+      <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>` : ''}`, '?play=daily')}</li>`;
+}).join('');
 
-// The filters: one per group, and then the ones that go across the groups
-const FILTERS = [...Object.keys(GROUPS), 'quick', 'friend'];
-const fits = (game, filter) => game.group === filter || Boolean(game[filter]);
+const doneCount = (games, done) => `<small>${games.filter(game => done.includes(game.id)).length} / ${games.length}</small>`;
 
-// The chosen filter, or '' for all games. sessionStorage keeps it when you come back from a
-// game, but forgets it when you close the app, so you never wonder where your games went.
+// On the start screen: eight puzzles to do, then the ones you finished, and a button to the page with all of them
+const MOST_DAILY = 8;
+function todayRow() {
+  const done = finishedToday(), games = dailyGames(done);
+  if (!games.length) return '';
+  const toDo = games.filter(game => !done.includes(game.id)).slice(0, MOST_DAILY), finished = games.filter(game => done.includes(game.id));
+  const row = [...toDo, ...finished];
+  return `
+  <h2>${t('todaysPuzzles')} ${doneCount(games, done)}</h2>
+  <ul class="today swipe">${dailyButtons(row, done)}${row.length < games.length ? `
+    <li><a href="#${TODAY}"><i class="all-daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>${t('showAllDaily', { n: games.length })}</a></li>` : ''}</ul>`;
+}
+
+/* ---------- The sections ----------
+   Every section has a page of its own in this same file. The part of the address after # says which one, for example
+   index.html#logic. So the phone's Back button goes from a section to the start screen, and from a game to its section. */
+
+const TODAY = 'today';                             // the page with all daily puzzles
+const inSection = id => shownGames().filter(game => game.group === id);
+function pageNow() {
+  const name = location.hash.slice(1);
+  return name === TODAY || (Object.hasOwn(GROUPS, name) && inSection(name).length) ? name : '';
+}
+
+const sectionList = () => `
+  <ul class="sections">${Object.keys(GROUPS).filter(id => inSection(id).length).map(id => `
+    <li><a href="#${id}">${picture(GROUP_PICTURES[id])}<b>${t(GROUPS[id])}</b><small>${t('gamesCount', { n: inSection(id).length })}</small></a></li>`).join('')}</ul>`;
+
+// Within a section you can choose the short games, or those for two on one phone. The chosen filter, or '' for all.
+// sessionStorage keeps it while you play a game.
+const FILTERS = ['quick', 'friend'];
 const FILTER_KEY = 'playfield.filter';
 let filter = '';
 try { filter = sessionStorage.getItem(FILTER_KEY) ?? ''; } catch { /* show all games */ }
-if (!FILTERS.includes(filter)) filter = '';
 
-function filterRow() {
-  // A filter without games stays away. With less than two groups there is nothing to choose.
-  const useful = FILTERS.filter(name => shownGames().some(game => fits(game, name)));
-  if (useful.length < 2) return '';
-  const button = (name, text) =>
-    `<button data-filter="${name}" aria-pressed="${filter === name}">${text}</button>`;
-  return `<div class="filters swipe" role="group" aria-label="${t('showOnly')}">
-    ${button('', t('allOfThem'))}${useful.map(name => button(name, t(GROUPS[name] ?? name))).join('')}</div>`;
+function setFilter(name) {
+  filter = name;
+  try { sessionStorage.setItem(FILTER_KEY, filter); } catch { /* lasts until you leave */ }
 }
 
-// The games in the list now: without the ones you hide, and only what fits the filter
-const listedGames = () => shownGames().filter(game => !filter || fits(game, filter));
+function filterRow(games) {
+  const useful = FILTERS.filter(name => games.some(game => game[name]) && !games.every(game => game[name]));
+  if (!useful.includes(filter)) filter = '';
+  if (!useful.length) return '';
+  return `<div class="filters swipe" role="group" aria-label="${t('showOnly')}">${['', ...useful].map(name =>
+    `<button data-filter="${name}" aria-pressed="${filter === name}">${t(name || 'allOfThem')}</button>`).join('')}</div>`;
+}
 
-// Opens one of those games by chance
+const pageTop = title => `
+  <a class="back" href="#" aria-label="${t('backToAll')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>${title}</h1>`;
+
+function sectionPage(id) {
+  const filters = filterRow(inSection(id));        // also forgets a filter that does not fit here
+  return pageTop(t(GROUPS[id])) + filters + randomButton() + cards(listedGames());
+}
+
+function todayPage() {
+  const done = finishedToday(), games = dailyGames(done);
+  return `${pageTop(`${t('todaysPuzzles')} ${doneCount(games, done)}`)}<ul class="today all">${dailyButtons(games, done)}</ul>`;
+}
+
+/* ---------- Searching ---------- */
+
+// Without capitals and accents, so "dames" also finds "Dâmes"
+const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u00AD]/g, '');
+const wanted = () => plain(document.getElementById('search').value).split(/\s+/).filter(Boolean);
+
+// Every word you type must be somewhere in the names, the short description, the section or ALSO in games.js.
+// A game whose name starts with what you type comes first.
+function findGames(words) {
+  const starts = game => plain(t(game.name)).startsWith(words.join(' '));
+  return shownGames()
+    .filter(game => {
+      const text = plain([...Object.values(game.name), t(game.about), t(GROUPS[game.group]), ALSO[game.id] ?? ''].join(' '));
+      return words.every(word => text.includes(word));
+    })
+    .sort((a, b) => starts(b) - starts(a));
+}
+
+function foundPage() {
+  const games = findGames(wanted());
+  return games.length ? `<h2 role="status">${t('gamesFound', { n: games.length })}</h2>${cards(games)}` : `<p class="no-games" role="status">${t('nothingFound')}</p>`;
+}
+
+/* ---------- A random game ---------- */
+
+// The games it can be: without the ones you hide, and only what you see now: the section with its filter, or what
+// the search found. On the start screen that is every game.
+function listedGames() {
+  const page = pageNow();
+  if (page && page !== TODAY) return inSection(page).filter(game => !filter || game[filter]);
+  return wanted().length ? findGames(wanted()) : shownGames();
+}
+
 const randomButton = () => (listedGames().length < 2 ? '' : `
   <button id="random-button" class="random">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01" stroke-width="2.6"/></svg>
@@ -121,37 +198,68 @@ function openRandomGame() {
   location.href = `games/${games[Math.floor(Math.random() * games.length)].id}/index.html`;
 }
 
-// The favourites first, then one heading per group. A favourite also stays in its own group,
-// so every game has a fixed place. Headings without games stay away.
-// With a filter on, there is only the list of games that fit.
-function gameList() {
+/* ---------- Drawing ---------- */
+
+const row = (title, games) => (games.length ? `<h2>${title}</h2>${smallRow(games)}` : '');
+
+function startPage() {
   if (!shownGames().length) return `<p class="no-games">${t('noGames')}</p>`;
-  if (filter) return section(t(GROUPS[filter] ?? filter), listedGames());
-  const starred = favourites.map(id => shownGames().find(game => game.id === id)).filter(Boolean);
-  return (starred.length ? section(t('favourites'), starred) : '') +
-    Object.keys(GROUPS)
-      .map(group => [group, shownGames().filter(game => game.group === group)])
-      .filter(([, games]) => games.length)
-      .map(([group, games]) => section(t(GROUPS[group]), games)).join('');
+  const shown = ids => ids.map(id => shownGames().find(game => game.id === id)).filter(Boolean);
+  return continueCard() + todayRow() + row(t('favourites'), shown(favourites)) +
+    `<h2>${t('allGames')}</h2>` + sectionList() + randomButton() + row(t('newGames'), shown(NEW_GAMES));
 }
 
 function draw() {
-  if (filter && !shownGames().some(game => fits(game, filter))) filter = '';   // its last game was hidden
+  const page = pageNow(), groups = document.getElementById('groups');
+  document.getElementById('welcome').hidden = Boolean(page);
+  document.getElementById('more').hidden = Boolean(page) || wanted().length > 0;
   // The rows you can swipe stay where they were
   const swiped = [...document.querySelectorAll('.swipe')].map(row => row.scrollLeft);
-  document.getElementById('groups').innerHTML = continueCard() + todayRow() + filterRow() + randomButton() + gameList();
+  groups.innerHTML = page === TODAY ? todayPage() : page ? sectionPage(page) : wanted().length ? randomButton() + foundPage() : startPage();
   document.querySelectorAll('.swipe').forEach((row, i) => { row.scrollLeft = swiped[i] ?? 0; });
   document.getElementById('slogan').textContent = t('slogan', { n: GAMES.length });   // also the hidden games
+  document.getElementById('search').placeholder = t('search');
   drawLookChoices();
   drawMyGames();
 }
+
+document.getElementById('search').addEventListener('input', draw);
+document.getElementById('search').addEventListener('keydown', event => {
+  if (event.key === 'Enter') event.target.blur();   // puts the phone's keyboard away
+});
+
+// Going to a section and back. The start screen comes back at the place where you left it.
+// sessionStorage, because a game in between loads this page again.
+const SCROLL_KEY = 'playfield.startScroll';
+document.getElementById('groups').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  if (!pageNow()) {
+    try { sessionStorage.setItem(SCROLL_KEY, scrollY); } catch { /* then back to the top */ }
+    return;
+  }
+  // The arrow steps back when the start screen is behind us, so the phone's Back button never goes in circles
+  if (history.state?.fromStart) { event.preventDefault(); history.back(); }
+});
+let pageShown = pageNow();
+window.addEventListener('hashchange', () => {
+  const page = pageNow();
+  if (page === pageShown) return;
+  if (page && !pageShown) history.replaceState({ fromStart: true }, '');
+  pageShown = page;
+  setFilter('');
+  draw();
+  document.querySelectorAll('.swipe').forEach(row => { row.scrollLeft = 0; });
+  let place = 0;
+  try { place = page ? 0 : Number(sessionStorage.getItem(SCROLL_KEY)); } catch { /* the top */ }
+  scrollTo(0, place);
+});
 
 document.getElementById('groups').addEventListener('click', event => {
   if (event.target.closest('#random-button')) return openRandomGame();
   const button = event.target.closest('[data-filter]');
   if (!button) return;
-  filter = button.dataset.filter;
-  try { sessionStorage.setItem(FILTER_KEY, filter); } catch { /* lasts until you leave */ }
+  setFilter(button.dataset.filter);
   draw();
   document.querySelector(`[data-filter="${filter}"]`).focus({ preventScroll: true });
 });
@@ -159,17 +267,11 @@ document.getElementById('groups').addEventListener('click', event => {
 document.getElementById('groups').addEventListener('click', event => {
   const star = event.target.closest('[data-star]');
   if (!star) return;
-  const id = star.dataset.star, before = star.getBoundingClientRect().top;
-  // The last star of a game is the one in its own group, an earlier one is among the favourites
-  const lastStar = () => [...document.querySelectorAll(`[data-star="${id}"]`)].at(-1);
-  const inOwnGroup = star === lastStar();
+  const id = star.dataset.star;
   favourites = favourites.includes(id) ? favourites.filter(other => other !== id) : [...favourites, id];
   try { localStorage.setItem(FAVOURITES_KEY, JSON.stringify(favourites)); } catch { /* lasts until you leave */ }
   draw();
-
-  // The list above got longer or shorter. Scroll along, so the card stays under your finger.
-  lastStar().focus({ preventScroll: true });
-  if (inOwnGroup) scrollBy(0, lastStar().getBoundingClientRect().top - before);
+  document.querySelector(`[data-star="${id}"]`).focus({ preventScroll: true });
 });
 
 /* ---------- My games ----------
@@ -266,7 +368,7 @@ window.addEventListener('pageshow', event => { if (event.persisted) draw(); });
    Seven quick taps on the name at the top switch it on. Then you also see the games that are still a
    trial, and a button to comment. Its menu switches it off again, see test-mode.js. */
 let nameTaps = [];
-document.querySelector('h1').addEventListener('click', event => {
+document.querySelector('#welcome h1').addEventListener('click', event => {
   nameTaps = [...nameTaps, event.timeStamp].slice(-7);
   if (TEST_MODE || nameTaps.length < 7 || event.timeStamp - nameTaps[0] > 4000) return;
   save(TEST_KEY, {});

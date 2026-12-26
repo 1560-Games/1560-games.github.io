@@ -14,7 +14,7 @@
     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-text="allGames"></span>`;
   link.style.cssText = `justify-self: start; margin-top: -4px; grid-column: 1 / -1; display: flex; align-items: center; gap: 4px;
     min-height: 44px; padding: 0 16px 0 8px; border-radius: 22px; background: var(--ground-deep, #32225f);
-    color: #fff; font-weight: 600; text-decoration: none;`;
+    color: var(--on-ground, #fff); font-weight: 600; text-decoration: none;`;
 
   // Coming from the list, we step back to it. A normal link would put the list in the
   // browser's history a second time, and the phone's Back button would then go in circles.
@@ -40,10 +40,15 @@
   translatePage();                     // from the game's language.js: fills in the words
 
   // During a game the address ends in its mode, such as #daily. The home screen uses this
-  // for "Continue playing".
+  // for "Continue playing" and for the order of the daily puzzles.
   const rememberGame = () => {
     const mode = location.hash.slice(1), id = location.pathname.split('/').at(-2);
-    try { if (mode) localStorage.setItem('playfield.last', JSON.stringify({ id, mode })); } catch { /* no storage */ }
+    if (!mode) return;
+    try {
+      localStorage.setItem('playfield.last', JSON.stringify({ id, mode }));
+      const recent = JSON.parse(localStorage.getItem('playfield.recent')) ?? [];     // the last one first
+      localStorage.setItem('playfield.recent', JSON.stringify([id, ...recent.filter(other => other !== id)].slice(0, 20)));
+    } catch { /* no storage */ }
   };
   rememberGame();
   window.addEventListener('hashchange', rememberGame);

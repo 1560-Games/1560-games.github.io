@@ -1,0 +1,33 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  game-info.css: the info pop-up of a game, see game-info.js. Load it after menu.css.
+*/
+.hold-tip { margin-top: 6px; font-size: 14px; }
+/* Holding a game opens our own pop-up, so the phone should not select text or show its menu */
+[data-game] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#info-dialog { padding-bottom: 0; }
+#info-picture { display: block; width: calc(100% + 44px); height: 132px; margin: -22px -22px 16px; padding: 14px; background: var(--picture); object-fit: contain; }
+#info-tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+#info-tags li { padding: 4px 10px; border-radius: 14px; background: var(--picture); font-size: 13px; font-weight: 600; }
+.ratings { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.ratings div { padding: 10px 12px; border: 1.5px solid var(--picture); border-radius: 10px; line-height: 1.25; }
+.ratings dt { color: var(--ink-soft); font-size: 13px; }
+.ratings dd b { font-size: 17px; }
+.ratings small { display: block; margin-top: 3px; color: var(--ink-soft); font-size: 13px; }
+/* Four little bars, as many filled as the challenge is */
+#info-steps { display: flex; gap: 4px; margin-top: 7px; }
+#info-steps i { flex: 1; height: 7px; border-radius: 4px; background: var(--picture); }
+#info-steps .on { background: var(--own); }
+#info-rules p { color: var(--ink); }
+#info-rules p + p { margin-top: 8px; }
+#info-rules .part { position: relative; padding-left: 16px; }
+#info-rules .part + .part { margin-top: 4px; }
+#info-rules .part::before { content: '•'; position: absolute; left: 3px; }
+.ratings-about { margin-top: 8px; font-size: 13px; }
+/* The buttons stay in view while the rules scroll past */
+.info-buttons { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin: 12px -22px 0; padding: 12px 22px 18px; background: var(--paper); border-top: 1px solid var(--picture); }
+.info-buttons > * { display: grid; place-items: center; min-height: 48px; border-radius: 10px; background: var(--picture); color: var(--ink); font-weight: 700; text-decoration: none; }
+#info-play { background: var(--accent); color: var(--on-accent); }
+#info-close:focus-visible + #info-play { outline: none; }        /* menu.css gives what comes after a choice a ring */

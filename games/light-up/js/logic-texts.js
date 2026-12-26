@@ -46,21 +46,6 @@ for (const [key, versions] of Object.entries({
   board: { en: 'Board', nl: 'Bord', fr: 'Grille', de: 'Spielfeld' },
   clearSure: { en: 'Tap again to clear the board', nl: 'Tik nog eens om het bord te wissen', fr: 'Touchez encore pour tout effacer', de: 'Zum Löschen noch einmal tippen' },
 
-  // Save points
-  savePoint: { en: 'Save', nl: 'Bewaren', fr: 'Garder', de: 'Merken' },
-  savePoints: { en: 'Save points', nl: 'Bewaarpunten', fr: 'Points de retour', de: 'Merkpunkte' },
-  savePointsAbout: {
-    en: 'Save the board as it is now, try something out, and come back if it goes wrong. The points stay until the puzzle is solved.',
-    nl: 'Bewaar het bord zoals het nu is, probeer iets uit, en keer terug als het fout loopt. De punten blijven tot de puzzel opgelost is.',
-    fr: 'Gardez la grille telle quelle, essayez une piste, et revenez si elle ne mène à rien. Les points restent jusqu’à la solution.',
-    de: 'Merke dir das Spielfeld, probiere etwas aus und kehre zurück, wenn es nicht stimmt. Die Punkte bleiben, bis das Rätsel gelöst ist.'
-  },
-  addPoint: { en: 'Save this board', nl: 'Dit bord bewaren', fr: 'Garder cette grille', de: 'Dieses Spielfeld merken' },
-  pointNumber: { en: 'Point {n}', nl: 'Punt {n}', fr: 'Point {n}', de: 'Punkt {n}' },
-  pointBefore: { en: 'Before you went back', nl: 'Voor je terugkeerde', fr: 'Avant votre retour', de: 'Vor deiner Rückkehr' },
-  pointSaved: { en: 'Point {n} is saved. Tap “Save” to go back to it.', nl: 'Punt {n} is bewaard. Tik op “Bewaren” om ernaar terug te keren.', fr: 'Le point {n} est gardé. Touchez « Garder » pour y revenir.', de: 'Punkt {n} ist gemerkt. Tippe auf „Merken“, um zurückzukehren.' },
-  removePoint: { en: 'Remove: {name}', nl: 'Wissen: {name}', fr: 'Supprimer : {name}', de: 'Löschen: {name}' },
-
   // How to play
   hintRule: {
     en: 'Every puzzle has exactly one solution, and you never need to guess. A hint shows where you can go on, or where something is wrong. Tap it again to do that step.',

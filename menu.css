@@ -127,8 +127,32 @@ h2 small { margin-left: 6px; font-size: 15px; font-weight: 600; opacity: .8; }
 .filters [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .filters :focus-visible { outline-offset: -3px; outline-color: var(--on-ground); }
 
+/* ---------- Searching ---------- */
+.search { display: flex; align-items: center; gap: 10px; height: 48px; margin-top: 16px; padding: 0 16px; border-radius: 24px; background: var(--paper); color: var(--ink-soft); }
+.search svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.search input { flex: 1; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; }
+.search input::placeholder { color: var(--ink-soft); opacity: 1; }
+.search:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- The sections ---------- */
+.sections { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); }
+.sections a { display: flex; flex-direction: column; height: 100%; padding: 12px 14px 14px; border-radius: 16px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.sections img { width: 72px; height: 54px; margin-bottom: 10px; padding: 6px; border-radius: 10px; background: var(--picture); }
+.sections b { font-size: 17px; line-height: 1.2; }
+.sections small { color: var(--ink-soft); font-size: 14px; }
+.sections a:active { opacity: .85; }
+@media (min-width: 700px) { .sections { grid-template-columns: repeat(4, 1fr); } }
+/* The page of a section: the arrow back stands on the line of the two round buttons at the top */
+.back { display: grid; place-items: center; width: 44px; height: 44px; margin: max(calc(12px - max(24px, env(safe-area-inset-top))), -12px) 0 16px; border-radius: 50%; background: var(--ground-deep); color: var(--on-ground); }
+.back svg, .all-daily svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+h1 small { margin-left: 6px; font-size: 18px; font-weight: 600; letter-spacing: 0; opacity: .8; }
+.today .all-daily { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--ground-deep); }
+.today.all { padding: 0; margin-top: 20px; display: grid; gap: 14px 6px; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.today.all li { width: auto; }
+
 /* A random game out of the list below it */
 .random { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 12px; }
+.random + .cards { margin-top: 20px; }
 .random svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- My games ---------- */
@@ -144,6 +168,8 @@ dialog .my-game input { position: static; flex: none; width: 24px; height: 24px;
 .no-games { margin: 32px 0 8px; font-size: 18px; }
 
 /* ---------- Backup ---------- */
+#more { display: grid; justify-items: start; }
+#more button { margin-left: 0; }
 [hidden] { display: none !important; }
 .wide-button { min-height: 48px; margin-top: 28px; padding: 0 20px; border-radius: 24px; background: var(--ground-deep); color: var(--on-ground); font-weight: 600; }
 .wide-button + .wide-button { margin-top: 12px; }

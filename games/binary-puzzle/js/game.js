@@ -114,6 +114,7 @@ function change(changes) {
   for (const [cell, content] of real) game.cells[cell] = content;
   // There is only one solution, so a full board without a clash is always it
   game.finished = !game.cells.includes(EMPTY) && !findClashes().length;
+  if (game.finished) delete game.points;           // see save-points.js
   saveGame();
 }
 

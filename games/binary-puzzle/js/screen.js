@@ -51,7 +51,7 @@ function draw() {
   find('mode-title').textContent = t(view);
   find('cover').hidden = !making;
   find('board').hidden = making;
-  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button']) find(id).disabled = making;
+  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button', 'points-button']) find(id).disabled = making;
   find('new-button').hidden = Boolean(MODES[view].daily);
   if (making) {
     for (const id of ['level-text', 'filled-text', 'time-text']) find(id).textContent = '';
@@ -85,6 +85,7 @@ function draw() {
 
   find('board').classList.toggle('solved', game.finished);
   find('undo-button').disabled = game.finished || !game.history.length;
+  drawSavePoints();
   find('hint-button').disabled = game.finished;
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
   find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
@@ -179,6 +180,33 @@ function undoMove() {
   draw();
   showCell(selected);
 }
+
+/* ---------- Save points ----------
+   See save-points.js */
+
+// The board as a tiny picture: a square of the right colour for every 0 and 1
+function drawTiny() {
+  const tiny = tinyCanvas(1, 1), context = tiny.getContext('2d'), step = tiny.width / game.size;
+  cells.forEach((button, cell) => {
+    if (game.cells[cell] === EMPTY) return;
+    context.fillStyle = getComputedStyle(button, '::before').backgroundColor;
+    context.fillRect(cell % game.size * step + .5, Math.floor(cell / game.size) * step + .5, step - 1, step - 1);
+  });
+  return tinyAddress(tiny);
+}
+
+connectSavePoints({
+  canPlay,
+  readBoard: () => JSON.stringify({ cells: game.cells, history: game.history }),
+  countMoves: () => game.history.length,
+  drawTiny,
+  openBoard(text, done) {
+    dropHint();
+    Object.assign(game, JSON.parse(text));
+    done();
+    draw();
+  }
+});
 
 // Makes a puzzle and starts it.
 async function makeAndStart(mode, level, date) {

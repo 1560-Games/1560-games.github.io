@@ -56,19 +56,7 @@
 .numbers .check { background: var(--accent); color: var(--on-accent); }
 .numbers [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
-#points-button { position: relative; }
-#points-count { position: absolute; top: 0; left: calc(50% + 8px); min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 12px; line-height: 18px; }
-#points-count:empty { display: none; }
-
 /* ---------- Pop-ups ---------- */
-.point-list { list-style: none; margin: 14px 0 6px; padding: 0; display: grid; gap: 8px; }
-.point-list:empty { display: none; }
-.point-list li { display: flex; align-items: center; gap: 4px; }
-.point-list .go { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 10px; background: var(--peer); text-align: left; }
-.point-list .go b, .point-list .go small { display: block; }
-.point-list img { flex: none; width: 64px; height: 64px; object-fit: contain; border-radius: 6px; background: var(--paper); }
-.point-list .round { flex: none; background: none; color: inherit; }
-#add-point:disabled { opacity: .5; }
 .rules { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
 #win-dialog { text-align: center; }
 

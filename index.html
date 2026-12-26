@@ -13,6 +13,7 @@
   <link rel="icon" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/192.png">
   <link rel="stylesheet" href="menu.css">
+  <link rel="stylesheet" href="game-info.css">
   <!-- The colours and font the player chose. Every game gets these two lines as well. -->
   <link rel="stylesheet" href="look.css">
   <script src="look.js"></script>
@@ -24,14 +25,23 @@
     <button id="look-button" class="look-button" data-label="look">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.2-1 1.8-2.2-.6-1.7.4-2.8 2-2.8H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><path d="M7.5 12.5v.01M9.5 8v.01M14.5 8v.01"/></svg>
     </button>
-    <h1 data-text="gameName"></h1>
-    <!-- "53 games. Free, ...". menu.js counts the games. -->
-    <p id="slogan" class="slogan"></p>
-    <!-- One heading and one row of cards per group, filled by menu.js -->
+    <!-- Only on the start screen itself, not on the page of a section -->
+    <div id="welcome">
+      <h1 data-text="gameName"></h1>
+      <!-- "53 games. Free, ...". menu.js counts the games. -->
+      <p id="slogan" class="slogan"></p>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <input id="search" type="search" data-label="search" autocomplete="off" enterkeyhint="search">
+      </label>
+    </div>
+    <!-- The start screen, the page of a section or what the search found. Filled by menu.js -->
     <div id="groups"></div>
-    <button id="my-games-button" class="wide-button" data-text="myGames"></button>
-    <button id="backup-button" class="wide-button" data-text="backup"></button>
-    <p class="promise" data-text="promise"></p>
+    <div id="more">
+      <button id="my-games-button" class="wide-button" data-text="myGames"></button>
+      <button id="backup-button" class="wide-button" data-text="backup"></button>
+      <p class="promise" data-text="promise"></p>
+    </div>
   </main>
 
   <!-- <dialog> is the browser's own pop-up window. menu.js fills the three lists. -->
@@ -77,6 +87,7 @@
   <script src="games.js"></script>
   <script src="install.js"></script>
   <script src="menu.js"></script>
+  <script src="game-info.js"></script>
   <script src="backup.js"></script>
   <script src="feedback.js"></script>
 </body>
