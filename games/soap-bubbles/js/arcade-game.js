@@ -20,6 +20,7 @@
     noScore     there is no best score, because you win or lose
     picksRules  its levels are not difficulties but different rules
     asksPlayers its levels are numbers of players. Then texts.js needs pickPlayers and otherPlayers
+    numbered    the highest number, if its levels have a number instead of a name, see arcade-numbers.js
     lowest      the lowest score is the best, as in golf or with a time
     isTime      the score is a number of seconds, shown as 1:15
     showScore   a function that writes the score in another way, such as an amount of money
@@ -41,6 +42,7 @@ function changeSetting(name, value) {
 // The current game, null until one is started or loaded:
 //   mode, level   keys of MODES and its levels
 //   date          only in the Daily game
+//   number        only in a way to play with numbered levels
 //   seconds       how long you have played
 //   world         see rules.js
 //   finished      is it over? The app reads this too
@@ -59,9 +61,9 @@ function seededRandom(seed, step) {
 
 /* ---------- Starting and saving ---------- */
 
-function startGame(mode, level) {
-  const { daily } = MODES[mode], seed = daily ? today() : Math.floor(Math.random() * 2 ** 31);
-  game = { mode, level, ...(daily && { date: today() }), seconds: 0, finished: false, world: makeWorld(mode, level, seed) };
+function startGame(mode, level, number) {
+  const { daily, numbered } = MODES[mode], seed = daily ? today() : numbered ? number : Math.floor(Math.random() * 2 ** 31);
+  game = { mode, level, ...(daily && { date: today() }), ...(numbered && { number }), seconds: 0, finished: false, world: makeWorld(mode, level, seed) };
   saveGame();
 }
 

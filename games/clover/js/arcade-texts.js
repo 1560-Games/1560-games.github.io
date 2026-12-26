@@ -42,6 +42,7 @@ const ARCADE_TEXTS = {
   isBestLevel: { en: 'This is your best score on {level}.', nl: 'Dit is je beste score op niveau {level}.', fr: 'C’est votre meilleur score au niveau {level}.', de: 'Das ist dein bestes Ergebnis auf Stufe {level}.' },
   yourBestLevel: { en: 'Your best is {n} on {level}.', nl: 'Je beste score op niveau {level} is {n}.', fr: 'Votre meilleur score au niveau {level} est {n}.', de: 'Dein bestes Ergebnis auf Stufe {level} ist {n}.' },
   playAgain: { en: 'Play again', nl: 'Opnieuw spelen', fr: 'Rejouer', de: 'Noch einmal spielen' },
+  startNumber: { en: 'Start', nl: 'Start', fr: 'Commencer', de: 'Start' },
   otherLevel: { en: 'Other level', nl: 'Ander niveau', fr: 'Autre niveau', de: 'Andere Stufe' },
   otherRules: { en: 'Other rules', nl: 'Andere regels', fr: 'Autres règles', de: 'Andere Regeln' }
 };

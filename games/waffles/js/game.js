@@ -22,10 +22,12 @@ const PURSE = { easy: 1500, medium: 1200, hard: 1000 };      // the coins in Ful
 const JOURNEY = Object.fromEntries(Object.keys(MARKETS).map(id => [id, { get about() { return 'stars' + bestStars(id); } }]));
 
 // All ways to play, in the order of the start screen. See arcade-game.js for daily, variant and so on.
+// numbered: how many markets the game can make itself, see markets.js and arcade-numbers.js.
 // rule: see rules.js. coins and strength: times those of the level, because some ways to play are harder.
 const MODES = {
   daily:    { about: 'aboutDaily', levels: { medium: LEVELS.medium }, daily: true, rule: 'road' },
   journey:  { about: 'aboutJourney', levels: JOURNEY, picksRules: true, noScore: true },
+  markets:  { about: 'aboutMarkets', levels: { markets: {} }, numbered: 999, noScore: true },
   classic:  { about: 'aboutClassic', levels: LEVELS, rule: 'road' },
   open:     { about: 'aboutOpen', levels: LEVELS, variant: true, rule: 'open', coins: 1.6, strength: .75 },
   double:   { about: 'aboutDouble', levels: LEVELS, variant: true, rule: 'road', coins: 1.8, strength: .8 },
@@ -37,6 +39,7 @@ const LOOK_NAMES = ['village', 'town', 'harbour', 'snow', 'night'];
 
 function makeWorld(mode, level, seed) {
   if (mode === 'journey') return makeWaffleWorld(MARKETS[level]);
+  if (mode === 'markets') return makeWaffleWorld(makeMarket(seed));
   const { coins, strength, growth } = MODES[mode].levels[level], { rule } = MODES[mode];
   let step = 0;
   const dice = () => seededRandom(seed, 1000000 + step++);
@@ -49,7 +52,16 @@ function makeWorld(mode, level, seed) {
   });
 }
 
-/* ---------- Stars for the journey ---------- */
+// Does this way to play have a last wave?
+const hasEnd = mode => mode === 'journey' || mode === 'markets';
+
+// For the pop-up of arcade-numbers.js
+function describeNumber(mode, number) {
+  const { waves, shape } = planMarket(number);
+  return t('wavesLong', { n: waves }) + (shape === 'winding' ? '' : ' · ' + t(shape));
+}
+
+/* ---------- Stars for the markets ---------- */
 
 // One star for getting through, three if you lost two waffles at most
 const starsOf = world => (world.over !== 'won' ? 0 : world.waffles >= WAFFLES - 2 ? 3 : world.waffles >= WAFFLES / 2 ? 2 : 1);
@@ -59,9 +71,10 @@ const bestStars = market => readStatistics().reduce((most, { mode, level, stars 
 
 /* ---------- Statistics ---------- */
 
-const detailsOf = ({ mode, world }) => ({
+const detailsOf = ({ mode, number, world }) => ({
   score: world.score, scared: world.scared, wave: world.paid,
-  ...(mode === 'journey' && { stars: starsOf(world), won: world.over === 'won' })
+  ...(number && { number }),
+  ...(hasEnd(mode) && { stars: starsOf(world), won: world.over === 'won' })
 });
 
 // What the statistics page shows, see statistics-page.js
@@ -74,6 +87,6 @@ function makeStatistics() {
       [t('statWave'), Math.max(...games.map(played => played.wave))],
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
-    tables: modeTables({ columnsOf: mode => (mode === 'journey' ? ['played', 'won'] : ['played', 'bestScore', 'averageScore']), bestOf: bestScore })
+    tables: withNumberTable(modeTables({ columnsOf: mode => (mode === 'journey' ? ['played', 'won'] : ['played', 'bestScore', 'averageScore']), bestOf: bestScore }), 'markets')
   };
 }

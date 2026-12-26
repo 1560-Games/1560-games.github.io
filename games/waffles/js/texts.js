@@ -15,6 +15,12 @@ const TEXTS = {
   aboutDaily: { en: 'The same market for everyone', nl: 'Voor iedereen dezelfde markt', fr: 'Le même marché pour tous', de: 'Für alle der gleiche Markt' },
   journey: { en: 'Journey', nl: 'Tocht', fr: 'Voyage', de: 'Reise' },
   aboutJourney: { en: 'Twelve markets, from easy to hard', nl: 'Twaalf markten, van makkelijk naar moeilijk', fr: 'Douze marchés, du plus facile au plus difficile', de: 'Zwölf Märkte, von leicht bis schwer' },
+  markets: { en: 'New markets', nl: 'Nieuwe markten', fr: 'Nouveaux marchés', de: 'Neue Märkte' },
+  aboutMarkets: { en: '999 more markets, each with its own number', nl: 'Nog 999 markten, elk met een eigen nummer', fr: '999 marchés de plus, chacun avec son numéro', de: '999 weitere Märkte, jeder mit eigener Nummer' },
+  marketsPick: { en: 'Which number? A number gives everyone the same market.', nl: 'Welk nummer? Een nummer geeft iedereen dezelfde markt.', fr: 'Quel numéro ? Un numéro donne le même marché à tous.', de: 'Welche Nummer? Eine Nummer gibt allen den gleichen Markt.' },
+  marketsOther: { en: 'Other market', nl: 'Andere markt', fr: 'Autre marché', de: 'Anderer Markt' },
+  marketsName: { en: 'Market {n}', nl: 'Markt {n}', fr: 'Marché {n}', de: 'Markt {n}' },
+  wavesLong: { en: '{n} waves', nl: '{n} golven', fr: '{n} vagues', de: '{n} Wellen' },
   aboutClassic: { en: 'How long can you hold a new market?', nl: 'Hoelang houd je een nieuwe markt vol?', fr: 'Combien de temps tiendrez-vous un nouveau marché ?', de: 'Wie lange hältst du einen neuen Markt?' },
   open: { en: 'Open square', nl: 'Open plein', fr: 'Place ouverte', de: 'Offener Platz' },
   aboutOpen: { en: 'No road: your towers are the maze', nl: 'Geen weg: je torens zijn het doolhof', fr: 'Pas de route : vos tours forment le labyrinthe', de: 'Kein Weg: Deine Türme sind das Labyrinth' },
@@ -140,6 +146,12 @@ const TEXTS = {
     nl: 'Vandaag krijgt iedereen dezelfde markt en dezelfde dieren. Je mag zo vaak spelen als je wilt.',
     fr: 'Aujourd’hui, tout le monde a le même marché et les mêmes animaux. Jouez autant que vous voulez.',
     de: 'Heute bekommen alle den gleichen Markt und die gleichen Tiere. Du kannst so oft spielen, wie du willst.'
+  },
+  ruleMarkets: {
+    en: 'The game makes these markets itself. A computer player has already held every one of them, so it can always be done. The same number is the same market for everyone, so you can try the one of a friend.',
+    nl: 'Het spel maakt deze markten zelf. Een computerspeler heeft ze allemaal al eens volgehouden, dus het kan altijd. Hetzelfde nummer is voor iedereen dezelfde markt, dus je kunt ook die van een vriend proberen.',
+    fr: 'Le jeu crée ces marchés lui-même. Un joueur ordinateur les a déjà tous tenus : c’est donc toujours possible. Un même numéro donne le même marché à tous : essayez celui d’un ami.',
+    de: 'Das Spiel baut diese Märkte selbst. Ein Computerspieler hat jeden schon einmal gehalten, es geht also immer. Die gleiche Nummer ist für alle der gleiche Markt, du kannst also auch den eines Freundes probieren.'
   },
   ruleOpen: {
     en: 'There is no road. The animals take the shortest way around your towers, so build a long detour. You cannot close the way.',

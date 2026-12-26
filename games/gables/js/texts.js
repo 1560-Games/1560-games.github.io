@@ -15,6 +15,11 @@ const TEXTS = {
   aboutDaily: { en: 'The same roofs for everyone', nl: 'Voor iedereen dezelfde daken', fr: 'Les mêmes toits pour tous', de: 'Für alle die gleichen Dächer' },
   journey: { en: 'Journey', nl: 'Tocht', fr: 'Voyage', de: 'Reise' },
   aboutJourney: { en: 'Twelve streets, a bell at the end of each', nl: 'Twaalf straten, met telkens een klok aan het eind', fr: 'Douze rues, avec une cloche au bout', de: 'Zwölf Straßen, jede mit einer Glocke am Ende' },
+  streets: { en: 'New streets', nl: 'Nieuwe straten', fr: 'Nouvelles rues', de: 'Neue Straßen' },
+  aboutStreets: { en: 'Endless streets, each with its own number', nl: 'Eindeloos veel straten, elk met een eigen nummer', fr: 'Des rues à l’infini, chacune avec son numéro', de: 'Endlos viele Straßen, jede mit eigener Nummer' },
+  streetsPick: { en: 'Which number? A number gives everyone the same street.', nl: 'Welk nummer? Een nummer geeft iedereen dezelfde straat.', fr: 'Quel numéro ? Un numéro donne la même rue à tous.', de: 'Welche Nummer? Eine Nummer gibt allen die gleiche Straße.' },
+  streetsOther: { en: 'Other street', nl: 'Andere straat', fr: 'Autre rue', de: 'Andere Straße' },
+  streetsName: { en: 'Street {n}', nl: 'Straat {n}', fr: 'Rue {n}', de: 'Straße {n}' },
   aboutClassic: { en: 'Roofs without end. How far do you get?', nl: 'Daken zonder einde. Hoe ver kom je?', fr: 'Des toits sans fin. Jusqu’où irez-vous ?', de: 'Dächer ohne Ende. Wie weit kommst du?' },
   run: { en: 'On the run', nl: 'Op de loop', fr: 'En fuite', de: 'Auf der Flucht' },
   aboutRun: { en: 'The cat never stops. You only jump', nl: 'De kat stopt nooit. Jij springt alleen', fr: 'Le chat ne s’arrête jamais. Vous ne faites que sauter', de: 'Die Katze hält nie an. Du springst nur' },
@@ -66,6 +71,12 @@ const TEXTS = {
     nl: 'Loop en spring over de daken tot het eind van de straat, en spring daar omhoog om de klok te luiden. Val je in de rei of loop je tegen een hond, dan kost dat een van je negen levens, en begin je opnieuw op het laatste dak.',
     fr: 'Courez et sautez sur les toits jusqu’au bout de la rue, puis sautez pour sonner la cloche. Si vous tombez dans le canal ou croisez un chien, vous perdez une de vos neuf vies et repartez du dernier toit.',
     de: 'Lauf und spring über die Dächer bis ans Ende der Straße und spring dort hoch, um die Glocke zu läuten. Fällst du in den Kanal oder triffst du einen Hund, kostet das eins deiner neun Leben, und du beginnst wieder auf dem letzten Dach.'
+  },
+  ruleStreets: {
+    en: 'The game makes these streets itself, from building blocks. They slowly get harder, with a calmer one now and then. The same number is the same street for everyone, so you can try the one of a friend.',
+    nl: 'Het spel maakt deze straten zelf, met bouwstenen. Ze worden langzaam moeilijker, met af en toe een rustigere. Hetzelfde nummer is voor iedereen dezelfde straat, dus je kunt ook die van een vriend proberen.',
+    fr: 'Le jeu construit ces rues lui-même, avec des blocs. Elles deviennent peu à peu plus difficiles, avec parfois une plus calme. Un même numéro donne la même rue à tous : essayez celle d’un ami.',
+    de: 'Das Spiel baut diese Straßen selbst, aus Bausteinen. Sie werden langsam schwieriger, ab und zu ist eine ruhigere dabei. Die gleiche Nummer ist für alle die gleiche Straße, du kannst also auch die eines Freundes probieren.'
   },
   ruleEndless: {
     en: 'The roofs go on for ever and get harder. Every metre is a point, a fish is 5, and a bird you chase away 10.',

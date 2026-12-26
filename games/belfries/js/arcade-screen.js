@@ -283,8 +283,8 @@ function enter(mode) {
   show(mode);
 }
 
-function newGame(mode, level) {
-  startGame(mode, level);
+function newGame(mode, level, number) {
+  startGame(mode, level, number);
   enter(mode);
 }
 
@@ -325,6 +325,7 @@ let dialogMode;                    // the mode the New game pop-up is open for
 // Asks for a level, unless there is nothing to choose
 function askLevel(mode) {
   const { levels } = MODES[mode], names = Object.keys(levels);
+  if (MODES[mode].numbered) return askNumber(mode);           // in arcade-numbers.js
   if (names.length === 1) return newGame(mode, names[0]);
   dialogMode = mode;
   const { picksRules, asksPlayers } = MODES[mode];
@@ -364,7 +365,7 @@ find('restart-button').addEventListener('click', () => {
   const button = find('restart-button'), question = t('dropSure');
   if (canContinue(game) && button.textContent !== question) { button.textContent = question; return; }
   find('menu-dialog').close();
-  newGame(game.mode, game.level);
+  newGame(game.mode, game.level, game.number);
 });
 
 for (const [id, name] of [['sound', 'sound'], ['show-arrows', 'showArrows']]) {
@@ -385,9 +386,9 @@ function showEnd() {
   find('end-title').textContent = title;
   find('end-score').textContent = big;
   find('end-text').textContent = text ?? describeResult();
-  find('other-button').hidden = Object.keys(MODES[game.mode].levels).length === 1;
-  const { picksRules, asksPlayers } = MODES[game.mode];
-  find('other-button').textContent = t(picksRules ? 'otherRules' : asksPlayers ? 'otherPlayers' : 'otherLevel');
+  const { picksRules, asksPlayers, numbered } = MODES[game.mode];
+  find('other-button').hidden = !numbered && Object.keys(MODES[game.mode].levels).length === 1;
+  find('other-button').textContent = t(numbered ? game.mode + 'Other' : picksRules ? 'otherRules' : asksPlayers ? 'otherPlayers' : 'otherLevel');
   find('end-dialog').showModal();
 }
 
@@ -400,7 +401,7 @@ function describeResult() {
 
 find('again-button').addEventListener('click', () => {
   find('end-dialog').close();
-  newGame(game.mode, game.level);
+  newGame(game.mode, game.level, game.number);
 });
 find('other-button').addEventListener('click', () => {
   find('end-dialog').close();

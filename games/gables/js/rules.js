@@ -38,9 +38,10 @@ const EXTRA_LIFE = 50;             // fish
 // rule: 'plain', 'run' (the cat runs by itself), 'ice' (slippery) or 'feather' (light).
 // pieces: the names for a street with an end. Without it the roofs go on for ever, and `hardest` gives the
 // highest rank at the start and how many pieces it takes until harder ones come.
-function makeCatWorld({ pieces = null, look, rule = 'plain', lives, seed, hardest = null }) {
+// isMade: also use the pieces that makers.js makes, and not only the typed ones.
+function makeCatWorld({ pieces = null, look, rule = 'plain', lives, seed, hardest = null, isMade = false }) {
   const world = {
-    rule, look, lives, most: lives, seed, hardest, dice: 0, time: 0,
+    rule, look, lives, most: lives, seed, hardest, isMade, dice: 0, time: 0,
     todo: pieces && ['start', ...pieces, 'finish'],
     pieces: [], placed: 0,         // { name, x, wide }: the pieces around you, and how many there have been
     items: [], foes: [], hoists: [], loose: {},
@@ -56,7 +57,7 @@ function makeCatWorld({ pieces = null, look, rule = 'plain', lives, seed, hardes
 const builtPieces = {};
 function rowsOf(name) {
   if (builtPieces[name]) return builtPieces[name];
-  const { rows } = PIECES[name], join = rows.findIndex(row => row[0] === '#'), wide = Math.max(...rows.map(row => row.length));
+  const { rows } = ALL_PIECES[name], join = rows.findIndex(row => row[0] === '#'), wide = Math.max(...rows.map(row => row.length));
   const cells = Array.from({ length: ROWS }, (_, y) => [...(rows[y - JOIN + join] ?? '').padEnd(wide, '.')]);
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < wide; x++) if (cells[y - 1][x] === '#') cells[y][x] = '#';
   return builtPieces[name] = cells.map(row => row.join(''));
@@ -67,6 +68,12 @@ function nextPiece(world) {
   if (!world.placed) return 'start';
   const highest = Math.min(5, world.hardest.rank + Math.floor(world.placed / world.hardest.every));
   const recent = world.pieces.slice(-4).map(({ name }) => name);
+  if (world.isMade) {
+    const kinds = kindsBetween(highest - 2, highest, world.rule === 'run'), before = recent.map(one => ALL_PIECES[one].kind);
+    const dice = () => seededRandom(world.seed, world.dice++);
+    return pickFrom(dice, kinds[pickFrom(dice, Object.keys(kinds).filter(kind => !before.includes(kind)))]);
+  }
+  // Only typed pieces: the Daily game, and games that were saved before there were made ones.
   // Not the easiest ones any more when you are far
   const fits = Object.keys(PIECES).filter(name => PIECES[name].rank && PIECES[name].rank <= highest && PIECES[name].rank >= highest - 3 && !recent.includes(name)
     && !(world.rule === 'run' && PIECES[name].noRun));

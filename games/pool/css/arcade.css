@@ -42,6 +42,19 @@ body { overscroll-behavior: none; }           /* swiping down must not reload th
 #end-dialog { text-align: center; }
 .big-score { font-size: 32px; line-height: 1.1; font-weight: 800; }
 
+/* The pop-up with the number of a level, see arcade-numbers.js */
+.number-row { display: flex; gap: 10px; margin: 14px 0; }
+.number-row button { flex: none; width: 56px; height: 56px; padding: 0; display: grid; place-items: center; background: var(--peer); border-radius: 10px; }
+.number-row button:disabled { opacity: .4; }
+.number-row svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.number-row input {
+  flex: 1; min-width: 0; height: 56px; padding: 0; font: inherit; font-size: 28px; font-weight: 800; text-align: center;
+  color: var(--ink); background: var(--paper); border: 2px solid var(--peer); border-radius: 10px; appearance: textfield;
+}
+.number-row input::-webkit-inner-spin-button { appearance: none; }
+#number-dialog { text-align: center; }
+.number-stars { margin: 0; font-size: 26px; line-height: 1.2; }
+
 /* ---------- Wide screens: board on the left, everything else on the right ---------- */
 @media (min-width: 700px) and (orientation: landscape) {
   .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }

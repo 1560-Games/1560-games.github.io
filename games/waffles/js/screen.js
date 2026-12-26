@@ -29,10 +29,10 @@ const boardSize = () => ({ width: WIDE, height: HIGH });
 const startText = () => (game.world.wave || game.world.towers.length ? 'pausedBuild' : 'buildFirst');
 const waveText = ({ wave, waves }) => (waves ? t('waveOf', { n: wave, all: waves }) : t('wave', { n: wave }));
 const statusTexts = () => [waveText(game.world), game.world.stock ? '' : game.world.coins, game.world.waffles];
-const describeSaved = ({ mode, level, world }) => (MODES[mode].daily ? '' : t(level) + ', ') + waveText(world);
+const describeSaved = ({ mode, level, number, world }) => (MODES[mode].daily ? '' : (number ? t('marketsName', { n: number }) : t(level)) + ', ') + waveText(world);
 function endTexts() {
   const { world, mode } = game, title = t('over_' + world.over);
-  if (mode !== 'journey') return { title, big: t('points', { n: world.score }) };
+  if (!hasEnd(mode)) return { title, big: t('points', { n: world.score }) };
   return world.over === 'won' ? { title, big: '★'.repeat(starsOf(world)).padEnd(3, '☆'), text: t('keptWaffles', { n: world.waffles }) }
     : { title, big: t('wavesHeld', { n: world.paid, all: world.waves }), text: t('tryAgain') };
 }
@@ -217,7 +217,7 @@ function setPart(id, selector, text) {
 function drawBar() {
   if (view === 'home') return;
   const { world } = game, tower = chosenTower();
-  if (game.mode === 'journey') setText('mode-title', t(game.level));
+  if (hasEnd(game.mode)) setText('mode-title', game.number ? t('marketsName', { n: game.number }) : t(game.level));
   find('shop').hidden = Boolean(tower);
   find('tower-bar').hidden = !tower;
   for (const button of find('shop').children) {
@@ -303,8 +303,8 @@ function onEvent({ type, x, y, coins, takes, kind, range, size, right, gift }) {
   if (type === 'hit') add({ type: 'bits', size: .3, colour: kind === 'water' ? '#bfe8ff' : '#ffd9a0', lasts: .2 });
   if (type === 'cleared') tell(gift ? t('noteGift', { name: t('tower_' + gift) }) : coins ? t('noteCleared', { n: coins }) : t('noteQuiet'), 3);
   if (type === 'over') {
-    find('end-score').classList.toggle('stars', game.mode === 'journey' && game.world.over === 'won');
-    find('next-button').hidden = game.mode !== 'journey' || game.world.over !== 'won' || !nextMarket();
+    find('end-score').classList.toggle('stars', hasEnd(game.mode) && game.world.over === 'won');
+    find('next-button').hidden = !hasEnd(game.mode) || game.world.over !== 'won' || (game.number ? game.number === MODES[game.mode].numbered : !nextMarket());
     Object.assign(picked, { chosen: null, inHand: null });
   }
 }
@@ -312,7 +312,7 @@ function onEvent({ type, x, y, coins, takes, kind, range, size, right, gift }) {
 const nextMarket = () => Object.keys(MARKETS)[Object.keys(MARKETS).indexOf(game.level) + 1];
 find('next-button').addEventListener('click', () => {
   find('end-dialog').close();
-  newGame('journey', nextMarket());
+  if (game.number) newGame(game.mode, game.level, game.number + 1); else newGame('journey', nextMarket());
 });
 
 let sinceBar = 0;

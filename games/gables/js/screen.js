@@ -32,13 +32,13 @@ function boardSize() {
 const startText = () => (isRun() ? (game.seconds ? 'tapToGoOn' : 'tapToRun') : game.seconds ? 'touchToGoOn' : settings.showArrows ? 'useButtons' : 'slideToWalk');
 function statusTexts() {
   const { world } = game;
-  return [world.lives, game.mode === 'journey' ? `${world.fish}/${world.allFish}` : world.score, game.mode === 'journey' ? formatTime(Math.floor(game.seconds)) : t('metres', { n: world.far })];
+  return [world.lives, hasBell(game.mode) ? `${world.fish}/${world.allFish}` : world.score, hasBell(game.mode) ? formatTime(Math.floor(game.seconds)) : t('metres', { n: world.far })];
 }
-const describeSaved = ({ mode, level, world }) =>
-  (MODES[mode].daily ? '' : t(level) + ', ') + (mode === 'journey' ? t('fishOf', { n: world.fish, all: world.allFish }) : t('points', { n: world.score }));
+const describeSaved = ({ mode, level, number, world }) =>
+  (MODES[mode].daily ? '' : (number ? t('streetsName', { n: number }) : t(level)) + ', ') + (hasBell(mode) ? t('fishOf', { n: world.fish, all: world.allFish }) : t('points', { n: world.score }));
 function endTexts() {
   const { world, mode } = game;
-  if (mode !== 'journey') return { title: t('over_lost'), big: t('points', { n: world.score }) };
+  if (!hasBell(mode)) return { title: t('over_lost'), big: t('points', { n: world.score }) };
   if (world.over !== 'won') return { title: t('over_lost'), big: '☆☆☆', text: t('tryAgain') };
   return { title: t('over_won'), big: '★'.repeat(starsOf(world)).padEnd(3, '☆'),
     text: `${t('fishOf', { n: world.fish, all: world.allFish })}. ${world.lost ? t('livesLost', { n: world.lost }) : t('noLivesLost')}` };
@@ -209,15 +209,15 @@ function onEvent({ type, x, y, kind }) {
   if (type === 'bell') add({ type: 'bits', size: 3, colour: INKS.A, lasts: .9 });
   if (type === 'hurt' || type === 'splash') { thumb = null; Object.assign(input, { jump: false, holds: false }); }
   if (type === 'over') {
-    find('end-score').classList.toggle('stars', game.mode === 'journey');
-    find('next-button').hidden = game.world.over !== 'won' || !nextStreet();
+    find('end-score').classList.toggle('stars', hasBell(game.mode));
+    find('next-button').hidden = game.world.over !== 'won' || (game.number ? game.number === MODES[game.mode].numbered : !nextStreet());
   }
 }
 
 const nextStreet = () => (game.mode === 'journey' ? Object.keys(STREETS)[Object.keys(STREETS).indexOf(game.level) + 1] : null);
 find('next-button').addEventListener('click', () => {
   find('end-dialog').close();
-  newGame('journey', nextStreet());
+  if (game.number) newGame(game.mode, game.level, game.number + 1); else newGame('journey', nextStreet());
 });
 
 function drawBoard(pen, time) {
@@ -226,7 +226,7 @@ function drawBoard(pen, time) {
   camera = camera === null || !time ? camera ?? wanted : camera + (wanted - camera) * Math.min(1, time * (Math.abs(wanted - camera) > 90 ? 9 : 6));
   for (const effect of effects) effect.age += time;
   effects = effects.filter(({ age, lasts }) => age < lasts);
-  if (game.mode === 'journey') setText('mode-title', t(game.level));
+  if (hasBell(game.mode)) setText('mode-title', game.number ? t('streetsName', { n: game.number }) : t(game.level));
   drawTown(pen, world, width, Math.max(0, camera), effects, MODES[game.mode].isDark);
 }
 

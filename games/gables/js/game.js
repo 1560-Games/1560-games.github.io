@@ -22,10 +22,11 @@ const STREET_LIVES = 9;            // a cat has nine lives
 const JOURNEY = Object.fromEntries(Object.keys(STREETS).map(id => [id, { get about() { return 'stars' + bestStars(id); } }]));
 
 // All ways to play, in the order of the start screen. See arcade-game.js for daily, variant and so on.
-// rule: see rules.js. isDark: you only see what is near.
+// numbered: how many streets the game can make itself, see makeStreet() in makers.js and arcade-numbers.js. rule: see rules.js. isDark: you only see what is near.
 const MODES = {
   daily:   { about: 'aboutDaily', levels: { medium: LEVELS.medium }, daily: true, rule: 'plain' },
   journey: { about: 'aboutJourney', levels: JOURNEY, picksRules: true, noScore: true },
+  streets: { about: 'aboutStreets', levels: { streets: {} }, numbered: 9999, noScore: true },
   classic: { about: 'aboutClassic', levels: LEVELS, rule: 'plain' },
   run:     { about: 'aboutRun', levels: LEVELS, variant: true, rule: 'run' },
   night:   { about: 'aboutNight', levels: LEVELS, variant: true, rule: 'plain', isDark: true },
@@ -37,11 +38,20 @@ const DAY_LOOKS = ['morning', 'noon', 'evening', 'snow'];
 
 function makeWorld(mode, level, seed) {
   if (mode === 'journey') return makeCatWorld({ ...STREETS[level], lives: STREET_LIVES, seed: 0 });
-  const { rule, isDark, look } = MODES[mode], { lives, hardest } = MODES[mode].levels[level];
-  return makeCatWorld({ rule, lives, hardest, seed, look: isDark ? 'night' : look ?? DAY_LOOKS[Math.floor(seededRandom(seed, 999) * DAY_LOOKS.length)] });
+  if (mode === 'streets') return makeCatWorld({ ...makeStreet(seed), lives: STREET_LIVES, seed });
+  // The Daily game keeps to the typed pieces, so that a date still gives the roofs it always gave
+  const { rule, isDark, look, daily } = MODES[mode], { lives, hardest } = MODES[mode].levels[level];
+  return makeCatWorld({ rule, lives, hardest, seed, isMade: !daily, look: isDark ? 'night' : look ?? DAY_LOOKS[Math.floor(seededRandom(seed, 999) * DAY_LOOKS.length)] });
 }
 
-/* ---------- Stars for the journey ---------- */
+// Does this way to play have streets with a bell at the end?
+const hasBell = mode => mode === 'journey' || mode === 'streets';
+
+// For the pop-up of arcade-numbers.js
+const RANK_NAMES = ['easy', 'easy', 'medium', 'hard', 'expert'];
+const describeNumber = (mode, number) => t(RANK_NAMES[rankOfStreet(number) - 1]);
+
+/* ---------- Stars for the streets ---------- */
 
 // One star for ringing the bell, one for three quarters of the fish, and one for not losing a single life
 const FISH_STAR = .75;
@@ -52,9 +62,10 @@ const bestStars = street => readStatistics().reduce((most, { mode, level, stars 
 
 /* ---------- Statistics ---------- */
 
-const detailsOf = ({ mode, world }) => ({
+const detailsOf = ({ mode, number, world }) => ({
   score: world.score, fish: world.fish, far: world.far,
-  ...(mode === 'journey' && { stars: starsOf(world), won: world.over === 'won' })
+  ...(number && { number }),
+  ...(hasBell(mode) && { stars: starsOf(world), won: world.over === 'won' })
 });
 
 // What the statistics page shows, see statistics-page.js
@@ -67,6 +78,6 @@ function makeStatistics() {
       [t('statFar'), t('metres', { n: Math.max(...games.map(played => played.far)) })],
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
-    tables: modeTables({ columnsOf: mode => (mode === 'journey' ? ['played', 'won'] : ['played', 'bestScore', 'averageScore']), bestOf: bestScore })
+    tables: withNumberTable(modeTables({ columnsOf: mode => (mode === 'journey' ? ['played', 'won'] : ['played', 'bestScore', 'averageScore']), bestOf: bestScore }), 'streets')
   };
 }
