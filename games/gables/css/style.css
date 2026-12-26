@@ -46,6 +46,17 @@
 .pad [data-way="right"] { margin-right: 8px; }
 .pad:has([hidden]) { grid-template-columns: 1fr; }
 
+/* The place for your thumb: a left and a right side, that light up while the cat walks. The middle is a bit to the
+   right, so a right thumb reaches both sides without stretching. */
+.walker { position: relative; display: grid; grid-template-columns: 1.25fr 44px 1fr; align-items: center; justify-items: center; height: clamp(104px, 20vh, 168px); margin-top: 8px; background: var(--ground-deep); }
+.walker svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.4; opacity: .75; }
+.walker span { display: grid; place-items: start center; align-self: stretch; width: 100%; padding-top: 6px; background: linear-gradient(var(--ground), var(--ground)) center 38px / 4px 100% no-repeat; }
+.walker span svg { width: 26px; height: 26px; }
+.walker { --middle: calc((100% - 44px) * .5556 + 22px); --lit: color-mix(in srgb, var(--ground-deep), var(--accent) 24%); }
+.walker[data-way="1"] { background: linear-gradient(90deg, var(--ground-deep) var(--middle), var(--lit) var(--middle)); }
+.walker[data-way="-1"] { background: linear-gradient(90deg, var(--lit) var(--middle), var(--ground-deep) var(--middle)); }
+.walker[data-way="1"] > :last-child, .walker[data-way="-1"] > :first-child { color: var(--accent); opacity: 1; }
+
 /* ---------- Pop-ups ---------- */
 .big-score { font-size: 15px; line-height: 1.6; }
 .big-score.stars { font: 34px/1.2 system-ui, sans-serif; letter-spacing: .1em; }
@@ -64,4 +75,5 @@
   .game { max-width: none; min-height: 0; row-gap: 4px; column-gap: 14px; grid-template: "top status" auto "stage stage" minmax(0, 1fr) "controls controls" auto / minmax(0, 1.3fr) minmax(0, 1fr); padding-block: 6px; }
   .status { align-self: center; }
   .pad { height: 60px; }
+  .walker { height: 72px; width: 320px; margin: 4px 0 0 auto; }
 }

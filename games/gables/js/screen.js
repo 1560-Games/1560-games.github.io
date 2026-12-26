@@ -45,49 +45,68 @@ function endTexts() {
 }
 
 /* ---------- One thumb ----------
-   Put your thumb down anywhere. Where it comes down is the middle: slide it to the right and the cat runs to the
-   right. Flick it up to jump, and keep it up to jump higher. The middle comes along when you slide further, so
-   turning around never takes a long way. A second finger, or any finger in On the run, jumps with a tap. */
+   Below the board is a fixed place for your thumb, with a left and a right side. Rest your thumb on the right side and
+   the cat runs to the right, until you let go. Where exactly does not matter, so a thumb that slides a bit changes
+   nothing. Swipe up to jump. You may let go while swiping: the cat then finishes its jump in the same direction.
+   A tap on the board jumps too, also with a second finger. In On the run every tap jumps. */
 
-const NEAR = 9;                    // pixels before the cat starts to walk
-const LEASH = 26;                  // the middle is never further away than this
-const FLICK = 15;                  // pixels up, quickly, for a jump
+const CENTRE = 12;                 // pixels around the middle: a thumb that comes down there does not walk
+const TURN = 8;                    // a thumb that slides over the middle turns the cat this far behind it
+const FLICK = { up: 14, time: 150 };            // so many pixels up within so many milliseconds is a jump
 
 const input = { way: 0, jump: false, holds: false };
-let thumb = null;                  // { pointer, x, y, now, top, way, isUp }: the finger that walks. now: how high it is
+// The finger that walks: { pointer, way, trail, isUp, top, isGone }. trail: where it was just now. isUp: it swiped up,
+// top: how high it came. isGone: it let go while swiping, and the cat is still in the air.
+let thumb = null;
 let jumper = null;                 // the finger that jumps
 const keys = new Set(), pads = new Map();       // the keys that are down, and the buttons with the finger on them
 
 const press = () => { input.jump = input.holds = true; };
 
+// How far to the right of the middle of the thumb's place
+function besideMiddle(event) {
+  const { left, right } = find('walker').getBoundingClientRect(), { left: from, width } = find('walk-middle').getBoundingClientRect();
+  return right > left ? event.clientX - from - width / 2 : 0;
+}
+
 find('game').addEventListener('pointerdown', event => {
   if (event.button !== 0 || event.target.closest('button') || !canPlay()) return;
-  const isFirst = isWaiting;
+  const isFirst = isWaiting, isOnBoard = event.target.closest('#board, #wait-text');
   goOn();
-  if (isRun() || thumb) {
+  if (isRun() || isOnBoard || settings.showArrows || (thumb && !thumb.isGone)) {
     jumper = event.pointerId;
     if (!isFirst) press();
-  } else thumb = { pointer: event.pointerId, x: event.clientX, y: event.clientY, now: event.clientY, way: 0, isUp: false };
+    return;
+  }
+  const beside = besideMiddle(event);
+  thumb = { pointer: event.pointerId, way: Math.abs(beside) < CENTRE ? 0 : Math.sign(beside), trail: [], isUp: false, isGone: false };
+  follow(event);
 });
 
+// Remembers where the thumb was a moment ago, and says if it just swiped up
+function follow({ clientX: x, clientY: y, timeStamp: time }) {
+  thumb.trail = [...thumb.trail.filter(spot => time - spot.time < FLICK.time), { x, y, time }];
+  // More up than to the side, because a thumb that turns around moves in a curve
+  return thumb.trail.some(spot => spot.y - y > FLICK.up && spot.y - y > Math.abs(x - spot.x));
+}
+
 window.addEventListener('pointermove', event => {
-  if (thumb?.pointer !== event.pointerId) return;
-  const { clientX: x, clientY: y } = event;
-  if (Math.abs(x - thumb.x) > LEASH) thumb.x = x - Math.sign(x - thumb.x) * LEASH;
-  thumb.way = Math.abs(x - thumb.x) < NEAR ? 0 : Math.sign(x - thumb.x);
-  thumb.now = y;
-  // thumb.y follows the thumb down at once. Up it follows slowly, see playStep(), so only a quick flick is a jump.
-  if (thumb.isUp) {
-    thumb.top = Math.min(thumb.top, y);
-    if (y > thumb.top + 7) { thumb.isUp = false; input.holds = Boolean(jumper); thumb.y = y; }        // down again: the jump gets short
-  } else if (y > thumb.y) thumb.y = y;
-  else if (thumb.y - y > FLICK) { thumb.isUp = true; thumb.top = y; press(); }
+  if (!thumb || thumb.isGone || thumb.pointer !== event.pointerId) return;
+  const y = event.clientY, beside = besideMiddle(event), isFlick = follow(event);
+  // During a swipe up the direction stays as it was, because a thumb never goes straight up
+  if (!thumb.isUp && !isFlick && Math.abs(beside) > TURN) thumb.way = Math.sign(beside);
+  if (!thumb.isUp) {
+    if (isFlick) { thumb.isUp = true; thumb.top = y; press(); }
+    return;
+  }
+  thumb.top = Math.min(thumb.top, y);
+  if (y > thumb.top + 7) { thumb.isUp = false; thumb.trail = []; input.holds = jumper !== null; }      // down again: the jump gets short
 });
 
 function letGo(event) {
-  if (thumb?.pointer === event.pointerId) {
-    if (thumb.isUp) input.holds = false;
-    thumb = null;
+  if (thumb && !thumb.isGone && thumb.pointer === event.pointerId) {
+    if (thumb.isUp) thumb.isGone = true;                     // the jump goes on, see playStep()
+    else thumb = null;
   }
   if (jumper === event.pointerId) { jumper = null; input.holds = false; }
   const way = pads.get(event.pointerId);
@@ -140,6 +159,7 @@ function forgetFingers() {
   keys.clear();
   pads.clear();
   Object.assign(input, { way: 0, jump: false, holds: false });
+  find('walker').dataset.way = 0;
 }
 window.addEventListener('blur', forgetFingers);
 document.addEventListener('visibilitychange', forgetFingers);
@@ -148,12 +168,14 @@ const onSwipe = () => {};          // fingers and keys are handled above
 const onTap = () => {};
 
 function playStep(seconds) {
-  // Back on the roof with your thumb still up: from here you can flick up again
-  if (thumb?.isUp && !input.jump && game.world.cat.onGround) { thumb.isUp = false; thumb.y = thumb.now; }
-  // The middle creeps up to the thumb, so moving your thumb up slowly is not a jump
-  if (thumb && !thumb.isUp) thumb.y = Math.max(thumb.now, thumb.y - 40 * seconds);
+  // Back on the roof after a swipe: a thumb that is still there can swipe again, and one that let go stops the cat
+  if (thumb?.isUp && !input.jump && game.world.cat.onGround) {
+    if (thumb.isGone) { thumb = null; input.holds = jumper !== null; }
+    else Object.assign(thumb, { isUp: false, trail: [] });
+  }
   const pressed = [...pads.values()], held = [...keys].map(key => WAY_KEYS[key] ?? 0);
   input.way = Math.sign((thumb?.way ?? 0) + held.reduce((a, b) => a + b, 0) + (pressed.includes('right') ? 1 : 0) - (pressed.includes('left') ? 1 : 0));
+  if (find('walker').dataset.way !== String(input.way)) find('walker').dataset.way = input.way;
   const events = playCat(game.world, seconds, input);
   input.jump = false;
   return events;
@@ -163,14 +185,18 @@ function playStep(seconds) {
 
 let effects = [], camera = null;
 
+function showControls() {
+  find('pad').hidden = !settings.showArrows;
+  find('walker').hidden = settings.showArrows || isRun();
+}
 function onShow() {
   effects = [];
   camera = null;
   forgetFingers();
-  find('pad').hidden = !settings.showArrows;
+  showControls();
   for (const way of ['left', 'right']) find('pad').querySelector(`[data-way=${way}]`).hidden = isRun();
 }
-find('show-arrows').addEventListener('change', event => { find('pad').hidden = !event.target.checked; });
+find('show-arrows').addEventListener('change', showControls);
 
 function onEvent({ type, x, y, kind }) {
   const add = effect => effects.push({ x, y, age: 0, ...effect });

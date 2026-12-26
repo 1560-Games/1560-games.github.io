@@ -51,7 +51,7 @@ const TEXTS = {
   belfry: { en: '12. Belfry Street', nl: '12. Belfortstraat', fr: '12. Rue du Beffroi', de: '12. Belfriedstraße' },
 
   // While playing
-  slideToWalk: { en: 'Thumb down: slide to walk, flick up to jump', nl: 'Duim neer: schuif om te lopen, veeg omhoog om te springen', fr: 'Posez le pouce : glissez pour marcher, vers le haut pour sauter', de: 'Daumen auflegen: schieben zum Laufen, hoch wischen zum Springen' },
+  slideToWalk: { en: 'Hold ‹ or › to walk, swipe up to jump', nl: 'Houd ‹ of › vast om te lopen, veeg omhoog om te springen', fr: 'Maintenez ‹ ou › pour marcher, glissez vers le haut pour sauter', de: 'Halte ‹ oder › zum Laufen, wische hoch zum Springen' },
   useButtons: { en: 'Use the buttons to start', nl: 'Begin met de knoppen', fr: 'Commencez avec les boutons', de: 'Starte mit den Tasten' },
   tapToRun: { en: 'Tap to run. Tap again to jump', nl: 'Tik om te lopen. Tik nog eens om te springen', fr: 'Touchez pour courir, puis pour sauter', de: 'Tippe zum Laufen, dann zum Springen' },
   touchToGoOn: { en: 'Touch to go on', nl: 'Raak het scherm aan om verder te gaan', fr: 'Touchez pour continuer', de: 'Berühre den Bildschirm zum Weiterspielen' },
@@ -74,10 +74,10 @@ const TEXTS = {
     de: 'Die Dächer hören nie auf und werden schwieriger. Jeder Meter ist ein Punkt, ein Fisch 5 und ein verjagter Vogel 10.'
   },
   ruleThumb: {
-    en: 'Put your thumb anywhere. Slide it left or right to walk, and flick it up to jump. Keep it up for a higher jump. You can also tap with another finger to jump, or choose buttons above.',
-    nl: 'Zet je duim waar je wilt. Schuif naar links of rechts om te lopen, en veeg omhoog om te springen. Houd hem omhoog voor een hogere sprong. Je kunt ook met een andere vinger tikken om te springen, of hierboven voor knoppen kiezen.',
-    fr: 'Posez le pouce où vous voulez. Glissez à gauche ou à droite pour marcher, et vivement vers le haut pour sauter. Gardez-le en haut pour sauter plus haut. Vous pouvez aussi sauter en touchant avec un autre doigt, ou choisir des boutons ci-dessus.',
-    de: 'Leg den Daumen irgendwo auf. Schieb ihn nach links oder rechts zum Laufen und wische hoch zum Springen. Bleib oben für einen höheren Sprung. Du kannst auch mit einem anderen Finger tippen, um zu springen, oder oben Tasten wählen.'
+    en: 'Rest your thumb below the board: on the right side the cat runs to the right, on the left side to the left. Let go to stop. Swipe up to jump, you may let go while you do. Pull your thumb back down for a short jump. A tap on the board jumps too. You can also choose buttons above.',
+    nl: 'Leg je duim onder het bord: aan de rechterkant loopt de kat naar rechts, aan de linkerkant naar links. Laat los om te stoppen. Veeg omhoog om te springen, je mag daarbij loslaten. Trek je duim weer omlaag voor een korte sprong. Tikken op het bord is ook springen. Je kunt hierboven ook knoppen kiezen.',
+    fr: 'Posez le pouce sous le plateau : à droite, le chat court vers la droite, à gauche, vers la gauche. Relâchez pour vous arrêter. Glissez vers le haut pour sauter, vous pouvez relâcher en même temps. Ramenez le pouce vers le bas pour un saut court. Toucher le plateau fait aussi sauter. Vous pouvez aussi choisir des boutons ci-dessus.',
+    de: 'Leg den Daumen unter das Spielfeld: Auf der rechten Seite läuft die Katze nach rechts, auf der linken nach links. Lass los, um anzuhalten. Wische hoch zum Springen, dabei darfst du loslassen. Zieh den Daumen wieder herunter für einen kurzen Sprung. Auch Tippen auf das Spielfeld ist Springen. Oben kannst du auch Tasten wählen.'
   },
   ruleRun: {
     en: 'The cat runs by itself, faster and faster. Tap to jump, and hold for a higher jump.',

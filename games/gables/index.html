@@ -69,6 +69,12 @@
 
     <!-- Only for who chooses buttons in the options. The words are there for screen readers. -->
     <div class="controls">
+      <!-- The place for your thumb. You can touch anywhere around it too, see screen.js -->
+      <div id="walker" class="walker" data-way="0" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span id="walk-middle"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></span>
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </div>
       <div id="pad" class="pad" hidden>
         <button data-way="left" data-label="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button data-way="right" data-label="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
