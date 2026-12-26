@@ -37,8 +37,8 @@
                   the key of its word and the HTML of its picture. They become buttons below the board, and the
                   number of the chosen one goes to engine.chooseTool(). A puzzle of Simon Tatham gets the key 1, 2, ... instead
   LOOK.colours    the colours of the puzzle, in the order of its own list (COL_... in the C code)
-  LOOK.smallest   a board with smaller squares than this can be enlarged, in pixels. 0 is never: an enlarged board
-                  moves along with your finger, so you cannot drag from square to square on it
+  LOOK.smallest   a board with smaller squares than this can be enlarged, in pixels. 0 is never. With INPUT.drag the zoom
+                  button then chooses if one finger moves the board or draws on it, see zoom.js
   LOOK.enlarged   how big the squares of an enlarged board are at first, in pixels. Usually 42
   LOOK.options    choices for the player: { name: { env, on, off, standard } }. The C code reads `env`. Without
                   an env the board gets the name as a class, for style.css.
@@ -57,6 +57,9 @@
   LOOK.text       the same for a text around the middle x, y: (context, x, y, size, text, colour, align)
   LOOK.hideLeft   how much of the left side of the picture stays hidden, counted in squares
   LOOK.hintText   gives the key of the words for a hint, from the number `kind` in the C code (only Quarter turn)
+  LOOK.drawn      called when the board may have changed, for drawings of the game's own on top of it (only Tracks)
+  LOOK.finish     called when the puzzle is solved, with a function that shows the result. For a small show before it
+  LOOK.fixedEdge  gives how many pixels at the top and the right of an enlarged board stay in place: [top, right]
   LOOK.canLose    true if a game is lost when there are no moves left. Then there is no undo, because every answer
                   tells something (only Colour code)
 */
@@ -144,6 +147,7 @@ function drawSize() {
     hint.place = placeOfHint();
     placeRing(find('hint-ring'), hint.place);
   }
+  LOOK.drawn?.();
 }
 
 // Things that move or flash: the puzzle asks for time to pass, until it says that it is ready.
@@ -172,7 +176,7 @@ function draw() {
   find('mode-title').textContent = t(view);
   find('cover').hidden = !making;
   find('board').hidden = making;
-  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button', 'zoom-button', 'points-button']) find(id).disabled = making;
+  for (const id of ['undo-button', 'again-from-start', 'hint-button', 'new-button', 'menu-button', 'zoom-button', 'points-button']) find(id).disabled = making;
   find('new-button').hidden = Boolean(MODES[view].daily);
   drawNumbers();
   drawColours();
@@ -188,6 +192,9 @@ function draw() {
   find('undo-button').disabled = game.finished || !engine.canUndo();
   find('undo-button').hidden = Boolean(LOOK.canLose);
   drawSavePoints();
+  find('again-from-start').disabled = game.finished || !engine.canUndo();
+  // The small notes already have the fifth place in the row of buttons. There it is only in the menu
+  find('again-from-start').hidden = Boolean(LOOK.canLose) || !find('notes-button').hidden;
   find('hint-button').disabled = game.finished;
   find('hint-button').hidden = Boolean(MODES[view].points);     // a hint shows how to clear the board, not how to score
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
@@ -195,6 +202,7 @@ function draw() {
   find('level-text').textContent = t(game.level);
   if (LOOK.count) find('count-text').textContent = t(LOOK.count, { n: LOOK.count === 'moves' ? engine.moveNumber() - 1 : engine.countNow(), ...LOOK.countInfo?.(MODES[game.mode].levels[game.level]) });
   drawTime();
+  LOOK.drawn?.();
 }
 
 function drawTime() {
@@ -382,7 +390,11 @@ function play(work) {
   dropPicked();
   afterMove();
   draw();
-  if (game.finished) setTimeout(showResult, 700);   // first a look at the finished board
+  if (game.finished && LOOK.finish) {
+    seesAll = true;                                 // see zoom.js
+    drawSize();
+    LOOK.finish(showResult);
+  } else if (game.finished) setTimeout(showResult, 700);   // first a look at the finished board
   else if (isStuck()) setTimeout(showStuck, 700);
 }
 
@@ -412,6 +424,13 @@ function placeRing(ring, place) {
   ring.hidden = false;
 }
 
+// One move, so Undo brings it all back. The clock goes on, so it is no trick for a best time.
+function restart() {
+  if (!canPlay()) return;
+  play(() => engine.restartPuzzle());
+  say(t('restarted'));
+}
+
 function undoMove() {
   play(() => press(0, 0, 0x213));
 }
@@ -428,7 +447,7 @@ async function prepare(mode, work) {
   if (myNumber !== makeNumber) return;              // the player went back in the meantime
   for (const name of Object.keys(LOOK.options ?? {})) useOption(name);
   const done = work();
-  making = false;
+  making = seesAll = false;
   litDigits = [];
   if (done === false) return show('home');
   if (INPUT.tools) chooseTool(tool);
@@ -646,7 +665,7 @@ find('picture').addEventListener('pointerdown', event => {
   if (!canPlay() || event.button > (INPUT.oneButton ? 0 : 2)) return;
   touch = { x: event.clientX, y: event.clientY, id: event.pointerId };
   if (event.button === 2) decide(BUTTONS.second);
-  else if (!INPUT.oneButton) touch.timer = setTimeout(() => decide(BUTTONS.second), LONG_PRESS);
+  else if (!INPUT.oneButton) touch.timer = setTimeout(() => { touch.held = true; decide(BUTTONS.second); }, LONG_PRESS);
 });
 
 window.addEventListener('pointermove', event => {
@@ -656,12 +675,32 @@ window.addEventListener('pointermove', event => {
     if (INPUT.flick) { touch.flicked = true; clearTimeout(touch.timer); return; }
     if (INPUT.between) { touch.swiped = true; clearTimeout(touch.timer); return; }
     if (!INPUT.drag) { if (event.pointerType !== 'mouse' && !INPUT.swipe) cancelTouch(); return; }
+    if (fingerMoves() && event.pointerType !== 'mouse') return cancelTouch();     // the browser moves the board
     dropPicked();
     decide(INPUT.dragSecond ? BUTTONS.second : BUTTONS.main);
   }
   touch.moved = true;
-  if (INPUT.drag) play(() => dragTo(event.clientX, event.clientY, touch.buttons.drag));
+  if (!INPUT.drag) return;
+  Object.assign(touch, { nowX: event.clientX, nowY: event.clientY });
+  play(() => dragTo(event.clientX, event.clientY, touch.buttons.drag));
+  if (isZoomed() && !touch.scrolling) { touch.scrolling = true; requestAnimationFrame(scrollAtEdge); }
 });
+
+// Dragging to the edge of an enlarged board: the board moves on by itself, so that you can draw a long line.
+const SCROLL_EDGE = 34;         // pixels: how close to the edge that starts
+
+function scrollAtEdge() {
+  if (!touch?.moved || !canPlay() || !isZoomed()) return;
+  const stage = find('stage'), box = stage.getBoundingClientRect(), [top, right] = LOOK.fixedEdge?.() ?? [0, 0];
+  // How far the finger is into the zone at the low or the high side. Only if it went that way: a line may also start there.
+  const speed = (now, start, low, high) => Math.max(-SCROLL_EDGE, Math.min(SCROLL_EDGE,
+    now < start ? Math.min(0, now - low - SCROLL_EDGE) : Math.max(0, now - high + SCROLL_EDGE))) / 4;
+  const before = [stage.scrollLeft, stage.scrollTop];
+  stage.scrollLeft += speed(touch.nowX, touch.x, box.left, box.right - right);
+  stage.scrollTop += speed(touch.nowY, touch.y, box.top + top, box.bottom);
+  if (stage.scrollLeft !== before[0] || stage.scrollTop !== before[1]) play(() => dragTo(touch.nowX, touch.nowY, touch.buttons.drag));
+  requestAnimationFrame(scrollAtEdge);
+}
 
 window.addEventListener('pointerup', event => {
   if (!touch || event.pointerId !== touch.id) return;
@@ -691,13 +730,18 @@ window.addEventListener('pointerup', event => {
 });
 window.addEventListener('pointercancel', cancelTouch);      // the browser started to scroll an enlarged board
 find('picture').addEventListener('contextmenu', event => event.preventDefault());
-// Without this, Chrome on Android ignores the first tap after a quick swipe. An enlarged board must scroll.
-find('picture').addEventListener('touchmove', event => { if (!isZoomed() && event.cancelable) event.preventDefault(); }, { passive: false });
+// Without this, Chrome on Android ignores the first tap after a quick swipe. An enlarged board must scroll,
+// but not when the finger already draws: after a long press.
+find('picture').addEventListener('touchmove', event => { if ((!fingerMoves() || touch?.held) && event.cancelable) event.preventDefault(); }, { passive: false });
 
 /* ---------- Buttons ---------- */
 
+find('hint-button').insertAdjacentHTML('beforebegin', `<button id="again-from-start">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.5-5.4M8 2.5L7 7l4.5 1"/></svg><span data-text="restart"></span></button>`);
+
 find('undo-button').addEventListener('click', undoMove);
 find('hint-button').addEventListener('click', askHint);
+find('again-from-start').addEventListener('click', restart);
 find('new-button').addEventListener('click', () => openNewDialog(game.mode));
 find('home-button').addEventListener('click', () => show('home'));
 find('notes-button').addEventListener('click', () => setNotes(!notes));
@@ -727,6 +771,7 @@ find('menu-button').addEventListener('click', () => {
   find('extra-rule').hidden = !MODES[view].rule;
   // The short text of the start screen may be the rule too, but there it has no full stop
   if (MODES[view].rule) find('extra-rule').textContent = t(MODES[view].rule).replace(/[^.!?]$/, '$&.');
+  find('zoom-rule').textContent = t(INPUT.drag ? 'zoomDrawRule' : 'zoomRule');
   find('zoom-rule').hidden = find('zoom-button').hidden;
   find('menu-dialog').showModal();
   find('menu-dialog').scrollTop = 0;               // the browser scrolls to the first button that works, below the rules
@@ -768,15 +813,15 @@ find('variant-list').addEventListener('click', tapHome);
 find('stuck-undo')?.addEventListener('click', () => { find('stuck-dialog').close(); undoMove(); });
 find('stuck-restart')?.addEventListener('click', () => {
   find('stuck-dialog').close();
-  play(() => engine.restartPuzzle());               // one move, so Undo brings it all back
+  restart();
 });
 
-// This throws work away, so it asks for a second tap. The clock goes on, so it is no trick for a best time.
+// This throws work away, so it asks for a second tap.
 find('restart-button').addEventListener('click', () => {
   const button = find('restart-button'), question = t('clearSure');
   if (button.textContent !== question) { button.textContent = question; return; }
   find('menu-dialog').close();
-  play(() => engine.restartPuzzle());               // one move, so Undo brings it all back
+  restart();
 });
 
 // A tick box for every choice in LOOK.options
@@ -864,7 +909,10 @@ if (INPUT.pick) find('hint-ring').insertAdjacentHTML('afterend', '<div id="pick-
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 document.fonts.addEventListener('loadingdone', () => { if (view !== 'home') drawSize(); });
 // Two fingers and the zoom button, see zoom.js
-connectZoom({ handy: LOOK.enlarged, canZoom: () => view !== 'home' && !making && Boolean(game), drawSize, onPinch: cancelTouch, onButton: draw });
+connectZoom({ handy: LOOK.enlarged, canZoom: () => view !== 'home' && !making && Boolean(game), drawSize, onPinch: cancelTouch, canDraw: Boolean(INPUT.drag && LOOK.smallest), onButton: () => {
+  draw();
+  if (INPUT.drag && isZoomed()) say(t(fingerMoves() ? 'fingerMoves' : 'fingerDraws'));
+} });
 
 useLanguage(draw);      // see language.js; every text is ready after this
 const wanted = location.hash.slice(1);

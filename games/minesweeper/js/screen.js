@@ -13,7 +13,7 @@ const picture = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="
 
 let selected = 0;        // the square for the keyboard
 let hint = null;         // the hint on the screen, see findHint() in game.js
-let flagsOn = false;     // is the Flags button on? Then a tap places a flag, and holding opens
+let flagsOn = !settings.tapOpens;   // is the Flags button on? Then a tap places a flag, and holding opens
 let making = false;      // true while a new field is being made
 let makeNumber = 0;      // goes up with every request, so an outdated field can be ignored
 let view = 'home';       // 'home' or the name of a mode, see MODES in game.js
@@ -262,7 +262,8 @@ async function makeAndStart(mode, level, date) {
   if (myNumber !== makeNumber) return;  // the player went back in the meantime
   startGame(puzzle, mode, level, date);
   making = false;
-  flagsOn = pinchedHere = false;
+  flagsOn = !settings.tapOpens;
+  pinchedHere = false;
   selected = game.start;
   draw();
   showCell(selected);
@@ -340,7 +341,8 @@ function continueGame(mode) {
   making = false;
   makeNumber++;
   game = saved;
-  flagsOn = pinchedHere = false;
+  flagsOn = !settings.tapOpens;
+  pinchedHere = false;
   selected = game.lastStep[0] ?? game.start;
   show(mode);
   showCell(selected);
@@ -355,7 +357,8 @@ window.addEventListener('hashchange', () => {
 });
 
 /* ---------- Taps on the field ----------
-   A tap opens a square, holding it places a flag. The Flags button swaps the two. */
+   On a phone a tap places a flag, and holding a square opens it. The Flags button swaps the two, and
+   settings.tapOpens decides how a game starts. */
 
 const HOLD_TIME = 350;   // milliseconds
 let press = null;        // { cell, x, y, timer } while a finger or the mouse is down
@@ -375,7 +378,7 @@ find('board').addEventListener('pointerdown', event => {
   if (cell === -1) return;
   if (event.button === 2) {                                           // the right mouse button
     selected = cell;
-    if (canPlay()) flagCell(cell);
+    useCell(cell, true);                                              // does what holding does
   } else if (event.button === 0) {
     const timer = setTimeout(() => { endPress(); ignoreClick = true; useCell(cell, true); }, HOLD_TIME);
     press = { cell, x: event.clientX, y: event.clientY, timer };
@@ -467,6 +470,8 @@ function connectOption(id, name) {
   });
 }
 connectOption('open-around', 'openAround');
+connectOption('tap-opens', 'tapOpens');
+find('tap-opens').addEventListener('change', () => { flagsOn = !settings.tapOpens; draw(); });
 
 /* ---------- Keyboard, for playing on a computer ---------- */
 

@@ -35,6 +35,15 @@ const LOOK = {
     'var(--line)',         // while dragging: this goes
     'var(--wrong)',        // mistakes
     'var(--good)',         // flash at the end
-    'var(--wrong-paper)'   // behind a number with a mistake
-  ]
+    'var(--wrong-paper)',  // behind a number with a mistake
+    // From here on the colours of js/landscape.js, in the order of its list PAINT
+    'var(--river)', 'var(--wave)', 'var(--deck)', 'var(--railing)', 'var(--hill)', 'var(--slope)', 'var(--shade)', 'var(--snow)',
+    'var(--tunnel)', 'var(--engine)', 'var(--wagon)', 'var(--roof)', 'var(--smoke)', 'var(--fixed)'
+  ],
+  // The river, the mountains, the numbers and the train: see js/landscape.js
+  options: { scenery: { standard: true } },
+  rect: (...rectangle) => paintGround(...rectangle),
+  drawn: () => drawLandscape(),
+  finish: showResult => driveTrain(showResult),
+  fixedEdge: () => numbersEdge()
 };

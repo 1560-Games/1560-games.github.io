@@ -196,6 +196,8 @@ int FOR_JS(moveNumber)(void) { return me->statepos; }
 __attribute__((weak)) bool is_stuck(const game_state *now) { return false; }
 __attribute__((weak)) int count_of(const game_state *now) { return 0; }
 __attribute__((weak)) bool needs_solution(void) { return true; }
+__attribute__((weak)) const int *board_info(const game_state *now, const game_drawstate *ds) { return NULL; }
+const int *FOR_JS(boardInfo)(void) { return board_info(me->states[me->statepos - 1].state, me->drawstate); }
 int FOR_JS(isStuck)(void) { return is_stuck(me->states[me->statepos - 1].state); }
 int FOR_JS(countNow)(void) { return count_of(me->states[me->statepos - 1].state); }
 

@@ -10,4 +10,31 @@
   --sleeper: light-dark(#b9905a, #8a6a3f);
   --good: light-dark(#0b8f61, #7ff0c4);
   --wrong-paper: light-dark(#ffe0e4, #5a1626);
+
+  /* The landscape, see js/landscape.js */
+  --river: light-dark(#bcdff2, #1f4a68);
+  --wave: light-dark(#e6f5fc, #3b7196);
+  --deck: light-dark(#e9dcc3, #57493a);
+  --railing: light-dark(#8d7a5c, #a08c6c);
+  --hill: light-dark(#8fae84, #48664a);
+  --slope: light-dark(#a99f8d, #766f62);
+  --shade: light-dark(#857b6a, #585247);
+  --snow: light-dark(#ffffff, #dfe6ea);
+  --tunnel: light-dark(#2b2436, #0b0912);
+  --engine: light-dark(#b3202c, #e2525d);
+  --wagon: light-dark(#2f5d9b, #5e92d6);
+  --roof: light-dark(#f3d27a, #f3d27a);
+  --smoke: light-dark(#b9b4c4, #cfcbd8);
+  --fixed: color-mix(in srgb, var(--paper) 78%, var(--own));   /* behind the numbers that stay in place */
 }
+
+/* Things on top of the board. The numbers are "sticky": on an enlarged board they stay at the edge of the screen. */
+.board { overflow: clip; }                          /* with "hidden" they would stick to the board itself */
+#landscape { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#fixed-numbers { position: absolute; inset: 0; display: grid; pointer-events: none; }
+#fixed-numbers > * { grid-area: 1 / 1; position: sticky; display: block; background: var(--paper); }
+#column-numbers, #number-corner { top: 0; align-self: start; }
+#row-numbers, #number-corner { right: 0; justify-self: end; }
+.zoomed #fixed-numbers > * { background: var(--fixed); pointer-events: auto; touch-action: pan-x pan-y; }
+.zoomed #column-numbers { box-shadow: 0 3px 5px rgb(12 6 32 / .4); }
+.zoomed #row-numbers { box-shadow: -3px 0 5px rgb(12 6 32 / .4); }

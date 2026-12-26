@@ -28,6 +28,12 @@ const TEXTS = {
     fr: 'Un nombre dit combien de cases de cette ligne ou colonne ont des rails.',
     de: 'Eine Zahl sagt, wie viele Felder dieser Zeile oder Spalte Gleise haben.'
   },
+  ruleCrossed: {
+    en: 'A number is crossed out when its row or column has that many squares with rails. That does not mean they are in the right place.',
+    nl: 'Een cijfer wordt doorstreept zodra zijn rij of kolom zoveel vakjes met rails heeft. Dat betekent niet dat ze goed liggen.',
+    fr: 'Un nombre est barré dès que sa ligne ou colonne a autant de cases avec des rails. Cela ne veut pas dire qu’ils sont bien placés.',
+    de: 'Eine Zahl wird durchgestrichen, sobald ihre Zeile oder Spalte so viele Felder mit Gleisen hat. Das heißt nicht, dass sie richtig liegen.'
+  },
   rule3: {
     en: 'Rails go straight on or turn a corner. The railway never splits or crosses itself.',
     nl: 'Rails gaan rechtdoor of maken een bocht. Het spoor splitst nooit en kruist zichzelf nooit.',
@@ -40,6 +46,7 @@ const TEXTS = {
     fr: 'Les rails présents au départ ne bougent pas.',
     de: 'Die Gleise vom Anfang bleiben liegen.'
   },
+  scenery: { en: 'Show the river and the mountains. They are only decoration.', nl: 'Rivier en bergen tonen. Ze zijn alleen versiering.', fr: 'Montrer la rivière et les montagnes. Elles ne sont que décoratives.', de: 'Fluss und Berge zeigen. Sie sind nur Verzierung.' },
   touchRule: {
     en: 'Tap the middle of a square to colour it: there are rails here, but you do not know yet how they go. Drag over a row to colour more squares. Hold and then drag to put crosses.',
     nl: 'Tik in het midden van een vakje om het te kleuren: hier liggen rails, maar je weet nog niet hoe. Sleep over een rij om meer vakjes te kleuren. Hou even vast en sleep dan om kruisjes te zetten.',

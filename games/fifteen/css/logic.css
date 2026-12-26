@@ -28,7 +28,7 @@
 .board, .cover { grid-area: 1 / 1; border-radius: 10px; background: var(--paper); }
 .board { position: relative; overflow: hidden; }
 #picture { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.zoomed #picture { touch-action: pan-x pan-y; }  /* one finger moves an enlarged board */
+.moving #picture { touch-action: pan-x pan-y; }  /* one finger moves an enlarged board, see zoom.js */
 #probe { position: absolute; visibility: hidden; }
 
 /* The place of a hint: a ring around it that breathes. The thin dark edges make it stand out on any colour. */
@@ -56,6 +56,13 @@
 .numbers .check { background: var(--accent); color: var(--on-accent); }
 .numbers [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
+/* Five buttons in a row, and four round ones in the bar at the top of an enlarged board */
+@media (max-width: 420px) {
+  .tools { gap: 4px; }
+  .tools button { font-size: 13px; }
+  .top:has(#whole-button:not([hidden])) h1 { font-size: 24px; }
+}
+
 /* ---------- Pop-ups ---------- */
 .rules { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
 #win-dialog { text-align: center; }
@@ -80,9 +87,11 @@
 }
 /* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
 @media (max-width: 340px) {
-  .tools button { font-size: 13px; }
-  .tools:has(#notes-button:not([hidden])) button { font-size: 12px; }
+  .tools button { font-size: 11px; letter-spacing: -.01em; }
 }
 
 /* Long names on the smallest phones */
-@media (max-width: 340px) { .home h1 { font-size: 36px; } }
+@media (max-width: 340px) {
+  .home h1 { font-size: 36px; }
+  .top:has(#whole-button:not([hidden])) h1 { font-size: 19px; }
+}

@@ -109,6 +109,8 @@ const TEXTS = {
   // Options
   openAround: { en: 'Tap a number to open around it', nl: 'Tik op een getal om errond te openen', fr: 'Toucher un chiffre pour ouvrir autour', de: 'Zahl antippen, um ringsum zu öffnen' },
   openAroundInfo: { en: 'Only when all its flags are placed', nl: 'Alleen als al zijn vlaggen er staan', fr: 'Seulement si tous ses drapeaux sont posés', de: 'Nur wenn alle ihre Flaggen stehen' },
+  tapOpensOption: { en: 'Tap opens, hold places a flag', nl: 'Tikken opent, vasthouden zet een vlag', fr: 'Toucher ouvre, maintenir pose un drapeau', de: 'Tippen öffnet, Halten setzt eine Flagge' },
+  tapOpensInfo: { en: 'Off: a tap places a flag, and holding opens', nl: 'Uit: tikken zet een vlag, vasthouden opent', fr: 'Sinon, toucher pose un drapeau et maintenir ouvre', de: 'Aus: Tippen setzt eine Flagge, Halten öffnet' },
   clearSure: { en: 'Tap again to close the field', nl: 'Tik nog eens om het veld te sluiten', fr: 'Touchez encore pour tout refermer', de: 'Zum Schließen noch einmal tippen' },
 
   // How to play
@@ -125,10 +127,10 @@ const TEXTS = {
     de: 'Dieses Feld hat keine Ränder: Links grenzt an rechts und oben an unten. Die blassen Felder am Rand sind Kopien der anderen Seite. Du kannst sie auch antippen.'
   },
   tapRule: {
-    en: 'Tap a square to open it. Hold it to place a flag where you think there is a mine. The Flags button swaps the two. With a mouse, the right button places a flag.',
-    nl: 'Tik op een vakje om het te openen. Houd het vast om een vlag te zetten waar je een mijn verwacht. De knop Vlaggen wisselt die twee om. Met een muis zet je een vlag met de rechterknop.',
-    fr: 'Touchez une case pour l’ouvrir. Maintenez-la pour poser un drapeau là où vous pensez qu’il y a une mine. Le bouton Drapeaux inverse les deux. Avec une souris, le bouton droit pose un drapeau.',
-    de: 'Tippe auf ein Feld, um es zu öffnen. Halte es gedrückt, um eine Flagge zu setzen, wo du eine Mine vermutest. Der Knopf Flaggen tauscht beides. Mit der Maus setzt die rechte Taste eine Flagge.'
+    en: 'On a phone, tap a square to place a flag where you think there is a mine, and hold a square to open it. The Flags button swaps the two, and in the options you choose which one a game starts with. With a mouse, the left button opens and the right button places a flag.',
+    nl: 'Op een telefoon tik je op een vakje om een vlag te zetten waar je een mijn verwacht, en houd je een vakje vast om het te openen. De knop Vlaggen wisselt die twee om, en bij de opties kies je waarmee een spel begint. Met een muis opent de linkerknop en zet de rechterknop een vlag.',
+    fr: 'Sur un téléphone, touchez une case pour poser un drapeau là où vous pensez qu’il y a une mine, et maintenez une case pour l’ouvrir. Le bouton Drapeaux inverse les deux, et dans les options vous choisissez le réglage de départ. Avec une souris, le bouton gauche ouvre et le bouton droit pose un drapeau.',
+    de: 'Tippe auf dem Handy auf ein Feld, um eine Flagge zu setzen, wo du eine Mine vermutest, und halte ein Feld gedrückt, um es zu öffnen. Der Knopf Flaggen tauscht beides, und in den Optionen wählst du, womit ein Spiel beginnt. Mit der Maus öffnet die linke Taste und die rechte setzt eine Flagge.'
   },
   zoomRule: {
     en: 'On a big field, spread two fingers or tap the magnifying glass to enlarge the squares. Move the field with one finger.',

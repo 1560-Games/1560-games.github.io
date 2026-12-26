@@ -32,6 +32,10 @@ let game = null;
 // zoomed and cellSize: enlarge the squares of a big field, and to how many pixels
 const settings = { zoomed: true, cellSize: 42, openAround: true, ...load(SETTINGS_KEY) };
 
+// What a tap does: a flag on a phone, but with a mouse the left button opens, as everywhere. The player can choose.
+// A phone with a pen also says that it has a fine pointer, so phones are asked by name.
+settings.tapOpens ??= !/Android|iPhone|iPad/.test(globalThis.navigator?.userAgent) && Boolean(globalThis.matchMedia?.('(pointer: fine)').matches);
+
 /* ---------- Saving ---------- */
 
 // save() and load() are in basics.js.

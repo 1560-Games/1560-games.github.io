@@ -22,6 +22,18 @@ for (const [key, versions] of Object.entries({
   // While playing
   doIt: { en: 'Do it', nl: 'Doe het', fr: 'Appliquer', de: 'Ausführen' },
   notes: { en: 'Notes', nl: 'Notities', fr: 'Notes', de: 'Notizen' },
+  restart: { en: 'Restart', nl: 'Opnieuw', fr: 'À zéro', de: 'Neustart' },
+  restarted: { en: 'The board is as it was at the start. Undo brings everything back.', nl: 'Het bord is weer zoals in het begin. Met Ongedaan komt alles terug.', fr: 'La grille est comme au début. Annuler rétablit tout.', de: 'Das Spielfeld ist wieder wie am Anfang. Mit „Zurück“ kommt alles wieder.' },
+  wholeBoard: { en: 'Show the whole board', nl: 'Hele bord tonen', fr: 'Voir toute la grille', de: 'Ganzes Spielfeld zeigen' },
+  moveBoard: { en: 'Move the board with one finger', nl: 'Bord verschuiven met één vinger', fr: 'Déplacer la grille avec un doigt', de: 'Spielfeld mit einem Finger verschieben' },
+  fingerMoves: { en: 'One finger now moves the board.', nl: 'Eén vinger verschuift nu het bord.', fr: 'Un doigt déplace maintenant la grille.', de: 'Ein Finger verschiebt jetzt das Spielfeld.' },
+  fingerDraws: { en: 'One finger now draws. Two fingers move the board.', nl: 'Eén vinger tekent nu. Twee vingers verschuiven het bord.', fr: 'Un doigt dessine maintenant. Deux doigts déplacent la grille.', de: 'Ein Finger zeichnet jetzt. Zwei Finger verschieben das Spielfeld.' },
+  zoomDrawRule: {
+    en: 'On a big board, spread two fingers or tap the magnifying glass to enlarge it. While the magnifying glass is lit, one finger moves the board. Tap it again to draw with one finger; two fingers then move the board. The button with four corners shows the whole board.',
+    nl: 'Bij een groot bord spreid je twee vingers of tik je op het vergrootglas om het te vergroten. Zolang het vergrootglas oplicht, verschuif je het bord met één vinger. Tik er nog eens op om met één vinger te tekenen; dan verschuif je het bord met twee vingers. De knop met vier hoeken toont het hele bord.',
+    fr: 'Sur une grande grille, écartez deux doigts ou touchez la loupe pour l’agrandir. Tant que la loupe est allumée, un doigt déplace la grille. Touchez-la encore pour dessiner avec un doigt ; deux doigts déplacent alors la grille. Le bouton aux quatre coins montre toute la grille.',
+    de: 'Ziehe auf einem großen Spielfeld zwei Finger auseinander oder tippe auf die Lupe, um es zu vergrößern. Solange die Lupe leuchtet, verschiebt ein Finger das Spielfeld. Tippe noch einmal darauf, um mit einem Finger zu zeichnen; dann verschieben zwei Finger das Spielfeld. Die Taste mit vier Ecken zeigt das ganze Spielfeld.'
+  },
   lightDigit: { en: 'Light up {n}', nl: '{n} laten oplichten', fr: 'Mettre {n} en évidence', de: '{n} hervorheben' },
   erase: { en: 'Erase', nl: 'Wissen', fr: 'Effacer', de: 'Löschen' },
   hintStep: { en: 'You can go on here. Tap again to do it.', nl: 'Hier kun je verder. Tik nog eens om het te doen.', fr: 'Vous pouvez continuer ici. Touchez encore pour l’appliquer.', de: 'Hier geht es weiter. Tippe noch einmal, um es auszuführen.' },
