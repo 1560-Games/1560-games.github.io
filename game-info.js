@@ -98,6 +98,7 @@ const RATINGS = {
   'drums': [3, 7, 'soldiers'],
   'army': [3, 7, 'soldiers'],
   'action-game': [2, 12, 'fights'],
+  'belfries': [2, 7, 'soldiers'],
   'waffles': [2, 3],
   'gables': [2, 3],
   'cheese': [2, 3],

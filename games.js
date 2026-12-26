@@ -28,7 +28,7 @@ const GROUP_PICTURES = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['drums', 'borders', 'clover', 'crossword', 'knock-on', 'dunes', 'eels', 'trivia', 'cheese'];
+const NEW_GAMES = ['belfries', 'drums', 'borders', 'clover', 'crossword', 'knock-on', 'dunes', 'eels', 'trivia'];
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
@@ -36,7 +36,7 @@ const ALSO = {
   'four-in-a-row': 'connect', 'tic-tac-toe': 'oxo noughts and crosses boter kaas en eieren', checkers: 'draughts dammen',
   chess: 'schaak schach', 'water-sort': 'water sort', 'target-number': 'arithmetic calculate rekenen school calcul rechnen',
   physics: 'science lever motion school wetenschap sciences', 'cross-sums': 'kakuro', nonogram: 'picture puzzle griddler',
-  tower: 'stack build', 'will-it-hold': 'bridge brug pont brücke build', waffles: 'tower defense defence', gables: 'platform jump cat',
+  tower: 'stack build', 'will-it-hold': 'bridge brug pont brücke build', waffles: 'tower defense defence', belfries: 'towers conquer supply lines strategy castle strategie kasteel château burg', gables: 'platform jump cat',
   hangman: 'galgje pendu galgenmännchen', 'tilt-maze': 'marble labyrinth', 'soap-bubbles': 'bubble shooter', 'button-box': 'match three'
 };
 
@@ -308,6 +308,9 @@ const GAMES = [
   { id: 'action-game', group: 'action', trial: true,
     name: { en: 'Loose Ends', nl: 'Loose Ends', fr: 'Loose Ends', de: 'Loose Ends' },
     about: { en: 'Clear the old town, night after night', nl: 'Ruim de oude stad op, nacht na nacht', fr: 'Nettoyez la vieille ville, nuit après nuit', de: 'Räum die Altstadt auf, Nacht für Nacht' } },
+  { id: 'belfries', group: 'action', quick: true, friend: true, daily: 'belfries.game.daily',
+    name: { en: 'Belfries and Bastions', nl: 'Belfort en bolwerk', fr: 'Beffrois et bastions', de: 'Belfriede und Bastionen' },
+    about: { en: 'Link towers and take the whole map', nl: 'Verbind torens en verover de kaart', fr: 'Reliez des tours et prenez toute la carte', de: 'Verbinde Türme und erobere die Karte' } },
   { id: 'waffles', group: 'action', daily: 'waffles.game.daily',
     name: { en: 'Waffle Watch', nl: 'Wafelwacht', fr: 'Gare aux gaufres', de: 'Waffelwache' },
     about: { en: 'Build towers, save your waffles', nl: 'Bouw torens en red je wafels', fr: 'Bâtissez des tours, sauvez vos gaufres', de: 'Baue Türme, rette deine Waffeln' } },
