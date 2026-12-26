@@ -1,0 +1,27 @@
+/*
+  1560 Games Knock-On, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+.top h1 { font-size: 23px; }
+.status { font-size: 15px; }
+#status-middle { font-size: 22px; min-height: 22px; }
+.wait-text { align-self: center; margin-bottom: 0; }
+.home h1 { font-size: clamp(30px, 10vw, 44px); }
+
+/* ---------- The tray with parts, and the buttons below it ---------- */
+.tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); justify-content: center; gap: 6px; }
+.controls button { display: grid; place-content: center; justify-items: center; min-height: 48px; padding: 3px; border-radius: 12px; background: var(--ground-deep); touch-action: none; }
+.controls button:disabled { opacity: .4; }
+/* The pictures of the parts have dark edges, so they stand on something light */
+.tray button { position: relative; background: #f4e6cf; color: #241a36; cursor: grab; }
+.tray canvas { width: 38px; height: 38px; display: block; pointer-events: none; }
+.tray b { position: absolute; right: 3px; top: 2px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: #241a36; color: #fff; font-size: 12px; line-height: 18px; text-align: center; }
+.actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 2fr; gap: 6px; margin-top: 6px; }
+.actions button[hidden] { display: none; }
+#start-button { grid-column-end: -1; background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 800; }
+
+#result-dialog { text-align: center; }
+
+@media (max-width: 340px) { .status { font-size: 13.5px; } .top h1 { font-size: 19px; } }

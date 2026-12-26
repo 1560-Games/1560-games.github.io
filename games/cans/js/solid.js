@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  solid.js: solid things that fall, stack and topple. Now for Stacking tower, later also for bridges and contraptions.
+  solid.js: solid things that fall, stack, roll and topple. For Stacking tower, Tumbling Cans and Knock-On.
   This file is the same in every game that loads it. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy" to copy it to all games.
 
@@ -13,6 +13,13 @@
     right, down, spin   its speed: to the right, down, and turning
     mass, inertia  how hard it is to push, and to turn. makeBody() works these out.
     fixed          true for the ground and everything else that never moves
+  And only if a game needs them:
+    round          its radius, for a real circle. Make it with makeRound(). It has no shape.
+    pinned         true for something that turns around its middle but stays where it is, such as a seesaw
+    lift           how much of gravity it feels: 1 is normal, 0 floats, below 0 goes up, such as a balloon
+    bounce         which part of its speed it keeps when it hits something, from 0 to 1
+    spring         the least speed with which it throws things back from its first side: a trampoline
+    belt           the speed of its surface, clockwise: a conveyor belt
 
   How it works, for every small step (this is the known way of "sequential impulses"):
   1. Gravity makes everything a bit faster.
@@ -39,6 +46,12 @@ function makeBody(id, shape, x, y, { angle = 0, density = 1, fixed = false } = {
     turning += part * (x1 * x1 + x1 * x2 + x2 * x2 + y1 * y1 + y1 * y2 + y2 * y2) / 6;
   });
   return { id, shape, x, y, angle, right: 0, down: 0, spin: 0, mass: surface * density, inertia: turning * density, fixed };
+}
+
+// A real circle, that rolls smoothly
+function makeRound(id, radius, x, y, { density = 1 } = {}) {
+  const mass = Math.PI * radius ** 2 * density;
+  return { id, round: radius, shape: [], x, y, angle: 0, right: 0, down: 0, spin: 0, mass, inertia: mass * radius ** 2 / 2, fixed: false };
 }
 
 // Moves the corners so that the balance point of a shape is at 0, 0. makeBody() counts on that.
@@ -79,6 +92,7 @@ function bestSide(one, two) {
 
 // The points where two bodies touch: [{ key, x, y, right, down, deep }]. right and down point from the first body to the second.
 function touchPoints(first, second, corners1, corners2) {
+  if (first.round || second.round) return roundTouch(first, second, corners1, corners2);
   const side1 = bestSide(corners1, corners2);
   if (side1.apart > 0) return [];
   const side2 = bestSide(corners2, corners1);
@@ -117,9 +131,48 @@ function touchPoints(first, second, corners1, corners2) {
   return points;
 }
 
+// The one point where a circle touches something: another circle, or the closest place on the edge of a shape
+function roundTouch(first, second, corners1, corners2) {
+  const key = `${first.id} ${second.id} round`;
+  if (first.round && second.round) {
+    const far = Math.hypot(second.x - first.x, second.y - first.y) || 1e-9, deep = first.round + second.round - far;
+    if (deep < 0) return [];
+    const right = (second.x - first.x) / far, down = (second.y - first.y) / far;
+    return [{ key, x: first.x + right * first.round, y: first.y + down * first.round, right, down, deep, side: 0 }];
+  }
+  const [ball, corners, turn] = first.round ? [first, corners2, -1] : [second, corners1, 1];
+  let best = { far: Infinity }, isInside = true;
+  corners.forEach(([x1, y1], side) => {
+    const [x2, y2] = corners[(side + 1) % corners.length], long = Math.hypot(x2 - x1, y2 - y1);
+    const part = Math.max(0, Math.min(1, ((ball.x - x1) * (x2 - x1) + (ball.y - y1) * (y2 - y1)) / long ** 2));
+    const x = x1 + part * (x2 - x1), y = y1 + part * (y2 - y1), far = Math.hypot(ball.x - x, ball.y - y);
+    const out = [(y2 - y1) / long, (x1 - x2) / long];                  // points out of the shape
+    if ((ball.x - x1) * out[0] + (ball.y - y1) * out[1] > 0) isInside = false;
+    if (far < best.far) best = { far, x, y, side, out };
+  });
+  const { far, x, y, side, out } = best;
+  if (!isInside && far > ball.round) return [];
+  const [right, down] = isInside || far < 1e-9 ? out : [(ball.x - x) / far, (ball.y - y) / far];
+  return [{ key, x, y, right: right * turn, down: down * turn, deep: isInside ? ball.round + far : ball.round - far, side }];
+}
+
+// What stands fixed has the same corners every time, so we work them out once
+const resting = new WeakMap();
+function boxAtRest(body) {
+  const known = resting.get(body);
+  if (known && known.x === body.x && known.y === body.y && known.angle === body.angle) return known.box;
+  const corners = cornersOf(body), xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
+  const box = { body, corners, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+  resting.set(body, { x: body.x, y: body.y, angle: body.angle, box });
+  return box;
+}
+
 // All touching points between all bodies
 function findTouches(bodies) {
   const boxes = bodies.map(body => {
+    const { x, y, round } = body;
+    if (round) return { body, corners: [], left: x - round, right: x + round, top: y - round, bottom: y + round };
+    if (body.fixed) return boxAtRest(body);
     const corners = cornersOf(body), xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
     return { body, corners, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
   }).sort((a, b) => a.top - b.top);
@@ -144,16 +197,20 @@ let lastPushes = new Map();        // the pushes of the step before, by the key 
 function stepSolids(bodies, seconds, { pull, friction = .6 }) {
   for (const body of bodies) {
     if (body.fixed) { body.right = body.down = body.spin = 0; continue; }
-    body.right += pull.right * seconds;
-    body.down += pull.down * seconds;
+    if (body.pinned) body.right = body.down = 0;
+    else {
+      const { lift = 1 } = body;
+      body.right += pull.right * seconds * lift;
+      body.down += pull.down * seconds * lift;
+    }
     body.spin *= 1 - .4 * seconds;
   }
 
   const touches = findTouches(bodies);
   for (const touch of touches) {
     const { one, two, x, y, right, down, deep, key } = touch;
-    touch.light1 = one.fixed ? 0 : 1 / one.mass; touch.turn1 = one.fixed ? 0 : 1 / one.inertia;
-    touch.light2 = two.fixed ? 0 : 1 / two.mass; touch.turn2 = two.fixed ? 0 : 1 / two.inertia;
+    touch.light1 = one.fixed || one.pinned ? 0 : 1 / one.mass; touch.turn1 = one.fixed ? 0 : 1 / one.inertia;
+    touch.light2 = two.fixed || two.pinned ? 0 : 1 / two.mass; touch.turn2 = two.fixed ? 0 : 1 / two.inertia;
     touch.x1 = x - one.x; touch.y1 = y - one.y; touch.x2 = x - two.x; touch.y2 = y - two.y;
     // How much the speed in this point changes for a push of 1: straight, and sideways
     const change = (toRight, toDown) => touch.light1 + touch.light2 +
@@ -161,11 +218,13 @@ function stepSolids(bodies, seconds, { pull, friction = .6 }) {
     touch.straight = 1 / change(right, down);
     touch.sideways = 1 / change(-down, right);
     touch.solve = CORRECTION / seconds * Math.max(0, deep - SLACK);
+    touch.run = (one.belt ?? 0) + (two.belt ?? 0);
+    if (one.bounce || two.bounce || one.spring || two.spring) bounceBack(touch);
     [touch.push, touch.rub] = lastPushes.get(key) ?? [0, 0];
     pushApart(touch, right * touch.push - down * touch.rub, down * touch.push + right * touch.rub);
   }
 
-  for (let round = 0; round < ROUNDS; round++) {
+  for (let round = 0; touches.length && round < ROUNDS; round++) {
     for (const touch of touches) {
       const { right, down } = touch;
       // Straight: only pushing is possible, never pulling
@@ -176,7 +235,7 @@ function stepSolids(bodies, seconds, { pull, friction = .6 }) {
       pushApart(touch, right * extra, down * extra);
       // Sideways: friction, at most a part of the straight push
       [fastX, fastY] = speedBetween(touch);
-      const most = friction * touch.push, rub = Math.max(-most, Math.min(most, touch.rub - touch.sideways * (fastY * right - fastX * down)));
+      const most = friction * touch.push, rub = Math.max(-most, Math.min(most, touch.rub - touch.sideways * (fastY * right - fastX * down - touch.run)));
       extra = rub - touch.rub;
       touch.rub = rub;
       pushApart(touch, -down * extra, right * extra);
@@ -193,6 +252,17 @@ function stepSolids(bodies, seconds, { pull, friction = .6 }) {
     body.angle += body.spin * seconds;
   }
   return touches;
+}
+
+// How fast two bodies must leave each other after a bump
+function bounceBack(touch) {
+  const { one, two, right, down, side } = touch, [fastX, fastY] = speedBetween(touch), hit = -(fastX * right + fastY * down);
+  if (hit > 1.2) touch.solve = Math.max(touch.solve, hit * Math.max(one.bounce ?? 0, two.bounce ?? 0));
+  for (const [body, way] of [[one, 1], [two, -1]]) {
+    if (!body.spring) continue;
+    const isTop = side !== undefined ? side === 0 : (Math.sin(body.angle) * right - Math.cos(body.angle) * down) * way > .7;
+    if (isTop) touch.solve = Math.max(touch.solve, body.spring, Math.min(hit, body.spring * 1.4));
+  }
 }
 
 // How fast the second body moves away from the first one, in this point

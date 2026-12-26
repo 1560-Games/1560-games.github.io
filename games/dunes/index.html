@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!--
+  Dunes and Dikes, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dunes and Dikes</title>
+  <meta name="claude:search" content="A playable island building and trading board game for phones and computers, for two to four players. Build dikes, farms and towns on an island of hexagonal fields, harvest wood, clay, wool, grain and salt with the dice, and trade. Against the computer at four levels or with friends on one phone. Seven ways to play: Classic, Short, Calm sea, Steady dice, Mist, Lagoon and Large island. With hints, undo and statistics, in English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/board-match.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. board-match-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120"><rect width="160" height="120" rx="10" fill="#3f8fae"/><clipPath id="corners"><rect width="160" height="120" rx="10"/></clipPath><g clip-path="url(#corners)"><g transform="translate(29.5 27) scale(.222)"><g class="shallow"><path transform="translate(0.0,0)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(173.2,0)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(346.4,0)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(86.6,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(259.8,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(-86.6,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(433.0,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(0.0,300)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(173.2,300)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(346.4,300)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/></g><g class="beach"><path transform="translate(0.0,0)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(173.2,0)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(346.4,0)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(86.6,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(259.8,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(-86.6,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(433.0,150)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(0.0,300)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(173.2,300)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path transform="translate(346.4,300)" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/></g><g class="field land3" transform="translate(0.0,0)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="rows" d="M-80-34 0-80M-80-14 34-80M-80 8-46-12M-80 30-46 10M-74 50-40 30M-52 62-22 44M-30 74 60 22M-8 86 82 34M46 8 82-12M46-12 82-34M34-26 60-42"/>
+   <path class="mill" d="M-10-36-6-62H6L10-36Z"/><path class="sails" d="M-18-78 18-46M18-78-18-46"/><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">9</text><path class="often" d="M-14 16h28"/></g></g><g class="field land2" transform="translate(173.2,0)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="tuft" d="M-60-20l4-10 4 10M52-8l4-10 4 10M-30 74l4-10 4 10M50 40l4-10 4 10M0-76l4-8 4 8"/><g transform="translate(-24 -50) scale(1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g transform="translate(26 -42) scale(-1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g transform="translate(-46 46) scale(1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g transform="translate(16 64) scale(-1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">6</text><path class="often" d="M-17.5 16h35"/></g></g><g class="field land4" transform="translate(346.4,0)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="pan" d="M-66-30-8-64V-36L-42-14ZM8-64 66-30 42-14 8-36ZM-74 4-42 18-20 48V66L-74 34ZM74 4 42 18 20 48V66L74 34Z"/><path class="heap" d="M-44-28l11-19 11 19zM22-34l11-19 11 19zM-60 32l10-17 10 17zM34 42l11-19 11 19z"/><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">4</text><path class="often" d="M-10.5 16h21"/></g></g><g class="field land1" transform="translate(86.6,150)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="pit" d="M-70 10Q-60 44-20 60 20 76 58 44 40 62 6 52-30 44-70 10Z"/><path class="pit" d="M-56-38Q-20-70 30-62 4-50-12-44-34-36-56-38Z"/>
+   <path class="oven" d="M20-34V-58Q34-76 48-58V-34Z"/><path class="ovendoor" d="M28-34v-10q6-8 12 0v10z"/><path class="bricks" d="M-46 50h22v9h-22zM-40 41h22v9h-22zM16 66h22v9H16zM22 57h22v9H22z"/><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">8</text><path class="often" d="M-17.5 16h35"/></g></g><g class="field land5" transform="translate(259.8,150)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="ripple" d="M-74-12Q-40-44-6-20T70-22M-78 20Q-44-8-8 18T76 12M-58 50Q-28 26 4 46T56 44"/><path class="grass" d="M-34-40q-2-14-10-18M-34-40q0-14 2-20M-34-40q4-12 12-14M36-2q-2-14-10-18M36-2q0-14 2-20M36-2q4-12 12-14M-6 66q-2-14-10-18M-6 66q0-14 2-20M-6 66q4-12 12-14"/></g><g class="field land0" transform="translate(-86.6,150)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><g transform="translate(-48 -24) scale(0.85)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(-22 -38) scale(1)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(10 -40) scale(1.05)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(42 -28) scale(0.9)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(-62 22) scale(0.8)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(64 22) scale(0.8)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(-34 66) scale(0.85)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(34 66) scale(0.85)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(0 84) scale(0.8)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">5</text><path class="often" d="M-14 16h28"/></g></g><g class="field land3" transform="translate(433.0,150)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="rows" d="M-80-34 0-80M-80-14 34-80M-80 8-46-12M-80 30-46 10M-74 50-40 30M-52 62-22 44M-30 74 60 22M-8 86 82 34M46 8 82-12M46-12 82-34M34-26 60-42"/>
+   <path class="mill" d="M-10-36-6-62H6L10-36Z"/><path class="sails" d="M-18-78 18-46M18-78-18-46"/><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">10</text><path class="often" d="M-10.5 16h21"/></g></g><g class="field land2" transform="translate(0.0,300)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="tuft" d="M-60-20l4-10 4 10M52-8l4-10 4 10M-30 74l4-10 4 10M50 40l4-10 4 10M0-76l4-8 4 8"/><g transform="translate(-24 -50) scale(1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g transform="translate(26 -42) scale(-1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g transform="translate(-46 46) scale(1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g transform="translate(16 64) scale(-1 1)"><path class="leg" d="M-7 6v8M6 6v8"/><path class="fleece" d="M-12 5a7 7 0 0 1-1-12A8 8 0 0 1 0-12 8 8 0 0 1 12-7 7 7 0 0 1 11 5Z"/><path class="face" d="M11-10q9-1 9 5 0 5-7 5-4-4-2-10Z"/></g><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">11</text><path class="often" d="M-7 16h14"/></g></g><g class="field land0" transform="translate(173.2,300)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><g transform="translate(-48 -24) scale(0.85)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(-22 -38) scale(1)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(10 -40) scale(1.05)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(42 -28) scale(0.9)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(-62 22) scale(0.8)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(64 22) scale(0.8)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(-34 66) scale(0.85)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(34 66) scale(0.85)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g transform="translate(0 84) scale(0.8)"><path class="trunk" d="M-3 0h6v-10h-6z"/><path class="leaves" d="M0-46 17-8H-17Z"/><path class="leaves-light" d="M0-46 0-8H-17Z"/></g><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">8</text><path class="often" d="M-17.5 16h35"/></g></g><g class="field land1" transform="translate(346.4,300)"><path class="ground" d="M0.0 -100.0L86.6 -50.0L86.6 50.0L0.0 100.0L-86.6 50.0L-86.6 -50.0Z"/><path class="pit" d="M-70 10Q-60 44-20 60 20 76 58 44 40 62 6 52-30 44-70 10Z"/><path class="pit" d="M-56-38Q-20-70 30-62 4-50-12-44-34-36-56-38Z"/>
+   <path class="oven" d="M20-34V-58Q34-76 48-58V-34Z"/><path class="ovendoor" d="M28-34v-10q6-8 12 0v10z"/><path class="bricks" d="M-46 50h22v9h-22zM-40 41h22v9h-22zM16 66h22v9H16zM22 57h22v9H22z"/><g class="number"><rect x="-27" y="-26" width="54" height="50" rx="11"/><text y="9">3</text><path class="often" d="M-7 16h14"/></g></g><g transform="translate(86.6 0) rotate(90)"><g class="dike k0"><path class="under" d="M-37 0H37"/><path class="top" d="M-37 0H37"/><path class="mid mid0" d="M-33 0H33"/></g></g><g transform="translate(129.9 75) rotate(30)"><g class="dike k0"><path class="under" d="M-37 0H37"/><path class="top" d="M-37 0H37"/><path class="mid mid0" d="M-33 0H33"/></g></g><g transform="translate(216.5 75) rotate(-30)"><g class="dike k0"><path class="under" d="M-37 0H37"/><path class="top" d="M-37 0H37"/><path class="mid mid0" d="M-33 0H33"/></g></g><g transform="translate(259.8 150) rotate(90)"><g class="dike k1"><path class="under" d="M-37 0H37"/><path class="top" d="M-37 0H37"/><path class="mid mid1" d="M-33 0H33"/></g></g><g transform="translate(216.5 225) rotate(-30)"><g class="dike k1"><path class="under" d="M-37 0H37"/><path class="top" d="M-37 0H37"/><path class="mid mid1" d="M-33 0H33"/></g></g><g transform="translate(86.6 -54) scale(1.5)"><g class="built k0"><path class="wall" d="M-19 18V-3L0-17 19-3V18Z"/><path class="roof" d="M-27 1 0-27 27 1 20 7 0-13-20 7Z"/><g class="sign" transform="translate(0 6) scale(0.95)"><circle r="7"/></g></g></g><g transform="translate(259.8 48) scale(1.5)"><g class="built k0"><path class="wall" d="M-30 24V-8h5v-7h5v-7h6v-7H-4v7h5v7h5v7H30V24Z"/><path class="roof" d="M6-8 18-26 30-8Z M-32-8h7v-7h5v-7h6v-10h10v10h6v7h5v7h-6v-3h-5v-7h-5v-5h-2v5h-5v7h-5v3h-11Z"/><g class="sign" transform="translate(-8 7) scale(1.1)"><circle r="7"/></g></g></g><g transform="translate(173.2 246) scale(1.5)"><g class="built k1"><path class="wall" d="M-19 18V-3L0-17 19-3V18Z"/><path class="roof" d="M-27 1 0-27 27 1 20 7 0-13-20 7Z"/><g class="sign" transform="translate(0 6) scale(0.95)"><path d="M-7-7H7V7H-7Z"/></g></g></g></g></g></svg>
+    <!-- end of the drawing -->
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in board-match-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- The names of the players, filled by drawPlayers() in board-match-screen.js -->
+    <ul id="players-top" class="players"></ul>
+
+    <!-- The island, drawn by drawTable() in screen.js. The buttons for the places you can tap lie on top of the drawing -->
+    <div id="stage" class="stage">
+      <div id="board" class="board">
+        <svg id="land" aria-hidden="true"></svg>
+        <svg id="pieces" aria-hidden="true"></svg>
+        <div id="spots"></div>
+      </div>
+      <div id="dice" class="dice" role="img" hidden></div>
+      <p id="news" class="news" role="status" hidden></p>
+    </div>
+
+    <ul id="players-bottom" class="players"></ul>
+
+    <div class="controls">
+      <!-- What you can do, and hints. Also read aloud by screen readers. -->
+      <p id="message" class="message" role="status"></p>
+      <!-- Your goods, and what you can do. Both filled by drawPanel() in screen.js -->
+      <div id="goods" class="goods" role="group" data-label="yourGoods"></div>
+      <div id="actions"></div>
+      <button id="go-on-button" class="go-on" hidden></button>
+
+      <div class="tools">
+        <button id="undo-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Trading, filled by drawTrade() in screen.js -->
+  <dialog id="trade-dialog" aria-labelledby="trade-title">
+    <h2 id="trade-title" data-text="trade"></h2>
+    <h3 data-text="youGive"></h3>
+    <div id="give-row" class="goods"></div>
+    <h3 data-text="youWant"></h3>
+    <div id="get-row" class="goods"></div>
+    <div id="deal-list" class="deal-list"></div>
+    <p id="offers-left"></p>
+    <table id="everyone" class="results"></table>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- The other pop-ups are made by makeDialogs() in board-match-screen.js.
+       The order matters: each file uses things from the ones before it. Only texts.js, modes.js, rules.js,
+       computer.js, draw.js and screen.js belong to this game, all other files are copies from ../shared. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/board-match-texts.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/computer.js"></script>
+  <script src="js/board-match.js"></script>
+  <script src="js/board-match-screen.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

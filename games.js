@@ -13,7 +13,7 @@ const APP_NAME = '1560 Games';
 // The headings on the start screen
 const GROUPS = {
   puzzles: { en: 'Puzzles', nl: 'Puzzels', fr: 'Puzzles', de: 'Rätsel' },
-  wordGames: { en: 'Word games', nl: 'Woordspellen', fr: 'Jeux de mots', de: 'Wortspiele' },
+  wordGames: { en: 'Words and quiz', nl: 'Woord en quiz', fr: 'Mots et quiz', de: 'Wörter und Quiz' },
   cardGames: { en: 'Card games', nl: 'Kaartspellen', fr: 'Jeux de cartes', de: 'Kartenspiele' },
   boardGames: { en: 'Board games', nl: 'Bordspellen', fr: 'Jeux de société', de: 'Brettspiele' },
   action: { en: 'Action and arcade', nl: 'Actie en arcade', fr: 'Action et arcade', de: 'Action und Arcade' }
@@ -200,6 +200,9 @@ const GAMES = [
   { id: 'letter-wheel', group: 'wordGames', quick: true, daily: 'letterwheel.game.daily',
     name: { en: 'Letter wheel', nl: 'Letterwiel', fr: 'Roue des lettres', de: 'Buch\u00ADstaben\u00ADrad' },
     about: { en: 'Swipe words, fill the crossword', nl: 'Veeg woorden, vul het kruiswoord', fr: 'Formez des mots, remplissez la grille', de: 'Wische Wörter, fülle das Rätsel' } },
+  { id: 'trivia', group: 'wordGames', quick: true, friend: true, daily: 'trivia.game.daily',
+    name: { en: 'Trivia', nl: 'Trivia', fr: 'Trivia', de: 'Trivia' },
+    about: { en: 'Ten questions, what do you know?', nl: 'Tien vragen, wat weet jij?', fr: 'Dix questions, que savez-vous ?', de: 'Zehn Fragen, was weißt du?' } },
   { id: 'klondike', group: 'cardGames', daily: 'klondike.game.daily',
     name: { en: 'Klondike', nl: 'Klondike', fr: 'Klondike', de: 'Klondike' },
     about: { en: 'The classic solitaire', nl: 'De klassieke patience', fr: 'La réussite classique', de: 'Die klassische Patience' } },
@@ -266,6 +269,9 @@ const GAMES = [
   { id: 'masks', group: 'boardGames', friend: true,
     name: { en: 'Masks and Gables', nl: 'Maskers en gevels', fr: 'Masques et pignons', de: 'Masken und Giebel' },
     about: { en: 'A secret mask, a street of houses', nl: 'Een geheim masker, een straat vol huizen', fr: 'Un masque secret, une rue de maisons', de: 'Eine geheime Maske, eine Straße voller Häuser' } },
+  { id: 'dunes', group: 'boardGames', friend: true,
+    name: { en: 'Dunes and Dikes', nl: 'Duinen en dijken', fr: 'Dunes et digues', de: 'Dünen und Deiche' },
+    about: { en: 'Harvest, build and trade on an island', nl: 'Oogst, bouw en ruil op een eiland', fr: 'Récoltez, bâtissez, échangez sur une île', de: 'Ernte, baue und tausche auf einer Insel' } },
   { id: 'army', group: 'boardGames', friend: true, daily: 'army.game.daily',
     name: { en: 'Pike and Powder', nl: 'Piek en kruit', fr: 'Piques et poudre', de: 'Pike und Pulver' },
     about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } },
@@ -317,6 +323,9 @@ const GAMES = [
   { id: 'cans', group: 'action', quick: true, friend: true, daily: 'cans.game.daily',
     name: { en: 'Tumbling Cans', nl: 'Blikken om', fr: 'Chamboule-tout', de: 'Dosenwerfen' },
     about: { en: 'Aim, shoot, and knock them all over', nl: 'Mik, schiet en gooi alles om', fr: 'Visez, tirez, renversez tout', de: 'Zielen, schießen, alles umwerfen' } },
+  { id: 'knock-on', group: 'action', quick: true, daily: 'knockon.game.daily',
+    name: { en: 'Knock-On', nl: 'Van het een komt het ander', fr: 'De fil en aiguille', de: 'Eins führt zum anderen' },
+    about: { en: 'Build a chain reaction that rings the bell', nl: 'Bouw een kettingreactie tot de bel rinkelt', fr: 'Créez une réaction en chaîne vers la cloche', de: 'Baue eine Kettenreaktion bis zur Glocke' } },
   { id: 'will-it-hold', group: 'action', quick: false, daily: 'willithold.game.daily',
     name: { en: 'Will It Hold?', nl: 'Houdt het?', fr: 'Ça tiendra ?', de: 'Hält das?' },
     about: { en: 'Build a bridge that carries the truck', nl: 'Bouw een brug die de vrachtwagen draagt', fr: 'Construisez un pont pour le camion', de: 'Baue eine Brücke für den Lastwagen' } },
