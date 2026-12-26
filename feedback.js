@@ -67,6 +67,9 @@
     return status === 0 || status === 429 || status >= 500 ? 'waiting' : 'refused';
   }
 
+  // What the relay answered to the last tester's comment, for the menu of the test mode. 0: not reached.
+  let testerStatus = null;
+
   // A tester's comment is a folder with two files. The picture goes first, so whoever finds the comment
   // also finds the picture. A file that is there already counts as sent.
   async function sendFromTester({ picture, folderName, ...comment }) {
@@ -77,6 +80,7 @@
     for (const [name, content] of files) {
       const status = await post(`/dev/${folderName}/${name}`, 'PUT',
         JSON.stringify({ message: `Comment ${folderName}`, content }), { Authorization: `Bearer ${code}` });
+      testerStatus = status;
       if (status === 401) return 'wrong code';
       if (status !== 200 && status !== 201) return 'waiting';   // keep it, whatever went wrong
     }
@@ -118,6 +122,8 @@
     // For saving a tester's comments as a file: all that wait, and taking them out afterwards
     list: async () => (await inStore('waiting', 'getAll')).filter(comment => comment.kind === 'tester'),
     remove: async ids => { for (const id of ids) await inStore('waiting', 'delete', id); },
+    // Tries again now. Then tells how the last try went: 201 is good, 401 is a wrong code, null is no try at all.
+    retry: async () => { testerStatus = null; await sendAll(); return testerStatus; },
     hasCode: async () => Boolean(await inStore('settings', 'get', 'code'))
   };
 

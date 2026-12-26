@@ -30,6 +30,20 @@
     file: { en: 'Save them as a file', nl: 'Bewaren als bestand' },
     fileSaved: { en: 'Saved. Send this file to Claude in the chat.', nl: 'Bewaard. Stuur dit bestand naar Claude in de chat.' },
     forget: { en: 'I have the file, clear the list', nl: 'Ik heb het bestand, wis de lijst' },
+    retry: { en: 'Send now', nl: 'Nu versturen' },
+    busy: { en: 'Sending...', nl: 'Bezig met versturen...' },
+    noCode: { en: 'They wait because there is no test code yet. Enter it below.', nl: 'Ze wachten omdat er nog geen testcode is. Vul ze hieronder in.' },
+    badCode: {
+      en: 'The relay refuses the test code. It must be exactly the same as DEV_CODE at Cloudflare, and at least 16 characters.',
+      nl: 'De tussenserver weigert de testcode. Die moet precies gelijk zijn aan DEV_CODE bij Cloudflare, en minstens 16 tekens lang zijn.'
+    },
+    notReached: { en: 'The relay cannot be reached. Is there internet?', nl: 'De tussenserver is niet bereikbaar. Is er internet?' },
+    otherAnswer: { en: 'The relay gives error {n}. Tell Claude this number.', nl: 'De tussenserver geeft fout {n}. Geef dit nummer door aan Claude.' },
+    allSent: { en: 'Everything has been sent.', nl: 'Alles is verstuurd.' },
+    newest: { en: 'You have the newest version.', nl: 'Je hebt de nieuwste versie.' },
+    loading: { en: 'A new version is being loaded...', nl: 'Er wordt een nieuwe versie opgehaald...' },
+    ready: { en: 'A new version is ready.', nl: 'Er staat een nieuwe versie klaar.' },
+    update: { en: 'Load the new version', nl: 'Nieuwe versie laden' },
     code: { en: 'Test code', nl: 'Testcode' },
     codeSaved: { en: 'A code is saved', nl: 'Er is een code bewaard' },
     useCode: { en: 'Save the code', nl: 'Code bewaren' },
@@ -104,10 +118,13 @@
     <dialog id="menu" tabindex="-1">
       <h2 id="menu-title"></h2>
       <p id="count"></p>
+      <button id="retry"></button>
       <button id="file"></button>
       <button id="forget" hidden></button>
       <label><span id="code-label"></span><input id="code" type="password" autocomplete="off"></label>
       <button id="use-code"></button>
+      <p id="version"></p>
+      <button id="update" hidden></button>
       <button id="hide"></button>
       <button id="off"></button>
       <button id="close" class="main"></button>
@@ -120,7 +137,7 @@
     find('text').setAttribute('aria-label', word('question'));
     find('menu-title').textContent = word('menu');
     find('code-label').textContent = word('code');
-    for (const id of ['clear', 'own', 'cancel', 'send', 'file', 'forget', 'hide', 'off', 'close']) find(id).textContent = word(id);
+    for (const id of ['clear', 'own', 'cancel', 'send', 'retry', 'file', 'forget', 'update', 'hide', 'off', 'close']) find(id).textContent = word(id);
     find('use-code').textContent = word('useCode');
   };
 
@@ -302,7 +319,9 @@
     drawWords();
     pauseGame(true);
     menu.showModal();
+    menu.focus();
     showCount();
+    showVersion();
     const hasCode = await window.feedback.hasCode().catch(() => false);
     find('code').value = '';
     find('code').placeholder = hasCode ? word('codeSaved') : '';
@@ -311,8 +330,39 @@
   const showCount = async () => {
     const waiting = await window.feedback.list().catch(() => []);
     find('count').textContent = word('count', { n: waiting.length });
-    find('file').hidden = !waiting.length;
+    find('file').hidden = find('retry').hidden = !waiting.length;
     find('forget').hidden = true;
+  };
+
+  // Tries again and says in words why something still waits
+  const sendWaiting = async () => {
+    find('count').textContent = word('busy');
+    const status = await window.feedback.retry().catch(() => 0);
+    const waiting = await window.feedback.list().catch(() => []);
+    await showCount();
+    if (!waiting.length) find('count').textContent = word('allSent');
+    else if (!await window.feedback.hasCode()) find('count').textContent += '. ' + word('noCode');
+    else find('count').textContent += '. ' + word({ 401: 'badCode', 0: 'notReached' }[status ?? 0] ?? 'otherAnswer', { n: status });
+  };
+  find('retry').addEventListener('click', sendWaiting);
+
+  // The website keeps itself on the device, so you may still see an older version. A new one normally
+  // starts when all its pages are closed. Here you can start it at once, see sw.js.
+  const showVersion = async () => {
+    find('version').textContent = '';
+    const worker = await navigator.serviceWorker?.getRegistration().catch(() => null);
+    if (!worker) return;
+    const show = () => {
+      find('update').hidden = !worker.waiting;
+      find('version').textContent = word(worker.waiting ? 'ready' : worker.installing ? 'loading' : 'newest');
+    };
+    worker.onupdatefound = () => { show(); worker.installing?.addEventListener('statechange', show); };
+    // Without internet we cannot know whether there is a newer one
+    await worker.update().then(show, () => { if (worker.waiting) show(); });
+    find('update').onclick = () => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+      worker.waiting?.postMessage('start now');
+    };
   };
 
   // One file with all comments that wait. The pictures are in it as text.
@@ -333,10 +383,11 @@
   });
 
   find('use-code').addEventListener('click', async () => {
-    await window.feedback.useCode(find('code').value);
+    const code = find('code').value;
+    if (code.trim()) await window.feedback.useCode(code);
     find('code').value = '';
     find('code').placeholder = await window.feedback.hasCode() ? word('codeSaved') : '';
-    showCount();
+    sendWaiting();
   });
   find('hide').addEventListener('click', () => { menu.close(); button.hidden = true; });
   find('off').addEventListener('click', () => {

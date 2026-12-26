@@ -14,7 +14,7 @@ const FILES = {
  "backup.js": "3870691dfcaa",
  "basics.js": "181161c2e387",
  "feedback.css": "f4ae62bb3334",
- "feedback.js": "8f16d7520bd4",
+ "feedback.js": "21b0f822613b",
  "fonts/atkinson-hyperlegible-next-LICENSE.txt": "474a034e9984",
  "fonts/atkinson-hyperlegible-next.woff2": "18b2a1a39a2f",
  "fonts/lora-LICENSE.txt": "948aed765160",
@@ -1789,7 +1789,7 @@ const FILES = {
  "pictures/will-it-hold.svg": "52dd9399a1df",
  "pictures/word-scramble.svg": "142be680bf1a",
  "pictures/word-search.svg": "79372fc60c6c",
- "test-mode.js": "4eaaab09e772"
+ "test-mode.js": "f6462e22160e"
 };
 const STORE = '1560-games';
 const HOME = new URL('./', self.location).href;
@@ -1823,6 +1823,9 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   const needed = new Set(Object.keys(FILES).map(addressOf));
   for (const request of await store.keys()) if (!needed.has(request.url)) await store.delete(request);
 })()));
+
+// The menu of the test mode can start a new version at once, see test-mode.js
+self.addEventListener('message', event => { if (event.data === 'start now') self.skipWaiting(); });
 
 self.addEventListener('fetch', event => {
   const { request } = event;
