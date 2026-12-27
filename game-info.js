@@ -4,7 +4,7 @@
 
   game-info.js: press and hold a game on the start screen, and a pop-up tells what it is, how hard it is, for which age,
   and how to play. It works for every link to a game with data-game="<id>", also when that link is drawn later.
-  Load it after games.js and before menu.js, which sorts by RATINGS. It needs game-info.css. For a new game: add a line to RATINGS and run make-rules.js.
+  Load it after games.js and before menu.js, which sorts by RATINGS. It needs game-info.css. For a new game: add a line to RATINGS, run make-rules.js, and see credits.js.
 */
 
 // For every game: [challenge, age, why that age].
@@ -150,6 +150,7 @@ Object.assign(TEXTS, {
     fr: 'Les deux sont notre propre estimation. La difficulté est celle d’un niveau moyen. L’âge indique seulement ce que l’on voit dans le jeu, pas sa difficulté.',
     de: 'Beides ist unsere eigene Einschätzung. Der Anspruch gilt für eine mittlere Stufe. Das Alter sagt nur, was im Spiel zu sehen ist, nicht wie schwer es ist.'
   },
+  aboutGame: { en: 'About this game', nl: 'Over dit spel', fr: 'À propos de ce jeu', de: 'Über dieses Spiel' },
   noRules: { en: 'The rules could not be loaded. You also find them in the game itself.', nl: 'De regels konden niet geladen worden. Je vindt ze ook in het spel zelf.', fr: 'Impossible de charger les règles. Vous les trouvez aussi dans le jeu.', de: 'Die Regeln konnten nicht geladen werden. Du findest sie auch im Spiel selbst.' }
 });
 
@@ -168,8 +169,10 @@ document.body.insertAdjacentHTML('beforeend', `
     <p class="ratings-about" data-text="ratingsAbout"></p>
     <h3 data-text="howToPlay"></h3>
     <div id="info-rules"></div>
+    <h3 data-text="aboutGame"></h3>
+    <dl id="info-credits" class="credits"></dl>
     <div class="info-buttons">
-      <button id="info-close" data-text="close"></button>
+      <button id="info-close" data-text="close" autofocus></button>
       <a id="info-play" data-text="playGame"></a>
     </div>
   </dialog>`);
@@ -206,6 +209,7 @@ function openInfo(id) {
   findInfo('age').textContent = age ? t('ageFrom', { n: age }) : '–';
   findInfo('because').textContent = because ? t(because) : '';
   findInfo('play').href = `games/${id}/index.html`;
+  findInfo('credits').innerHTML = creditRows(id);                              // see credits.js
   findInfo('rules').replaceChildren();
   infoDialog.showModal();
   infoDialog.scrollTop = 0;
