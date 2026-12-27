@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper', 'graph-ride'];
+const NEW_GAMES = ['pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -69,6 +69,7 @@ const ALSO = {
   'unit-circle': 'unit circle radians sine cosine tangent trigonometry equations school goniometrische cirkel radialen sinus cosinus goniometrie vergelijkingen cercle trigonométrique einheitskreis bogenmaß kosinus',
   'sine-waves': 'amplitude period sine cosine tangent arcsin tide trigonometry school periode sinusfunctie getij goniometrie période marée trigonométrie schwingung gezeiten',
   'land-survey': 'triangle sine rule cosine rule law of sines area school driehoek sinusregel cosinusregel oppervlakte goniometrie triangle loi des sinus aire dreieck sinussatz kosinussatz fläche',
+  pinball: 'flipper bumper arcade flipperen flipperautomaat billard électrique flipperautomat',
   fountain: 'parabola quadratic equation discriminant vertex zeros school parabool vierkantsvergelijking tweedegraadsfunctie top nulwaarden parabole équation second degré sommet parabel quadratische gleichung scheitel nullstellen',
   'star-curves': 'polynomial cubic rational irrational asymptote square root inverse function school veeltermfunctie rationale irrationale functie wortel asymptoot polynôme fonction rationnelle racine polynom wurzel umkehrfunktion'
 };
@@ -423,6 +424,9 @@ const GAMES = [
   { id: 'tower', group: 'science', part: 'build', quick: true, friend: true, daily: 'tower.game.daily',
     name: { en: 'Stacking tower', nl: 'Stapeltoren', fr: 'Tour à empiler', de: 'Stapelturm' },
     about: { en: 'How high can you build?', nl: 'Hoe hoog kun jij bouwen?', fr: 'Jusqu’où irez-vous ?', de: 'Wie hoch kannst du bauen?' } },
+  { id: 'pinball', group: 'action', quick: true, friend: true, daily: 'pinball.game.daily',
+    name: { en: 'Pinball', nl: 'Flipperkast', fr: 'Flipper', de: 'Flipper' },
+    about: { en: 'Light all lights for the owl feast', nl: 'Laat alle lampjes branden voor het uilenfeest', fr: 'Allumez toutes les lampes pour la fête du hibou', de: 'Bring alle Lichter zum Leuchten' } },
   { id: 'pool', group: 'action', quick: true, friend: true, daily: 'pool.game.daily',
     name: { en: 'Pool', nl: 'Pool', fr: 'Billard', de: 'Poolbillard' },
     about: { en: 'Pot all the balls', nl: 'Speel alle ballen in de gaten', fr: 'Empochez toutes les billes', de: 'Versenke alle Kugeln' } },

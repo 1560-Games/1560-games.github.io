@@ -1,0 +1,15 @@
+/*
+  1560 Games Pinball, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+/* The first words stand in the middle, so you see the ball and the flippers */
+.wait-text { align-self: center; margin: 0; }
+
+.controls { display: grid; justify-items: center; }
+.nudge { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--ground-deep); font-weight: 700; touch-action: none; }
+.nudge:active { background: var(--accent); color: var(--on-accent); }
+
+/* The scores of all players, and the stars, stand below each other */
+#end-text { white-space: pre-line; }
