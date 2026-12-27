@@ -4,7 +4,7 @@
 
   The hint for Tracks, and at the end what js/landscape.js needs to know. The hint: First a piece of track or a cross that is wrong. Then a piece that goes on from a loose end.
 */
-#include "../upstream/tracks.c"
+#include "../changed/tracks.c"      /* with rivers, mountains and crossings */
 #include "engine.h"
 
 bool find_hint(const game_state *now, const game_state *solution, const game_drawstate *ds, hint_step *hint)
@@ -40,13 +40,14 @@ bool find_hint(const game_state *now, const game_state *solution, const game_dra
 
 /* For js/landscape.js, all in a row: width, height, the size of a square and of the edge in pixels, the row of A, the
    column of B; then for every column and row its number, how many squares have rails now, and if that is wrong; then
-   for every square on which sides rails leave it (R 1, U 2, L 4, D 8). */
+   for every square on which sides rails leave it (R 1, U 2, L 4, D 8), and for every square what is on it: SQUARE_... in
+   ../changed/tracks-land.h, plus 32 if the rails there are wrong. */
 const int *board_info(const game_state *now, const game_drawstate *ds)
 {
     static int *info = NULL;
     int w = now->p.w, h = now->p.h, x, y, i, *next;
     int *counts;
-    info = sresize(info, 6 + 3 * (w+h) + w*h, int);
+    info = sresize(info, 6 + 3 * (w+h) + 2*w*h, int);
     info[0] = w; info[1] = h; info[2] = TILE_SIZE; info[3] = BORDER;
     info[4] = now->numbers->row_s; info[5] = now->numbers->col_s;
     counts = info + 6 + (w+h);
@@ -62,5 +63,6 @@ const int *board_info(const game_state *now, const game_drawstate *ds)
             if (sides || now->sflags[y*w+x] & S_TRACK) { counts[x]++; counts[w+y]++; }
             *next++ = sides;
         }
+    for (i = 0; i < w*h; i++) *next++ = LAND(now, i) | (now->sflags[i] & S_ERROR ? 32 : 0);
     return info;
 }

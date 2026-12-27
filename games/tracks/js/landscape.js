@@ -2,9 +2,9 @@
   Tracks, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  landscape.js: everything on the board that Simon Tatham's puzzle does not draw itself:
-  - the river, the mountains, the bridges and the tunnels. They are only decoration: they change no rule, and they
-    say nothing about the solution, because they are placed without looking at it;
+  landscape.js: everything on the board that the puzzle itself does not draw:
+  - the river, the mountains, the bridges, the tunnels and the crossings. They belong to the puzzle: the C code in
+    ../logic-engine/changed/tracks-land.h places them and knows their rules. Here they only get their looks;
   - the numbers. One is crossed out when its row or column is full, and on an enlarged board they stay in place;
   - the train that drives over the railway when the puzzle is solved.
 
@@ -17,101 +17,58 @@ const stepX = side => (side === EAST) - (side === WEST);
 const stepY = side => (side === SOUTH) - (side === NORTH);
 const opposite = side => (side << 2 | side >> 2) & 15;
 
+// What can be on a square. 1 to 15 is a river: the sum of its two sides. The same numbers are in tracks-land.h.
+const HILL = 16, LEVEL_CROSSING = 17, BRIDGE_ACROSS = 18, BRIDGE_UPRIGHT = 19, WRONG = 32;
+const isRiver = land => land > 0 && land < HILL;
+
 // The places of our own colours in LOOK.colours, after the 13 of the puzzle
 const PAINT = Object.fromEntries(['river', 'wave', 'deck', 'railing', 'hill', 'slope', 'shade', 'snow', 'tunnel', 'engine', 'wagon', 'roof', 'smoke', 'fixed']
   .map((name, i) => [name, 13 + i]));
 const paint = name => paper.colours[PAINT[name]];
-const PAPER = 0, INK = 3, MISTAKE = 10, MISTAKE_PAPER = 12;     // four of the puzzle itself
+const GROUND = 1, INK = 3, SLEEPER = 7, MISTAKE = 10, MISTAKE_PAPER = 12;     // five of the puzzle itself
 
 /* ---------- What is on the board now ---------- */
 
 // Reads the numbers that board_info() in ../logic-engine/puzzles/tracks.c puts in a row.
 function readRailway() {
   const place = engine.boardInfo(), [w, h] = new Int32Array(engine.memory.buffer, place, 2), lines = w + h;
-  const list = [...new Int32Array(engine.memory.buffer, place, 6 + 3 * lines + w * h)];
+  const list = [...new Int32Array(engine.memory.buffer, place, 6 + 3 * lines + 2 * w * h)], land = list.slice(6 + 3 * lines + w * h);
   const part = (from, count) => list.slice(from, from + count);
   return {
     w, h, square: list[2], edge: list[3], rowA: list[4], columnB: list[5],
-    numbers: part(6, lines), counts: part(6 + lines, lines), wrong: part(6 + 2 * lines, lines), rails: part(6 + 3 * lines, w * h)
+    numbers: part(6, lines), counts: part(6 + lines, lines), wrong: part(6 + 2 * lines, lines), rails: part(6 + 3 * lines, w * h),
+    land: land.map(number => number & ~WRONG), mistakes: land.map(number => Boolean(number & WRONG))
   };
 }
 
-/* ---------- Placing the river and the mountains ---------- */
-
-let landscape = null;    // { key, river, mountains, isMountain } of the puzzle on the screen
-
-// The same puzzle always gets the same landscape. The seed comes from what everybody can see: the numbers, A and B.
-function landscapeOf(railway) {
-  const { w, h, rowA, columnB, numbers } = railway, key = [w, h, rowA, columnB, ...numbers].join();
-  if (landscape?.key === key) return landscape;
-  let seed = 7;
-  for (const letter of key) seed = (seed * 31 + letter.charCodeAt()) >>> 0;
-  const random = seededRandom(seed), river = makeRiver(railway, random), mountains = makeMountains(railway, random, river);
-  return landscape = { key, river, mountains, isMountain: new Set(mountains.flat()) };
-}
-
-// A river from one side of the board to another: a Map from every square to its two sides. If possible it starts
-// between A and B, going around the corner at the lower left, so that the railway must cross it somewhere.
-function makeRiver({ w, h, rowA, columnB }, random) {
-  const taken = new Set([rowA * w, (h - 1) * w + columnB]);           // the squares at A and B
-  const free = list => list.filter(([cell]) => !taken.has(cell));
-  const left = Array.from({ length: h }, (_, y) => [y * w, WEST]), bottom = Array.from({ length: w }, (_, x) => [(h - 1) * w + x, SOUTH]);
-  const top = Array.from({ length: w }, (_, x) => [x, NORTH]), right = Array.from({ length: h }, (_, y) => [y * w + w - 1, EAST]);
-  const between = free([...left.slice(rowA + 1), ...bottom.slice(0, columnB)]);
-  const starts = between.length ? between : free(top.slice(0, w >> 1));
-  const ends = free(between.length ? [...top.slice(w >> 1), ...right.slice(0, h >> 1)] : right.slice(h >> 1));
-  const [start, startSide] = starts[random(starts.length)], [end, endSide] = ends[random(ends.length)];
-
-  // The easiest way, over ground where every square is a different amount of work: that winds like a river
-  const work = Array.from({ length: w * h }, () => 1 + random(5) ** 2), cost = Array(w * h).fill(Infinity), from = [];
-  const open = new Set([start]);
-  cost[start] = 0;
-  while (open.size) {
-    const cell = [...open].reduce((best, other) => (cost[other] < cost[best] ? other : best));
-    open.delete(cell);
-    for (const side of SIDES) {
-      const x = cell % w + stepX(side), y = Math.floor(cell / w) + stepY(side), next = y * w + x;
-      if (x < 0 || y < 0 || x >= w || y >= h || taken.has(next) || cost[cell] + work[next] >= cost[next]) continue;
-      cost[next] = cost[cell] + work[next];
-      from[next] = { cell, side };
-      open.add(next);
+// The mountains, each as a list of squares. They never touch each other.
+function mountainsOf({ w, land }) {
+  const mountains = [], left = new Set(land.flatMap((what, cell) => (what === HILL ? [cell] : [])));
+  for (const first of left) {
+    const mountain = [first];
+    left.delete(first);
+    for (const cell of mountain) {                  // the list grows while we walk through it
+      for (const next of [cell - w, cell + w, cell % w ? cell - 1 : -1, (cell + 1) % w ? cell + 1 : -1]) if (left.delete(next)) mountain.push(next);
     }
-  }
-  const river = new Map();
-  if (cost[end] === Infinity) return river;
-  for (let cell = end, out = endSide; ;) {
-    const { cell: before, side } = cell === start ? { side: opposite(startSide) } : from[cell];
-    river.set(cell, out | opposite(side));
-    if (cell === start) return river;
-    out = side;
-    cell = before;
-  }
-}
-
-// Mountains of 2 to 5 squares, or 7 on a giant board. They never touch each other, the river, A or B.
-function makeMountains({ w, h, rowA, columnB }, random, river) {
-  const taken = new Set([rowA * w, (h - 1) * w + columnB, ...river.keys()]), mountains = [];
-  const around = (cell, far) => {
-    const cells = [], x = cell % w, y = Math.floor(cell / w);
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (!far && dx && dy) continue;                                 // not the corners
-      if (x + dx >= 0 && y + dy >= 0 && x + dx < w && y + dy < h) cells.push(cell + dy * w + dx);
-    }
-    return cells;
-  };
-  for (let number = Math.max(2, Math.round(w * h / 42)); number > 0; number--) {
-    const free = Array.from({ length: w * h }, (_, cell) => cell).filter(cell => !taken.has(cell));
-    if (!free.length) break;
-    const mountain = [free[random(free.length)]], size = 2 + random(w * h > 150 ? 6 : 4);
-    while (mountain.length < size) {
-      const next = mountain.flatMap(cell => around(cell, false)).filter(cell => !taken.has(cell) && !mountain.includes(cell));
-      if (!next.length) break;
-      mountain.push(next[random(next.length)]);
-    }
-    for (const cell of mountain.flatMap(cell => around(cell, true))) taken.add(cell);
     mountains.push(mountain);
   }
   return mountains;
+}
+
+/* ---------- Places without rails ---------- */
+
+// A tap did nothing: gives the key of the message that explains it. x and y are pixels of the picture.
+function whyNoRails(x, y) {
+  const { w, h, square, edge, land, rails } = readRailway();
+  const across = (x - edge) / square - 1, down = (y - edge) / square - 1, column = Math.floor(across), row = Math.floor(down);
+  if (column < 0 || row < 0 || column >= w || row >= h) return null;
+  const dx = across - column - .5, dy = down - row - .5, isMiddle = Math.max(Math.abs(dx), Math.abs(dy)) < .25;
+  const side = isMiddle ? 0 : Math.abs(dx) < Math.abs(dy) ? (dy < 0 ? NORTH : SOUTH) : dx < 0 ? WEST : EAST;
+  const nextColumn = column + stepX(side), nextRow = row + stepY(side), cells = [row * w + column];
+  if (!isMiddle && nextColumn >= 0 && nextRow >= 0 && nextColumn < w && nextRow < h) cells.push(nextRow * w + nextColumn);
+  if (cells.some(cell => land[cell] === HILL)) return 'noRailsHill';
+  if (cells.some(cell => isRiver(land[cell]))) return 'noRailsRiver';
+  return cells.some(cell => rails[cell]) && !isMiddle ? 'noRailsFixed' : null;
 }
 
 /* ---------- Below the rails: the river and the bridges ---------- */
@@ -141,13 +98,13 @@ function strokeWith(context, colour, width) {
 // The puzzle calls this for every rectangle it draws. The background of a square on the river gets water, and a bridge
 // if there are rails. The puzzle draws those after this, so they come on top. See LOOK.rect in logic-screen.js.
 function paintGround(context, x, y, width, height, colour) {
-  if (!settings.scenery || width !== height) return false;
-  const railway = readRailway(), { w, h, square, edge, rails } = railway;
+  if (width !== height || !engine) return false;
+  const { w, h, square, edge, rails, land } = readRailway();
   if (width === square || width < square * .8) return false;          // the lines around the square, or something else
   const column = Math.floor((x - edge) / square) - 1, row = Math.floor((y - edge) / square) - 1, cell = row * w + column;
   if (column < 0 || row < 0 || column >= w || row >= h) return false;
-  const water = landscapeOf(railway).river.get(cell);
-  if (!water) return false;
+  const water = land[cell];
+  if (!isRiver(water)) return false;
 
   context.save();
   context.fillStyle = paper.colours[colour];
@@ -171,7 +128,7 @@ function paintGround(context, x, y, width, height, colour) {
   return true;
 }
 
-/* ---------- On top of the rails: the mountains and the tunnels ---------- */
+/* ---------- On top of the rails: the crossings, the mountains and the tunnels ---------- */
 
 let layers = null;       // the elements on top of the board, made the first time
 
@@ -181,11 +138,76 @@ function makeLayers() {
   find('hint-ring').insertAdjacentHTML('afterend', `<div id="fixed-numbers" aria-hidden="true">
     <canvas id="row-numbers"></canvas><canvas id="column-numbers"></canvas><div id="number-corner"></div></div>`);
   find('stage').addEventListener('pointerdown', touchFinished);
+  find('train-button').addEventListener('click', () => { if (game?.finished && !driving) driveTrain(() => {}, true); });
   layers = { picture: find('landscape'), columns: find('column-numbers'), rows: find('row-numbers'), corner: find('number-corner') };
   return layers;
 }
 
 const middleOf = (cell, { w, square, edge }) => [edge + (cell % w + 1.5) * square, edge + (Math.floor(cell / w) + 1.5) * square];
+
+// A straight piece of track from left to right around the middle, from one place to another. 1 is a whole square.
+function drawStraight(context, from, to, colour) {
+  context.beginPath();
+  for (let x = Math.ceil((from - .125) * 4) / 4 + .125; x < to; x += .25) { context.moveTo(x, -1 / 3); context.lineTo(x, 1 / 3); }
+  strokeWith(context, paper.colours[SLEEPER], 1 / 12);
+  context.beginPath();
+  for (const y of [-1 / 6, 1 / 6]) { context.moveTo(from, y); context.lineTo(to, y); }
+  strokeWith(context, colour, 1 / 8);
+}
+
+// Works in squares instead of pixels, from the middle of a square. With `upright` left to right becomes top to bottom.
+function inSquare(context, cell, railway, upright, work) {
+  context.save();
+  context.translate(...middleOf(cell, railway));
+  context.scale(railway.square, railway.square);
+  if (upright) context.rotate(Math.PI / 2);
+  context.lineCap = 'butt';
+  work();
+  context.restore();
+}
+
+// Two tracks at the same height, with planks between the rails
+function drawLevelCrossing(context, cell, railway) {
+  const colour = paper.colours[railway.mistakes[cell] ? MISTAKE : INK];
+  inSquare(context, cell, railway, false, () => {
+    context.fillStyle = paper.colours[GROUND];
+    context.fillRect(-.47, -.47, .94, .94);
+    drawStraight(context, -.5, .5, colour);
+    context.rotate(Math.PI / 2);
+    drawStraight(context, -.5, .5, colour);
+    context.fillStyle = paint('railing');
+    context.beginPath();
+    context.roundRect(-.35, -.35, .7, .7, .06);
+    context.fill();
+    context.fillStyle = paint('deck');
+    for (let i = 0; i < 5; i++) context.fillRect(-.32, -.32 + i * .13, .64, .11);
+    for (let i = 0; i < 2; i++) {
+      context.rotate(Math.PI / 2);
+      context.beginPath();
+      for (const y of [-1 / 6, 1 / 6]) { context.moveTo(-.5, y); context.lineTo(.5, y); }
+      strokeWith(context, colour, 1 / 10);
+    }
+  });
+}
+
+// One track on a bridge over the other. The bridge reaches halfway into the squares on both sides.
+const BRIDGE_REACH = .82;
+function drawBridge(context, cell, railway) {
+  const colour = paper.colours[railway.mistakes[cell] ? MISTAKE : INK];
+  inSquare(context, cell, railway, railway.land[cell] === BRIDGE_UPRIGHT, () => {
+    context.fillStyle = paint('tunnel');                              // the shadow on the track below
+    context.globalAlpha *= .5;
+    context.fillRect(-.36, -.56, .72, 1.12);
+    context.globalAlpha /= .5;
+    context.fillStyle = paint('railing');
+    context.beginPath();
+    context.roundRect(-BRIDGE_REACH, -.45, 2 * BRIDGE_REACH, .9, .05);
+    context.fill();
+    context.fillStyle = paint('deck');
+    context.fillRect(-BRIDGE_REACH, -.38, 2 * BRIDGE_REACH, .76);
+    drawStraight(context, -BRIDGE_REACH, BRIDGE_REACH, colour);
+  });
+}
 
 function drawMountain(context, mountain, railway) {
   const { w, square } = railway, has = cell => mountain.includes(cell);
@@ -238,6 +260,19 @@ function drawTunnels(context, mountain, railway) {
   }
 }
 
+// The way through a tunnel, as a dotted line over the mountain
+function drawWayThrough(context, mountain, { w, square, edge, rails }) {
+  context.lineCap = 'round';
+  context.setLineDash([.01, square * .17]);
+  for (const cell of mountain) {
+    if (!rails[cell]) continue;
+    followSides(context, rails[cell], edge + (cell % w + 1) * square, edge + (Math.floor(cell / w) + 1) * square, square);
+    strokeWith(context, paint('tunnel'), square * .13);
+    strokeWith(context, paint('snow'), square * .08);
+  }
+  context.setLineDash([]);
+}
+
 // Draws everything on top of the board. `train` is a function that draws the train, while it drives.
 function drawLandscape(train) {
   if (making || !game || view === 'home' || !engine) return;
@@ -247,20 +282,15 @@ function drawLandscape(train) {
   const context = picture.getContext('2d');
   context.clearRect(0, 0, picture.width, picture.height);
   if (driving && !train) return;                                      // the next frame of the train draws it all
-  train?.(context, railway);
-  if (settings.scenery) {
-    // While you play you can look through the mountains. In the end the rails really go under them.
-    context.globalAlpha = game.finished ? 1 : .42;
-    const { mountains } = landscapeOf(railway);
-    const whole = game.finished ? context : document.createElement('canvas').getContext('2d');
-    if (whole !== context) Object.assign(whole.canvas, { width: picture.width, height: picture.height });
-    for (const mountain of mountains) {
-      drawMountain(whole, mountain, railway);
-      drawTunnels(whole, mountain, railway);
-    }
-    // As one picture, otherwise the layers of a mountain would shine through each other
-    if (whole !== context) context.drawImage(whole.canvas, 0, 0);
-    context.globalAlpha = 1;
+  const { land } = railway;
+  land.forEach((what, cell) => { if (what === LEVEL_CROSSING) drawLevelCrossing(context, cell, railway); });
+  train?.(context, railway, true);                                    // what is below a bridge now
+  land.forEach((what, cell) => { if (what === BRIDGE_ACROSS || what === BRIDGE_UPRIGHT) drawBridge(context, cell, railway); });
+  train?.(context, railway, false);
+  for (const mountain of mountainsOf(railway)) {
+    drawMountain(context, mountain, railway);
+    drawTunnels(context, mountain, railway);
+    drawWayThrough(context, mountain, railway);
   }
   if (!train) drawNumbersAround(railway);
 }
@@ -319,25 +349,28 @@ let driving = null;      // { game, points, length, start, done } while the trai
 const WAGONS = 3, WAGON = .8;                      // how long each is, in squares; the engine is just as long
 const TRAIN = (WAGONS + 1) * WAGON;
 
-// All points of the railway from A to B, close together, in squares from the corner of the board: { x, y, cell }.
+// All points of the railway from A to B, close together, in squares from the corner of the board: { x, y, hidden }.
+// `hidden` is 'below' for the lower track of a bridge, and 'inside' for a tunnel.
 // It starts and ends far enough outside the board to hide the whole train there.
-function followRailway({ w, h, rowA, rails }) {
+function followRailway({ w, h, rowA, rails, land }) {
   const STEPS = 16, points = [];
   for (let x = -TRAIN - .5; x < 0; x += 1 / STEPS) points.push({ x, y: rowA + .5 });
   let column = 0, row = rowA, from = WEST;
   while (column >= 0 && row >= 0 && column < w && row < h && points.length < w * h * STEPS * 2) {
-    const cell = row * w + column, to = rails[cell] & ~from;
+    const cell = row * w + column, isCrossing = land[cell] >= LEVEL_CROSSING, to = isCrossing ? opposite(from) : rails[cell] & ~from;
+    const overBridge = land[cell] === BRIDGE_ACROSS ? EAST | WEST : land[cell] === BRIDGE_UPRIGHT ? NORTH | SOUTH : 15;
+    const hidden = land[cell] === HILL ? 'inside' : to & overBridge ? null : 'below';
     if (!SIDES.includes(to)) return null;
     for (let i = 0; i < STEPS; i++) {
       const part = i / STEPS;
       if (to === opposite(from)) {
-        points.push({ x: column + .5 + stepX(to) * (part - .5), y: row + .5 + stepY(to) * (part - .5), cell });
+        points.push({ x: column + .5 + stepX(to) * (part - .5), y: row + .5 + stepY(to) * (part - .5), hidden });
       } else {                                     // a quarter of a circle around the corner between the two sides
         const angle = part * Math.PI / 2;
         points.push({
           x: column + .5 + (stepX(from) + stepX(to)) / 2 - stepX(to) * Math.cos(angle) / 2 - stepX(from) * Math.sin(angle) / 2,
           y: row + .5 + (stepY(from) + stepY(to)) / 2 - stepY(to) * Math.cos(angle) / 2 - stepY(from) * Math.sin(angle) / 2,
-          cell
+          hidden
         });
       }
     }
@@ -364,8 +397,9 @@ function pointAt(points, far) {
   return points[low];
 }
 
-// `front` is where the front of the train is
-function drawTrain(context, { w, h, square, edge }, points, front) {
+// `front` is where the front of the train is. A bridge is drawn between two calls: first with `below`, for the parts of
+// the train that are on the track under it, and then without, for all others.
+function drawTrain(context, { w, h, square, edge }, points, front, below) {
   context.save();
   context.beginPath();
   context.rect(edge + square, edge + square, w * square, h * square); // only on the board itself
@@ -381,6 +415,8 @@ function drawTrain(context, { w, h, square, edge }, points, front) {
   for (let i = WAGONS; i >= 0; i--) {
     const middle = front - (i + .5) * WAGON;
     const head = pointAt(points, middle + .24), tail = pointAt(points, middle - .24);
+    const isBelow = [-.48, -.24, 0, .24, .48].some(part => pointAt(points, middle + part).hidden === 'below');
+    if (isBelow !== below) continue;
     context.save();
     context.translate((head.x + tail.x) / 2, (head.y + tail.y) / 2);
     context.rotate(Math.atan2(head.y - tail.y, head.x - tail.x));
@@ -396,11 +432,11 @@ function drawTrain(context, { w, h, square, edge }, points, front) {
     }
     context.restore();
   }
-  // Smoke stays behind above the railway. In a tunnel you do not see it.
+  // Smoke stays behind above the railway. In a tunnel and below a bridge you do not see it.
   const chimney = front - WAGON / 2 + .2;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 6 && !below; i++) {
     const far = Math.floor((chimney - i * .4) / .4) * .4, age = (chimney - far) / 2.4, place = pointAt(points, far);
-    if (far < 0 || age > 1 || (settings.scenery && landscape?.isMountain.has(place.cell))) continue;
+    if (far < 0 || age > 1 || place.hidden) continue;
     context.globalAlpha = .75 * (1 - age);
     context.fillStyle = paint('smoke');
     context.beginPath();
@@ -410,20 +446,22 @@ function drawTrain(context, { w, h, square, edge }, points, front) {
   context.restore();
 }
 
-// Lets the train drive from A to B, and then calls done(). A tap on the board ends it at once.
-function driveTrain(done) {
+// Lets the train drive from A to B, and then calls done(). A tap on the board ends it at once. Somebody who does not want
+// moving pictures only sees the train after asking for it.
+function driveTrain(done, asked = false) {
   const railway = readRailway(), points = followRailway(railway);
   drawLandscape();
-  if (!points || matchMedia('(prefers-reduced-motion: reduce)').matches) return void setTimeout(done, 700);
+  if (!points || (!asked && matchMedia('(prefers-reduced-motion: reduce)').matches)) return void setTimeout(done, 700);
   const length = points.at(-1).far, seconds = Math.max(4, Math.min(10, length / 6));
   driving = { game, done, start: performance.now() };
   const ride = driving;
+  drawTrainButton();
   const frame = now => {
     if (driving !== ride) return;
     if (game !== ride.game || view === 'home') { driving = null; return; }      // the player went away
     const part = Math.max(0, now - ride.start) / 1000 / seconds;
     if (part >= 1) return endTrain();
-    drawLandscape((context, railwayNow) => drawTrain(context, railwayNow, points, part * length));
+    drawLandscape((context, railwayNow, below) => drawTrain(context, railwayNow, points, part * length, below));
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
@@ -432,13 +470,22 @@ function driveTrain(done) {
 function endTrain() {
   const { done } = driving;
   driving = null;
+  drawTrainButton();
   drawLandscape();
   done();
+}
+
+// Below a finished board there is a button for the train, at the place of the short explanation.
+function drawTrainButton() {
+  const isFinished = !making && view !== 'home' && Boolean(game?.finished), button = find('train-button');
+  button.hidden = !isFinished;
+  button.disabled = Boolean(driving);
+  button.previousElementSibling.classList.toggle('covered', isFinished);
 }
 
 // A tap while the train drives goes straight to the result. On a finished board a tap lets it drive once more.
 function touchFinished() {
   if (making || !game?.finished) return;
   if (driving) endTrain();
-  else driveTrain(() => {});
+  else driveTrain(() => {}, true);
 }

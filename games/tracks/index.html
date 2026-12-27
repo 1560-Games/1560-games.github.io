@@ -30,12 +30,13 @@
   <main id="home" class="home">
     <!-- The button to change the language, filled by language.js -->
     <div data-language-picker></div>
-    <svg class="picture" viewBox="-6 -6 112 112" aria-hidden="true">
+    <svg class="picture" viewBox="-6 -6 182 112" aria-hidden="true">
       <g transform="rotate(-7 50 50)">
         <rect class="shadow" y="2" width="103" height="103" rx="5"/>
         <rect class="sheet" width="100" height="100" rx="4"/>
         <use href="#solved" width="100" height="100"/>
       </g>
+      <g data-owl class="owl" transform="translate(92 32) scale(.29)"></g>
     </svg>
 
     <div class="home-text">
@@ -83,7 +84,11 @@
     <div class="controls">
       <!-- Short messages and hints, also read aloud by screen readers -->
       <p id="message" class="message" role="status"></p>
-      <p class="legend" data-text="legend"></p>
+      <div class="one-place">
+        <p class="legend" data-text="legend"></p>
+        <!-- Only when the puzzle is solved, see drawTrainButton() in landscape.js -->
+        <button id="train-button" class="main-button" hidden><svg data-owl="alone" viewBox="12 60 140 190" aria-hidden="true"></svg><span data-text="runTrain"></span></button>
+      </div>
       <!-- Only for puzzles where you fill in numbers -->
       <div id="numbers" class="numbers" hidden></div>
 
@@ -114,7 +119,7 @@
 
   <dialog id="new-dialog" aria-labelledby="new-title">
     <h2 id="new-title"></h2>
-    <p data-text="pickLevelNewPuzzle"></p>
+    <p data-text="pickSizeNewPuzzle"></p>
     <p id="new-warning" data-text="replacesGame"></p>
     <div id="level-list" class="level-list"></div>
     <button class="plain-button" data-close data-text="cancel"></button>
@@ -132,6 +137,9 @@
       <li data-text="ruleCrossed"></li>
       <li data-text="rule3"></li>
       <li data-text="rule4"></li>
+      <li data-text="ruleRiver"></li>
+      <li data-text="ruleHill"></li>
+      <li data-text="ruleCrossing"></li>
       <li id="extra-rule"></li>
     </ul>
     <p data-text="touchRule"></p>
@@ -159,6 +167,7 @@
   <script src="js/logic-texts.js"></script>
   <script src="js/save-points-texts.js"></script>
   <script src="js/zoom.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/puzzle.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/logic-board.js"></script>

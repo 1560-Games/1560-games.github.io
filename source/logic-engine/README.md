@@ -12,6 +12,8 @@ You do not need it to play or to change the pages.
 
 ```
 upstream/*.c     Simon Tatham's code, not changed in any way (version 20230410.71cf891, from Ubuntu's sgt-puzzles)
+changed/         our own versions of upstream files, for a puzzle with new rules. Only Tracks: rivers, mountains and crossings.
+                 tracks.c marks every change with "1560:", and tracks-land.h is new
 puzzles/*.c      for each puzzle: which step does a hint give?
 search.c         looks many moves ahead, for the hints of puzzles with moves, such as Pegs and Rolling cube
 puzzles/slide-rows.h  what Sixteen and Netslide have in common
