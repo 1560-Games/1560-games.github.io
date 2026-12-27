@@ -1935,7 +1935,7 @@ const FILES = {
  "games/tracks/js/basics.js": "181161c2e387",
  "games/tracks/js/landscape.js": "b33114fee2b9",
  "games/tracks/js/language.js": "cfac105be72c",
- "games/tracks/js/levels.js": "67b8d22d7e13",
+ "games/tracks/js/levels.js": "ae3db45402ca",
  "games/tracks/js/logic-board.js": "231ddecc9b12",
  "games/tracks/js/logic-game.js": "58453d25cfb9",
  "games/tracks/js/logic-screen.js": "bc704693d730",

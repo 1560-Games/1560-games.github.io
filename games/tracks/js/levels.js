@@ -15,7 +15,7 @@ const STORAGE_NAME = 'tracks';
 //   h: also "the railway goes in and out of this corner, so an even number of rails must cross its edge"
 // The landscapes are 1 for a river, 2 for mountains and 4 for crossings, added up. Not every puzzle gets all of them.
 const LANDSCAPES = { rivers: 1, mountains: 2, crossings: 4 };
-const DAILY = { easy: '6x7del7', medium: '7x8dtl7', hard: '8x10dtl7', expert: '9x11dhl7' };
+const DAILY = { easy: '6x7del7', medium: '7x8dtl7', hard: '8x10dhl7', expert: '9x11dhl7' };
 
 // What a mode with sizes needs. The player chooses the landscapes in the New game pop-up.
 const CHOOSE = {
