@@ -35,23 +35,24 @@ const isEnemy = ({ kind }) => Object.hasOwn(ENEMIES, kind);
 
 /* ---------- From a map file to a map for the game ---------- */
 
-function buildMap(file) {
+// A district that the game made says itself where its streets are, and where the hero starts: `plan` is { streets, start }.
+function buildMap(file, plan = {}) {
   const { width, height, things } = file, all = kind => things.filter(thing => thing.kind === kind);
   const only = (...kinds) => things.filter(({ kind }) => kinds.includes(kind)).map(({ kind, x, y, w, h, colour }) => ({ kind, x, y, w: w ?? THINGS[kind].w, h: h ?? THINGS[kind].h, colour }));
   const safeFrom = height - SAFE_HEIGHT, walls = only('wall'), low = only('car', 'tree', 'crate', 'pillar'), water = only('water');
 
   // From the safe house up. The first street gets its look and name from the map itself, the others from their border.
-  const borders = all('border').sort((a, b) => b.y - a.y), rows = [{ look: file.look, name: file.streetName }, ...borders];
-  const streets = rows.map(({ look, name }, number) => {
+  const borders = all('border').sort((a, b) => b.y - a.y), rows = plan.streets ?? [{ look: file.look, name: file.streetName }, ...borders];
+  const { streets } = withAreas({ width, safeFrom, streets: rows.map(({ look, name, title, area, isAcross }, number) => {
     // Every street is one row of STRENGTHS further. With more than four streets some of them share a row.
     const strength = rows.length <= 4 ? number : Math.round(number * 3 / (rows.length - 1));
-    return { name: look, label: name, top: borders[number]?.y ?? 0, needs: STREET_NEEDS[strength], strength };
-  });
-  const streetAt = y => Math.max(0, streets.findIndex(({ top }) => y >= top));
+    return { name: look, label: name, title, area, isAcross, top: area?.y ?? borders[number]?.y ?? 0, needs: STREET_NEEDS[strength], strength };
+  }) });
+  const streetOfThing = thing => Math.max(0, streetAt({ streets }, thing));
 
-  // The chest closest to the safe house has the knife
+  // The first chest has the knife: the lowest one in the first street that has a chest
   const chests = all('chest').map(({ x, y }, number) => ({ id: 'chest' + number, x, y, w: THINGS.chest.w, h: THINGS.chest.h }));
-  const first = chests.reduce((lowest, chest) => (!lowest || chest.y > lowest.y ? chest : lowest), null);
+  const [first] = [...chests].sort((a, b) => streetOfThing(a) - streetOfThing(b) || b.y - a.y);
   if (first) first.gives = 'knife';
 
   const blocks = [...walls, ...low, ...water, ...chests], isFree = (x, y) => x > .5 && x < width - .5 && !blocks.some(block => isInside({ x, y }, block, .4));
@@ -68,7 +69,7 @@ function buildMap(file) {
   // Who stands together fights together. Boxes and barrels, and everybody on a balcony, are on their own.
   const groups = [], isAlone = enemy => enemy.kind === 'collector' || enemy.perch !== undefined;
   const add = (members, once) => {
-    const street = streetAt(members[0].y);
+    const street = streetOfThing(members[0]);
     groups.push({ street, strength: streets[street].strength, ...(once && { once }), enemies: members });
   };
   const left = enemies.filter(enemy => !isAlone(enemy) && !isExtra(enemy));
@@ -76,7 +77,7 @@ function buildMap(file) {
     const members = [left.shift()];
     for (const member of members) {                          // this list grows while the loop goes through it
       for (let other = left.length - 1; other >= 0; other--) {
-        if (distance(member, left[other]) <= TOGETHER && streetAt(member.y) === streetAt(left[other].y)) members.push(...left.splice(other, 1));
+        if (distance(member, left[other]) <= TOGETHER && streetOfThing(member) === streetOfThing(left[other])) members.push(...left.splice(other, 1));
       }
     }
     add(members);
@@ -86,7 +87,7 @@ function buildMap(file) {
   for (const enemy of enemies.filter(({ kind }) => kind === 'collector')) add([enemy], true);    // the boss is always the last one
 
   return {
-    version: fingerprint(JSON.stringify(things)), width, height, start: { x: width / 2, y: height - 2.5 }, safeFrom,
+    version: fingerprint(JSON.stringify(things)), width, height, start: plan.start ?? { x: width / 2, y: height - 2.5 }, safeFrom,
     walls, low, water, posts: all('post').map(({ x, y }) => ({ x, y })), chests, drains: [], puddles: [], streets, groups
   };
 }
@@ -108,10 +109,7 @@ function checkMap(file) {
   const world = makeWorld(buildMap(file), { level: 'expert' }), dry = makeRoutes(world, world.map.start);
   Object.assign(world, { open: undefined, blocked: world.solid });
   const wet = makeRoutes(world, world.map.start);
-  const isReached = ({ x, y }, { steps, across, down }) => [-1, 0, 1].some(r => [-1, 0, 1].some(c => {
-    const column = Math.floor(x / SQUARE) + c, row = Math.floor(y / SQUARE) + r;
-    return column >= 0 && column < across && row >= 0 && row < down && steps[row * across + column] >= 0;
-  }));
+  const isReached = (thing, routes) => stepsTo(routes, thing) < Infinity;
   const isOnWall = thing => world.map.walls.some(wall => isInside(thing, wall));
   for (const thing of things.filter(thing => isEnemy(thing) && !ENEMIES[thing.kind].isExtra)) {
     if (thing.kind === 'gunman' && isOnWall(thing)) continue;

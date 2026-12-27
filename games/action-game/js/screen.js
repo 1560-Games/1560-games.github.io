@@ -95,13 +95,21 @@ function drawNumbers() {
     find('needs-text').textContent = short(needsOf(world, streets.length - 1));
     find('open-text').textContent = isBeaten ? t('nightOpen', { night: world.night + 1 }) : '';
   });
-  // Auto-fight is there in a street that you have beaten, and the next night in the safe house
-  set('auto', isEndless() && !isOnIsland(world, hero) && isStreetBeaten(world, street) && street < streets.length - 1 || world.auto !== null, can => { find('auto-button').hidden = !can; });
-  set('isAuto', world.auto !== null, isOn => {
+  // Auto-fight is there in every street that you have beaten and in the safe house, and the next night in the safe house
+  set('auto', world.auto || (isEndless() && !isOnIsland(world, hero) && canAuto(street)), can => { find('auto-button').hidden = !can; });
+  set('isAuto', world.auto, isOn => {
     find('auto-button').setAttribute('aria-pressed', isOn);
     keepAwake(isOn);
   });
-  set('isNight', isEndless() && isBossBeaten(world) && street === -1, can => {
+  // The metro, at a station and from the safe house back
+  const way = world.auto ? null : rideFrom(world);
+  set('ride', way === 'back' ? `back ${world.station}` : way, () => {
+    find('ride-button').hidden = !way;
+    if (!way) return;
+    find('ride-text').textContent = t(way === 'home' ? 'metroHome' : 'metroBack');
+    find('ride-button').setAttribute('aria-label', way === 'home' ? t('metroHomeLabel') : t('metroBackLabel', { street: streetName(streets[world.map.stations[world.station].street]) }));
+  });
+  set('isNight', isNightOpen(), can => {
     find('night-button').hidden = !can;
     find('night-button-text').textContent = t('night', { night: world.night + 1 });
   });
@@ -123,6 +131,10 @@ function drawNumbers() {
     find('wire-fill').style.transform = `scaleY(${1 - left / 30})`;
   });
 }
+
+const canAuto = street => { const streets = autoStreets(world); return street === -1 ? streets.length > 0 : streets.includes(street); };
+// Can the next night begin? After the boss, in the safe house.
+const isNightOpen = () => isEndless() && isBossBeaten(world) && isSafe(world, world.hero);
 
 let messageTimer;
 // Shows a short message for a few seconds.
@@ -154,17 +166,15 @@ async function keepAwake(isOn) {
   // Not every browser can do this. Then the screen turns off after the usual time.
   try {
     const lock = await navigator.wakeLock?.request('screen');
-    if (world?.auto === null) lock?.release();
+    if (!world?.auto) lock?.release();
     else wakeLock = lock;
   } catch { /* the fight just stops when the screen does */ }
 }
 
 function toggleAuto() {
-  if (world.auto !== null) world.auto = null;
-  else {
-    world.auto = streetOf(world, world.hero);
-    say(t('autoOn'));
-  }
+  world.auto = !world.auto;
+  world.plan = null;                           // see stepAuto() in rules.js
+  if (world.auto) say(t('autoOn'));
 }
 
 const isPaused = () => !isMode(view) || document.hidden || Boolean(document.querySelector('dialog[open]'));
@@ -177,16 +187,17 @@ function frame(now) {
   left += time;
   while (left >= STEP_TIME) {
     left -= STEP_TIME;
-    const wire = wireWanted;
-    wireWanted = false;
-    for (const event of playStep({ ...walkingWay(), wire })) react(event);
+    const wire = wireWanted, ride = rideWanted;
+    wireWanted = rideWanted = false;
+    for (const event of playStep({ ...walkingWay(), wire, ride })) react(event);
     if (endTimer > 0 && (endTimer -= STEP_TIME) <= 0) afterTheEnd();
     if (isPaused()) break;
   }
-  if (world.auto !== null && autoTime < DARK_AFTER && (autoTime += time) >= DARK_AFTER) canvas.classList.add('dark');
+  if (world.auto && autoTime < DARK_AFTER && (autoTime += time) >= DARK_AFTER) canvas.classList.add('dark');
   drawStreet(time, { aim: aiming?.way, stick, isNew });
   isNew = false;
   drawNumbers();
+  offerNight();
   showStreet(time);
   giveTips();
   if (now - saved > 5000) { saved = now; saveGame(); }     // the time played
@@ -200,6 +211,7 @@ function react(event) {
     endTimer = 1.4;
     if (!MODES[game.mode].oneLife) say(t('downText'));
   }
+  if (event.type === 'ride') isNew = true;                     // the camera jumps along
   if (event.type === 'tooHeavy') say(t('tooHeavy'), 3);
   if (event.type === 'streetBeaten' && isEndless()) say(t('streetBeaten', { street: streetName(world.map.streets[event.street]) }), 7);
   if (event.type === 'won') {
@@ -224,7 +236,7 @@ function afterTheEnd() {
 let lastStreet = null, inStreet = 0;
 function showStreet(time) {
   const { hero } = world, street = streetOf(world, hero);
-  inStreet = street === lastStreet || world.auto !== null ? 0 : inStreet + time;
+  inStreet = street === lastStreet || world.auto ? 0 : inStreet + time;
   if (inStreet < .3) return;
   lastStreet = street;
   const needs = street < 0 ? 0 : needsOf(world, street), strength = Math.round(strengthOf(hero));
@@ -246,10 +258,11 @@ function giveTips() {
   };
   const { hero } = world, target = world.noWire ? null : wireTarget(world), boss = world.enemies.find(isBoss);
   tip('tipBoss', boss?.alert);
-  if (world.auto !== null || boss?.alert) return;
+  if (world.auto || boss?.alert) return;
   tip('tipBalcony', target?.isHigh);
   tip('tipWire', target);
   tip('tipPost', !target && !world.noWire && !world.noChests && !isOnIsland(world, hero) && wirePost(world));
+  tip('tipMetro', rideFrom(world) === 'home');
   tip('tipSafe', hero.health < maxHealth(hero) * .4 && hero.health > 0);
 }
 
@@ -281,11 +294,11 @@ canvas.addEventListener('pointerdown', event => {
   wakeSound();
   canvas.setPointerCapture(event.pointerId);
   // The first touch during auto-fight only takes over
-  touches.set(event.pointerId, { x: event.clientX, y: event.clientY, time: performance.now(), isTap: world.auto === null });
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY, time: performance.now(), isTap: !world.auto });
   if (stick) return;
   const place = canvas.getBoundingClientRect();
-  if (world.auto !== null) say('');
-  world.auto = null;
+  if (world.auto) say('');
+  world.auto = false;
   stick = { pointer: event.pointerId, x: event.clientX - place.left, y: event.clientY - place.top, startX: event.clientX, startY: event.clientY, way: { x: 0, y: 0 } };
 });
 canvas.addEventListener('pointermove', event => {
@@ -312,13 +325,13 @@ for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 
 const AIM = 16;                    // pixels before a tap becomes aiming
 let aiming = null;                 // { pointer, x, y, way, hasAimed }
-let wireWanted = false;            // passed on to the fight at the next step
+let wireWanted = false, rideWanted = false;      // passed on to the fight at the next step
 
 const wireButton = find('wire-button');
 wireButton.addEventListener('pointerdown', event => {
   if (aiming || event.button !== 0) return;
   wakeSound();
-  world.auto = null;
+  world.auto = false;
   wireButton.setPointerCapture(event.pointerId);
   aiming = { pointer: event.pointerId, x: event.clientX, y: event.clientY, way: null, hasAimed: false };
 });
@@ -341,7 +354,7 @@ wireButton.addEventListener('click', event => { if (event.detail === 0) wireWant
 function letGo() {
   stick = aiming = null;
   touches.clear();
-  wireWanted = false;
+  wireWanted = rideWanted = false;
   keys.clear();
 }
 
@@ -375,6 +388,7 @@ function enter(mode) {
   endTimer = left = 0;
   tips = {};
   lastStreet = null;
+  wasOffered = false;
   show(mode);
   say(t('tipWalk'), 6);
 }
@@ -444,13 +458,25 @@ for (const button of document.querySelectorAll('[data-close]')) {
 }
 
 find('auto-button').addEventListener('click', () => { wakeSound(); toggleAuto(); });
-find('night-button').addEventListener('click', () => {
+find('ride-button').addEventListener('click', () => { wakeSound(); rideWanted = true; });
+
+// The pop-up for the next night comes by itself as soon as you are home after beating the boss. After "Not now" the button
+// opens it again, and so does going out and coming back. Auto-fight only drops in to rest, so then it stays away.
+let wasOffered = false;
+function offerNight() {
+  const isOpen = isNightOpen();
+  if (isOpen && !wasOffered && !world.auto && !endTimer && !document.querySelector('dialog[open]')) openNight();
+  else if (!isOpen) wasOffered = false;
+}
+function openNight() {
+  wasOffered = true;
   letGo();
   const night = t('nextNight', { night: world.night + 1 });
   find('night-title').textContent = t('night', { night: world.night + 1 });
   find('night-start').textContent = night;
   find('night-dialog').showModal();
-});
+}
+find('night-button').addEventListener('click', openNight);
 find('night-start').addEventListener('click', () => {
   find('night-dialog').close();
   startNextNight();
@@ -516,7 +542,7 @@ document.addEventListener('keydown', event => {
   if (isPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.code === 'Space') { event.preventDefault(); wakeSound(); if (!event.repeat) wireWanted = true; }
   if (!Object.hasOwn(KEYS, event.code)) return;
-  world.auto = null;
+  world.auto = false;
   event.preventDefault();                      // stops the page from scrolling
   keys.add(KEYS[event.code]);
 });
@@ -529,7 +555,7 @@ window.addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => {
   letGo();
   if (isMode(view)) saveGame();
-  if (isMode(view) && !document.hidden && world.auto !== null) keepAwake(true);     // the browser lets go of it when the app is put away
+  if (isMode(view) && !document.hidden && world.auto) keepAwake(true);     // the browser lets go of it when the app is put away
 });
 
 // Called at the end of maker-screen.js, when every file is there

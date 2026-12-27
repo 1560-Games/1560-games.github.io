@@ -36,6 +36,7 @@ const SOUNDS = {
   streetBeaten: { tone: [392, 784], time: .4, volume: .06, later: .15 },
   fuse:      { tone: [700, 1100], time: .12, volume: .05 },
   blast:     { hiss: 160, time: .5, volume: .6 },
+  ride:      { tone: [180, 520], time: .7, volume: .07 },
   hurt:      { tone: [170, 70], time: .2, volume: .13 },
   beaten:    { tone: [260, 70], time: .26, volume: .09 },
   page:      { tone: [660, 990], time: .16, volume: .05, later: .1 },

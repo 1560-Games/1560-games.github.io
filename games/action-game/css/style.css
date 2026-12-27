@@ -35,6 +35,9 @@ body { overscroll-behavior: none; }            /* swiping down must not reload t
 }
 /* The cut corners also cut off the usual line around the chosen button, so here it is inside */
 :focus-visible { outline-offset: -4px; }
+/* The owl stands next to the name */
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title .owl { flex: none; width: 84px; height: 84px; color: var(--on-ground); fill: none; stroke: none; }
 .trial { color: var(--on-ground); opacity: .85; }
 
 /* ---------- The street ---------- */
@@ -101,12 +104,14 @@ svg { shape-rendering: crispEdges; }
 #wire-fill { position: absolute; inset: 0; background: #3b5f6e; transform-origin: bottom; opacity: 0; }
 #wire-button.busy #wire-fill { opacity: 1; }
 
-/* Above the wire button: auto-fight, and the next night in the safe house */
-.extra-button { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: calc(max(34px, env(safe-area-inset-bottom) + 20px) + 92px); width: 84px; min-height: 48px; padding: 6px 4px; display: grid; justify-items: center; align-content: center; gap: 6px; background: var(--glass); color: #fff; font-size: 8px; line-height: 1.2; }
+/* Above the wire button: auto-fight, the metro, and the next night in the safe house */
+.extra-buttons { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: calc(max(34px, env(safe-area-inset-bottom) + 20px) + 92px); display: grid; gap: 8px; }
+.extra-button { width: 84px; min-height: 48px; padding: 6px 4px; display: grid; justify-items: center; align-content: center; gap: 6px; background: var(--glass); color: #fff; font-size: 8px; line-height: 1.2; }
 .extra-button[hidden] { display: none; }
-.left-handed .extra-button { right: auto; left: max(22px, env(safe-area-inset-left)); }
+.left-handed .extra-buttons { right: auto; left: max(22px, env(safe-area-inset-left)); }
 .extra-button .icon { width: 22px; height: 22px; fill: currentColor; stroke: none; }
 .extra-button[aria-pressed="true"], #night-button { background: var(--damage); color: #150f26; }
+#ride-button { background: #1f62b0; }
 
 /* ---------- Moves and weapons ---------- */
 .gear-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }

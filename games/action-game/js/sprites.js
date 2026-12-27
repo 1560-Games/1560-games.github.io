@@ -96,6 +96,7 @@ const PICTURES = {
   legKick: ['..XX.......', '..XX.......', '.XXXX......', 'X.XX.......', '..XXX....X.', '..XXXXX...X', '..XX..XXX.X', '..XX....XX.', '..XX.....XX', '..XX.......', '.XXX.......'],
   auto: ['...XXXXX...', '..XX...XX.X', '.XX.....XXX', '.X.....XXXX', '...........', '...........', 'XXXX.....X.', 'XXX.....XX.', 'X.XX...XX..', '...XXXXX...', '...........'],
   moon: ['...XXXX....', '..XXX......', '.XXX.....X.', '.XXX....XXX', 'XXX......X.', 'XXX........', 'XXX........', '.XXX.......', '.XXXX...XX.', '..XXXXXXX..', '....XXXX...'],
+  metro: ['..XXXXXX..', '.XXXXXXXX.', 'XX......XX', 'XX......XX', 'XX......XX', 'XXXXXXXXXX', 'XX.XXXX.XX', 'XXXXXXXXXX', '.XXXXXXXX.', '..X....X..', '.XX....XX.'],
   knife: ['........XX.', '.......XXX.', '......XXXX.', '.....XXXX..', '....XXXX...', '...XXXX....', '..X.XX.....', '.XXX.......', 'XXX.X......', 'XX.........', '...........'],
   pistol: ['...........', '.X.......X.', 'XXXXXXXXXXX', 'XXXXXXXXXXX', 'XXXXXXXXXXX', 'XXXX.X.....', '.XXX.X.....', '.XXXXX.....', '.XXX.......', '.XXX.......', 'XXXX.......'],
   wire: ['...XXXXX...', '..XX.X.XX..', '.XX..X..XX.', '.X...X...X.', 'XXX..X..XXX', '.X...X...X.', '.....X.....', '.....XX....', '......XX...', '.....XX....', '....XX.....']
@@ -132,6 +133,10 @@ function personSprite(kind, view, frame, isWhite) {
   if (isWhite) for (const letter of Object.keys(inks)) inks[letter] = letter === 'K' ? INKS.K : '#ffffff';
   return sprites[name] = makeSprite(rows, inks);
 }
+
+// The owl of the logo in pixels: seen from behind, with wide ears, arrows in its feathers and a mirror in its wing
+const OWL = ['.V.......V.......', '.VVVVVVVVV..VVVV.', '.VVVVVVVVV.VWWLLV', '..VVVVVVV..VWLLLV', '..VVWVWVV..VLLLLV', '.VVVVWVVVV..VVVV.', '.VVVVVVVVV...VV..', '.VVWVWVVVVVVVVV..', '.VVVWVVVVVVVVV...', '.VVVVVVVVV...V...', '..VVVVVVV....V...', '...VV.VV.........'];
+const owlSprite = () => sprites.owl ??= makeSprite(OWL, { V: '#43307a', W: '#fff6e0', L: '#7cc7ff' });
 
 const pictureSprite = (name, colour) => sprites[name + colour] ??= makeSprite(PICTURES[name], { X: colour });
 

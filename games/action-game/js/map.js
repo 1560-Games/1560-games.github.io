@@ -71,7 +71,7 @@ const OLD_TOWN = {
   ],
 
   // Only to look at
-  drains: [73, 65.6, 51, 39.6, 29, 9],
+  drains: [[15, 73], [15, 65.6], [15, 51], [15, 39.6], [15, 29], [15, 9]],
   puddles: [[12.6, 72, 18], [18, 63.4, 13], [14.4, 50, 20], [19, 41, 15], [12.2, 28.6, 19], [17.6, 20.4, 14], [13, 13.6, 17],
     [5, 66, 15], [24.4, 67.6, 18], [2, 47.4, 16], [27, 54.6, 14], [6, 29, 17], [23, 28.6, 15], [22, 12, 18]],
 
@@ -175,10 +175,49 @@ const OLD_TOWN = {
 
 const PEEK = 1.5;                    // how far a gunman steps aside to shoot
 
+/* ---------- Getting a map ready ----------
+   readyMap() adds what is the same in every map, so that nobody has to write it down. */
+
+const readyMap = map => furnish(addCrates(withAreas(map)));
+
+// The rectangle that each street covers. In a map with streets on top of each other, `top` says it all.
+function withAreas(map) {
+  const bottomOf = number => (number ? map.streets[number - 1].top : map.safeFrom);
+  return { ...map, streets: map.streets.map((street, number) =>
+    (street.area ? street : { ...street, area: { x: 0, y: street.top, w: map.width, h: bottomOf(number) - street.top } })) };
+}
+
+// The number of the street at this place, or -1. On the line between two streets it is the first one.
+const streetAt = ({ streets }, { x, y }) => streets.findIndex(({ area }) => x >= area.x && x <= area.x + area.w && y >= area.y && y <= area.y + area.h);
+
 // The crate stands between the gunman and the hero, who comes from below
 function addCrates(map) {
   const crates = map.groups.flatMap(({ enemies }) => enemies).filter(({ cover }) => cover)
     .map(({ x, y }) => ({ x: x - .8, y: y + .7, w: 1.6, h: 1, kind: 'crate' }));
   const chests = map.chests.map(chest => ({ ...chest, kind: 'chest' }));
   return { ...map, low: [...map.low, ...crates, ...chests] };
+}
+
+// The safe house is an apartment on the top floor of a block of flats. You look into it from above, and see the roof on both
+// sides of it. The door is at the top, where the hero starts below it. drawHome() in draw-screen.js draws all this.
+const ROOM_WIDTH = 11, FRONT = 1, DOOR = 2.6;    // metres. FRONT is how thick the wall with the door is.
+// What stands in the room, from its top left corner. `right` counts from the right side, `up` from the bottom.
+const FURNITURE = [
+  { kind: 'bed', x: 0, y: 1, w: 1.9, h: 2.7 },
+  { kind: 'sofa', x: 2.3, up: 0, w: 2.1, h: .9 },
+  { kind: 'kitchen', right: 0, y: 0, w: 3.6, h: .7 },
+  { kind: 'table', right: .9, y: 1.9, w: 1.4, h: .9 },
+  { kind: 'plant', right: 0, up: 0, w: .8, h: .7 }
+];
+
+function furnish(map) {
+  const { start, safeFrom, width, height } = map, y = safeFrom + FRONT, h = height - y, x = start.x - ROOM_WIDTH / 2, end = x + ROOM_WIDTH, door = start.x - DOOR / 2;
+  const walls = [
+    { x: 0, y: safeFrom, w: door, h: FRONT }, { x: door + DOOR, y: safeFrom, w: width - door - DOOR, h: FRONT },
+    { x: 0, y, w: x, h }, { x: end, y, w: width - end, h }
+  ].map(wall => ({ ...wall, isHome: true }));
+  const furniture = FURNITURE.map(({ right, up, ...thing }) => ({
+    ...thing, isHome: true, x: right === undefined ? x + thing.x : end - right - thing.w, y: up === undefined ? y + thing.y : height - up - thing.h
+  }));
+  return { ...map, home: { x, y, w: ROOM_WIDTH, h, door }, walls: [...map.walls, ...walls], low: [...map.low, ...furniture] };
 }

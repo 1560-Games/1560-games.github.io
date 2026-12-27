@@ -108,7 +108,7 @@ function paintMaker() {
   pen.setTransform(scale, 0, 0, scale, Math.round(wide / 2 - sight.x * METRE * scale), Math.round(high / 2 - sight.y * METRE * scale));
 
   // While something moves, the street stays as it was, because drawing it again takes too long for that
-  if (!drag?.isMoving) makeGround(addCrates(built));
+  if (!drag?.isMoving) makeGround(readyMap(built));
   pen.drawImage(ground, -SIDE * METRE, -SIDE * METRE);
   const people = built.groups.flatMap(({ enemies, strength }) => enemies.map(enemy => ({ ...enemy, strength, look: Math.PI / 2, walking: 0, health: 1, maxHealth: 1 })));
   for (const chest of built.chests) people.push({ ...chest, isChest: true });

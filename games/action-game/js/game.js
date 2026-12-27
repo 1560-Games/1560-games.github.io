@@ -117,7 +117,7 @@ function bringUpToDate(saved) {
     const oldBoss = saved.mapVersion === 2 ? 14 : 8, isCity = saved.mode === 'city' || Boolean(MODES[saved.mode].variant);
     const kept = isCity && saved.mapVersion === 2 ? saved.cleared.filter(number => number < oldBoss) : [];
     saved.cleared = isCity && saved.cleared.includes(oldBoss) ? [...kept, groups.length - 1] : kept;
-    if (!isCity) saved.opened = [];
+    if (!isCity) Object.assign(saved, { opened: [], station: null });
     saved.mapVersion = version;
   }
   return saved;
@@ -140,7 +140,7 @@ function startGame(mode, level = 'medium') {
   const { options = {} } = MODES[mode], district = newDistrict(mode);
   game = {
     mode, level, night: 1, pages: { health: 0, damage: 0, recovery: 0, speed: 0, ...options.pages },
-    gear: newGear(options.weapons?.map(({ id }) => id)), district, mapVersion: mapOf({ mode, district }).version, cleared: [], opened: [], ...emptyCounts(), finished: false, won: false
+    gear: newGear(options.weapons?.map(({ id }) => id)), district, mapVersion: mapOf({ mode, district }).version, cleared: [], opened: [], station: null, ...emptyCounts(), finished: false, won: false
   };
   enterCity();
   saveGame();
@@ -152,13 +152,13 @@ function continueSaved(saved) {
 }
 
 function enterCity() {
-  const { level, night, pages, cleared, opened, gear } = game;
-  world = makeWorld(mapOf(game), { ...MODES[game.mode].options, level, night, pages, cleared, opened, weapons: weaponsOf(gear), seed: Date.now() | 0 });
+  const { level, night, pages, cleared, opened, station, gear } = game;
+  world = makeWorld(mapOf(game), { ...MODES[game.mode].options, level, night, pages, cleared, opened, station, weapons: weaponsOf(gear), seed: Date.now() | 0 });
 }
 
 // After the last boss. Everything you have stays, but the streets have to be beaten again.
 function startNextNight() {
-  Object.assign(game, { night: game.night + 1, cleared: [], opened: [], district: newDistrict(game.mode) });
+  Object.assign(game, { night: game.night + 1, cleared: [], opened: [], station: null, district: newDistrict(game.mode) });
   game.mapVersion = mapOf(game).version;
   enterCity();
   saveGame();
@@ -184,6 +184,7 @@ function playStep(input) {
     }
     if (event.type === 'pulled') game.pulls++;
     if (event.type === 'beaten') { (event.isAuto ? game.autoBeaten : game.beaten)[event.kind]++; isImportant = true; }
+    if (event.type === 'station') isImportant = true;
     if (event.type === 'down') {
       game.losses++;
       isImportant = true;
@@ -202,7 +203,7 @@ function playStep(input) {
     }
   }
   if (isImportant || game.finished) {
-    Object.assign(game, { pages: { ...world.hero.pages }, cleared: [...world.cleared], opened: [...world.opened] });
+    Object.assign(game, { pages: { ...world.hero.pages }, cleared: [...world.cleared], opened: [...world.opened], station: world.station });
     game.strongest = Math.max(game.strongest, strengthOf(world.hero));
     saveGame();
   }

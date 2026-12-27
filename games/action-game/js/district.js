@@ -6,14 +6,15 @@
 
   A district has a number, and the same number always gives the same district. So only that number is saved.
   It is made in the same way as you would do it in the map maker, as a list of things (see own-map.js):
-    1. planStreets()   how many streets, what they look like, and how high they are
-    2. fillRow()       every row of a street is cut into two or three plots, and each plot gets a building block from BLOCKS
-    3. placeGang()     enemies look for a free place in a plot
-    4. checkMap()      a walk to every enemy. If somebody or a chest cannot be reached, everything starts over with other dice.
+    1. planStreets()   the streets: how they follow each other (LAYOUTS), and what they look like
+    2. separate()      a row of houses between two streets, with one gate to the next street
+    3. fillStreet()    every street is cut into plots, and each plot gets a building block from BLOCKS
+    4. placeGang()     enemies look for a free place in a plot
+    5. isAllInReach()  a walk to every enemy. If somebody or a chest cannot be reached, everything starts over with other dice.
   Sizes are in metres. x goes from left to right, y from the top to the safe house at the bottom.
 */
 
-const DISTRICTS = 9999, DISTRICT_WIDTH = 30;
+const DISTRICTS = 9999, DISTRICT_WIDTH = 40;
 const EDGE = .9;                               // every plot keeps this free all around, so there is always a way past it
 const MOST_TRIES = 30, MOST_SEARCHES = 300;
 const OWN_STREET = { least: 8, most: 36 };     // how high a street of your own map may be to be used as a building block
@@ -202,7 +203,7 @@ function fitsIn(plot, thing) {
 const crateOf = ({ x, y }) => ({ x: x - .8, y: y + .7, w: 1.6, h: 1 });
 
 // The district while it is being made. `blocks` is everything that is in the way, `people` everybody who can be hit.
-const newSite = (width, dice) => ({ width, dice, things: [], blocks: [], people: [], nooks: [], island: null });
+const newSite = (width, height, dice) => ({ width, height, dice, things: [], blocks: [], people: [], nooks: [], gates: [], stations: [], island: null });
 
 function build(site, things) {
   for (const { isNook, isIsland, ...thing } of things) {
@@ -225,7 +226,7 @@ function search({ dice, ...site }, kind, area, isGood) {
     if (kind !== 'gunman') return place;
     // A gunman needs a crate that people can walk around, and room to step aside on both sides
     const crate = crateOf(place);
-    if (crate.x < LANE || crate.x + crate.w > site.width - LANE || site.blocks.some(block => overlaps(crate, block, 1.2))) continue;
+    if (crate.x < LANE || crate.x + crate.w > site.width - LANE || crate.y + crate.h > site.height - LANE || site.blocks.some(block => overlaps(crate, block, 1.2))) continue;
     if (isFreeAt(site, place.x - PEEK, place.y, .6) && isFreeAt(site, place.x + PEEK, place.y, .6)) return place;
   }
   return null;
@@ -239,7 +240,7 @@ function settle(site, person) {
 
 // Puts a gang in a plot, away from the others: who stands close together fights together, see TOGETHER in own-map.js
 function placeGang(site, plot, gang) {
-  const others = [...site.people], area = { x: plot.x, y: plot.y + .3, w: plot.w, h: plot.h - .6 }, members = [];
+  const others = [...site.people], area = shrink(plot, .3), members = [];
   // Gunmen first, they need the most room
   for (const [kind, page, from] of [...gang].sort(([a], [b]) => a.localeCompare(b))) {
     const place = search(site, kind, area, place => others.every(other => distance(place, other) > TOGETHER + .3) &&
@@ -252,18 +253,145 @@ function placeGang(site, plot, gang) {
   return true;
 }
 
+/* ---------- How the streets follow each other ----------
+   A layout gives the rectangles of the streets in the order in which you walk through them, and the square of the boss as the last one.
+   Here `up` counts from the safe house, so the first street is at 0. Every layout can also be the other way around, in a mirror.
+   isAcross: the street goes sideways. All sizes are whole or half metres, because the squares of makeRoutes() are half a metre. */
+
+const THICK = 2;                               // the row of houses between two streets, half of it in each
+const GATE = 4;                                // how wide the opening in it is
+const SQUARE_HEIGHT = 16;                      // what SQUARES needs
+const FROM_SIDE = 7;                           // how far from the side the door of the safe house is
+const halves = (dice, least, most) => dice.whole(least * 2, most * 2) / 2;
+
+const LAYOUTS = {
+  // Around the square, and at the end into it
+  spiral: { least: 4, most: 4, make(dice) {
+    const thick = halves(dice, 13.5, 14.5), square = halves(dice, 23, 25), long = thick + square;
+    return [
+      { x: 0, up: 0, w: long, h: thick, isAcross: true }, { x: long, up: 0, w: thick, h: long },
+      { x: thick, up: long, w: long, h: thick, isAcross: true }, { x: 0, up: thick, w: thick, h: long },
+      { x: thick, up: thick, w: square, h: square }
+    ];
+  } },
+
+  // To the right, to the left, to the right
+  zigzag: { least: 3, most: 4, make(dice, streets, width) {
+    let up = 0;
+    const rows = streets.map(({ own }) => {
+      const h = own ? heightFor(own) : halves(dice, 13.5, 14.5), row = { x: 0, up, w: width, h, isAcross: true };
+      up += h;
+      return row;
+    });
+    return [...rows, { x: 0, up, w: width, h: SQUARE_HEIGHT + THICK / 2 }];
+  } },
+
+  // First a zigzag, and then up and around the square
+  hook: { least: 4, most: 4, ownPlace: 1, make(dice, [, second], width) {
+    const thick = halves(dice, 13.5, 14.5), high = second.own ? heightFor(second.own) : halves(dice, 13.5, 14.5), square = halves(dice, 21, 23), up = thick + high;
+    return [
+      { x: 0, up: 0, w: width, h: thick, isAcross: true }, { x: 0, up: thick, w: width, h: high, isAcross: true },
+      { x: 0, up, w: thick, h: square + thick }, { x: thick, up: up + square, w: width - thick, h: thick, isAcross: true },
+      { x: thick, up, w: width - thick, h: square }
+    ];
+  } }
+};
+const heightFor = own => Math.ceil((own.height + THICK + 4 * EDGE) * 2) / 2;
+
+// Chooses the streets and where they go: { width, height, streets, square }. In each of them `area` is its rectangle.
+function planStreets(dice, ownStreets) {
+  // One street of your own map, but never the first one. No other street looks the same.
+  const own = ownStreets.length ? dice.pick(ownStreets) : null, layout = LAYOUTS[dice.pick(own ? ['zigzag', 'hook'] : ['spiral', 'spiral', 'zigzag', 'hook'])];
+  const count = dice.whole(layout.least, layout.most), ownPlace = own ? layout.ownPlace ?? dice.whole(1, count - 1) : -1;
+  const looks = dice.shuffle(Object.keys(STREET_KINDS).filter(look => look !== own?.look));
+  const streets = Array.from({ length: count }, (_, number) => (number === ownPlace ? own : { look: looks[number], title: dice.pick(STREET_KINDS[looks[number]].titles) }));
+  const places = layout.make(dice, streets, Math.max(DISTRICT_WIDTH, own?.own.width ?? 0));
+  const width = Math.max(...places.map(({ x, w }) => x + w)), height = Math.max(...places.map(({ up, h }) => up + h)), isMirrored = dice.chance(.5);
+  const all = places.map(({ x, up, w, h, isAcross = false }, number) =>
+    ({ ...(streets[number] ?? { look: 'towerSquare', title: 'towerSquare' }), isAcross, area: { x: isMirrored ? width - x - w : x, y: height - up - h, w, h } }));
+  return { width, height, streets: all.slice(0, -1), square: all.at(-1), door: isMirrored ? width - FROM_SIDE : FROM_SIDE };
+}
+
+/* ---------- Between the streets ---------- */
+
+// The line that two rectangles share: { isUpright, at, from, to }, or null
+function sharedSide(a, b) {
+  const from = { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) }, to = { x: Math.min(a.x + a.w, b.x + b.w), y: Math.min(a.y + a.h, b.y + b.h) };
+  if (from.x === to.x && to.y > from.y) return { isUpright: true, at: from.x, from: from.y, to: to.y };
+  if (from.y === to.y && to.x > from.x) return { isUpright: false, at: from.y, from: from.x, to: to.x };
+  return null;
+}
+
+// Houses or a canal along a line, with an opening of `wide` metres. `at` is the middle of its thickness.
+function barrier(site, kind, { isUpright, at, from, to }, thick, open = null, wide = GATE) {
+  const { dice } = site, make = kind === 'water' ? waterAt : wallAt;
+  const pieces = open === null ? [[from, to]] : [[from, open], [open + wide, to]];
+  for (const [start, end] of pieces) {
+    // From top to bottom it is a row of separate houses, or it would be one endless roof
+    const count = kind === 'wall' && isUpright && thick > 1 ? Math.max(1, Math.round((end - start) / dice.size(5, 8))) : 1, long = (end - start) / count;
+    for (let n = 0; n < count; n++) {
+      const place = start + n * long;
+      build(site, [isUpright ? make(at - thick / 2, place, thick, long) : make(place, at - thick / 2, long, thick)]);
+    }
+    if (kind !== 'water' || end - start < 2) continue;
+    const middle = (start + end) / 2;
+    build(site, [-1, 1].map(side => (isUpright ? placed('post', at + side * (thick / 2 + .7), middle) : placed('post', middle, at + side * (thick / 2 + .7)))));
+  }
+}
+
+// Where a street of your own map begins and ends, because it can be narrower than the district
+const ownSides = ({ own }, area) => (own ? [area.x + (area.w - own.width) / 2, area.x + (area.w + own.width) / 2] : [area.x, area.x + area.w]);
+
+// Houses between all streets that lie next to each other. There is only a gate to the next street, at the far end:
+// that way you walk through the whole street.
+function separate(site, streets, door) {
+  let last = door;
+  for (const [number, street] of streets.entries()) for (let other = number + 1; other < streets.length; other++) {
+    const next = streets[other], side = sharedSide(street.area, next.area);
+    if (!side) continue;
+    let open = null;
+    if (other === number + 1) {
+      const [start, end] = side.isUpright ? [side.from, side.to] : [street, next].map(one => ownSides(one, one.area)).reduce(([a, b], [c, d]) => [Math.max(a, c), Math.min(b, d)]);
+      const least = Math.max(start, side.from) + THICK / 2 + EDGE, most = Math.min(end, side.to) - THICK / 2 - EDGE - GATE, before = side.isUpright ? last.y : last.x;
+      const more = site.dice.size(0, Math.min(3, most - least));
+      open = tenth(Math.abs(before - least) > Math.abs(before - most) ? least + more : most - more);
+      last = side.isUpright ? { x: side.at, y: open + GATE / 2 } : { x: open + GATE / 2, y: side.at };
+      site.gates.push({ ...last, isUpright: side.isUpright });
+    }
+    barrier(site, 'wall', side, THICK, open);
+  }
+}
+
 /* ---------- Streets ---------- */
 
-// Cuts a row into plots, and builds something in each of them
-function fillRow(site, top, height, { blocks }, recent, isFirst) {
-  const { dice, width } = site, parts = dice.pick([[1, 1, 1], [1, 1, 1], [3, 4, 3], [4, 3, 4], [1, 1], [3, 2], [2, 3]]), all = parts.reduce((sum, part) => sum + part);
-  let x = 0;
+const shrink = ({ x, y, w, h }, by) => ({ x: x + by, y: y + by, w: w - 2 * by, h: h - 2 * by });
+
+// The part of a street between the houses, with room to walk along them. At the left and right end of the district there is
+// no such room, because the houses there stand against the side.
+function insideOf({ width, height }, { x, y, w, h }) {
+  const wall = THICK / 2 + EDGE, left = x ? wall : 0, right = x + w < width ? wall : 0, top = y ? wall : EDGE, bottom = y + h < height ? wall : EDGE;
+  return { x: x + left, y: y + top, w: w - left - right, h: h - top - bottom };
+}
+
+// Cuts a street into plots from one end to the other, and builds something in each of them. With `isCrossed` there is a wall
+// or a canal across the middle. Returns the plots.
+function fillStreet(site, { area, isAcross, look }, recent, isFirst, isCrossed) {
+  const { dice, width } = site, inside = insideOf(site, area), isCanal = look === 'quayStreet' || dice.chance(.5), high = isCanal ? dice.size(2.2, 3) : 1;
+  const room = (isAcross ? inside.w : inside.h) - (isCrossed ? high + 2 * EDGE : 0), count = Math.round(room / (isAcross ? 11.3 : 9.6)), crossedAt = isCrossed ? dice.whole(1, count - 1) : -1;
+  const parts = Array.from({ length: count }, () => (isAcross ? dice.size(1, 1.25) : 1)), all = parts.reduce((sum, part) => sum + part);
+  let at = isAcross ? inside.x : inside.y;
   return parts.map((part, number) => {
-    const wide = part / all * width, side = number === 0 ? -1 : number === parts.length - 1 ? 1 : 0;
-    const plot = { x, y: top, w: wide, h: height };
-    const inner = { x: x + (side < 0 ? 0 : EDGE), y: top + EDGE, w: wide - (side ? EDGE : 2 * EDGE), h: height - 2 * EDGE, side };
-    x += wide;
-    const fits = name => BLOCKS[name].least <= inner.w && !recent.includes(name) && !(BLOCKS[name].isSingle && (isFirst || site.island));
+    if (number === crossedAt) {
+      const line = isAcross ? { from: area.y ? area.y + 1 : 0, to: area.y + area.h < site.height ? area.y + area.h - 1 : site.height } : { from: area.x ? area.x + 1 : 0, to: area.x + area.w < width ? area.x + area.w - 1 : width };
+      const wide = 3.4, open = tenth(dice.size(line.from + 1.5, line.to - 1.5 - wide));
+      barrier(site, isCanal ? 'water' : 'wall', { isUpright: isAcross, at: at + EDGE + high / 2, ...line }, high, open, wide);
+      at += high + 2 * EDGE;
+    }
+    const size = part / all * room, plot = isAcross ? { x: at, y: inside.y, w: size, h: inside.h } : { x: inside.x, y: at, w: inside.w, h: size };
+    at += size;
+    const side = plot.x < .1 ? -1 : plot.x + plot.w > width - .1 ? 1 : 0;
+    const inner = { x: plot.x + (side < 0 ? 0 : EDGE), y: plot.y + EDGE, w: plot.w - (side ? EDGE : 2 * EDGE), h: plot.h - 2 * EDGE, side };
+    const fits = name => BLOCKS[name].least <= inner.w && !recent.includes(name) && !(BLOCKS[name].isSingle && (isFirst || site.island)), { blocks } = STREET_KINDS[look];
     const suitable = blocks.filter(fits), name = suitable.length && dice.chance(.75) ? dice.pick(suitable) : dice.pick(Object.keys(BLOCKS).filter(fits));
     recent.push(name);
     if (recent.length > 4) recent.shift();
@@ -272,56 +400,41 @@ function fillRow(site, top, height, { blocks }, recent, isFirst) {
   });
 }
 
-// Something across the whole district, with openings: a wall with gates, or a canal with bridges
-function crossing(site, y, high, kind, openings, wide = 4) {
-  const { dice, width } = site, part = width / openings, posts = [];
-  let x = 0;
-  const pieces = Array.from({ length: openings }, (_, number) => dice.size(number * part + 2, (number + 1) * part - 2 - wide)).map(open => {
-    const piece = [x, open - x];
-    x = open + wide;
-    return piece;
-  });
-  for (const [left, w] of [...pieces, [x, width - x]]) {
-    build(site, [kind === 'water' ? waterAt(left, y, w, high) : wallAt(left, y, w, high)]);
-    if (kind === 'water' && w > 3) posts.push(placed('post', left + w / 2, y - .7), placed('post', left + w / 2, y + high + .7));
-  }
-  build(site, posts);
-}
-
-// From the safe house up. The last one is the square of the boss.
-function planStreets(dice, ownStreets) {
-  const rows = dice.pick([[2, 2, 2], [2, 2, 2], [2, 2, 1, 1], [2, 1, 2, 1]]);
-  // One street of your own map, but never the first one. No other street looks the same.
-  const own = ownStreets.length ? dice.pick(ownStreets) : null, ownPlace = own ? dice.whole(1, rows.length - 1) : -1;
-  const looks = dice.shuffle(Object.keys(STREET_KINDS).filter(look => look !== own?.look));
-  return rows.map((count, number) => (number === ownPlace ? own : { look: looks[number], title: dice.pick(STREET_KINDS[looks[number]].titles), rows: count }));
+// The entrance of the metro is in the houses at the top of a street, away from its gate and as far from the enemies as possible.
+// x is the middle of the entrance, and y the foot of the wall.
+function addStation(site, street, number) {
+  const { area } = street, [start, end] = ownSides(street, area), y = area.y ? area.y + THICK / 2 : 0, places = [];
+  const isFree = x => site.gates.every(gate => gate.isUpright || Math.abs(gate.y - area.y) > .1 || Math.abs(gate.x - x) > GATE / 2 + 1.6);
+  for (let x = start + 2.6; x <= end - 2.6; x += .5) if (isFree(x)) places.push({ x: tenth(x), y, street: number });
+  const room = place => Math.min(8, ...site.people.map(person => distance(person, stopOf(place))));
+  site.stations.push(places.reduce((best, place) => (room(place) > room(best) ? place : best)));
 }
 
 // Things that nobody has to beat, and somebody on a balcony
-function addExtras(site, top, bottom, number) {
-  const { dice, people, width } = site, area = { x: 1, y: top + 1, w: width - 2, h: bottom - top - 2 };
+function addExtras(site, street, number) {
+  const { dice, people } = site, area = shrink(insideOf(site, street), .5), isHere = thing => isInside(thing, street);
   const farFrom = (list, least) => place => list.every(other => distance(place, other) > least);
   const add = (kind, isGood, more) => {
     const place = search(site, kind, area, isGood);
     if (place) settle(site, { ...place, ...more });
   };
-  const gang = people.filter(({ kind, y }) => (kind === 'runner' || kind === 'gunman') && y > top && y < bottom);
+  const gang = people.filter(({ kind, x, y }) => (kind === 'runner' || kind === 'gunman') && isHere({ x, y }));
   if (number && dice.chance(.6)) add('turret', farFrom(people, TOGETHER + .5), { page: 'damage' });
   for (let n = 0; n < 2; n++) add('stash', farFrom(people, 3.2), { page: dice.pick(['health', 'recovery', 'damage']) });
   // A barrel next to somebody, where it is of use
   for (let n = 0; n < 2; n++) add('barrel', place => farFrom(people, 1.5)(place) && gang.some(other => distance(place, other) < 2.3));
   if (!number || !dice.chance(.7)) return;
   const front = wall => ({ x: wall.x, y: wall.y + wall.h, w: wall.w, h: 3 });
-  const houses = site.things.filter(thing => thing.kind === 'wall' && thing.y > top && thing.y + thing.h < bottom - 4 && thing.w >= 3 && thing.h >= 2 && !site.blocks.some(block => overlaps(front(thing), block)));
+  const houses = site.things.filter(thing => thing.kind === 'wall' && isInside({ x: thing.x + thing.w / 2, y: thing.y }, street) && thing.y > street.y + THICK && thing.y + thing.h < street.y + street.h - 4 && thing.w >= 3 && thing.h >= 2 && !site.blocks.some(block => overlaps(front(thing), block)));
   if (!houses.length) return;
   const house = dice.pick(houses);
   site.things.push({ kind: 'gunman', x: tenth(house.x + house.w / 2), y: tenth(house.y + house.h / 2), page: 'damage' });
 }
 
 // A chest in a yard, or else behind a house
-function addChest(site, top, bottom) {
-  const { dice } = site, isHere = ({ y }) => y > top && y < bottom - 1, size = THINGS.chest;
-  const behind = site.things.filter(({ kind, x, y, w }) => kind === 'wall' && w >= 2.4 && y - 3 > top && y < bottom && x >= 0).map(({ x, y, w }) => ({ x: tenth(dice.size(x + .2, x + w - 1.4)), y: tenth(y - .9) }));
+function addChest(site, street) {
+  const { dice } = site, isHere = place => isInside(place, street), size = THINGS.chest;
+  const behind = site.things.filter(({ kind, x, y, w }) => kind === 'wall' && w >= 2.4 && isHere({ x: x + w / 2, y: y - 3 }) && isHere({ x: x + w / 2, y })).map(({ x, y, w }) => ({ x: tenth(dice.size(x + .2, x + w - 1.4)), y: tenth(y - .9) }));
   const good = [...dice.shuffle(site.nooks.filter(isHere)), ...dice.shuffle(behind)].find(place => {
     const chest = { ...place, w: size.w, h: size.h }, room = { x: place.x - .2, y: place.y - (behind.includes(place) ? 1.7 : 0), w: 1.6, h: behind.includes(place) ? 2.4 : 2.2 };
     return room.x > .3 && room.x + room.w < site.width - .3 && !site.blocks.some(block => overlaps(behind.includes(place) ? room : chest, block)) && site.people.every(person => !isInside(person, chest, .9));
@@ -350,9 +463,9 @@ function streetsOfMap(file) {
   }).filter(({ own }) => own.height >= OWN_STREET.least && own.height <= OWN_STREET.most);
 }
 
-function buildOwnStreet(site, top, { width, height, things }) {
-  const left = tenth((site.width - width) / 2);
-  if (left > .5) build(site, [wallAt(0, top, left, height), wallAt(site.width - left, top, left, height)]);
+function buildOwnStreet(site, area, { width, height, things }) {
+  const left = tenth((site.width - width) / 2), top = tenth(area.y + THICK / 2 + 2 * EDGE), inside = { y: area.y + THICK / 2, h: area.h - THICK };
+  if (left > .5) build(site, [wallAt(0, inside.y, left, inside.h), wallAt(site.width - left, inside.y, left, inside.h)]);
   for (const { ...thing } of things) {
     Object.assign(thing, { x: thing.x + left, y: thing.y + top });
     if (isEnemy(thing)) { site.things.push(thing); site.people.push(thing); }
@@ -370,79 +483,44 @@ const SQUARES = [                              // what stands on the square of t
   [['water', -9, 6, 3.4, 5], ['water', 5.6, 6, 3.4, 5], ['pillar', -3.6, 12], ['pillar', 2.7, 12]]
 ];
 
-// Everything is first drawn with y = 0 at the gate of the safe house, going up into the minus. That way the height
-// can follow from what is built. Returns null when somebody did not fit.
+// Returns the map file with everything in it and the plan for buildMap(), or null when somebody did not fit
 function drawDistrict(dice, ownStreets) {
-  const streets = planStreets(dice, ownStreets), width = Math.max(DISTRICT_WIDTH, ...streets.map(({ own }) => own?.width ?? 0)), site = newSite(width, dice);
-  const recent = [], borders = [], middle = width / 2, half = 2.2, crossed = dice.whole(0, streets.length);      // at most one street has a crossing in the middle
-  let y = 0;
-  const gate = openings => { crossing(site, y - EDGE - 2, 2, 'wall', openings); y -= 2 + 2 * EDGE; return y + EDGE + 1; };
-
-  build(site, [wallAt(0, -1, middle - half, 1), wallAt(middle + half, -1, middle - half, 1)]);       // the gate of the safe house
-  y -= 1 + EDGE;
+  const { width, height, streets, square, door } = planStreets(dice, ownStreets), site = newSite(width, height, dice), all = [...streets, square];
+  const recent = [], crossed = dice.whole(0, streets.length);           // at most one street has a crossing in the middle
+  separate(site, all, { x: door, y: height });
   for (const [number, street] of streets.entries()) {
-    const bottom = number ? borders[number - 1] : 0, strength = Math.min(2, streets.length < 4 ? number : Math.round(number * 3 / streets.length));
-    if (street.own) {
-      const { own } = street;
-      y -= EDGE + own.height;
-      buildOwnStreet(site, y, own);
-      y -= EDGE;
-    } else {
-      const plots = [];
-      for (let row = 0; row < street.rows; row++) {
-        const height = dice.size(8.4, 9.8);
-        y -= height;
-        plots.push(...fillRow(site, y, height, STREET_KINDS[street.look], recent, !number));
-        if (row === 0 && crossed === number && street.rows > 1) {
-          const isCanal = street.look === 'quayStreet' || dice.chance(.5), high = isCanal ? dice.size(2.2, 3) : 1;
-          crossing(site, y - EDGE - high, high, isCanal ? 'water' : 'wall', 2, 3.4);
-          y -= high + 2 * EDGE;
-        }
-      }
-      const gangs = GANGS[strength].slice(0, street.rows === 1 ? 3 : 4), places = dice.shuffle(plots);
+    const { area, own } = street, strength = Math.min(2, streets.length < 4 ? number : Math.round(number * 3 / streets.length));
+    if (own) buildOwnStreet(site, area, own);
+    else {
+      const plots = fillStreet(site, street, recent, !number, crossed === number), places = dice.shuffle(plots);
       // First the plot that got no gang yet. One that is too full passes it on to the next.
-      for (const gang of gangs) {
+      for (const gang of GANGS[strength].slice(0, Math.min(4, plots.length + 1))) {
         const place = places.findIndex(plot => placeGang(site, plot, gang));
         if (place === -1) return null;
         places.push(...places.splice(place, 1));
       }
+      if (!addChest(site, area) && !number) return null;
+      addExtras(site, area, number);
     }
-    // To the next street through a gate, or just across the border. The square always has a gate.
-    const isLast = number === streets.length - 1;
-    const top = isLast || dice.chance(.5) ? gate(isLast ? 1 : dice.whole(1, 2)) : y;
-    borders.push(top);
-    if (top === y) build(site, [placed('pillar', 0, top - .5), placed('pillar', width - .9, top - .5)].filter(pillar => !site.people.some(person => isInside(person, blockOf(pillar), .9))));
-    if (street.own) continue;
-    if (!addChest(site, top, bottom) && !number) return null;
-    addExtras(site, y, bottom, number);
+    addStation(site, street, number);
   }
 
-  const high = 16;
-  y -= high;
-  build(site, dice.pick(SQUARES).map(([kind, right, down, w, h]) => placed(kind, middle + right, y + down, { ...(w && { w, h }), ...(kind === 'car' && { colour: dice.whole(0, CARS_IN_COLOUR - 1) }) })));
-  site.things.push(placed('barrel', middle - 9.6, y + 12.4), placed('barrel', middle + 9.6, y + 12.4), placed('collector', middle, y + 6.6));
+  const { x, y, w, h } = square.area, middle = x + w / 2, top = y + (y ? (h - SQUARE_HEIGHT) / 2 : 0);
+  build(site, dice.pick(SQUARES).map(([kind, right, down, w, h]) => placed(kind, middle + right, top + down, { ...(w && { w, h }), ...(kind === 'car' && { colour: dice.whole(0, CARS_IN_COLOUR - 1) }) })));
+  for (const boss of [placed('barrel', middle - 9.4, top + 12.4), placed('barrel', middle + 9.4, top + 12.4), placed('collector', middle, top + 6.6)]) settle(site, boss);
+  addStation(site, square, streets.length);
 
-  const moved = thing => ({ ...thing, y: tenth(thing.y - y) }), [first] = streets, height = tenth(-y) + SAFE_HEIGHT;
-  const rounded = Math.ceil(height * 2) / 2, extra = rounded - height;       // the squares of makeRoutes() are half a metre
-  const down = thing => { const place = moved(thing); return { ...place, y: tenth(place.y + extra) }; };
-  return {
-    file: {
-      name: undefined, width, height: rounded, look: first.look, things: [
-        ...site.things.map(down),
-        ...borders.map((top, number) => ({ kind: 'border', ...down({ y: top }), look: streets[number + 1]?.look ?? 'towerSquare', name: streets[number + 1]?.name }))
-      ]
-    },
-    island: site.island && down(site.island), titles: [...streets.map(({ title }) => title), 'towerSquare']
-  };
+  const { things, stations, island, gates } = site;
+  return { file: { width, height: height + SAFE_HEIGHT, things }, plan: { streets: all, start: { x: door, y: height + SAFE_HEIGHT - 2.5 } }, stations, island, gates };
 }
 
-// Stricter than checkMap(), where the wire may take the hero across water: can the hero walk to everybody, to every place
-// where a gunman steps aside to shoot, and to every chest, except the one on the island?
+// Stricter than checkMap() in own-map.js, where the wire may take the hero across water: can the hero walk to everybody, to every place
+// where a gunman steps aside to shoot, and to every chest and station, except the chest on the island?
 function isAllInReach(map, island) {
-  const { steps, across } = makeRoutes(makeWorld(map, { level: 'expert' }), map.start);
+  const routes = makeRoutes(makeWorld(map, { level: 'expert' }), map.start), { steps, across } = routes;
   const isReached = area => steps.some((count, square) => count > 0 && isInside({ x: (square % across + .5) * SQUARE, y: (Math.floor(square / across) + .5) * SQUARE }, area));
   const around = ({ x, y, w = 0, h = 0 }, space) => ({ x: x - space, y: y - space, w: w + 2 * space, h: h + 2 * space });
-  return map.chests.every(chest => (island && isInside(chest, island)) || isReached(around(chest, .9))) &&
+  return map.stations.every(station => stepsTo(routes, stopOf(station)) < Infinity) && map.chests.every(chest => (island && isInside(chest, island)) || isReached(around(chest, .9))) &&
     map.groups.every(({ enemies }) => enemies.every(({ x, y, cover = 0, perch }) => perch !== undefined || [x, x + cover * PEEK].every(place => isReached(around({ x: place, y }, .5)))));
 }
 
@@ -452,15 +530,14 @@ function makeDistrict(number, ownMap = null) {
   for (let n = 0; ; n++) {
     // When the street of your own map does not fit anywhere, the district goes without it
     const dice = makeDice(Math.imul(number, 7919) + n * 104729), drawn = drawDistrict(dice, n < MOST_TRIES ? ownStreets : []);
-    if (!drawn || checkMap(drawn.file).length) continue;
-    const { file, island, titles } = drawn, map = buildMap(file);
-    if (n < MOST_TRIES && !isAllInReach(map, island)) continue;
-    const blocks = [...map.walls, ...map.water, ...map.low, ...map.chests];
-    const wet = Array.from({ length: 30 }, () => [dice.size(1, file.width - 3), dice.size(1, file.height - 3), dice.whole(13, 20)]);
+    if (!drawn) continue;
+    const { file, plan, stations, island, gates } = drawn, map = { ...buildMap(file, plan), stations, gates, ...(island && { island }) };
+    if (!isAllInReach(map, island)) continue;
+    const blocks = [...map.walls, ...map.water, ...map.low, ...map.chests], isFree = (x, y, space) => !blocks.some(block => isInside({ x, y }, block, space));
+    const wet = Array.from({ length: 40 }, () => [dice.size(1, file.width - 3), dice.size(1, map.safeFrom - 2), dice.whole(13, 20)]);
     return {
-      ...map, ...(island && { island }), streets: map.streets.map((street, place) => ({ ...street, title: titles[place] })),
-      puddles: wet.filter(([x, y]) => !blocks.some(block => isInside({ x: x + .6, y: y + .3 }, block, .9))).slice(0, 14),
-      drains: map.streets.map(({ top }) => top + 3).filter(y => !blocks.some(block => isInside({ x: file.width / 2, y }, block, .5)))
+      ...map, puddles: wet.filter(([x, y]) => isFree(x + .6, y + .3, .9)).slice(0, 20),
+      drains: map.streets.map(({ area }) => [area.x + area.w / 2, area.y + area.h / 2]).filter(([x, y]) => isFree(x, y, .5))
     };
   }
 }

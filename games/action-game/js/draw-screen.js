@@ -53,8 +53,11 @@ const LOOKS = {
     roof: '#4d3a2c', roofDark: '#3a2b21', roofLight: '#735843', brick: '#8c8f5e', brickDark: '#686b45'
   }
 };
-// y is in metres
-const lookAt = (map, y) => LOOKS[(map.streets.find(({ top }) => y >= top) ?? map.streets.at(-1)).name];
+// In metres. Just outside the district it is the street next to it.
+function lookAt({ streets, width, safeFrom }, x, y) {
+  const street = streets[streetAt({ streets }, { x: between(.1, x, width - .1), y: between(.1, y, safeFrom - .1) })] ?? streets[0];
+  return LOOKS[street.name];
+}
 const CARS = [['#a83250', '#d65a70', '#74203c'], ['#2f6aa8', '#5c9bd6', '#1f4778'], ['#6d8a3a', '#9cb85c', '#465c26']];
 
 const canvas = document.getElementById('street');
@@ -139,65 +142,83 @@ function makeGround(map) {
   ink.translate(SIDE * METRE, SIDE * METRE);
   const width = map.width * METRE, height = map.height * METRE;
   drawStones(ink, map);
+  drawFloor(ink, map.home);
 
   // The light falls on the stones, but not on the roofs and the things that are drawn later
-  const lights = [{ ...map.start, y: map.height, reach: 7.5, colour: COLOURS.safe, strength: 2.4 }, { x: map.width / 2, y: 1, reach: 11, colour: COLOURS.danger, strength: 1.7 }];
-  const lamps = [];
-  for (let y = 5; y < map.height; y += 9) lamps.push({ x: 1.2, y }, { x: map.width - 1.2, y: y + 4.5 }, { x: 8.6, y: y + 6 }, { x: map.width - 8.6, y: y + 2 });
+  const square = map.streets.at(-1).area, { home } = map;
+  const lights = [{ x: map.start.x, y: map.safeFrom, reach: 5, colour: COLOURS.safe, strength: 2 }, { x: home.x + 2.4, y: home.y + 1.4, reach: 4.5, colour: COLOURS.lamp, strength: 2.6 },
+    { x: home.x + home.w - 1.6, y: home.y + 2, reach: 4, colour: COLOURS.lamp, strength: 2.2 }, { x: square.x + square.w / 2, y: square.y + 1, reach: 11, colour: COLOURS.danger, strength: 1.7 }];
+  const stations = map.stations ?? [];
+  lights.push(...stations.map(({ x, y }) => ({ x, y: y + .5, reach: 3, colour: COLOURS.wire.match(/\w\w/g).map(part => parseInt(part, 16)), strength: 2 })));
+  const lamps = map.streets.flatMap(lampsOf);
   const isFree = lamp => ![...map.walls, ...map.low, ...map.water, ...(map.island ? [map.island] : [])].some(block => isInside(lamp, block, .5));
   shine(ink, [...lights, ...lamps.filter(isFree).map(lamp => ({ ...lamp, reach: 5, colour: COLOURS.lamp, strength: 2.6 }))]);
 
-  for (const { top } of map.streets) if (top) drawBorder(ink, map, top);
+  if (map.gates) for (const { x, y, isUpright } of map.gates) drawBorder(ink, isUpright ? x : x - GATE / 2, isUpright ? y - GATE / 2 : y, GATE, isUpright);
+  else for (const { top } of map.streets) if (top) drawBorder(ink, 0, top, map.width);
   drawWater(ink, map);
-  // The door of the safe house, and the line that nobody crosses
-  for (let x = 0; x < width; x += 8) block(ink, '#7ff0c4', x, map.safeFrom * METRE, 4, 1);
-  drawRoof(ink, lookAt(map, 0), -SIDE * METRE, -SIDE * METRE, width + 2 * SIDE * METRE, SIDE * METRE, true);
-  drawRoof(ink, lookAt(map, map.height), -SIDE * METRE, height, width + 2 * SIDE * METRE, SIDE * METRE, false);
-  block(ink, COLOURS.night, map.start.x * METRE - 13, height - 3, 26, 6);
-  block(ink, '#7ff0c4', map.start.x * METRE - 11, height - 2, 22, 5);
-  for (let y = -SIDE, house = 0; y < map.height + SIDE; house++) {
+  // The houses around the district
+  for (const { name, area } of map.streets) {
+    const left = area.x || -SIDE, right = area.x + area.w === map.width ? map.width + SIDE : area.x + area.w;
+    if (!area.y) drawRoof(ink, LOOKS[name], left * METRE, -SIDE * METRE, (right - left) * METRE, SIDE * METRE, true);
+  }
+  for (let y = -SIDE, house = 0; y < map.safeFrom + 2; house++) {
     const long = Math.round(5 + speckle(house, 3) * 4);
-    drawRoof(ink, lookAt(map, y + long / 2), -SIDE * METRE, y * METRE, SIDE * METRE, long * METRE, false);
-    drawRoof(ink, lookAt(map, y - 2 + long / 2), width, (y - 2) * METRE, SIDE * METRE, long * METRE, false);
+    drawRoof(ink, lookAt(map, 0, y + long / 2), -SIDE * METRE, y * METRE, SIDE * METRE, long * METRE, false);
+    drawRoof(ink, lookAt(map, map.width, y - 2 + long / 2), width, (y - 2) * METRE, SIDE * METRE, long * METRE, false);
     y += long;
   }
-  for (const wall of map.walls) drawRoof(ink, lookAt(map, wall.y + wall.h), wall.x * METRE, wall.y * METRE, wall.w * METRE, wall.h * METRE, true);
+  // From top to bottom, because the front of a house lies over what is behind it
+  const houses = map.walls.filter(({ isHome }) => !isHome).sort((a, b) => a.y + a.h - b.y - b.h);
+  for (const wall of houses) drawRoof(ink, lookAt(map, wall.x + wall.w / 2, wall.y + wall.h), wall.x * METRE, wall.y * METRE, wall.w * METRE, wall.h * METRE, true);
+  for (const station of stations) drawStation(ink, station);
+  drawFlats(ink, map);
   for (const { x, y } of lamps.filter(isFree)) drawLamp(ink, x * METRE, y * METRE);
-  for (const thing of map.low) if (thing.kind !== 'chest') drawThing(ink, thing);     // a chest can open, so it is not on this sheet
+  for (const thing of map.low) if (thing.kind !== 'chest' && !thing.isHome) drawThing(ink, thing);     // a chest can open, so it is not on this sheet
   for (const { perch, x } of map.groups.flatMap(({ enemies }) => enemies)) if (perch !== undefined) drawBalcony(ink, x * METRE, (map.walls[perch].y + map.walls[perch].h) * METRE);
+}
+
+// Lamps on both sides of a street, every nine metres. In a wide street there are more of them, closer to the middle.
+function lampsOf({ area, isAcross }) {
+  const { x, y, w, h } = area, long = isAcross ? w : h, wide = isAcross ? h : w, lamps = [], add = (side, at) => lamps.push(isAcross ? { x: x + at, y: y + side } : { x: x + side, y: y + at });
+  for (let at = 5; at < long; at += 9) {
+    add(isAcross || x ? 2.2 : 1.2, at); add(wide - (isAcross ? 2.2 : 1.2), at + 4.5);
+    if (wide > 20) { add(8.6, at + 6); add(wide - 8.6, at + 2); }
+  }
+  return lamps.filter(lamp => lamp.x < x + w - 1 && lamp.y < y + h - 1);
 }
 
 // The stones of the road, and pavements on both sides, for one street after the other
 function drawStones(ink, map) {
-  const width = map.width * METRE, streets = map.streets.map(({ name, top }) => ({ look: LOOKS[name], top: Math.round(top * METRE) }));
-  streets.forEach(({ look, top }, number) => {
-    const end = number ? streets[number - 1].top : map.height * METRE, [wide, high] = look.stone;
+  for (const { name, area, isAcross } of map.streets) {
+    const look = LOOKS[name], [wide, high] = look.stone, [from, top, width, long] = [area.x, area.y, area.w, area.h].map(size => Math.round(size * METRE)), end = top + long;
     ink.save();
     ink.beginPath();
-    ink.rect(0, top, width, end - top);
+    ink.rect(from, top, width, long);
     ink.clip();                                // nothing of this street gets into the next one
-    block(ink, look.joint, 0, top, width, end - top);
+    block(ink, look.joint, from, top, width, long);
     for (let row = 0; top + row * high < end; row++) {
       for (let stone = -1; stone * wide < width; stone++) {
-        const x = stone * wide + row % 2 * look.shift, y = top + row * high, chance = speckle(stone, row);
+        const x = from + stone * wide + row % 2 * look.shift, y = top + row * high, chance = speckle(stone, row);
         const isDark = look.shift ? chance < .16 : (stone + row) % 2;                       // the square is a chessboard
         block(ink, isDark ? look.roadDark : chance > .8 ? look.roadLight : look.road, x, y, wide - 1, high - 1);
         if (chance > .4 && chance < .62) block(ink, look.roadLight, x + 1, y, wide / 3, 1);
         if (chance > .62 && chance < .72) block(ink, look.roadDark, x + wide / 2, y + high / 2, 3, 1);
       }
     }
-    for (const [x, kerb] of [[0, 22], [width - 24, 0]]) {
-      block(ink, look.pavementDark, x, top, 24, end - top);
-      for (let y = top; y < end; y += 12) {
-        block(ink, look.pavement, x, y, 11, 11);
-        block(ink, look.pavement, x + 12, y, 11, 11);
-      }
-      block(ink, look.kerb, x + kerb, top, 2, end - top);
+    // In a district that the game made, the houses between two streets cover one metre of each
+    const near = isAcross ? (top ? METRE : 0) : (map.gates && from ? METRE : 0), far = isAcross ? (end < map.safeFrom * METRE ? METRE : 0) : (map.gates && area.x + area.w < map.width ? METRE : 0);
+    for (const [at, kerb] of [[near, 22], [(isAcross ? long : width) - 24 - far, 0]]) {
+      const put = (colour, side, along, size, length) => (isAcross ? block(ink, colour, from + along, top + at + side, length, size) : block(ink, colour, from + at + side, top + along, size, length));
+      const length = isAcross ? width : long;
+      put(look.pavementDark, 0, 0, 24, length);
+      for (let along = 0; along < length; along += 12) { put(look.pavement, 0, along, 11, 11); put(look.pavement, 12, along, 11, 11); }
+      put(look.kerb, kerb, 0, 2, length);
     }
     ink.restore();
-  });
-  for (const y of map.drains) {
-    const x = width / 2 - 6, top = y * METRE - 6;
+  }
+  for (const [middle, y] of map.drains) {
+    const x = Math.round(middle * METRE) - 6, top = y * METRE - 6;
     block(ink, COLOURS.night, x + 2, top, 8, 12); block(ink, COLOURS.night, x, top + 2, 12, 8);
     for (let bar = 2; bar < 10; bar += 3) block(ink, COLOURS.pavement, x + 2, top + bar, 8, 1);
   }
@@ -209,11 +230,156 @@ function drawStones(ink, map) {
 }
 
 // The border between two streets: a doorstep of light stone with a yellow line
-function drawBorder(ink, map, y) {
-  const width = map.width * METRE, top = Math.round(y * METRE) - 7;
-  block(ink, COLOURS.night, 0, top, width, 15);
-  for (let x = 0; x < width; x += 14) { block(ink, '#c9bfae', x, top + 1, 13, 13); block(ink, '#efe6d2', x, top + 1, 13, 2); block(ink, '#9c917f', x, top + 12, 13, 2); }
-  for (let x = 3; x < width; x += 14) block(ink, '#d9962e', x, top + 6, 8, 3);
+// In metres: its left or upper end, and how long it is.
+function drawBorder(ink, x, y, long, isUpright = false) {
+  const [left, top, end] = [x, y, long].map(size => Math.round(size * METRE));
+  const put = (colour, along, side, length, size) => (isUpright ? block(ink, colour, left - 7 + side, top + along, size, length) : block(ink, colour, left + along, top - 7 + side, length, size));
+  put(COLOURS.night, 0, 0, end, 15);
+  for (let at = 0; at < end; at += 14) {
+    const length = Math.min(13, end - at);
+    put('#c9bfae', at, 1, length, 13); put('#efe6d2', at, 1, length, 2); put('#9c917f', at, 12, length, 2);
+    put('#d9962e', at + 3, 6, Math.min(8, length), 3);
+  }
+}
+
+// The entrance of the metro: steps going down behind an arch in the houses, and a lit sign above it
+function drawStation(ink, { x: middle, y: foot }) {
+  const x = Math.round(middle * METRE), y = Math.round(foot * METRE);
+  block(ink, COLOURS.night, x - 14, y - 18, 28, 19);
+  block(ink, '#c9cede', x - 13, y - 17, 26, 2);
+  for (const side of [x - 13, x + 11]) block(ink, '#8c93ad', side, y - 15, 2, 16);
+  for (let step = 0; step < 5; step++) block(ink, ['#241c38', '#39415f', '#5a6589', '#8c93ad', '#c9cede'][step], x - 10, y - 14 + step * 3, 20, 2);
+  block(ink, COLOURS.wire, x - 14, y + 1, 28, 2);
+  // The sign: a white train on blue
+  block(ink, COLOURS.night, x - 9, y - 33, 18, 15);
+  block(ink, '#1f62b0', x - 8, y - 32, 16, 13);
+  ink.drawImage(pictureSprite('metro', '#fff6e0'), x - 5, y - 31);
+}
+
+/* ---------- The safe house ----------
+   An apartment on the top floor of a block of flats, see furnish() in map.js. Around it is the flat roof, and below the map you
+   see the front of the building with the windows of the neighbours. */
+
+const HOME = { roof: '#4a4668', roofDark: '#3d3959', roofLight: '#625d85', wall: '#d8c9a8', wallDark: '#b8a683', skirting: '#8a5a38', plank: '#a06a42', plankLight: '#b57d50', plankDark: '#7f5032',
+  front: '#8b5a5e', frontDark: '#744a50', stone: '#c9bfae' };
+
+function drawFloor(ink, { x, y, w, h }) {
+  const [left, top, width, height] = [x, y, w, h].map(size => Math.round(size * METRE));
+  block(ink, HOME.plankDark, left, top, width, height);
+  for (let row = 0; row * 7 < height; row++) for (let plank = -1; plank * 34 < width; plank++) {
+    const from = Math.max(0, plank * 34 + row % 3 * 11), to = Math.min(width, plank * 34 + row % 3 * 11 + 33), chance = speckle(plank + 5, row + 3);
+    if (to > from) block(ink, chance > .7 ? HOME.plankLight : HOME.plank, left + from, top + row * 7, to - from, Math.min(6, height - row * 7));
+  }
+}
+
+function drawFlats(ink, map) {
+  const { home, safeFrom, width, height } = map, [left, top, w, h] = [home.x, home.y, home.w, home.h].map(size => Math.round(size * METRE));
+  const start = -SIDE * METRE, roofTop = Math.round(safeFrom * METRE), bottom = height * METRE, end = (width + SIDE) * METRE, right = left + w, door = Math.round(home.door * METRE), doorEnd = door + Math.round(DOOR * METRE);
+
+  // The roof with its raised edge, around the room and above the wall with the door
+  const roof = (x, y, wide, high) => {
+    block(ink, HOME.roof, x, y, wide, high);
+    for (let row = y - y % 16 + 16; row < y + high; row += 16) block(ink, HOME.roofDark, x, row, wide, 1);
+    for (let column = x - x % 24 + 24; column < x + wide; column += 24) block(ink, HOME.roofDark, column, y, 1, high);
+  };
+  roof(start, roofTop, left - start, bottom - roofTop);
+  roof(right, roofTop, end - right, bottom - roofTop);
+  for (const [x, wide] of [[start, door - start], [doorEnd, end - doorEnd]]) {
+    block(ink, HOME.roof, x, roofTop, wide, 6);
+    block(ink, COLOURS.night, x, roofTop, wide, 1); block(ink, HOME.roofLight, x, roofTop + 1, wide, 3);
+  }
+  // What stands on the roof: boxes with a fan, and chimneys
+  for (let x = start + 20, number = 0; x < end - 30; x += 58, number++) {
+    if (x + 30 > left && x < right + 4) continue;
+    const y = roofTop + 24 + Math.round(speckle(number, 9) * 22);
+    block(ink, 'rgb(21 15 38 / .5)', x + 1, y + 20, 26, 4);
+    if (number % 3 === 1) {
+      for (const pipe of [x + 4, x + 16]) { block(ink, COLOURS.night, pipe, y - 4, 9, 24); block(ink, HOME.front, pipe + 1, y - 3, 7, 22); block(ink, HOME.stone, pipe, y - 5, 9, 4); }
+    } else {
+      block(ink, COLOURS.night, x, y, 26, 21); block(ink, '#8c93ad', x + 1, y + 1, 24, 13); block(ink, '#6b7290', x + 1, y + 14, 24, 6);
+      for (let ring = 0; ring < 3; ring++) block(ink, ring % 2 ? '#8c93ad' : COLOURS.night, x + 6 + ring * 2, y + 2 + ring * 2, 13 - ring * 4, 11 - ring * 4);
+    }
+  }
+
+  // The wall with the door, seen from inside: wallpaper with a skirting board
+  for (const [x, wide] of [[left, door - left], [doorEnd, right - doorEnd]]) {
+    block(ink, HOME.wall, x, top - 10, wide, 10);
+    for (let stripe = x + 3; stripe < x + wide; stripe += 6) block(ink, HOME.wallDark, stripe, top - 10, 1, 8);
+    block(ink, HOME.skirting, x, top - 2, wide, 2);
+    block(ink, 'rgb(21 15 38 / .3)', x, top, wide, 2);
+  }
+  for (const x of [left - 4, right]) { block(ink, COLOURS.night, x, top - 13, 4, h + 13); block(ink, HOME.roofLight, x + 1, top - 12, 2, h + 11); }
+  // The open door with a mat in the colour of safety, and the line that nobody crosses
+  for (const x of [door - 3, doorEnd]) { block(ink, COLOURS.night, x, roofTop, 3, top - roofTop + 1); block(ink, COLOURS.woodLight, x + 1, roofTop + 1, 1, top - roofTop - 1); }
+  block(ink, HOME.plankDark, door, roofTop, doorEnd - door, top - roofTop);
+  for (let x = door + 1; x < doorEnd; x += 8) block(ink, COLOURS.safeLine, x, roofTop, 4, 1);
+  block(ink, COLOURS.night, door + 7, top + 3, doorEnd - door - 14, 11); block(ink, COLOURS.leaf, door + 8, top + 4, doorEnd - door - 16, 9); block(ink, COLOURS.safeLine, door + 10, top + 6, doorEnd - door - 20, 1); block(ink, COLOURS.safeLine, door + 10, top + 10, doorEnd - door - 20, 1);
+
+  // The board with everybody who still has to be found, joined by a red thread
+  const board = left + 32;
+  block(ink, COLOURS.night, board, top - 12, 26, 11); block(ink, COLOURS.woodLight, board + 1, top - 11, 24, 9);
+  [[3, -10], [10, -8], [17, -10]].forEach(([x, y]) => block(ink, '#fff6e0', board + x, top + y, 4, 5));
+  ink.fillStyle = COLOURS.aim;
+  for (let step = 0; step < 16; step++) ink.fillRect(board + 4 + step, top - 8 + (step < 8 ? step >> 2 : 16 - step >> 2), 1, 1);
+
+  // A round rug, under everything else
+  const rugX = map.start.x * METRE, rugY = map.start.y * METRE + 4;
+  for (let row = -15; row <= 15; row++) for (const [colour, more] of [['#5c3247', 0], ['#b8505f', 2], ['#e8c27a', 7], ['#b8505f', 9]]) {
+    const half = Math.round(Math.sqrt(Math.max(0, (15 - more) ** 2 - row * row)) * 1.7);
+    if (half) block(ink, colour, rugX - half, rugY + row, half * 2, 1);
+  }
+  for (const thing of map.low) if (thing.isHome) drawFurniture(ink, thing);
+
+  // The front of the building, floor below floor
+  block(ink, HOME.front, start, bottom, end - start, SIDE * METRE);
+  for (let row = 0; row * 4 < SIDE * METRE; row++) {
+    block(ink, HOME.frontDark, start, bottom + row * 4 + 3, end - start, 1);
+    for (let brick = row % 2 * 4; brick < end - start; brick += 8) block(ink, HOME.frontDark, start + brick, bottom + row * 4, 1, 3);
+  }
+  block(ink, COLOURS.night, start, bottom - 1, end - start, 1); block(ink, HOME.stone, start, bottom, end - start, 4); block(ink, COLOURS.night, start, bottom + 4, end - start, 1);
+  for (let floor = 0; floor < 3; floor++) {
+    const y = bottom + 9 + floor * 25;
+    for (let x = start + 8, number = 0; x < end - 16; x += 24, number++) {
+      const isLit = speckle(number, floor + 20) > .55;
+      block(ink, COLOURS.night, x, y, 13, 14); block(ink, isLit ? COLOURS.window : '#3f4a86', x + 1, y + 1, 11, 12); block(ink, isLit ? '#fff0b0' : '#6474b8', x + 1, y + 1, 5, 3); block(ink, COLOURS.night, x + 6, y + 1, 1, 12);
+      if (number % 3 !== 1) { block(ink, HOME.stone, x - 1, y + 14, 15, 2); continue; }
+      // A balcony
+      block(ink, COLOURS.night, x - 4, y + 8, 21, 10); block(ink, HOME.stone, x - 3, y + 15, 19, 2);
+      for (let bar = x - 3; bar < x + 16; bar += 3) block(ink, '#a79fc2', bar, y + 9, 1, 6);
+    }
+  }
+}
+
+function drawFurniture(ink, { kind, ...thing }) {
+  const [x, y, w, h] = [thing.x, thing.y, thing.w, thing.h].map(size => Math.round(size * METRE)), night = COLOURS.night;
+  block(ink, 'rgb(21 15 38 / .4)', x + 1, y + h, w, 2);
+  if (kind === 'bed') {
+    block(ink, night, x, y - 5, w, h + 5); block(ink, COLOURS.woodDark, x + 1, y - 4, w - 2, 5);
+    block(ink, '#fff6e0', x + 1, y + 1, w - 2, h - 5); block(ink, '#c9cede', x + 5, y + 3, w - 10, 8); block(ink, '#ffffff', x + 5, y + 3, w - 10, 3);
+    block(ink, '#39415f', x + 1, y + 14, w - 2, h - 18); block(ink, '#5a6589', x + 1, y + 14, w - 2, 3); block(ink, '#e0344c', x + 1, y + 24, w - 2, 3);
+    block(ink, COLOURS.wood, x + 1, y + h - 4, w - 2, 3);
+  }
+  if (kind === 'sofa') {
+    block(ink, night, x, y - 3, w, h + 3); block(ink, '#2f7a5e', x + 1, y - 2, w - 2, h + 1); block(ink, '#54b183', x + 5, y - 2, w - 10, 7);
+    block(ink, night, x + w / 2, y - 1, 1, 6); block(ink, '#1d4f45', x + 1, y + h - 5, w - 2, 4); for (const side of [x + 1, x + w - 5]) block(ink, '#54b183', side, y - 1, 4, 3);
+  }
+  if (kind === 'kitchen') {
+    block(ink, night, x, y - 6, w, h + 6); block(ink, '#c9cede', x + 1, y - 5, w - 2, 7); block(ink, '#5a6589', x + 1, y + 2, w - 2, h - 3);
+    for (let front = x + 11; front < x + w - 14; front += 11) { block(ink, night, front, y + 2, 1, h - 3); block(ink, '#c9cede', front - 5, y + 4, 3, 1); }
+    block(ink, '#8c93ad', x + 6, y - 4, 9, 5); block(ink, '#39415f', x + 7, y - 3, 7, 3);       // the sink
+    for (const ring of [x + 21, x + 28]) { block(ink, night, ring, y - 4, 5, 4); block(ink, COLOURS.aim, ring + 1, y - 3, 3, 2); }
+    block(ink, night, x + w - 14, y - 14, 14, h + 14); block(ink, '#fff6e0', x + w - 13, y - 13, 12, h + 12); block(ink, '#a79fc2', x + w - 13, y - 5, 12, 1); block(ink, '#8c93ad', x + w - 11, y - 3, 1, 5);      // the fridge
+  }
+  if (kind === 'table') {
+    for (const side of [x - 7, x + w + 1]) { block(ink, night, side, y + 2, 7, 9); block(ink, COLOURS.wood, side + 1, y + 3, 5, 5); }
+    block(ink, night, x, y - 3, w, h + 3); block(ink, COLOURS.woodLight, x + 1, y - 2, w - 2, h - 3); block(ink, COLOURS.wood, x + 1, y + h - 5, w - 2, 4);
+    // The owl of the logo, from behind, with its mirror
+    ink.drawImage(owlSprite(), x + 3, y - 13);
+  }
+  if (kind === 'plant') {
+    block(ink, night, x + 1, y + 1, w - 2, h - 1); block(ink, COLOURS.brick, x + 2, y + 2, w - 4, h - 3);
+    for (const [dx, dy, size] of [[-1, -7, 6], [6, -9, 6], [2, -13, 7], [3, -4, 6]]) { block(ink, night, x + dx - 1, y + dy - 1, size + 2, size + 2); block(ink, COLOURS.leaf, x + dx, y + dy, size, size); block(ink, COLOURS.leafLight, x + dx, y + dy, size - 3, 2); }
+  }
 }
 
 // A basin with a stone edge, and the posts for the wire
@@ -558,9 +724,9 @@ function drawEffect(effect, hero) {
 // the top and the buttons below.
 function drawArrow(goal, visible, clock) {
   const { width, height } = canvas, top = 118 / camera.zoom, bottom = height - 130 / camera.zoom;
-  const isInView = place => across(place.x) > 0 && across(place.x) < width && down(place.y) > top && down(place.y) < bottom;
+  const isInView = place => isClear(world.hero, place, wallsFor(world, place)) && across(place.x) > 0 && across(place.x) < width && down(place.y) > top && down(place.y) < bottom;
   if (!goal || isInView(goal) || visible.some(isInView)) return;
-  const x = across(goal.x), y = down(goal.y);
+  const corner = nextCorner(world, goal), x = across(corner.x), y = down(corner.y);       // around the houses, not through them
   const middle = { x: across(world.hero.x), y: down(world.hero.y) }, way = direction(middle, { x, y });
   // As far as fits
   const far = Math.min(way.x ? ((way.x > 0 ? width - 12 : 12) - middle.x) / way.x : Infinity, way.y ? ((way.y > 0 ? bottom : top) - middle.y) / way.y : Infinity);
@@ -705,7 +871,7 @@ function drawStreet(time, { aim = null, stick = null, isNew = false } = {}) {
 function drawPicture(sheet) {
   const streetPen = pen, streetCamera = { ...camera };
   pen = sheet.getContext('2d', { alpha: false });
-  makeGround(addCrates(OLD_TOWN));
+  makeGround(readyMap(OLD_TOWN));
   Object.assign(camera, { left: Math.round(12.8 * METRE), top: 59 * METRE });
   block(pen, COLOURS.night, 0, 0, sheet.width, sheet.height);
   pen.drawImage(ground, -SIDE * METRE - camera.left, -SIDE * METRE - camera.top);

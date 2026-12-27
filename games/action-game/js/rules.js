@@ -78,8 +78,8 @@ const ENEMIES = {
   // isExtra: a street is also beaten while these are still there.
   // The turret shoots like a gunman, but never hides. The wire cannot pull it, and only makes it dizzy.
   turret: { radius: .45, health: 100, damage: 12, range: 8, aim: .8, hide: 1.5, bulletSpeed: 9.5, weakTo: 'blunt', isStill: true },
-  // A box full of supplies: harmless, and worth a page
-  stash: { radius: .5, health: 50, weakTo: 'blunt', isStill: true, isExtra: true },
+  // A box full of supplies: harmless, worth a page, and it gives back this part of your health
+  stash: { radius: .5, health: 50, weakTo: 'blunt', isStill: true, isExtra: true, heals: .25 },
   // Hit it, or throw the wire at it from a distance. After `fuse` seconds it takes this part of the health of everybody near it.
   barrel: { radius: .4, health: 20, isStill: true, isExtra: true, fuse: .9, blast: 2.4, hurts: { enemy: .7, boss: .08, hero: .3 } }
 };
@@ -91,7 +91,7 @@ const STRENGTHS = [
 ];
 // Every next night all of that, and what the pages are worth, is this many times as much. There is no last night.
 const NIGHT = 4;
-const AUTO_WORTH = .6;                         // a page is worth less while the hero fights alone, so playing pays off
+const AUTO_WORTH = .35;                        // a page is worth less while the hero fights alone, so playing pays off
 const nightFactor = night => NIGHT ** (night - 1);
 
 const NOTICE = 7.5;                            // how far they see you
@@ -160,16 +160,18 @@ function random(world) {
 //   noWire, noWeapons   for the variants. With noWeapons the gunmen are runners.
 //   noChests    leaves the chests closed
 //   fixed       beaten enemies leave no pages
+//   station     the number of the last station that the hero passed, or null
 function makeWorld(map, options = {}) {
   const { level = 'medium', night = 1, pages = {}, weapons = MOVES.map(id => ({ id, level: 1 })), cleared = [], opened = [],
-    noWire = false, noWeapons = false, noChests = false, fixed = false, seed = 1 } = options;
-  const full = addCrates(map), order = Object.keys(LEVELS);
+    noWire = false, noWeapons = false, noChests = false, fixed = false, station = null, seed = 1 } = options;
+  const full = readyMap(map), order = Object.keys(LEVELS);
   const world = {
     map: full, level, night, noWire, noWeapons, noChests, fixed, seed, time: 0, events: [],
     solid: [...full.walls, ...full.low],                     // what bullets bump into
     blocked: [...full.walls, ...full.low, ...full.water],    // where nobody can walk
     cleared: new Set(cleared), opened: new Set(opened),
-    auto: null,                                // the number of the street where the hero fights alone, see autoWay()
+    auto: false,                               // does the hero fight alone? See stepAuto()
+    station: full.stations?.[station] ? station : null,
     hero: {
       ...full.start, radius: HERO.radius, look: -Math.PI / 2, walking: 0,
       pages: { health: 0, damage: 0, recovery: 0, speed: 0, ...pages }, weapons: []
@@ -230,7 +232,7 @@ function strengthOf(hero) {
 /* ---------- Places ---------- */
 
 // The number of the street, or -1 in the safe house
-const streetOf = (world, { y }) => (y > world.map.safeFrom ? -1 : world.map.streets.findIndex(({ top }) => y >= top));
+const streetOf = (world, person) => (isSafe(world, person) ? -1 : streetAt(world.map, person));
 const needsOf = (world, street) => world.map.streets[street].needs * nightFactor(world.night);
 const isOnIsland = (world, person) => Boolean(world.map.island) && isInside(person, world.map.island, .3);
 const isBoss = enemy => Boolean(ENEMIES[enemy.kind].heavy);
@@ -244,12 +246,24 @@ function isStreetBeaten(world, street) {
 const isBossBeaten = world => world.cleared.has(world.lastGroup);
 const isSafe = (world, person) => person.y > world.map.safeFrom;
 
+// How far the hero has to walk, in squares of the grid. Somebody across a wall can be close, and still a long way off.
+function walkTo(world, place) {
+  const { hero, fromHero } = world;
+  if (!fromHero || world.time - fromHero.time > .5 || distance(fromHero, hero) > 1) world.fromHero = { x: hero.x, y: hero.y, time: world.time, routes: makeRoutes(world, hero) };
+  // Under a balcony is close enough
+  return stepsTo(world.fromHero.routes, place.isHigh ? { x: place.x, y: place.y + 2 } : place);
+}
+const nearestOf = (world, places) => places.reduce((best, place) => {
+  const steps = walkTo(world, place);
+  return !best || steps < best.steps ? { place, steps } : best;
+}, null)?.place ?? null;
+
 // Where to go when nobody is in sight: the nearest group that still has to be beaten in the first street that is not
-// done, or somebody to grow stronger with when that street is too hard. After the boss it is the safe house.
+// done, or somebody to grow stronger with when that street is too hard. After the boss it is the safe house, or the metro to it.
 function nextGoal(world) {
   const { hero } = world, { groups, start } = world.map, strength = strengthOf(hero);
-  if (isBossBeaten(world)) return isSafe(world, hero) ? null : start;
-  const nearest = enemies => enemies.reduce((best, enemy) => (!best || distance(hero, enemy) < distance(hero, best) ? enemy : best), null);
+  if (isBossBeaten(world)) return isSafe(world, hero) ? null : nearestOf(world, [start, ...(world.map.stations ?? []).map(stopOf)]);
+  const nearest = enemies => nearestOf(world, enemies);
   const standing = world.enemies.filter(enemy => !enemy.beaten && !enemy.isHelper && !isExtra(enemy));
   const street = Math.min(...standing.filter(({ group }) => !world.cleared.has(group)).map(({ group }) => groups[group].street));
   const isReady = Number.isFinite(street) && strength > needsOf(world, street) * .75;
@@ -315,14 +329,16 @@ function openSquares(blocks, across, down) {
   return open;
 }
 
-function makeRoutes(world, target) {
+// `things` are blocks to walk around that are not part of the street, see stepAuto().
+function makeRoutes(world, target, things = []) {
   const across = world.map.width / SQUARE, down = world.map.height / SQUARE;
   world.open ??= openSquares(world.blocked, across, down);
+  const free = things.length && openSquares(things, across, down), isOpen = square => world.open[square] && (!free || free[square]);
   const steps = new Int16Array(across * down).fill(-1), queue = new Int16Array(across * down);
   const start = Math.min(down - 1, Math.floor(target.y / SQUARE)) * across + Math.min(across - 1, Math.floor(target.x / SQUARE));
   let last = 0;                                // the end of the queue
   const visit = (square, count) => {
-    if (steps[square] !== -1 || !world.open[square]) return;
+    if (steps[square] !== -1 || !isOpen(square)) return;
     steps[square] = count;
     queue[++last] = square;
   };
@@ -335,12 +351,44 @@ function makeRoutes(world, target) {
     if (square >= across) visit(square - across, count);
     if (square + across < steps.length) visit(square + across, count);
   }
-  return { steps, across, down };
+  return { steps, across, down, things };
+}
+
+// The number of steps from a place to the target of the routes, or Infinity when there is no way
+function stepsTo({ steps, across, down }, { x, y }) {
+  const column = Math.floor(x / SQUARE), row = Math.floor(y / SQUARE);
+  let fewest = Infinity;
+  for (let r = Math.max(0, row - 1); r <= Math.min(down - 1, row + 1); r++) {
+    for (let c = Math.max(0, column - 1); c <= Math.min(across - 1, column + 1); c++) {
+      const count = steps[r * across + c];
+      if (count >= 0 && count < fewest) fewest = count;
+    }
+  }
+  return fewest;
+}
+
+// The furthest place on the way to a goal that the hero can walk to in a straight line, for the arrow on the screen
+function nextCorner(world, goal) {
+  const { hero } = world, target = goal.isHigh ? { x: goal.x, y: goal.y + 2 } : goal;
+  if (world.toGoal?.goal !== goal || world.time - world.toGoal.time > .5) world.toGoal = { goal, time: world.time, routes: makeRoutes(world, target) };
+  const { routes } = world.toGoal, { steps, across, down } = routes;
+  let column = Math.floor(hero.x / SQUARE), row = Math.floor(hero.y / SQUARE), corner = null;
+  for (let count = steps[row * across + column]; count > 0; count--) {
+    const next = [[0, -1], [-1, 0], [1, 0], [0, 1]].find(([right, below]) => column + right >= 0 && column + right < across && row + below >= 0 && row + below < down &&
+      steps[(row + below) * across + column + right] === count - 1);
+    if (!next) break;
+    column += next[0]; row += next[1];
+    const place = { x: (column + .5) * SQUARE, y: (row + .5) * SQUARE };
+    if (corner && !isClear(hero, place, world.map.walls)) return corner;
+    corner = place;
+  }
+  return target;
 }
 
 // The direction to walk in: straight to the target if nothing is in the way, else along the squares
-function wayTo(world, person, target, { steps, across, down }) {
-  if (distance(person, target) < .1 || isClear(person, target, world.blocked, person.radius - .05)) return direction(person, target);
+function wayTo(world, person, target, { steps, across, down, things }) {
+  const isStraight = blocks => isClear(person, target, blocks, person.radius - .05);
+  if (distance(person, target) < .1 || (isStraight(world.blocked) && isStraight(things))) return direction(person, target);
   const column = Math.floor(person.x / SQUARE), row = Math.floor(person.y / SQUARE);
   let best = target, fewest = Infinity;
   for (let r = Math.max(0, row - 1); r <= Math.min(down - 1, row + 1); r++) {
@@ -419,15 +467,15 @@ function beat(world, enemy) {
   const { hero } = world;
   Object.assign(enemy, CALM, { beaten: true });
   if (world.wire.target === enemy) endWire(world, WIRE.wait);
-  world.events.push({ type: 'beaten', x: enemy.x, y: enemy.y, kind: enemy.kind, look: enemy.look, isAuto: world.auto !== null });
+  world.events.push({ type: 'beaten', x: enemy.x, y: enemy.y, kind: enemy.kind, look: enemy.look, isAuto: world.auto });
   if (!world.fixed && enemy.page) {
     const before = maxHealth(hero), isFast = hero.pages.speed * PAGES.speed.gain >= PAGES.speed.most;
     const page = enemy.page === 'speed' && isFast ? 'damage' : enemy.page;
-    hero.pages[page] += (page === 'speed' ? 1 : STRENGTHS[enemy.strength].worth * nightFactor(world.night)) * (world.auto === null ? 1 : AUTO_WORTH);
-    hero.health = Math.min(maxHealth(hero), hero.health + maxHealth(hero) - before + maxHealth(hero) * HEAL_PER_PAGE);
+    hero.pages[page] += (page === 'speed' ? 1 : STRENGTHS[enemy.strength].worth * nightFactor(world.night)) * (!world.auto ? 1 : AUTO_WORTH);
+    hero.health = Math.min(maxHealth(hero), hero.health + maxHealth(hero) - before + maxHealth(hero) * (ENEMIES[enemy.kind].heals ?? HEAL_PER_PAGE));
     world.events.push({ type: 'page', page, x: enemy.x, y: enemy.y });
   }
-  if (enemy.isHelper || isExtra(enemy) || world.auto !== null || world.cleared.has(enemy.group)) return;
+  if (enemy.isHelper || isExtra(enemy) || world.auto || world.cleared.has(enemy.group)) return;
   if (world.enemies.some(other => other.group === enemy.group && !other.beaten && !other.isHelper && !isExtra(other))) return;
   world.cleared.add(enemy.group);
   if (isBoss(enemy)) {
@@ -455,7 +503,13 @@ const enemyDamage = (world, enemy) => ENEMIES[enemy.kind].damage * STRENGTHS[ene
 
 // Back in the safe house with everything collected. Everybody goes back to their place.
 function returnToSafeHouse(world) {
-  Object.assign(world.hero, world.map.start, { health: maxHealth(world.hero), look: -Math.PI / 2 });
+  moveHero(world, world.map.start);
+  world.hero.health = maxHealth(world.hero);
+}
+
+// To somewhere else at once. Everybody who was after the hero goes back to their place.
+function moveHero(world, place) {
+  Object.assign(world.hero, place, { look: isSafe(world, place) ? -Math.PI / 2 : Math.PI / 2 });
   world.bullets = [];
   endWire(world, 0);
   for (const enemy of world.enemies) if (!enemy.beaten) sendHome(enemy);
@@ -609,8 +663,8 @@ function stepWeapons(world) {
     for (const enemy of world.enemies) {
       const away = distance(hero, enemy) - enemy.radius;
       if (enemy.beaten || enemy.isHigh || enemy.state === 'fuse' || away > weapon.range) continue;
-      // People first, then things. Without a player the hero leaves barrels alone.
-      if (isExtra(enemy) && ((target && !isExtra(target)) || (world.auto !== null && ENEMIES[enemy.kind].fuse))) continue;
+      // People first, then things. Without a player the hero leaves barrels alone, and keeps supplies for when they are needed.
+      if (isExtra(enemy) && ((target && !isExtra(target)) || (world.auto && !world.plan?.isShut && (ENEMIES[enemy.kind].fuse || !hero.isTired)))) continue;
       if (away >= least && !(target && isExtra(target) && !isExtra(enemy))) continue;
       if (!isClear(hero, enemy, weapon.magazine ? world.solid : world.map.walls, weapon.magazine ? .08 : 0)) continue;
       target = enemy; least = away;
@@ -834,8 +888,9 @@ function stepCollector(world, enemy, kind, away) {
 
 // Runners who come to help the boss. They have no pages, or you could collect those without an end.
 function callHelpers(world, boss, amount) {
+  const { area } = world.map.streets[world.map.groups[boss.group].street];
   for (let number = 0; number < amount; number++) {
-    const place = { kind: 'runner', x: number % 2 ? world.map.width - 1.5 : 1.5, y: 2 + Math.floor(number / 2), page: null };
+    const place = { kind: 'runner', x: number % 2 ? area.x + area.w - 2 : area.x + 2, y: area.y + 2 + Math.floor(number / 2), page: null };
     const helper = makeEnemy(world, place, { strength: Math.max(0, boss.strength - 1) }, boss.group);
     pushOut(world, helper);
     world.enemies.push(Object.assign(helper, { isHelper: true, alert: true, timer: .5, appeared: world.time }));
@@ -866,28 +921,101 @@ function keepApart(world) {
   }
 }
 
-/* ---------- Auto-fight ----------
-   On a street that you have beaten, the hero can fight alone. It walks to the nearest enemy there and lets the moves
-   and weapons do the rest. It does not use the wire and never steps aside, so a player earns more. */
+/* ---------- The metro ----------
+   A district that the game made has a station in every street. It takes the hero home, and from the safe house back to
+   the last station that the hero passed. The one on the square of the boss is closed until the boss is beaten. */
 
-// The way the hero walks by itself, or null when auto-fight cannot go on
-function autoWay(world) {
-  const { hero } = world, street = world.auto;
-  if (!isStreetBeaten(world, street) || street === streetOf(world, world.enemies.find(isBoss)?.home ?? { y: -1 })) return null;
-  const here = world.enemies.filter(enemy => !enemy.beaten && !enemy.isHigh && !isBoss(enemy) && !isExtra(enemy) &&
-    (world.map.groups[enemy.group].street === street || (enemy.alert && distance(enemy, hero) < 3)));
-  const all = world.enemies.filter(enemy => !enemy.once && !isExtra(enemy) && world.map.groups[enemy.group].street === street);
-  if (!all.length) return null;
-  // Nobody there: wait at the place of the group that was beaten last. The others come back first.
-  const goal = here.length ? here.reduce((best, enemy) => (distance(hero, enemy) < distance(hero, best) ? enemy : best))
-    : all.reduce((last, enemy) => (world.back[enemy.group] > world.back[last.group] ? enemy : last)).home;
-  if (distance(hero, goal) < (here.length ? 1.2 : .3)) return { x: 0, y: 0 };
-  if (world.autoGoal !== goal || world.time - world.autoTime > .5) {
-    world.autoRoutes = makeRoutes(world, goal);
-    world.autoGoal = goal;
-    world.autoTime = world.time;
+const stopOf = ({ x, y }) => ({ x, y: y + .95 });               // where you stand to get in: right below the entrance
+
+// The number of the station where the hero stands, or -1
+function stationHere(world) {
+  const last = world.map.streets.length - 1;
+  return (world.map.stations ?? []).findIndex(station => distance(world.hero, stopOf(station)) < 1.2 && (station.street !== last || isBossBeaten(world)));
+}
+
+// 'home', 'back' or null when there is no metro here
+function rideFrom(world) {
+  if (isSafe(world, world.hero)) return world.station === null ? null : 'back';
+  return stationHere(world) === -1 ? null : 'home';
+}
+
+function ride(world) {
+  const way = rideFrom(world);
+  if (!way || world.wire.state === 'swing') return;
+  if (way === 'home') moveHero(world, world.map.start);
+  else moveHero(world, stopOf(world.map.stations[world.station]));
+  world.events.push({ type: 'ride', way });
+}
+
+function passStations(world) {
+  const here = stationHere(world);
+  if (here === -1 || here === world.station) return;
+  world.station = here;
+  world.events.push({ type: 'station' });
+}
+
+/* ---------- Auto-fight ----------
+   In the streets that you have beaten, the hero can fight alone. It walks to the nearest enemy in any of them, pulls
+   enemies in with the wire, and lets the moves and weapons do the rest. It never steps aside, so a player earns more.
+   Supplies are only for when the health gets low. Then it takes those, or goes home to rest, whatever is closest. */
+
+const TIRED = .35, RESTED = { home: .95, street: .6 };      // parts of the health. In the street a box or two is enough.
+const AUTO_THINKS = .5;                        // seconds between two looks around
+
+// The numbers of the streets where the hero can fight alone: all that are beaten, but not the square of the boss
+const autoStreets = world => [...world.map.streets.keys()].slice(0, -1).filter(street => isStreetBeaten(world, street));
+
+// What the hero does next: { place, reach } to walk there, { ride: true }, or null when auto-fight cannot go on
+function autoPlan(world) {
+  const { hero, map } = world, streets = autoStreets(world), nearest = places => nearestOf(world, places);
+  if (!streets.length) return null;
+  const streetOfEnemy = ({ group }) => map.groups[group].street, isHere = enemy => streets.includes(streetOfEnemy(enemy));
+  const stations = (map.stations ?? []).filter(({ street }) => streets.includes(street));
+  if (hero.isTired) {
+    if (isSafe(world, hero)) return { place: hero, reach: 1 };
+    const boxes = world.enemies.filter(enemy => !enemy.beaten && enemy.kind === 'stash' && isHere(enemy)), stops = stations.map(stopOf);
+    const place = nearest([...boxes, ...stops, map.start]);
+    if (stops.includes(place) && distance(hero, place) < .5) return { ride: true };
+    return { place, reach: boxes.includes(place) ? 1.2 : .3 };
   }
-  return wayTo(world, hero, goal, world.autoRoutes);
+  if (isSafe(world, hero) && world.station !== null && streets.includes(map.stations[world.station].street)) return { ride: true };
+  const enemies = world.enemies.filter(enemy => !enemy.beaten && !enemy.isHigh && !isBoss(enemy) && !isExtra(enemy) &&
+    (isHere(enemy) || (enemy.alert && distance(enemy, hero) < 3)));
+  if (enemies.length) return { place: nearest(enemies), reach: 1.2 };
+  // Nobody there: wait at the place of the group that was beaten last. The others come back first.
+  const all = world.enemies.filter(enemy => !enemy.once && !isExtra(enemy) && isHere(enemy));
+  return all.length ? { place: all.reduce((last, enemy) => (world.back[enemy.group] > world.back[last.group] ? enemy : last)).home, reach: .3 } : null;
+}
+
+// The way the hero walks by itself. Ends auto-fight when there is nothing to do.
+function stepAuto(world) {
+  const { hero } = world, part = hero.health / maxHealth(hero);
+  hero.isTired = part < TIRED || (Boolean(hero.isTired) && part < RESTED[isSafe(world, hero) ? 'home' : 'street']);
+  const isOld = !world.plan || world.time - world.plan.time > AUTO_THINKS || world.plan.place.beaten || world.plan.isTired !== hero.isTired;
+  if (isOld) {
+    const plan = autoPlan(world);
+    world.plan = null;
+    if (!plan) { world.auto = false; return { x: 0, y: 0 }; }
+    if (plan.ride) { ride(world); return { x: 0, y: 0 }; }
+    // Around the boxes, barrels and turrets. When they close off the way, the hero may break them.
+    const things = world.enemies.filter(enemy => !enemy.beaten && isStill(enemy) && enemy !== plan.place).map(({ x, y, radius }) => ({ x: x - radius, y: y - radius, w: 2 * radius, h: 2 * radius }));
+    let routes = makeRoutes(world, plan.place, things);
+    const isShut = stepsTo(routes, hero) === Infinity;
+    if (isShut) routes = makeRoutes(world, plan.place);
+    world.plan = { ...plan, time: world.time, isTired: hero.isTired, routes, isShut };
+  }
+  const { place, reach, routes } = world.plan;
+  if (!hero.isTired) autoWire(world);
+  return distance(hero, place) < reach ? { x: 0, y: 0 } : wayTo(world, hero, place, routes);
+}
+
+// Pulls somebody in, but wakes nobody in a street that is not beaten yet
+function autoWire(world) {
+  if (world.noWire || world.wire.state !== 'ready' || world.wire.wait > 0) return;
+  const target = wireTarget(world);
+  if (!target || isStill(target) || isBoss(target)) return;
+  const { street } = world.map.groups[target.group];
+  if (target.alert || (street < world.map.streets.length - 1 && isStreetBeaten(world, street))) throwWire(world, true);
 }
 
 /* ---------- One step ---------- */
@@ -904,7 +1032,8 @@ function openChests(world) {
 
 
 // input: { x, y } is where the thumb points, at most 1 long. `wire` is false, true for the nearest
-// enemy, { at } for a tapped place in the street, or an arrow { x, y } to aim. With auto-fight on, x and y do not matter. The events of this step are in world.events afterwards.
+// enemy, { at } for a tapped place in the street, or an arrow { x, y } to aim. `ride` takes the metro. With auto-fight on, x and y
+// do not matter. The events of this step are in world.events afterwards.
 function step(world, input) {
   const { hero } = world;
   world.events = [];
@@ -912,11 +1041,8 @@ function step(world, input) {
   if (hero.health <= 0) return;                // screen.js decides what happens next
 
   let { x, y } = input;
-  if (world.auto !== null) {
-    const way = autoWay(world);
-    if (way) ({ x, y } = way);
-    else world.auto = null;
-  }
+  if (input.ride) ride(world);
+  if (world.auto) ({ x, y } = stepAuto(world));
   if ((x || y) && world.wire.state !== 'swing') {
     walk(world, hero, x, y, HERO.speed * speedOf(hero));
     hero.look = Math.atan2(y, x);
@@ -940,11 +1066,12 @@ function step(world, input) {
   keepApart(world);
   stepBullets(world);
   openChests(world);
+  passStations(world);
 }
 
 // Only for the tests, which run in Node.js instead of a browser
 if (typeof module !== 'undefined') {
   module.exports = { STEP_TIME, WEAPONS, MOVES, WIRE, ENEMIES, LEVELS, PEEK, RESPAWN, NIGHT, OLD_TOWN, makeWorld, makeRoutes, wayTo, step, wireTarget, wirePost,
     returnToSafeHouse, giveWeapons, distance, isClear, isInside, crosses, maxHealth, damageOf, speedOf, recoveryOf, strengthOf, needsOf, streetOf, isStreetBeaten,
-    isBossBeaten, nextGoal, isOnIsland, isBoss, isExtra, isSafe, hurtEnemy };
+    isBossBeaten, nextGoal, nextCorner, isOnIsland, isBoss, isExtra, isSafe, hurtEnemy, stepsTo, walkTo, autoStreets, rideFrom, stopOf, streetAt };
 }
