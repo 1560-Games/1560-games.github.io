@@ -1,0 +1,176 @@
+/*
+  1560 Games Pits and Podiums, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Much is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+:root { --line: light-dark(#ddd5f0, #443670); --good: #ffa63d; }
+
+.home h1 { font-size: clamp(32px, 11vw, 48px); }
+.top h1 { font-size: 22px; }
+.status { font-size: 15px; grid-template-columns: auto auto; justify-content: space-between; }
+#status-middle, #pause-button { display: none; }
+.owl-sign { flex: none; width: 15px; height: 21px; }
+
+/* data-phase says what is on the screen: 'race', or one of the panels between two races */
+.game { min-height: 560px; }
+.game[data-phase="race"] .between-races, .game:not([data-phase="race"]) :is(.race, .controls) { display: none; }
+
+/* ---------- Tyres. Each has a letter, so nobody has to know the colours ---------- */
+.tyre { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--tyre); background: #1c1236; color: #ffffff; font-size: 11px; line-height: 1; font-weight: 800; font-style: normal; }
+.soft { --tyre: #ff7ab6; } .medium { --tyre: #ffb347; } .hard { --tyre: #dfe3ea; } .rain { --tyre: #59b7ff; }
+.stripe { display: inline-block; flex: none; width: 5px; height: 1em; margin-right: 7px; border-radius: 2px; vertical-align: -.12em; box-shadow: 0 0 0 1px rgb(20 12 40 / .35); }
+
+/* ---------- Between two races ---------- */
+.between-races { grid-area: stage / 1 / controls / -1; display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ground-deep); }
+.tabs button { min-height: 44px; padding: 0 2px; border-radius: 10px; background: none; font-size: 14px; font-weight: 700; }
+.tabs [aria-pressed="true"] { background: var(--on-ground); color: #43307a; }
+.panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; align-content: start; gap: 10px; border-radius: 14px; }
+#main-button { flex: none; min-height: 54px; border-radius: 14px; font-size: 18px; font-weight: 800; }
+.card { padding: 14px; border-radius: 14px; background: var(--paper); color: var(--ink); user-select: text; -webkit-user-select: text; }
+.card h2 { font-size: 24px; line-height: 1.1; }
+.card h3 { font-size: 17px; line-height: 1.2; margin-bottom: 8px; }
+.card .small, .between.small { font-size: 14px; line-height: 1.35; }
+.card .small { color: var(--ink-soft); margin-top: 6px; }
+.middle { text-align: center; display: grid; gap: 8px; }
+.big-owl { width: 110px; height: 110px; margin: 0 auto; color: var(--own); }
+.between { padding: 0 4px; }
+h2.between { font-size: 20px; margin-top: 6px; }
+
+.track-row { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 14px; margin-bottom: 12px; }
+.track-row p { font-size: 14px; line-height: 1.35; margin-top: 3px; }
+.small-map { width: 100%; border-radius: 10px; background: var(--peer); }
+.small-map path { fill: none; stroke-linejoin: round; }
+.small-map .edge { stroke: var(--ink); stroke-width: 5.5; }
+.small-map .road { stroke: var(--paper); stroke-width: 2.6; }
+.small-map .zone { fill: var(--good); stroke: var(--ink); }
+.small-map .start { fill: #7ff0c4; stroke: var(--ink); }
+
+/* A bar with, if there is one, a line for the best rival */
+.bar { position: relative; flex: 1; display: block; height: 9px; border-radius: 5px; background: var(--line); }
+.bar i { display: block; height: 100%; border-radius: 5px; background: var(--own); }
+.bar b { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: #e4572e; }
+.bars { display: grid; gap: 5px; margin: 0; }
+.bars div { display: grid; grid-template-columns: 118px 1fr; align-items: center; font-size: 14px; }
+.bars dd { display: flex; align-items: center; gap: 8px; margin: 0; }
+.value { width: 22px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper button { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--peer); color: var(--own); font-size: 24px; font-weight: 700; }
+.panel button:disabled { opacity: .45; }
+.pair { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin-top: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pair b { font-size: 16px; }
+.choices { display: grid; gap: 6px; }
+.choices button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-radius: 12px; background: var(--peer); text-align: left; font-weight: 600; }
+.choices button b { flex: none; }
+.panel [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--own); }
+
+.rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.rows li { display: flex; align-items: center; gap: 12px; }
+.rows li > div { flex: 1; display: grid; gap: 3px; }
+.rows small { line-height: 1.25; }
+.rows .bar { margin-top: 3px; }
+.rows button, .hire button { flex: none; min-width: 92px; min-height: 46px; padding: 0 10px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.hire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: 14px; }
+.hire span { flex: 1; }
+.hire button { min-width: 58px; }
+.name-field { display: grid; gap: 6px; }
+.name-field input { height: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.table td, .table th { padding: 5px 3px; text-align: right; font-weight: 400; white-space: nowrap; }
+.table td:first-child { width: 26px; }
+.table th { text-align: left; white-space: normal; overflow-wrap: anywhere; padding-left: 8px; }
+.table tr + tr { border-top: 1px solid var(--line); }
+.mine > *, .mine b { font-weight: 800; }
+.table .mine { background: var(--peer); }
+.bill { display: grid; gap: 4px; margin: 0; }
+.bill div { display: flex; justify-content: space-between; gap: 12px; }
+.bill dd { margin: 0; font-variant-numeric: tabular-nums; }
+.bill div:last-child { font-weight: 800; padding-top: 4px; border-top: 1px solid var(--line); }
+
+/* The starting grid stands as on a real one: two by two, each a little behind the other */
+.grid-list { list-style: none; margin: 0; padding: 0 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 14px; }
+.grid-list li { display: flex; align-items: center; padding: 5px 8px; border: 2px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0; font-variant-numeric: tabular-nums; }
+.grid-list li:nth-child(even) { transform: translateY(12px); }
+.grid-list span { width: 22px; }
+.grid-list small { margin-left: auto; }
+.grid-list .mine { background: var(--peer); border-color: var(--own); }
+.weather { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.weather svg { width: 100%; max-height: 28px; }
+.sun { fill: #f5b417; } .drop { fill: #3d8fe0; }
+.start-car + .start-car { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tyre-choice { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.tyre-choice button { display: grid; justify-items: center; gap: 3px; padding: 8px 2px; border-radius: 12px; background: var(--peer); font-size: 13px; font-weight: 700; }
+.tyre-choice .tyre { width: 28px; height: 28px; border-width: 4px; font-size: 14px; }
+.start-car .advice { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--own); font-weight: 600; }
+
+/* ---------- The race ---------- */
+.race { grid-area: stage; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 8px; min-height: 0; }
+.race .stage { grid-area: auto; }
+.ranking { list-style: none; margin: 0; padding: 4px; width: 126px; align-self: center; max-height: 100%; display: flex; flex-direction: column; border-radius: 10px; background: var(--ground-deep); font-size: 12.5px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ranking li { flex: 0 1 20px; min-height: 0; display: flex; align-items: center; padding: 0 3px; border-radius: 5px; }
+.ranking span { width: 18px; }
+.ranking .stripe { margin-right: 4px; }
+.ranking small { flex: 1; font-size: 11.5px; text-align: right; color: inherit; opacity: .85; white-space: nowrap; }
+.ranking .tyre { width: 14px; height: 14px; max-height: 100%; border-width: 2px; margin-left: 4px; font-size: 8px; }
+.ranking .mine { background: var(--accent); color: var(--on-accent); }
+.ranking .gone { opacity: .5; }
+.wait-text { align-self: center; margin: 0; font-size: 16px; }
+
+.controls { padding-top: 4px; }
+.note { display: grid; align-items: center; min-height: 38px; font-size: 14px; line-height: 1.25; text-align: center; text-wrap: balance; font-weight: 600; }
+.cars { display: grid; gap: 8px; }
+.car { padding: 8px 10px 10px; border-radius: 14px; background: var(--paper); color: var(--ink); }
+.car p { display: flex; align-items: center; gap: 8px; }
+.about { min-height: 28px; }
+.place { min-width: 30px; font-size: 24px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.who { flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.about small { font-variant-numeric: tabular-nums; }
+.tyres { min-height: 32px; }                     /* room for two lines of advice, so that nothing jumps */
+.wear { width: 64px; height: 9px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.wear i { display: block; height: 100%; border-radius: 5px; background: #2fa36b; }
+.wear.worn i { background: #e4572e; }
+.tyres small { width: 38px; font-variant-numeric: tabular-nums; }
+.car .advice { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--own); font-size: 13.5px; line-height: 1.15; font-weight: 700; }
+.car .now { padding: 2px 8px; border-radius: 8px; background: #ffd23f; color: #231744; flex: 0 1 auto; margin-left: auto; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; gap: 5px; margin-top: 5px; }
+.buttons.five { grid-template-columns: repeat(5, 1fr); }
+.buttons button { min-height: 44px; padding: 0 2px; border-radius: 10px; background: var(--peer); font-size: 14px; line-height: 1.1; font-weight: 700; }
+.buttons [aria-pressed="true"] { background: var(--own); color: var(--paper); }
+.buttons .pit { background: var(--accent); color: var(--on-accent); }
+.buttons .pit[aria-pressed="true"] { background: #ffd23f; color: #231744; }
+.buttons [data-tyre] { display: grid; place-content: center; justify-items: center; gap: 1px; font-size: 11.5px; }
+.buttons .stop { font-size: 18px; }
+.buttons button:disabled { opacity: .4; }
+.speeds { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+.speeds button { display: grid; place-items: center; min-height: 46px; border-radius: 12px; background: var(--ground-deep); font-weight: 800; }
+.speeds [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--accent); }
+.to-play { display: none; }
+.stands { color: var(--on-accent); }
+.speeds .stands { background: var(--accent); }
+.stands .to-play { display: block; fill: currentColor; }
+.stands .to-pause { display: none; }
+
+/* Low screens, such as a phone with the bars of the browser: everything a bit tighter, so that the map keeps some room */
+@media (max-height: 760px) and (orientation: portrait) {
+  .game { min-height: 480px; }
+  .status { padding: 0 0 4px; } .note { min-height: 32px; font-size: 13px; } .controls { padding-top: 0; }
+  .cars { gap: 6px; } .car { padding: 5px 8px 7px; } .about { min-height: 24px; } .tyres { min-height: 31px; } .place { font-size: 21px; }
+  .buttons { margin-top: 3px; } .buttons button { min-height: 40px; } .speeds { margin-top: 6px; } .speeds button { min-height: 40px; } .ranking { font-size: 11.5px; }
+}
+@media (max-height: 600px) and (orientation: portrait) { .ranking { font-size: 10px; line-height: 1; } .ranking small { font-size: 9.5px; } .ranking .tyre { width: 11px; height: 11px; border-width: 1px; font-size: 7px; } }
+@media (max-width: 340px) {
+  .status { font-size: 12.5px; } .tabs button { font-size: 12.5px; } .ranking { width: 112px; }
+  .track-row { grid-template-columns: 118px 1fr; gap: 10px; } .bars div { grid-template-columns: 104px 1fr; font-size: 13px; }
+  .buttons button { font-size: 12.5px; } .wear { width: 40px; } .car .advice { font-size: 12.5px; } .rows button { min-width: 78px; font-size: 13px; }
+}
+/* Wide screens: in the race the map with the order next to it, and the cars on the right */
+@media (min-width: 700px) and (orientation: landscape) {
+  .game { min-height: 480px; }
+  .game[data-phase="race"] { max-width: 1240px; }
+  .game:not([data-phase="race"]) { max-width: 760px; grid-template: "top" auto "status" auto "stage" 1fr "controls" auto / minmax(0, 1fr); padding-block: 12px; }
+  .ranking { width: 150px; font-size: 14px; }
+  .ranking li { flex-basis: clamp(18px, 4.4vh, 30px); }
+}

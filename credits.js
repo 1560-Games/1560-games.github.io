@@ -44,7 +44,8 @@ const RELEASED = [
   ['2026-12-26', 'graph-ride free-body energy-track hoist under-pressure force-knot'],
   ['2026-12-27', 'hex-minesweeper'],
   ['2026-12-27', 'unit-circle sine-waves land-survey fountain star-curves'],
-  ['2026-12-27', 'land-ahoy']
+  ['2026-12-27', 'land-ahoy'],
+  ['2026-12-27', 'podium']
 ];
 
 // What others made. For each kind (see CREDIT_TEXTS): the ids of the games, and the makers with their licence and website.
