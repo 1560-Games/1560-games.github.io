@@ -40,14 +40,22 @@
   translatePage();                     // from the game's language.js: fills in the words
 
   // During a game the address ends in its mode, such as #daily. The home screen uses this
-  // for "Continue playing" and for the order of the daily puzzles.
+  // for "Continue playing", for the order of the daily puzzles and for sorting on most played.
+  // Loading the page again in the middle of a game does not count as playing it once more.
+  let playing = performance.getEntriesByType('navigation')[0]?.type === 'reload' && location.hash.length > 1;
   const rememberGame = () => {
     const mode = location.hash.slice(1), id = location.pathname.split('/').at(-2);
+    const starts = mode && !playing;   // from the start screen into a game, not from one mode or pop-up to the next
+    playing = Boolean(mode);
     if (!mode) return;
     try {
       localStorage.setItem('playfield.last', JSON.stringify({ id, mode }));
       const recent = JSON.parse(localStorage.getItem('playfield.recent')) ?? [];     // the last one first
       localStorage.setItem('playfield.recent', JSON.stringify([id, ...recent.filter(other => other !== id)].slice(0, 20)));
+      // How often you played each game, for example { chess: 3 }. Only for sorting the list, and it stays on this device.
+      if (!starts) return;
+      const plays = JSON.parse(localStorage.getItem('playfield.plays')) ?? {};
+      localStorage.setItem('playfield.plays', JSON.stringify({ ...plays, [id]: (plays[id] ?? 0) + 1 }));
     } catch { /* no storage */ }
   };
   rememberGame();

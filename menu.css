@@ -123,7 +123,7 @@ h2 small { margin-left: 6px; font-size: 15px; font-weight: 600; opacity: .8; }
 
 /* ---------- Filters ---------- */
 .filters { margin-top: 22px; gap: 8px; }
-.filters button, .random { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--ground-deep); color: var(--on-ground); font-size: 15px; font-weight: 600; }
+.filters button, .random, .sort { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--ground-deep); color: var(--on-ground); font-size: 15px; font-weight: 600; }
 .filters [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .filters :focus-visible { outline-offset: -3px; outline-color: var(--on-ground); }
 
@@ -150,10 +150,26 @@ h1 small { margin-left: 6px; font-size: 18px; font-weight: 600; letter-spacing: 
 .today.all { padding: 0; margin-top: 20px; display: grid; gap: 14px 6px; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
 .today.all li { width: auto; }
 
-/* A random game out of the list below it */
-.random { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 12px; }
-.random + .cards { margin-top: 20px; }
-.random svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Above a list: a random game out of it, and its order. Side by side when there is room. */
+.list-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.list-tools > * { flex: 1 0 auto; }
+label.sort { flex-basis: 178px; }
+.random, .sort { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; line-height: 1.15; text-decoration: none; }
+.list-tools + .cards { margin-top: 20px; }
+/* The list of orders lies over the whole button, so a tap anywhere opens it */
+label.sort { position: relative; padding: 0; }
+label.sort svg { position: absolute; left: 11px; pointer-events: none; }
+.sort select { width: 100%; height: 44px; padding: 0 6px 0 39px; border: 0; border-radius: 22px; appearance: none; background: none; color: inherit; font: inherit; text-overflow: ellipsis; cursor: pointer; }
+.sort option { background: var(--paper); color: var(--ink); }
+.count-about { margin: 14px 0 12px; font-size: 14px; }
+.card small { display: block; margin: 8px 14px 0; font-size: 13px; font-weight: 700; color: var(--own); }
+
+/* The featured games of today: cards in a row you can swipe */
+.cards.featured { display: flex; gap: 12px; padding: 4px 16px; margin-block: -4px; }
+.featured li { flex: 0 0 152px; }
+@media (min-width: 860px) { .featured li { flex: 1 1 0; } }
+.random svg, .sort svg { flex: none; }
+.random svg, .sort svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- My games ---------- */
 dialog .my-game { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--picture); }

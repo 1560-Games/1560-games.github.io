@@ -22,17 +22,19 @@ const gameLink = (game, name, inside, address = '') =>
   `<a class="${name}" href="games/${game.id}/index.html${address}" data-game="${game.id}" draggable="false">${inside}</a>`;
 const picture = id => `<img src="pictures/${id}.svg" alt="" draggable="false">`;
 
-const card = game => {
+// note is an extra line under the text, such as "Played 3 times"
+const card = (game, note = '') => {
   const isFavourite = favourites.includes(game.id), name = t(game.name);
   return `
   <li>${gameLink(game, 'card', `${picture(game.id)}
     <h3>${name}</h3>
-    <p>${t(game.about)}</p>`)}
+    <p>${t(game.about)}</p>${note && `
+    <small>${note}</small>`}`)}
   <button class="star" data-star="${game.id}" aria-pressed="${isFavourite}" aria-label="${t(isFavourite ? 'removeFavourite' : 'addFavourite', { name })}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 17l-5.5 3 1.2-6.2L3.1 9.5l6.2-.8z"/></svg>
   </button></li>`;
 };
-const cards = games => `<ul class="cards">${games.map(card).join('')}</ul>`;
+const cards = (games, note = () => '') => `<ul class="cards">${games.map(game => card(game, note(game))).join('')}</ul>`;
 
 // A row of small round pictures that you can swipe
 const smallRow = games => `
@@ -105,15 +107,106 @@ function todayRow() {
     <li><a href="#${TODAY}"><i class="all-daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>${t('showAllDaily', { n: games.length })}</a></li>` : ''}</ul>`;
 }
 
+/* ---------- Featured games ----------
+   Five games that change every day. The date chooses them, so nothing has to come from the internet, and everyone who
+   hides no games sees the same five. */
+
+const MOST_FEATURED = 5;
+const FEATURED_ROUND = 14;                         // in days: within a round no game comes back
+
+// Turns a text into a number that looks random, but is always the same for that text (FNV-1a, with a last stir)
+function scramble(text) {
+  let number = 2166136261;
+  for (const letter of text) number = Math.imul(number ^ letter.codePointAt(0), 16777619);
+  number = Math.imul(number ^ (number >>> 15), 2246822507);
+  return (number ^ (number >>> 13)) >>> 0;
+}
+
+// Each round shuffles the games like a pack of cards, and then deals five a day. A day takes the first games that
+// are left, each from another section as long as that is possible.
+function featuredGames(date = new Date()) {
+  const games = shownGames().filter(game => !game.trial);
+  const days = Math.min(FEATURED_ROUND, Math.floor(games.length / MOST_FEATURED));
+  if (!days) return [];                            // so few games: you see them all anyway
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;   // counts the days, also when the clock changes
+  const round = Math.floor(day / days), place = game => scramble(`${round} ${game.id}`);
+  const left = games.sort((a, b) => place(a) - place(b));
+  let chosen;
+  for (let i = 0; i <= day % days; i++) {
+    chosen = [];
+    while (chosen.length < MOST_FEATURED) {
+      const next = left.find(game => !chosen.some(other => other.group === game.group)) ?? left[0];
+      chosen.push(next);
+      left.splice(left.indexOf(next), 1);
+    }
+  }
+  return chosen;
+}
+
+function featuredRow() {
+  const games = featuredGames();
+  return games.length ? `<h2>${t('featured')}</h2><ul class="cards featured swipe">${games.map(game => card(game)).join('')}</ul>` : '';
+}
+
+/* ---------- Sorting ----------
+   Each order gives a function that compares two games, as sort() wants it: below zero when a comes first.
+   Games that are equal stay in the order of games.js. The chosen order counts for every list, and is remembered. */
+
+const plays = game => load('playfield.plays')?.[game.id] ?? 0;       // all-games.js counts them
+const challenge = game => RATINGS[game.id]?.[0] ?? 2;                // see game-info.js
+const nameOf = game => t(game.name).replaceAll('\u00AD', '');
+const byName = (a, b) => nameOf(a).localeCompare(nameOf(b), language, { numeric: true });
+// The number of its line in ADDED. The games that are not in it yet are the newest.
+const addedAt = game => (ADDED.findIndex(line => line.includes(game.id)) + 1) || ADDED.length + 1;
+// 0 for the game you played last. all-games.js remembers twenty of them.
+const lastPlayed = game => {
+  const recent = load('playfield.recent') ?? [];
+  return recent.includes(game.id) ? recent.indexOf(game.id) : recent.length;
+};
+
+const SORTS = {
+  standard: null,                                  // the order of games.js, or the best match when you search
+  nameUp: byName,
+  nameDown: (a, b) => byName(b, a),
+  newest: (a, b) => addedAt(b) - addedAt(a),
+  oldest: (a, b) => addedAt(a) - addedAt(b),
+  easiest: (a, b) => challenge(a) - challenge(b),
+  hardest: (a, b) => challenge(b) - challenge(a),
+  mostPlayed: (a, b) => plays(b) - plays(a) || lastPlayed(a) - lastPlayed(b),
+  leastPlayed: (a, b) => plays(a) - plays(b) || lastPlayed(b) - lastPlayed(a),
+  lastPlayed: (a, b) => lastPlayed(a) - lastPlayed(b)
+};
+const SORT_KEY = 'playfield.sort';
+let sorting = load(SORT_KEY);
+if (!Object.hasOwn(SORTS, sorting)) sorting = 'standard';
+
+const sorted = games => (SORTS[sorting] ? [...games].sort(SORTS[sorting]) : games);
+
+// What a card tells extra, so you see why it stands there
+const countNote = game => (plays(game) ? t('timesPlayed', { n: plays(game) }) : t('notPlayedYet'));
+const challengeNote = game => t(['easy', 'medium', 'hard', 'expert'][challenge(game) - 1]);
+const SORT_NOTES = { mostPlayed: countNote, leastPlayed: countNote, easiest: challengeNote, hardest: challengeNote };
+const sortedCards = games => (SORT_NOTES[sorting] === countNote ? `<p class="count-about">${t('countAbout')}</p>` : '') +
+  cards(sorted(games), SORT_NOTES[sorting]);
+
+const SORT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/></svg>';
+const sortChoice = () => (listedGames().length < 2 ? '' : `
+  <label class="sort">${SORT_ICON}<select id="sort" aria-label="${t('sortBy')}">${Object.keys(SORTS).map(name =>
+    `<option value="${name}" ${name === sorting ? 'selected' : ''}>${t('sort' + name[0].toUpperCase() + name.slice(1))}</option>`).join('')}</select></label>`);
+
+// The two buttons above a list
+const listTools = () => `<div class="list-tools">${randomButton()}${sortChoice()}</div>`;
+
 /* ---------- The sections ----------
    Every section has a page of its own in this same file. The part of the address after # says which one, for example
    index.html#logic. So the phone's Back button goes from a section to the start screen, and from a game to its section. */
 
 const TODAY = 'today';                             // the page with all daily puzzles
-const inSection = id => shownGames().filter(game => game.group === id);
+const ALL = 'all';                                 // the page with all games in one list
+const inSection = id => shownGames().filter(game => id === ALL || game.group === id);
 function pageNow() {
   const name = location.hash.slice(1);
-  return name === TODAY || (Object.hasOwn(GROUPS, name) && inSection(name).length) ? name : '';
+  return name === TODAY || ((name === ALL || Object.hasOwn(GROUPS, name)) && inSection(name).length) ? name : '';
 }
 
 const sectionList = () => `
@@ -144,17 +237,20 @@ const pageTop = title => `
   <a class="back" href="#" aria-label="${t('backToAll')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1>${title}</h1>`;
 
-// The games of a section, under the headings of PARTS when they have a part. A heading without games stays away.
-function cardsInParts(games) {
-  if (!games.some(game => game.part)) return cards(games);
-  return Object.keys(PARTS).map(part => [part, games.filter(game => game.part === part)])
+// The games in the standard order, under headings: the sections on the page with all games, and the headings of PARTS in
+// a section that has them. A heading without games stays away.
+function cardsInParts(id, games) {
+  const [headings, field] = id === ALL ? [GROUPS, 'group'] : [PARTS, 'part'];
+  if (!games.some(game => game[field])) return cards(games);
+  return Object.keys(headings).map(name => [name, games.filter(game => game[field] === name)])
     .filter(([, found]) => found.length)
-    .map(([part, found]) => `<h2>${t(PARTS[part])}</h2>${cards(found)}`).join('');
+    .map(([name, found]) => `<h2>${t(headings[name])}</h2>${cards(found)}`).join('');
 }
 
 function sectionPage(id) {
   const filters = filterRow(inSection(id));        // also forgets a filter that does not fit here
-  return pageTop(t(GROUPS[id])) + filters + randomButton() + cardsInParts(listedGames());
+  return pageTop(t(id === ALL ? 'allGames' : GROUPS[id])) + filters + listTools() +
+    (SORTS[sorting] ? sortedCards(listedGames()) : cardsInParts(id, listedGames()));
 }
 
 function todayPage() {
@@ -182,7 +278,7 @@ function findGames(words) {
 
 function foundPage() {
   const games = findGames(wanted());
-  return games.length ? `<h2 role="status">${t('gamesFound', { n: games.length })}</h2>${cards(games)}` : `<p class="no-games" role="status">${t('nothingFound')}</p>`;
+  return games.length ? `<h2 role="status">${t('gamesFound', { n: games.length })}</h2>${sortedCards(games)}` : `<p class="no-games" role="status">${t('nothingFound')}</p>`;
 }
 
 /* ---------- A random game ---------- */
@@ -213,8 +309,9 @@ const row = (title, games) => (games.length ? `<h2>${title}</h2>${smallRow(games
 function startPage() {
   if (!shownGames().length) return `<p class="no-games">${t('noGames')}</p>`;
   const shown = ids => ids.map(id => shownGames().find(game => game.id === id)).filter(Boolean);
-  return continueCard() + todayRow() + row(t('favourites'), shown(favourites)) +
-    `<h2>${t('allGames')}</h2>` + sectionList() + randomButton() + row(t('newGames'), shown(NEW_GAMES));
+  return continueCard() + todayRow() + featuredRow() + row(t('favourites'), shown(favourites)) +
+    `<h2>${t('allGames')}</h2>` + sectionList() +
+    `<div class="list-tools">${randomButton()}<a class="sort" href="#${ALL}">${SORT_ICON}${t('sortGames')}</a></div>` + row(t('newGames'), shown(NEW_GAMES));
 }
 
 function draw() {
@@ -223,7 +320,7 @@ function draw() {
   document.getElementById('more').hidden = Boolean(page) || wanted().length > 0;
   // The rows you can swipe stay where they were
   const swiped = [...document.querySelectorAll('.swipe')].map(row => row.scrollLeft);
-  groups.innerHTML = page === TODAY ? todayPage() : page ? sectionPage(page) : wanted().length ? randomButton() + foundPage() : startPage();
+  groups.innerHTML = page === TODAY ? todayPage() : page ? sectionPage(page) : wanted().length ? listTools() + foundPage() : startPage();
   document.querySelectorAll('.swipe').forEach((row, i) => { row.scrollLeft = swiped[i] ?? 0; });
   document.getElementById('slogan').textContent = t('slogan', { n: GAMES.length });   // also the hidden games
   document.getElementById('search').placeholder = t('search');
@@ -270,6 +367,14 @@ document.getElementById('groups').addEventListener('click', event => {
   setFilter(button.dataset.filter);
   draw();
   document.querySelector(`[data-filter="${filter}"]`).focus({ preventScroll: true });
+});
+
+document.getElementById('groups').addEventListener('change', event => {
+  if (event.target.id !== 'sort') return;
+  sorting = event.target.value;
+  save(SORT_KEY, sorting);
+  draw();
+  document.getElementById('sort').focus({ preventScroll: true });
 });
 
 document.getElementById('groups').addEventListener('click', event => {
