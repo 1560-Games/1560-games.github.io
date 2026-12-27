@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  lab-drawing.js: the drawing tools of the physics games for school. Every tool gives a piece of SVG as text.
+  lab-drawing.js: the drawing tools of the physics and maths games for school. Every tool gives a piece of SVG as text.
   This file is the same in every such game. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy". The colours are in lab.css.
 
@@ -45,7 +45,14 @@ function showNumber(number) {
   const spaced = whole.length > 4 ? whole.replace(/\B(?=(\d{3})+$)/g, '\u202f') : whole;
   return (number < 0 ? '−' : '') + spaced + (part ? (language === 'en' ? '.' : ',') + part : '');
 }
-const withUnit = (number, unit) => (unit === '°' ? showNumber(number) + unit : unit ? `${showNumber(number)}\u00a0${unit}` : showNumber(number));
+const PI_UNIT = 'π/12';
+// Twelfths of π, written as a fraction: 10 gives 5π/6
+function piText(twelfths) {
+  const size = Math.abs(twelfths), share = [12, 6, 4, 3, 2, 1].find(part => size % part === 0), above = size / share, below = 12 / share;
+  if (size === 0) return '0';
+  return (twelfths < 0 ? '−' : '') + (above === 1 ? '' : above) + 'π' + (below === 1 ? '' : '/' + below);
+}
+const withUnit = (number, unit) => (unit === PI_UNIT ? piText(number) : unit === '°' ? showNumber(number) + unit : unit ? `${showNumber(number)}\u00a0${unit}` : showNumber(number));
 // The answer in the picture: a question mark until there is one
 const asked = (given, unit = '') => (given === undefined ? '?' : withUnit(given, unit));
 

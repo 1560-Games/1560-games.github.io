@@ -1,0 +1,13 @@
+/*
+  Through the stars, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Almost everything is in common.css, lab.css and lab-maths.css. Here is only what this game adds. */
+.scene .mirror-line { fill: none; stroke: var(--wood); stroke-width: 1.6; }
+.scene .solution-line { fill: none; stroke: #2fc48f; stroke-width: 2.4; }
+.scene .solution-line.bad { stroke: var(--wrong); }
+.scene .open-dot { fill: var(--paper); stroke: var(--box); stroke-width: 1.2; }
+
+.picture .faint { fill: none; stroke: #fff; stroke-width: 1.200; stroke-linecap: round; stroke-dasharray: 2 3; opacity: .6; }
+.picture .jet { fill: none; stroke: #7fc4f5; stroke-width: 3.500; stroke-linecap: round; }
+.picture .star { fill: #ffc53d; }

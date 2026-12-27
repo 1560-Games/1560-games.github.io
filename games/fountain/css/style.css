@@ -1,0 +1,19 @@
+/*
+  The fountain, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Almost everything is in common.css, lab.css and lab-maths.css. Here is only what this game adds. */
+.scene .water-jet { stroke: var(--water); stroke-width: 2; }
+.scene .drop { fill: var(--water); stroke: #231744; stroke-width: .4; }
+.scene .hoop { fill: none; stroke: #ffc53d; stroke-width: 1.5; }
+.scene .hoop.good { stroke: #2fc48f; }
+.scene .hoop.bad { stroke: var(--wrong); }
+.scene .solution-line { fill: none; stroke: #2fc48f; stroke-width: 2.4; }
+.scene .open-dot { fill: var(--paper); stroke: #2fc48f; stroke-width: 1.2; }
+.scene .grass { fill: #4fb477; opacity: .75; }
+.scene .fence { fill: none; stroke: var(--wood); stroke-width: 1.4; }
+
+.picture .cross-line { fill: none; stroke: #fff; stroke-width: 1.500; stroke-linecap: round; opacity: .5; }
+.picture .jet { fill: none; stroke: #7fc4f5; stroke-width: 3.500; stroke-linecap: round; }
+.picture .bowl { fill: #a78ef0; }
+.picture .hoop { fill: none; stroke: #ffc53d; stroke-width: 2.500; }

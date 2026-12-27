@@ -29,18 +29,21 @@ const GROUP_PICTURES = {
 };
 
 // The themes within a section, each with a heading of its own. A game says in `part` where it stands.
-// Only the physics games have them so far: the themes of physics at school, and then the games you play by feel.
+// Physics has the themes of physics at school, and then the games you play by feel. Maths has the last three.
 const PARTS = {
   mixed: { en: 'A bit of everything', nl: 'Van alles wat', fr: 'Un peu de tout', de: 'Von allem etwas' },
   motion: { en: 'Motion', nl: 'Beweging', fr: 'Mouvement', de: 'Bewegung' },
   forces: { en: 'Forces and equilibrium', nl: 'Krachten en evenwicht', fr: 'Forces et équilibre', de: 'Kräfte und Gleichgewicht' },
   energy: { en: 'Work and energy', nl: 'Arbeid en energie', fr: 'Travail et énergie', de: 'Arbeit und Energie' },
   pressure: { en: 'Pressure', nl: 'Druk', fr: 'Pression', de: 'Druck' },
-  build: { en: 'Building and throwing', nl: 'Bouwen en gooien', fr: 'Construire et lancer', de: 'Bauen und werfen' }
+  build: { en: 'Building and throwing', nl: 'Bouwen en gooien', fr: 'Construire et lancer', de: 'Bauen und werfen' },
+  trigonometry: { en: 'Trigonometry', nl: 'Goniometrie', fr: 'Trigonométrie', de: 'Trigonometrie' },
+  functions: { en: 'Functions', nl: 'Functies', fr: 'Fonctions', de: 'Funktionen' },
+  arithmetic: { en: 'Arithmetic', nl: 'Rekenen', fr: 'Calcul', de: 'Rechnen' }
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['hex-minesweeper', 'graph-ride', 'free-body', 'energy-track', 'hoist', 'under-pressure', 'force-knot', 'belfries', 'drums'];
+const NEW_GAMES = ['unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper', 'graph-ride', 'free-body', 'energy-track'];
 
 // When the games came, for sorting on new and old: the first line came first. Whoever adds a game puts it at the end,
 // on a line of its own. A game that is missing here counts as the newest.
@@ -74,7 +77,8 @@ const ADDED = [
   'drums',
   'belfries',
   'graph-ride free-body energy-track hoist under-pressure force-knot',
-  'hex-minesweeper'
+  'hex-minesweeper',
+  'unit-circle sine-waves land-survey fountain star-curves'
 ].map(line => line.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
@@ -91,7 +95,12 @@ const ALSO = {
   'energy-track': 'kinetic potential spring conservation work school kinetische potentiële veer arbeid cinétique ressort travail feder',
   hoist: 'power efficiency gears pulley transmission crane school vermogen rendement tandwiel katrol overbrenging kraan puissance rendement engrenage poulie leistung wirkungsgrad zahnrad flaschenzug',
   'under-pressure': 'hydraulics pneumatics gas buoyancy school hydraulica pneumatica opdrijfkracht archimedes boyle pascal hydraulique poussée hydraulik auftrieb',
-  'force-knot': 'vectors resultant components friction cables school vectoren resultante ontbinden wrijving kabels vecteurs frottement vektoren reibung seile'
+  'force-knot': 'vectors resultant components friction cables school vectoren resultante ontbinden wrijving kabels vecteurs frottement vektoren reibung seile',
+  'unit-circle': 'unit circle radians sine cosine tangent trigonometry equations school goniometrische cirkel radialen sinus cosinus goniometrie vergelijkingen cercle trigonométrique einheitskreis bogenmaß kosinus',
+  'sine-waves': 'amplitude period sine cosine tangent arcsin tide trigonometry school periode sinusfunctie getij goniometrie période marée trigonométrie schwingung gezeiten',
+  'land-survey': 'triangle sine rule cosine rule law of sines area school driehoek sinusregel cosinusregel oppervlakte goniometrie triangle loi des sinus aire dreieck sinussatz kosinussatz fläche',
+  fountain: 'parabola quadratic equation discriminant vertex zeros school parabool vierkantsvergelijking tweedegraadsfunctie top nulwaarden parabole équation second degré sommet parabel quadratische gleichung scheitel nullstellen',
+  'star-curves': 'polynomial cubic rational irrational asymptote square root inverse function school veeltermfunctie rationale irrationale functie wortel asymptoot polynôme fonction rationnelle racine polynom wurzel umkehrfunktion'
 };
 
 // id:    the name of the game's folder, and of its picture
@@ -279,7 +288,22 @@ const GAMES = [
   { id: 'force-knot', group: 'science', part: 'forces', quick: true, daily: 'forceknot.game.daily',
     name: { en: 'Knot of forces', nl: 'Krachten\u00ADknoop', fr: 'Nœud de forces', de: 'Kräfte\u00ADknoten' },
     about: { en: 'Pull until nothing moves', nl: 'Trek tot niets meer beweegt', fr: 'Tirez jusqu’à ce que rien ne bouge', de: 'Ziehe, bis sich nichts mehr bewegt' } },
-  { id: 'target-number', group: 'maths', quick: true, daily: 'targetnumber.game.daily',
+  { id: 'unit-circle', group: 'maths', part: 'trigonometry', quick: true, daily: 'unitcircle.game.daily',
+    name: { en: 'Round the circle', nl: 'Rond de cirkel', fr: 'Autour du cercle', de: 'Rund um den Kreis' },
+    about: { en: 'Angles, sines and equations on one circle', nl: 'Hoeken, sinussen en vergelijkingen op één cirkel', fr: 'Angles, sinus et équations sur un cercle', de: 'Winkel, Sinus und Gleichungen am Kreis' } },
+  { id: 'sine-waves', group: 'maths', part: 'trigonometry', quick: true, daily: 'sinewaves.game.daily',
+    name: { en: 'Catch the wave', nl: 'Vang de golf', fr: 'Attrapez la vague', de: 'Fang die Welle' },
+    about: { en: 'Shape a sine until it fits', nl: 'Vorm een sinus tot hij past', fr: 'Réglez un sinus jusqu’à ce qu’il colle', de: 'Forme einen Sinus, bis er passt' } },
+  { id: 'land-survey', group: 'maths', part: 'trigonometry', quick: true, daily: 'landsurvey.game.daily',
+    name: { en: 'The surveyor', nl: 'De landmeter', fr: 'L’arpenteur', de: 'Der Land\u00ADvermesser' },
+    about: { en: 'Measure towers, rivers and fields', nl: 'Meet torens, rivieren en velden', fr: 'Mesurez tours, rivières et champs', de: 'Miss Türme, Flüsse und Felder' } },
+  { id: 'fountain', group: 'maths', part: 'functions', quick: true, daily: 'fountain.game.daily',
+    name: { en: 'The fountain', nl: 'De fontein', fr: 'La fontaine', de: 'Der Spring\u00ADbrunnen' },
+    about: { en: 'Aim the water with quadratics', nl: 'Richt het water met kwadraten', fr: 'Visez avec les fonctions du second degré', de: 'Ziele mit quadratischen Funktionen' } },
+  { id: 'star-curves', group: 'maths', part: 'functions', quick: true, daily: 'starcurves.game.daily',
+    name: { en: 'Through the stars', nl: 'Door de sterren', fr: 'À travers les étoiles', de: 'Durch die Sterne' },
+    about: { en: 'Lead curves with roots and asymptotes', nl: 'Leid krommen met wortels en asymptoten', fr: 'Guidez des courbes, racines et asymptotes', de: 'Lenke Kurven mit Wurzeln und Asymptoten' } },
+  { id: 'target-number', group: 'maths', part: 'arithmetic', quick: true, daily: 'targetnumber.game.daily',
     name: { en: 'Target number', nl: 'Doelgetal', fr: 'Nombre cible', de: 'Zielzahl' },
     about: { en: 'Reach the target, for every age', nl: 'Reken naar het doel, voor elke leeftijd', fr: 'Atteignez la cible, à tout âge', de: 'Rechne zum Ziel, für jedes Alter' } },
   { id: 'secret-word', group: 'words', quick: true, daily: 'secretword.game.daily',

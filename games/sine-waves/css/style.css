@@ -1,0 +1,11 @@
+/*
+  Catch the wave, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Almost everything is in common.css, lab.css and lab-maths.css. Here is only what this game adds. */
+.scene .boat { fill: #ffc53d; stroke: #231744; stroke-width: .5; }
+.scene .sail { fill: #e0457b; stroke: #231744; stroke-width: .5; }
+
+.picture .wave { fill: none; stroke: #7ff0c4; stroke-width: 3; stroke-linecap: round; }
+.picture .hull { fill: #ffc53d; }
+.picture .sail { fill: #f59bc0; }

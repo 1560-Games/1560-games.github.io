@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  lab.css: how the physics games for school look. Load it after common.css and before the game's own style.css.
+  lab.css: how the physics and maths games for school look. Load it after common.css and before the game's own style.css.
   Change it only in games/shared/, and then run "node shared/check-texts.js --copy".
 */
 

@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  lab-screen.js: everything you see and touch in the physics games for school.
+  lab-screen.js: everything you see and touch in the physics and maths games for school.
   The pattern is always the same: a tap calls a function in lab-game.js, then draw() brings the whole screen
   up to date. Only the moving picture is extra: runTest() draws it again and again until the test is over.
   This file is the same in every such game. Change it only in games/shared/, and then run
@@ -29,6 +29,9 @@ let tested = false;      // does the picture show an answer that was tested?
 const fieldOf = id => game.exercise.fields.find(field => field.id === id);
 const nameOf = field => (Object.hasOwn(TEXTS, field.name ?? '') ? t(field.name) : field.name ?? '');
 
+// A formula, that starts with =, is shown as it stands. Any other word is a key in texts.js.
+const wordOf = value => (value.startsWith('=') ? `<span class=maths>${value.slice(1)}</span>` : t(value));
+
 // F_A in a text becomes an F with a small A below it
 const small = words => words.replace(/_(\w+)/g, '<sub>$1</sub>');
 
@@ -39,7 +42,7 @@ const small = words => words.replace(/_(\w+)/g, '<sub>$1</sub>');
 function withNumbers(words, exercise) {
   const values = { ...exercise.values, ...exercise.extra, ...rightAnswer(exercise), answer: exercise.fields[0].answer };
   return small(words).replace(/\{(\w+)\}/g, (hole, name) => (values[name] === undefined ? hole
-    : typeof values[name] === 'string' ? t(values[name]) : showNumber(values[name])))
+    : typeof values[name] === 'string' ? wordOf(values[name]) : showNumber(values[name])))
     .replace(/([ (][a-zA-Zμηρ]) = (?=\d)/g, '$1\u00a0=\u00a0')              // keeps g = 10 on one line
     .replace(/([−×÷+] )(−[\d.,]+)/g, '$1($2)')                       // 5 − −3 becomes 5 − (−3)
     .replace(/([\d²³]) (?=(k?[gNJW]|kWh|t|[cm]?m[²³]?|k?Nm|s|h|l|bar|k?Pa|rad|min⁻¹|(m|km|N|kN|kg|Nm|l|rad)\/[\wé³]+)(?![\wé]))/g, '$1\u00a0');   // keeps a number and its unit on one line
@@ -131,11 +134,11 @@ function drawFields() {
       (field.name ? `<small>${small(nameOf(field))}</small>` : '') + `<b>${typedText(field.id) || '?'}<i> ${field.unit ?? ''}</i></b></button>`).join('');
   } else if (kind === 'step') {
     html = fields.map(field => `<button class="field${tick(field)}" data-field="${field.id}" aria-pressed="${field.id === selected}">` +
-      `<small>${small(nameOf(field))}</small><b>${showNumber(setting[field.id])}<i> ${field.unit ?? ''}</i></b></button>`).join('');
+      `<small>${small(nameOf(field))}</small><b>${field.unit === PI_UNIT ? piText(setting[field.id]) : `${showNumber(setting[field.id])}<i> ${field.unit ?? ''}</i>`}</b></button>`).join('');
   } else if (kind === 'choice') {
     html = fields.map(field => `<div class="choice" role="group" aria-label="${nameOf(field).replace('_', '')}">${field.name ? `<small>${small(nameOf(field))}</small>` : ''}<div>` +
       field.options.map(option => `<button class="option-button" data-field="${field.id}" data-option="${option}" aria-pressed="${setting[field.id] === option}">` +
-        `${typeof option === 'string' ? t(option) : withUnit(option, field.unit)}</button>`).join('') + '</div></div>').join('');
+        `${typeof option === 'string' ? wordOf(option) : withUnit(option, field.unit)}</button>`).join('') + '</div></div>').join('');
   } else {
     html = fields.map(field => `<button class="option-button" data-field="${field.id}" aria-pressed="${setting[field.id]}">${nameOf(field)}</button>`).join('');
   }

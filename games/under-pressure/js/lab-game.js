@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  lab-game.js: the rules and the memory of the physics games for school: dice, rounds, points, mistakes, the clock,
+  lab-game.js: the rules and the memory of the physics and maths games for school: dice, rounds, points, mistakes, the clock,
   saving and statistics. It never touches the page; after a change, lab-screen.js calls draw().
   This file is the same in every such game. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy". ../graph-ride is a good example of a game that uses it.
@@ -15,10 +15,12 @@
     type       the key of the question in texts.js. The hint is under the same name with Hint behind it,
                or under the key in `hint` when exercises share one.
     values     the numbers in the question. A value that is a word, such as 'oil', is a key in texts.js.
+               With = in front it is not a key but a formula that is shown as it stands, such as '=x² − 4'.
     kind       how you answer: 'number' (type it), 'step' (minus and plus, or drag in the picture),
                'choice' (pick one of the options) or 'toggle' (switch arrows on and off)
     fields     what you must find, one or more: { id, name, unit, answer, tolerance }
-               step also has low, high, step and start; choice has options
+               step also has low, high, step and start; choice has options (numbers, keys or formulas with =).
+               The unit 'π/12' shows 10 as 5π/6.
     solution   the sums, one text per line. {id} is filled in with the answer of a field, or with a value.
     extra      more numbers for the solution, that are not in the question (may be left out)
     explain    a key in texts.js with one sentence that is shown with the solution (may be left out)
@@ -179,7 +181,12 @@ function topicOf(state, number) {
   return order[number % TOPICS.length];
 }
 
-const makeExercise = (topic, level, seed) => ({ topic, ...MAKERS[topic](makeDice(seed), LEVEL_NAMES.indexOf(level)) });
+function makeExercise(topic, level, seed) {
+  const exercise = { topic, ...MAKERS[topic](makeDice(seed), LEVEL_NAMES.indexOf(level)) }, { kind, fields } = exercise, [first] = fields;
+  // If every field happens to start on its answer, the first one starts a step beside it
+  if (kind === 'step' && fields.every(({ start = 0, answer }) => start === answer)) first.start = first.answer + (first.answer < first.high ? first.step : -first.step);
+  return exercise;
+}
 
 // Makes the next exercise. It only depends on the seed and the level, so Daily is the same for everyone.
 function makeNext() {

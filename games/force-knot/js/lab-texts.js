@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  lab-texts.js: the words that the physics games for school share, in four languages.
+  lab-texts.js: the words that the physics and maths games for school share, in four languages.
   This file is the same in every such game. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy". Load it after the game's own texts.js.
 
