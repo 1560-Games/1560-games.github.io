@@ -14,12 +14,17 @@ static void draw_sign(drawing *dr, int x, int y, int size, int colour, bool give
     draw_sign(dr, tx, ty, TILESIZE, map->map[TE*wh + y*w + x] == j ? tv : bv, map->immutable[j])
 
 /* A square with a diagonal border is a square with a triangle in it. The original draws a line around all three sides of
-   that triangle, just outside the square. With our thicker lines you would see those too, so we draw only the diagonal. */
-static void draw_half(drawing *dr, const int *corners, int colour);
-#define draw_polygon(dr, corners, count, fill, line) draw_half(dr, corners, fill)
+   that triangle, just outside the square. With our thicker lines you would see those too, so we draw only the diagonal.
+   The only other shape is the mark of a mistake: a diamond with four corners, and an exclamation mark of two rectangles.
+   The player can choose not to see those. */
+static void draw_shape(drawing *dr, const int *corners, int count, int fill, int line);
+static void draw_box(drawing *dr, int x, int y, int w, int h, int colour);
+#define draw_polygon draw_shape
+#define draw_rect draw_box
 #include "../upstream/map.c"
 #undef draw_text
 #undef draw_polygon
+#undef draw_rect
 #include "engine.h"
 
 static void draw_sign(drawing *dr, int x, int y, int size, int colour, bool given)
@@ -33,6 +38,31 @@ static void draw_half(drawing *dr, const int *corners, int colour)
     const int *from = corners + (corners[2] == corners[0] ? 2 : 0);     /* does it run down or up? */
     draw_polygon(dr, corners, 3, colour, colour);
     draw_line(dr, from[0], from[1], from[2], from[3], COL_GRID);
+}
+
+static bool hides_mistakes(void)
+{
+    const char *choice = getenv("MAP_HIDE_MISTAKES");       /* LOOK.options in js/levels.js sets this */
+    return choice && *choice == 'y';
+}
+
+static void draw_shape(drawing *dr, const int *corners, int count, int fill, int line)
+{
+    if (count == 3) draw_half(dr, corners, fill);
+    else if (!hides_mistakes()) draw_polygon(dr, corners, count, fill, line);
+}
+
+static void draw_box(drawing *dr, int x, int y, int w, int h, int colour)
+{
+    if (colour != COL_ERRTEXT || !hides_mistakes()) draw_rect(dr, x, y, w, h, colour);
+}
+
+/* How many regions have no colour yet? */
+int count_of(const game_state *now)
+{
+    int r, empty = 0;
+    for (r = 0; r < now->p.n; r++) empty += now->colouring[r] < 0;
+    return empty;
 }
 
 /* First a region with a wrong colour, then the empty region with the most different colours around it */

@@ -58,6 +58,8 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
 - a game that you can lose, without undo: `LOOK.canLose`. Colour code is one;
 - another place or button for a touch, just before the puzzle gets it: `before_press()`. Flood, Colour code and Rectangles.
   In Colour the map it even turns a tap into the end of a drag, because the original only knows dragging colours;
+- a choice of size and difficulty apart from each other: `sizes` and `difficulties` instead of `levels`. Colour the map has them;
+- slower flashing at the end: `LOOK.slower` with `LOOK.finish` (Colour the map);
 - its own way to write texts: `LOOK.text`. With it a puzzle can show drawings where the C code writes a letter or number:
   the monsters of Haunted mirrors and the signs of Colour the map. `puzzles/map.c` and `puzzles/undead.c` also replace
   a drawing function of the puzzle with `#define`, so `upstream/` stays as it is;

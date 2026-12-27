@@ -10,6 +10,18 @@
   --border: #231744;                          /* borders */
   --wrong-spot: #c8102e;                      /* two neighbours with the same colour */
 }
+/* Start screen: the owl looks at the map */
+.picture .owl { color: var(--on-ground); }
+
+/* Choosing the colours, in the menu */
+#menu-dialog h3 { font-size: 16px; margin-bottom: 4px; }
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+.swatches[hidden] { display: none; }
+.swatches button { display: grid; place-items: center; min-height: 52px; background: none; border-radius: 10px; }
+.swatches svg { width: 40px; height: 40px; }
+.swatches [aria-pressed="true"] svg { outline: 4px solid var(--own); outline-offset: 2px; border-radius: 9px; }
+#all-colours { padding: 8px 4px; border-radius: 12px; background: var(--peer); }
+
 /* The chosen colour gets a ring: the button itself already has a colour of its own */
 .numbers button { background: none; }
 .numbers [aria-pressed="true"] { background: none; }

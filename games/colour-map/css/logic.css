@@ -95,3 +95,14 @@
   .home h1 { font-size: 36px; }
   .top:has(#whole-button:not([hidden])) h1 { font-size: 19px; }
 }
+
+/* Choosing a size and a difficulty for a new puzzle: a row of buttons for each, made of radio buttons */
+.choice { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0 0 6px; min-width: 0; }
+.choice[hidden] { display: none; }
+.choice legend { padding: 0 0 6px; font-weight: 700; }
+.choice label { flex: 1 1 auto; position: relative; }
+.choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 48px; padding: 0 6px; border-radius: 10px; background: var(--peer); font-weight: 600; }
+.choice :checked + span { background: var(--own); color: var(--paper); }
+.choice :focus-visible + span { outline: 3px solid var(--own); outline-offset: 2px; }
+#level-list .main-button { background: var(--accent); text-align: center; }

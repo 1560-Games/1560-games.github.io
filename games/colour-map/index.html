@@ -30,12 +30,13 @@
   <main id="home" class="home">
     <!-- The button to change the language, filled by language.js -->
     <div data-language-picker></div>
-    <svg class="picture" viewBox="-6 -6 112 112" aria-hidden="true">
+    <svg class="picture" viewBox="-6 -6 182 112" aria-hidden="true">
       <g transform="rotate(-7 50 50)">
         <rect class="shadow" y="2" width="103" height="103" rx="5"/>
         <rect class="sheet" width="100" height="100" rx="4"/>
         <use href="#solved" width="100" height="100"/>
       </g>
+      <g data-owl class="owl" transform="translate(92 32) scale(.29)"></g>
     </svg>
 
     <div class="home-text">
@@ -114,7 +115,7 @@
 
   <dialog id="new-dialog" aria-labelledby="new-title">
     <h2 id="new-title"></h2>
-    <p data-text="pickLevelNewPuzzle"></p>
+    <p data-text="pickSizeNewPuzzle"></p>
     <p id="new-warning" data-text="replacesGame"></p>
     <div id="level-list" class="level-list"></div>
     <button class="plain-button" data-close data-text="cancel"></button>
@@ -124,6 +125,11 @@
     <h2 id="menu-title" data-text="options"></h2>
     <!-- Tick boxes, for a puzzle that has choices: see LOOK.options in js/levels.js -->
     <div id="option-list"></div>
+    <!-- The four colours, and all ten to choose from. Filled by choose-colours.js -->
+    <h3 data-text="mapColours"></h3>
+    <p data-text="mapColoursAbout"></p>
+    <div id="map-colours" class="swatches"></div>
+    <div id="all-colours" class="swatches" hidden></div>
     <button id="restart-button" class="plain-button"></button>
     <h2 data-text="howToPlay"></h2>
     <ul class="rules">
@@ -151,6 +157,7 @@
   <!-- The order matters: each file uses functions from the one before it.
        All words are in texts.js, logic-texts.js and language.js; data-text and data-label say which one goes where. -->
   <script src="js/language.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/basics.js"></script>
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
@@ -164,6 +171,7 @@
   <script src="js/logic-board.js"></script>
   <script src="js/logic-game.js"></script>
   <script src="js/save-points.js"></script>
+  <script src="js/choose-colours.js"></script>
   <script src="js/logic-screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

@@ -43,5 +43,19 @@ const TEXTS = {
   regionCount: { en: '{n} regions', nl: '{n} gebieden', fr: '{n} régions', de: '{n} Gebiete' },
   patchwork: { en: 'Patchwork', nl: 'Lappendeken', fr: 'Patchwork', de: 'Flickenteppich' },
   aboutPatchwork: { en: 'Many small regions', nl: 'Veel kleine gebieden', fr: 'Beaucoup de petites régions', de: 'Viele kleine Gebiete' },
+  hideMistakes: { en: 'Do not show mistakes while playing', nl: 'Fouten niet tonen tijdens het spelen', fr: 'Ne pas montrer les erreurs pendant la partie', de: 'Fehler beim Spielen nicht anzeigen' },
+  notRight: {
+    en: 'The map is full, but somewhere two neighbours have the same colour.',
+    nl: 'De kaart is vol, maar ergens hebben twee buren dezelfde kleur.',
+    fr: 'La carte est remplie, mais deux voisines ont la même couleur quelque part.',
+    de: 'Die Karte ist voll, aber irgendwo haben zwei Nachbarn dieselbe Farbe.'
+  },
+  mapColours: { en: 'Colours of the map', nl: 'Kleuren van de kaart', fr: 'Couleurs de la carte', de: 'Farben der Karte' },
+  mapColoursAbout: {
+    en: 'Tap one of the four, and then the colour you want instead.',
+    nl: 'Tik op een van de vier, en dan op de kleur die je in de plaats wilt.',
+    fr: 'Touchez une des quatre, puis la couleur que vous voulez à la place.',
+    de: 'Tippe auf eine der vier und dann auf die Farbe, die du stattdessen möchtest.'
+  },
   signs: { en: 'Show a sign on every colour', nl: 'Toon een teken op elke kleur', fr: 'Afficher un signe sur chaque couleur', de: 'Auf jeder Farbe ein Zeichen zeigen' }
 };

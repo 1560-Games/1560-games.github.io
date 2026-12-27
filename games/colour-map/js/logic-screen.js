@@ -59,6 +59,8 @@
   LOOK.hintText   gives the key of the words for a hint, from the number `kind` in the C code (only Quarter turn)
   LOOK.drawn      called when the board may have changed, for drawings of the game's own on top of it (only Tracks)
   LOOK.finish     called when the puzzle is solved, with a function that shows the result. For a small show before it
+  LOOK.slower     how many times longer things that move or flash take than the puzzle asks. With LOOK.finish the result
+                  can wait for that (only Colour the map)
   LOOK.fixedEdge  gives how many pixels at the top and the right of an enlarged board stay in place: [top, right]
   LOOK.canLose    true if a game is lost when there are no moves left. Then there is no undo, because every answer
                   tells something (only Colour code)
@@ -154,7 +156,7 @@ function drawSize() {
 let lastFrame = null;
 function nextFrame(now) {
   if (lastFrame === null) return;
-  engine.passTime(Math.min(.1, (now - lastFrame) / 1000));
+  engine.passTime(Math.min(.1, (now - lastFrame) / 1000) / (LOOK.slower ?? 1));
   if (lastFrame === null) return;                 // it became ready just now
   lastFrame = now;
   requestAnimationFrame(nextFrame);
@@ -480,14 +482,38 @@ const ABOUT_LEVEL = { easy: 'aboutEasy', medium: 'aboutMedium', hard: 'aboutHard
 function openNewDialog(mode) {
   dialogMode = mode;
   find('new-title').textContent = t('newGameIn', { name: t(mode) });
-  const { levels, noSize, describe } = MODES[mode];
+  const { levels, sizes, noSize, describe } = MODES[mode];
   const aboutLevel = (level, id) => (describe ? describe(level, id) : (noSize ? '' : sizeOf(id) + ', ') + t(ABOUT_LEVEL[level]));
-  find('level-list').innerHTML = Object.entries(levels).map(([level, id]) =>
+  if (sizes) drawChoices();
+  else find('level-list').innerHTML = Object.entries(levels).map(([level, id]) =>
     `<button data-level="${level}"><b>${t(level)}</b><small>${aboutLevel(level, id)}</small></button>`).join('');
   // Only warn when there is something to lose
   const old = readSavedGame(mode);
   find('new-warning').hidden = !old || old.finished || !old.moves;
   find('new-dialog').showModal();
+}
+
+// The New game pop-up of a mode with sizes: a row of sizes, a row of difficulties, and a button to start
+function drawChoices() {
+  const { sizes, difficulties } = MODES[dialogMode];
+  const row = (name, title, choices, textOf) => {
+    const keys = Object.keys(choices);
+    const chosen = keys.includes(settings[name]) ? settings[name] : keys[0];
+    return `<fieldset class="choice" ${keys.length < 2 ? 'hidden' : ''}><legend>${title}</legend>${keys.map(key =>
+      `<label><input type="radio" name="${name}" value="${key}" ${key === chosen ? 'checked' : ''}><span>${textOf(key)}</span></label>`).join('')}</fieldset>`;
+  };
+  find('level-list').innerHTML = row('size', t('size'), sizes, key => t('size-' + key)) +
+    row('difficulty', t('difficulty'), difficulties, key => t(key)) +
+    `<p id="choice-text" role="status"></p><button class="main-button" data-start>${t('start')}</button>`;
+  describeChoice();
+}
+
+const chosenIn = name => find('level-list').querySelector(`[name="${name}"]:checked`).value;
+const chosenLevel = () => `${chosenIn('size')}-${chosenIn('difficulty')}`;
+
+function describeChoice() {
+  const { levels, describe } = MODES[dialogMode], difficulty = chosenIn('difficulty'), id = levels[chosenLevel()];
+  find('choice-text').textContent = describe ? describe(difficulty, id) : `${sizeOf(id)}, ${t(ABOUT_LEVEL[difficulty])}`;
 }
 
 function showResult() {
@@ -780,8 +806,15 @@ find('menu-button').addEventListener('click', () => {
 find('level-list').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
+  const level = button.dataset.level ?? chosenLevel();
   find('new-dialog').close();
-  makeAndStart(dialogMode, button.dataset.level);
+  makeAndStart(dialogMode, level);
+});
+find('level-list').addEventListener('change', ({ target }) => {
+  if (target.type !== 'radio') return;
+  settings[target.name] = target.value;             // the next time this is chosen already
+  save(SETTINGS_KEY, settings);
+  describeChoice();
 });
 
 for (const button of document.querySelectorAll('[data-close]')) {
