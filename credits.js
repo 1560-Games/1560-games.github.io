@@ -43,7 +43,8 @@ const RELEASED = [
   ['2026-12-26', 'belfries'],
   ['2026-12-26', 'graph-ride free-body energy-track hoist under-pressure force-knot'],
   ['2026-12-27', 'hex-minesweeper'],
-  ['2026-12-27', 'unit-circle sine-waves land-survey fountain star-curves']
+  ['2026-12-27', 'unit-circle sine-waves land-survey fountain star-curves'],
+  ['2026-12-27', 'land-ahoy']
 ];
 
 // What others made. For each kind (see CREDIT_TEXTS): the ids of the games, and the makers with their licence and website.
@@ -71,6 +72,10 @@ const MADE_FROM = [
       ['FrequencyWords, Hermit Dave', 'CC BY-SA 4.0', 'https://github.com/hermitdave/FrequencyWords'],
       ['LDNOOBW', 'CC BY 4.0', 'https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words']
     ] },
+  { kind: 'maps', games: 'land-ahoy',
+    makers: [['Natural Earth', 'public domain', 'https://www.naturalearthdata.com']] },
+  { kind: 'flags', games: 'land-ahoy',
+    makers: [['flag-icons, Panayiotis Lipiridis', 'MIT', 'https://github.com/lipis/flag-icons']] },
   { kind: 'titleFont', games: 'gables waffles action-game',
     makers: [['Press Start 2P, CodeMan38', 'SIL OFL 1.1', 'https://fonts.google.com/specimen/Press+Start+2P']] }
 ];
@@ -84,6 +89,8 @@ const CREDIT_TEXTS = {
   pieces: { en: 'Drawings of the pieces', nl: 'Tekeningen van de stukken', fr: 'Dessins des pièces', de: 'Zeichnungen der Figuren' },
   idea: { en: 'Idea', nl: 'Idee', fr: 'Idée', de: 'Idee' },
   wordLists: { en: 'Word lists', nl: 'Woordenlijsten', fr: 'Listes de mots', de: 'Wortlisten' },
+  maps: { en: 'Maps and cities', nl: 'Kaarten en steden', fr: 'Cartes et villes', de: 'Karten und Städte' },
+  flags: { en: 'Flags', nl: 'Vlaggen', fr: 'Drapeaux', de: 'Flaggen' },
   titleFont: { en: 'Font of the titles', nl: 'Lettertype van de titels', fr: 'Police des titres', de: 'Schrift der Titel' }
 };
 

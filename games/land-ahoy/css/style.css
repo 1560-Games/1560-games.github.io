@@ -1,0 +1,139 @@
+/*
+  Land Ahoy, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* A question on a card with four names or four flags, and the map of the world.
+   The other parts are in common.css and word-game.css. The page loads those first, so a rule here wins. */
+
+:root {
+  --good: light-dark(#bdf0d3, #1d6b48);         /* the right answer */
+  --on-good: light-dark(#0c3a24, #ffffff);
+  --bad: light-dark(#ffd0c9, #8c3428);          /* your answer, if it was wrong */
+  --on-bad: light-dark(#571509, #ffffff);
+  /* The map. map-screen.js reads these */
+  --sea: light-dark(#cfe7f7, #16283f);
+  --land: light-dark(#fffaf0, #5a6b82);
+  --border: light-dark(#8a8196, #1b2536);
+  --found: light-dark(#ffd873, #b98a24);        /* the country it is about */
+  --pin: #e0443a;
+  --target: #12804d;                           /* where the place really is */
+}
+
+/* ---------- Start screen ---------- */
+.picture .globe { fill: #8fd0ff; }
+.picture .globe-lands { fill: #a5e08a; stroke: #5c9a4a; stroke-width: .5; stroke-linejoin: round; }
+.picture .pin { fill: #e0443a; stroke: #fff; stroke-width: 1.5; }
+.picture .owl { color: var(--on-ground); }
+
+/* ---------- The question ---------- */
+.stage { overflow-y: auto; border-radius: 16px; }
+#board { min-height: 100%; }
+.card { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 14px; border-radius: 16px; background: var(--paper); color: var(--ink); }
+.card .ask { font-size: 17px; line-height: 1.25; font-weight: 700; text-align: center; }
+.card #question:not(.ask) { margin-top: -8px; font-size: 27px; line-height: 1.15; font-weight: 800; text-align: center; text-wrap: balance; overflow-wrap: break-word; }
+/* The outline takes the room that the answers leave */
+.shape { flex: 1 1 0; width: 100%; min-height: 110px; }
+.shape path { fill: var(--own); stroke: var(--own); stroke-width: 2; stroke-linejoin: round; fill-rule: evenodd; }
+.answers { display: grid; gap: 8px; }
+.answers button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 14px 6px 8px; border-radius: 14px; background: var(--peer); color: var(--ink); text-align: left; font-size: 17px; line-height: 1.2; font-weight: 650; }
+.answers i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--paper); color: var(--own); font-style: normal; font-weight: 800; }
+.answers i svg { width: 20px; height: 20px; }
+.answers button:not(:disabled):active { background: var(--same); }
+.answers .right { background: var(--good); color: var(--on-good); }
+.answers .wrong { background: var(--bad); color: var(--on-bad); }
+.answers .right i, .answers .wrong i { background: none; color: inherit; }
+.answers .rest { opacity: .6; }
+.card [data-gone] { visibility: hidden; }
+
+/* Four flags. Every flag has a thin edge, or a white stripe would vanish on white paper */
+.flag { display: block; aspect-ratio: 4 / 3; border-radius: 4px; box-shadow: 0 0 0 1px light-dark(#0003, #fff3); }
+.flags { flex: 1; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 10px; min-height: 0; }
+.flags button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 100px; padding: 9px; border-radius: 14px; background: var(--peer); color: var(--ink); }
+.flags .flag { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: min(100%, 170px); }
+.flags button:has(span) .flag { max-height: min(calc(100% - 24px), 150px); }
+.flags span { font-size: 14px; line-height: 1.15; font-weight: 700; text-align: center; }
+.flags button:not(:disabled):active { background: var(--same); }
+.flags .right { background: var(--good); color: var(--on-good); }
+.flags .wrong { background: var(--bad); color: var(--on-bad); }
+.flags .rest .flag { opacity: .55; }
+
+/* ---------- The map ---------- */
+.map { display: flex; flex-direction: column; height: 100%; border-radius: 16px; overflow: hidden; background: var(--paper); color: var(--ink); }
+.map-title { padding: 9px 14px 8px; text-align: center; }
+.map-title h2 { font-size: 23px; line-height: 1.15; text-wrap: balance; }
+.map-title p { color: var(--ink-soft); font-size: 14px; line-height: 1.25; }
+.map-space { position: relative; flex: 1; min-height: 0; }
+#map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+#map-canvas:focus-visible { outline-offset: -3px; outline-color: var(--own); }
+.map-buttons { position: absolute; right: 8px; bottom: 8px; display: grid; gap: 6px; }
+.map-buttons button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px #0005; }
+
+/* ---------- How far you are ---------- */
+#progress { margin-top: 10px; }
+.dots { display: flex; justify-content: center; gap: 12px; }
+.dots span { display: flex; flex: 0 1 60px; gap: 3px; }
+.dots i { flex: 1; height: 8px; border-radius: 4px; background: var(--ground-deep); }
+.dots .now { background: var(--on-ground); }
+.dots .right { background: var(--accent); }
+.dots .wrong { background: #ff9d8c; }
+.dots:has(> :nth-child(6)) { gap: 6px; }
+.hearts { display: flex; justify-content: center; gap: 6px; }
+.hearts svg { width: 26px; height: 26px; fill: none; stroke: var(--on-ground); stroke-width: 1.8; opacity: .45; }
+.hearts .full { fill: #ff9d8c; stroke: #ff9d8c; opacity: 1; }
+.players { display: grid; grid-template-columns: repeat(var(--players), minmax(0, 1fr)); gap: 8px; }
+.player { display: grid; justify-items: center; padding: 5px 4px; border-radius: 12px; background: var(--ground-deep); font-size: 13px; line-height: 1.25; }
+.player span { font-size: 20px; font-weight: 800; }
+.player.turn { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- Below ---------- */
+/* The Next button takes the place of the other buttons as soon as you have answered. On the map both are needed: there
+   they stand next to each other, so the map does not change its size */
+.last { display: grid; align-items: center; min-height: 54px; }
+.last > * { grid-area: 1 / 1; }
+.last [data-away] { visibility: hidden; }
+.last .main-button:disabled { opacity: .5; }
+.tools { margin-top: 0; }
+.last.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.last.both .tools { grid-area: 1 / 1; }
+.last.both .main-button { grid-area: 1 / 2; padding: 0 8px; }
+
+/* ---------- After the game ---------- */
+.review { display: grid; align-content: start; gap: 8px; }
+.review section { display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--paper); color: var(--ink); }
+.review .flag { flex: none; align-self: start; width: 60px; }
+.review section > div { flex: 1; }
+.review h2 { font-size: 18px; line-height: 1.2; margin-bottom: 4px; }
+.review ul { list-style: none; padding: 0; display: grid; gap: 3px; }
+.review li { display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.25; }
+.review li span { flex: 1; }
+.review li svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.review .good svg { color: light-dark(#157347, #7ff0c4); }
+.review .bad svg { color: light-dark(#c0392b, #ff9d8c); }
+
+/* The pop-up with six parts of the world */
+#level-list:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr; }
+#level-list:has(> :nth-child(6)) button { min-height: 52px; }
+#level-list:has(> :nth-child(6)) b { font-size: 16px; line-height: 1.2; }
+
+@media (max-width: 340px) {
+  .top h1 { font-size: 25px; }
+  .dots { gap: 8px; }
+  .card { padding: 10px; }
+  .map-title h2 { font-size: 20px; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .card { gap: 7px; padding: 10px; }
+  .answers { gap: 6px; }
+  .answers button { min-height: 44px; padding-block: 3px; }
+  .flags button { min-height: 80px; }
+  .message { min-height: 42px; }
+}
+@media (min-width: 700px) and (max-height: 430px) {
+  .card { gap: 7px; padding: 10px 14px; }
+  .answers { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .answers button { min-height: 44px; padding-block: 3px; font-size: 15px; }
+  .shape { min-height: 80px; }
+  .flags button { min-height: 60px; }
+  .map-title { padding-block: 5px; }
+  .map-title h2 { font-size: 18px; }
+}

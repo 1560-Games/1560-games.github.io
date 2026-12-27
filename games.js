@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper', 'graph-ride', 'free-body', 'energy-track'];
+const NEW_GAMES = ['land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper', 'graph-ride', 'free-body'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -51,6 +51,7 @@ const ADDED = RELEASED.map(([, games]) => games.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
+  'land-ahoy': 'geography countries flags capitals cities monuments map world school aardrijkskunde landen vlaggen hoofdsteden steden monumenten wereldkaart géographie pays drapeaux capitales villes monde erdkunde geografie länder flaggen hauptstädte städte weltkarte',
   minesweeper: 'mines', 'hex-minesweeper': 'mines hexagon honeycomb honingraat hexagone nid d’abeilles bienenwabe sechsecke',
   klondike: 'solitaire patience', spider: 'solitaire patience', freecell: 'solitaire patience', 'crazy-eights': 'pesten jeu des 8 mau-mau',
   'four-in-a-row': 'connect', 'tic-tac-toe': 'oxo noughts and crosses boter kaas en eieren', checkers: 'draughts dammen',
@@ -292,6 +293,9 @@ const GAMES = [
   { id: 'trivia', group: 'words', quick: true, friend: true, daily: 'trivia.game.daily',
     name: { en: 'Trivia', nl: 'Trivia', fr: 'Trivia', de: 'Trivia' },
     about: { en: 'Ten questions, what do you know?', nl: 'Tien vragen, wat weet jij?', fr: 'Dix questions, que savez-vous ?', de: 'Zehn Fragen, was weißt du?' } },
+  { id: 'land-ahoy', group: 'words', quick: true, friend: true, daily: 'landahoy.game.daily',
+    name: { en: 'Land Ahoy', nl: 'Land in zicht', fr: 'Terre en vue', de: 'Land in Sicht' },
+    about: { en: 'Shape, flag and map: know the world', nl: 'Vorm, vlag en kaart: ken de wereld', fr: 'Forme, drapeau et carte du monde', de: 'Umriss, Flagge und Karte der Welt' } },
   { id: 'crossword', group: 'words', quick: true, daily: 'crossword.game.daily',
     name: { en: 'Crossword', nl: 'Kruiswoord', fr: 'Mots croisés', de: 'Kreuzwort\u00ADrätsel' },
     about: { en: 'Read the clues, fill in the words', nl: 'Lees de omschrijvingen, vul de woorden in', fr: 'Lisez les définitions, remplissez la grille', de: 'Hinweise lesen, Wörter eintragen' } },

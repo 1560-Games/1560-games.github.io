@@ -82,6 +82,7 @@ const RATINGS = {
   'word-scramble': [1, 3],
   'letter-wheel': [2, 3],
   'trivia': [2, 3],
+  'land-ahoy': [2, 3],
   'crossword': [2, 3],
   'klondike': [2, 3],
   'spider': [3, 3],
