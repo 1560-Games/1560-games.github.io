@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+  Hexagon Minesweeper, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hexagon Minesweeper</title>
+    <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- The flag and the mine are drawn once here. Everywhere else, <use href="#flag"> shows a copy. -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="flag" viewBox="0 0 24 24">
+      <path class="cloth" d="M8 3.2L19 8.2L8 13.2Z"/>
+      <path class="pole" d="M6.4 2.6H8.4V18H11.5C12.6 18 13.4 18.8 13.4 20V21H3.6V20C3.6 18.8 4.4 18 5.5 18H6.4Z"/>
+    </symbol>
+    <symbol id="mine" viewBox="0 0 24 24">
+      <path d="M12 2V22M2 12H22M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="6.6" fill="currentColor"/>
+      <circle cx="9.7" cy="9.7" r="1.7" fill="#fff"/>
+    </symbol>
+    <!-- The owl of 1560 Games with its mirror, seen from behind. From the logo, without the digits. -->
+    <symbol id="owl" viewBox="12 4 256 256">
+    <!-- What is black in a mask becomes a real hole, so the logo is one single colour -->
+    <mask id="owl-feathers" maskUnits="userSpaceOnUse" x="-20" y="0" width="330" height="360">
+      <rect x="-20" width="330" height="360" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+        <!-- edge of the head, edge of the folded wing, space around the raised wing -->
+        <path stroke-width="6.5" d="M30 138Q82 174 134 138M45 150Q39 184 45 207L43 216"/>
+        <path stroke-width="13.0" fill="#000" d="M121 151C131 146 141 161 162 161C174 161 184 158 192 159Q199 161 195 166Q192 169 188 170Q196 171 193 177Q190 181 184 181Q190 183 186 188C176 196 158 198 144 192C126 184 116 170 121 151Z"/>
+        <path stroke="none" fill="#000" d="M121 146L134 138L140 136V160H121Z"/>
+        <path stroke-width="7" d="M69 178.64L82 188L95 178.64M69 198.64L82 208L95 198.64"/>
+      </g>
+    </mask>
+    <mask id="owl-grip" maskUnits="userSpaceOnUse" x="-20" y="0" width="330" height="360">
+      <rect x="-20" width="330" height="360" fill="#fff"/>
+      <path stroke="#000" stroke-width="13.0" d="M121 151C131 146 141 161 162 161C174 161 184 158 192 159Q199 161 195 166Q192 169 188 170Q196 171 193 177Q190 181 184 181Q190 183 186 188C176 196 158 198 144 192C126 184 116 170 121 151Z"/>
+    </mask>
+    <g fill="currentColor">
+      <!-- owl from behind: body, feet, raised wing -->
+      <g mask="url(#owl-feathers)">
+        <path d="M20 81Q19 73 27 75Q82 91 137 75Q145 73 144 81C142 94 134 98 128 105V132C134 150 131 181 119 208C112 224 98 233 82 233C66 233 52 224 45 208L38 217Q35 220 32 216C22 192 25 156 36 132V105C30 98 22 94 20 81Z"/>
+        <path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M65 226V244M65 234L55 243M65 234L75 243M99 226V244M99 234L89 243M99 234L109 243"/>
+      </g>
+      <path d="M121 151C131 146 141 161 162 161C174 161 184 158 192 159Q199 161 195 166Q192 169 188 170Q196 171 193 177Q190 181 184 181Q190 183 186 188C176 196 158 198 144 192C126 184 116 170 121 151Z"/>
+      <!-- mirror, turned around the place where the wing holds it -->
+      <g mask="url(#owl-grip)"><g transform="translate(180 176) rotate(13) scale(.88) translate(-205 -193)">
+        <path fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round" d="M205 156V263"/>
+        <path fill-rule="evenodd" d="M151 31Q150 23 158 25Q205 39 252 25Q260 23 259 31C258 42 252 46 248 52C255 66 258 82 258 98C258 134 234 160 205 160C176 160 152 134 152 98C152 82 155 66 162 52C158 46 152 42 151 31ZM169 101A36 42 0 0 0 241 101A36 42 0 0 0 169 101Z"/>
+        <path fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" d="M182 96L200 72"/>
+      </g></g>
+    </g>
+    </symbol>
+  </svg>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- The owl on a small field, half cleared. One hexagon is 1 wide in this drawing. -->
+    <svg class="picture" viewBox="-.3 -2.95 5.6 6.85" aria-hidden="true">
+      <use class="owl" href="#owl" x="1.05" y="-2.9" width="3.1" height="3.1"/>
+      <path class="paper" d="M1.50 0.03l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM2.50 0.03l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM1.00 0.89l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM2.00 0.89l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM3.00 0.89l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM0.50 1.76l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM1.50 1.76l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM2.50 1.76l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM3.50 1.76l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM2.00 2.63l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM3.00 2.63l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548z"/>
+      <path class="tile" d="M3.50 0.03l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM4.00 0.89l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM4.50 1.76l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM1.00 2.63l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548zM4.00 2.63l0.475 0.274v0.548l-0.475 0.274l-0.475 -0.274v-0.548z"/>
+      <text class="number-1" x="2.50" y="0.81">1</text>
+      <text class="number-1" x="3.00" y="1.67">1</text>
+      <text class="number-1" x="0.50" y="2.54">1</text>
+      <text class="number-1" x="1.50" y="2.54">1</text>
+      <text class="number-1" x="3.50" y="2.54">1</text>
+      <text class="number-1" x="2.00" y="3.41">1</text>
+      <use href="#flag" x="3.17" y="0.24" width=".66" height=".66"/>
+      <use href="#flag" x="0.67" y="2.84" width=".66" height=".66"/>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <!-- Only there when the cells are small on this screen -->
+      <button id="zoom-button" class="round" data-label="zoom" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 16l5 5M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM10.5 7.5v6M7.5 10.5h6"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <p class="status">
+      <span id="level-text"></span>
+      <span id="mines-text"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mine"/></svg><b id="mines-number"></b></span>
+      <span id="time-text"></span>
+    </p>
+
+    <!-- game.js decides what is in the cells, screen.js puts the buttons in here -->
+    <div id="stage" class="stage">
+      <div id="board" class="board" role="group" data-label="board"></div>
+      <p id="cover" class="cover" data-text="makingPuzzle" hidden></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages and hints, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+
+      <p class="legend" aria-hidden="true"><span id="tap-text"></span><span id="hold-text"></span></p>
+
+      <div class="tools">
+        <button id="flag-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4l11 5-11 5"/></svg><span data-text="flags"></span>
+        </button>
+        <button id="hint-button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg><span id="hint-text"></span>
+        </button>
+        <!-- Takes the place of the hint button after a mine -->
+        <button id="back-button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="takeBack"></span>
+        </button>
+        <button id="new-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-text="new"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- The variants, filled by drawHome() just like the start screen -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevelNewPuzzle"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="open-around">
+      <span><span data-text="openAround"></span><small data-text="openAroundInfo"></small></span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="tap-opens">
+      <span><span data-text="tapOpensOption"></span><small data-text="tapOpensInfo"></small></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="mainRule"></p>
+    <p id="variant-rule"></p>
+    <p data-text="tapRule"></p>
+    <p data-text="zoomRule"></p>
+    <p data-text="hintRule"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <dialog id="win-dialog" aria-labelledby="win-title">
+    <svg id="win-picture" viewBox="0 0 100 115.5" aria-hidden="true">
+      <path d="M50 0L100 28.9V86.6L50 115.5L0 86.6V28.9Z"/>
+      <use href="#owl" x="17" y="24" width="68" height="68"/>
+    </svg>
+    <h2 id="win-title" data-text="solved"></h2>
+    <p id="win-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <dialog id="mine-dialog" aria-labelledby="mine-title">
+    <svg id="mine-picture" viewBox="0 0 24 24" aria-hidden="true"><use href="#mine"/></svg>
+    <h2 id="mine-title" data-text="hitMine"></h2>
+    <p data-text="hitMineInfo"></p>
+    <button id="take-back-button" class="main-button" data-text="takeBack"></button>
+    <button id="restart-lost-button" class="plain-button" data-text="restartPuzzle"></button>
+    <button class="plain-button" data-close data-text="lookAtBoard"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the one before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/zoom.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

@@ -40,7 +40,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['graph-ride', 'free-body', 'energy-track', 'hoist', 'under-pressure', 'force-knot', 'belfries', 'drums', 'borders'];
+const NEW_GAMES = ['hex-minesweeper', 'graph-ride', 'free-body', 'energy-track', 'hoist', 'under-pressure', 'force-knot', 'belfries', 'drums'];
 
 // When the games came, for sorting on new and old: the first line came first. Whoever adds a game puts it at the end,
 // on a line of its own. A game that is missing here counts as the newest.
@@ -73,11 +73,13 @@ const ADDED = [
   'borders',
   'drums',
   'belfries',
-  'graph-ride free-body energy-track hoist under-pressure force-knot'
+  'graph-ride free-body energy-track hoist under-pressure force-knot',
+  'hex-minesweeper'
 ].map(line => line.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
+  minesweeper: 'mines', 'hex-minesweeper': 'mines hexagon honeycomb honingraat hexagone nid d’abeilles bienenwabe sechsecke',
   klondike: 'solitaire patience', spider: 'solitaire patience', freecell: 'solitaire patience', 'crazy-eights': 'pesten jeu des 8 mau-mau',
   'four-in-a-row': 'connect', 'tic-tac-toe': 'oxo noughts and crosses boter kaas en eieren', checkers: 'draughts dammen',
   chess: 'schaak schach', 'water-sort': 'water sort', 'target-number': 'arithmetic calculate rekenen school calcul rechnen',
@@ -121,6 +123,9 @@ const GAMES = [
   { id: 'minesweeper', group: 'logic', quick: true, daily: 'minesweeper.game.daily',
     name: { en: 'Mine\u00ADsweeper', nl: 'Mijnen\u00ADveger', fr: 'Démineur', de: 'Mine\u00ADsweeper' },
     about: { en: 'Clear the field, no guessing', nl: 'Maak het veld vrij, zonder gokken', fr: 'Dégagez le terrain, sans deviner', de: 'Räume das Feld, ohne zu raten' } },
+  { id: 'hex-minesweeper', group: 'logic', quick: true, daily: 'hexminesweeper.game.daily',
+    name: { en: 'Hexagon Mine\u00ADsweeper', nl: 'Zeshoekige mijnen\u00ADveger', fr: 'Démineur hexagonal', de: 'Sechseck-Mine\u00ADsweeper' },
+    about: { en: 'Six neighbours for every number', nl: 'Zes buren voor elk getal', fr: 'Six voisines pour chaque chiffre', de: 'Sechs Nachbarn für jede Zahl' } },
   { id: 'water-sort', group: 'shapes', quick: true, daily: 'watersort.game.daily',
     name: { en: 'Test Tubes', nl: 'Reageer\u00ADbuisjes', fr: 'Éprouvettes', de: 'Reagenz\u00ADgläser' },
     about: { en: 'One colour in every tube', nl: 'Eén kleur in elk buisje', fr: 'Une seule couleur par tube', de: 'Eine Farbe in jedem Röhrchen' } },
