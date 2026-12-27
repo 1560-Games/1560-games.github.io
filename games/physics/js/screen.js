@@ -50,6 +50,7 @@ function draw() {
   find('test-button').textContent = t('test');
   find('hint-button').hidden = !isRound(game);
   drawKeys();
+  simplifyCalculator(game.level === 'age8' || game.level === 'age10');       // see calculator.js
 
   find('result').hidden = !isDone;
   if (isDone) {
