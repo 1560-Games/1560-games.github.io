@@ -75,15 +75,26 @@ function resultOf(question) {
   return `<li class="${good ? 'good' : 'bad'}">${icon(good ? YES : NO)}<span>${text}</span><b>${points}</b></li>`;
 }
 
+const describeRight = ({ right, all }) => t('rightOf', { n: right, all, part: percent(right, all) });
+
+// How many you had right, and after more than one kind of question also of each kind
+function drawTotals() {
+  const { steps, friends } = MODES[game.mode], total = countRight();
+  if (friends || !total.all) return '';
+  const lines = steps.length === 1 ? '' : `<ul>${steps.map(step => [step, countRight(step)]).filter(([, { all }]) => all).map(([step, count]) =>
+    `<li><span>${t(step)}</span><b>${describeRight(count)}</b></li>`).join('')}</ul>`;
+  return `<section class="totals"><div><h2>${describeRight(total)}</h2>${lines}</div></section>`;
+}
+
 // After the game: all countries with what you did
 function drawReview() {
-  const stops = [];
+  const stops = [], { rounds } = MODES[game.mode];
   answered().forEach(question => {
-    if (stops.at(-1)?.country === question.country) stops.at(-1).questions.push(question);
+    if (!rounds && stops.at(-1)?.country === question.country) stops.at(-1).questions.push(question);
     else stops.push({ country: question.country, questions: [question], player: playerOf(game.asked.indexOf(question)) });
   });
   find('board').className = 'review';
-  find('board').innerHTML = stops.map(({ country, questions, player }) => `<section>${flagPicture(country)}
+  find('board').innerHTML = drawTotals() + stops.map(({ country, questions, player }) => `<section>${flagPicture(country)}
     <div><h2>${countryName(country)}${MODES[game.mode].friends ? ` <small>${t('player', { n: player + 1 })}</small>` : ''}</h2>
     <ul>${questions.map(resultOf).join('')}</ul></div></section>`).join('');
 }
@@ -109,9 +120,9 @@ function drawProgress() {
 }
 
 function drawGame() {
-  const { count, timed, friends, noHints } = MODES[game.mode], question = askedNow(), isDone = question.picked !== null;
+  const { count, timed, friends, noHints, rounds, steps } = MODES[game.mode], question = askedNow(), isDone = question.picked !== null;
   const isMap = question.step === 'place' && !game.finished, n = Math.floor(stopNow() / playersOf(game)) + 1;
-  find('level-text').textContent = game.finished ? t(game.level) : count ? t('countryOf', { n, all: count }) : t('countryNumber', { n });
+  find('level-text').textContent = game.finished ? t(game.level) : rounds ? t('roundOf', { n: roundOf(game) + 1, all: steps.length }) : count ? t('countryOf', { n, all: count }) : t('countryNumber', { n });
   find('middle-text').textContent = friends ? '' : t('points', { n: showNumber(game.score) });
   drawProgress();
   find('map').hidden = !isMap;
@@ -126,7 +137,7 @@ function drawGame() {
   find('next-button').disabled = isPinning && !pin;
   find('next-button').toggleAttribute('data-away', game.finished || (!isPinning && (Boolean(timed) || !isDone)));
   find('tools').toggleAttribute('data-away', !game.finished && isDone && !timed);
-  find('last').classList.toggle('both', isPinning && !noHints);
+  find('last').classList.toggle('both', isMap && !noHints && (!isDone || Boolean(timed)));
   find('tools').hidden = Boolean(friends) && isPinning;
   if (!noHints && !timed) find('hint-button').disabled = !canHint();
   if (!game.finished && !isDone && !find('message').textContent) sayTurn();
@@ -154,6 +165,17 @@ function confirmPin() {
   const { km, points, country } = askedNow(), far = t('distance', { km: showNumber(km) });
   say(km <= 100 ? t('pinPerfect', { km: far, n: points }) : t(isInCountry(pin, country) ? 'pinCountry' : good ? 'pinGood' : 'pinFar', { km: far, n: points }), true);
   draw();
+  // Against the clock, there is just enough time to see where it was
+  if (MODES[game.mode].timed) waiting = setTimeout(() => { waiting = null; next(); }, 1800);
+}
+
+// Between two rounds the clock stands still, as with every pop-up
+function showRound() {
+  const { steps } = MODES[game.mode], round = roundOf(game), count = countRight(steps[round - 1]);
+  find('round-title').textContent = t('roundOver', { n: round });
+  find('round-word').textContent = count.all ? describeRight(count) : '';
+  find('round-text').textContent = t('roundNext', { name: t(steps[round]) });
+  find('round-dialog').showModal();
 }
 
 function next() {
@@ -189,6 +211,7 @@ startMap(place => {
 function clearTaps() {
   clearTimeout(waiting);
   waiting = pin = mapQuestion = null;
+  say('');
 }
 
 function typeKey(key) {
@@ -197,9 +220,9 @@ function typeKey(key) {
   if (code) answer(code);
 }
 
-function describeSaved({ mode, level, score, seconds, at }) {
-  const { timed, count, daily, steps } = MODES[mode], n = Math.floor(at / steps.length / playersOf({ mode, level })) + 1;
-  if (timed) return t('savedTimed', { n: showNumber(score), time: formatTime(timed - seconds) });
+function describeSaved(saved) {
+  const { mode, level, score, seconds, at } = saved, { timed, count, daily, rounds, steps } = MODES[mode], n = Math.floor(at / steps.length / playersOf({ mode, level })) + 1;
+  if (timed) return (rounds ? t('roundOf', { n: roundOf(saved) + 1, all: steps.length }) + ', ' : '') + t('savedTimed', { n: showNumber(score), time: formatTime(timed - seconds) });
   const text = count ? t('countryOf', { n, all: count }) : t('countryNumber', { n });
   return daily ? text : `${t(level)}, ${text}`;
 }
@@ -213,21 +236,21 @@ function aboutLevel(mode, level) {
 }
 
 function rulesNow() {
-  const { steps, daily, friends, timed, lives, noHints } = MODES[view];
+  const { steps, daily, friends, timed, rounds, lives, noHints } = MODES[view];
   return [steps.includes('shape') && 'ruleShape', steps.includes('flag') && 'ruleFlag', steps.includes('place') && 'rulePlace', steps.includes('place') && 'ruleMap',
-    daily && 'ruleDaily', friends && 'ruleFriends', timed && 'ruleTimed', lives && 'ruleLives', !noHints && !timed && 'ruleHint',
+    daily && 'ruleDaily', friends && 'ruleFriends', timed && (rounds ? 'ruleRounds' : 'ruleTimed'), lives && 'ruleLives', !noHints && !timed && 'ruleHint',
     steps.includes('flag') && 'ruleKeys', 'ruleCountries'].filter(Boolean);
 }
 
 function resultNow(best) {
-  const { friends, timed, lives, daily } = MODES[game.mode];
+  const { friends, timed, lives, daily } = MODES[game.mode], count = countRight();
   if (friends) {
     const scores = scoresOfPlayers(), most = Math.max(...scores), winners = scores.flatMap((score, player) => (score === most ? [player + 1] : []));
     return { title: winners.length > 1 ? t('tie') : t('playerWins', { n: winners[0] }), text: scores.map((score, player) => `${t('player', { n: player + 1 })}: ${showNumber(score)}`).join(', ') + '.' };
   }
   const all = game.asked.length * FULL_POINTS, part = game.score / all;
   const title = timed ? 'timeUp' : lives && mistakes() >= lives ? 'threeMistakes' : part === 1 ? 'allRight' : part >= .6 ? 'wellDone' : 'nextTime';
-  const texts = [!timed && t('inTime', { time: formatTime(game.seconds) }), !daily && describeScore(best), daily && t('newWordTomorrow')];
+  const texts = [count.all && describeRight(count) + '.', !timed && t('inTime', { time: formatTime(game.seconds) }), !daily && describeScore(best), daily && t('newWordTomorrow')];
   return { title: t(title), word: timed || lives ? t('points', { n: showNumber(game.score) }) : t('scoreOf', { n: showNumber(game.score), all: showNumber(all) }), text: texts.filter(Boolean).join(' ') };
 }
 

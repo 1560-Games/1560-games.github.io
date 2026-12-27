@@ -7,7 +7,7 @@
 <head>
   <meta charset="utf-8">
   <title>Land Ahoy</title>
-  <meta name="claude:search" content="A playable geography game for phones and computers. For every country you recognise its shape, pick its flag and put a pin on the world map for a city or monument. 197 countries, five a day for everyone, journeys at four levels, one continent, or two to four players on one phone. Variants: only shapes, only flags, only the map, timed flags and three mistakes. In English, Dutch, French and German.">
+  <meta name="claude:search" content="A playable geography game for phones and computers. For every country you recognise its shape, pick its flag and put a pin on the world map for a city or monument. 197 countries, five a day for everyone, journeys at four levels, one continent, or two to four players on one phone. Variants: only shapes, only flags, only the map, three rounds of two minutes, timed flags and three mistakes. In English, Dutch, French and German.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
@@ -118,6 +118,14 @@
     <ul id="rules" class="rules"></ul>
     <p class="promise" data-text="promise"></p>
     <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- Between two rounds, filled by showRound() in screen.js -->
+  <dialog id="round-dialog" aria-labelledby="round-title">
+    <h2 id="round-title"></h2>
+    <p id="round-word" class="big-word"></p>
+    <p id="round-text"></p>
+    <button class="main-button" data-close data-text="startRound"></button>
   </dialog>
 
   <dialog id="win-dialog" aria-labelledby="win-title">

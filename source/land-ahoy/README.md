@@ -15,11 +15,12 @@ map** is this city or monument.
 - **One continent:** five countries in one of six parts of the world.
 - **With friends:** two to four players on one phone, three countries each.
 - **Only shapes, Only flags, Only the map:** ten countries, one kind of question.
+- **Three rounds:** two minutes of shapes, two minutes of flags and two minutes on the map.
 - **Timed flags:** as many flags as you can in two minutes.
 - **Three mistakes:** harder and harder, until your third mistake.
 
 A question gives at most 100 points. A pin gives everything within 100 km, then fewer, and always half in the right country.
-A hint costs half of the points.
+A hint costs half of the points. After the game you see how many answers were right; a pin counts as right from 50 points.
 
 ## How the code is organised
 

@@ -98,6 +98,7 @@
 .last.both .main-button { grid-area: 1 / 2; padding: 0 8px; }
 
 /* ---------- After the game ---------- */
+#round-dialog { text-align: center; }
 .review { display: grid; align-content: start; gap: 8px; }
 .review section { display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--paper); color: var(--ink); }
 .review .flag { flex: none; align-self: start; width: 60px; }
@@ -107,6 +108,8 @@
 .review li { display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.25; }
 .review li span { flex: 1; }
 .review li svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.review .totals h2 { text-align: center; }
+.review .totals li { font-variant-numeric: tabular-nums; }
 .review .good svg { color: light-dark(#157347, #7ff0c4); }
 .review .bad svg { color: light-dark(#c0392b, #ff9d8c); }
 

@@ -18,6 +18,7 @@ const TEXTS = {
   shapes: { en: 'Only shapes', nl: 'Alleen vormen', fr: 'Que les formes', de: 'Nur Umrisse' },
   flags: { en: 'Only flags', nl: 'Alleen vlaggen', fr: 'Que les drapeaux', de: 'Nur Flaggen' },
   places: { en: 'Only the map', nl: 'Alleen de kaart', fr: 'Que la carte', de: 'Nur die Karte' },
+  rounds: { en: 'Three rounds', nl: 'Drie rondes', fr: 'Trois manches', de: 'Drei Runden' },
   timed: { en: 'Timed flags', nl: 'Vlaggen op tijd', fr: 'Drapeaux chrono', de: 'Flaggen auf Zeit' },
   lives: { en: 'Three mistakes', nl: 'Drie fouten', fr: 'Trois erreurs', de: 'Drei Fehler' },
   aboutDaily: { en: 'the same five countries for everyone', nl: 'dezelfde vijf landen voor iedereen', fr: 'les mêmes cinq pays pour tous', de: 'die gleichen fünf Länder für alle' },
@@ -27,6 +28,7 @@ const TEXTS = {
   aboutShapes: { en: 'Ten countries by their outline', nl: 'Tien landen aan hun omtrek herkennen', fr: 'Dix pays à reconnaître à leur contour', de: 'Zehn Länder am Umriss erkennen' },
   aboutFlags: { en: 'Find the flag of ten countries', nl: 'Zoek de vlag van tien landen', fr: 'Trouvez le drapeau de dix pays', de: 'Finde die Flagge von zehn Ländern' },
   aboutPlaces: { en: 'Point at ten cities and monuments', nl: 'Wijs tien steden en monumenten aan', fr: 'Situez dix villes et monuments', de: 'Zeige zehn Städte und Bauwerke' },
+  aboutRounds: { en: 'Shapes, flags, map: 2 minutes for each', nl: 'Vormen, vlaggen, kaart: elk 2 minuten', fr: 'Formes, drapeaux, carte : 2 minutes chacun', de: 'Umrisse, Flaggen, Karte: je 2 Minuten' },
   aboutTimed: { en: 'How many flags in 2 minutes?', nl: 'Hoeveel vlaggen in 2 minuten?', fr: 'Combien de drapeaux en 2 minutes ?', de: 'Wie viele Flaggen in 2 Minuten?' },
   aboutLives: { en: 'It gets harder. How far do you travel?', nl: 'Het wordt steeds moeilijker. Hoe ver reis je?', fr: 'De plus en plus difficile. Jusqu’où irez-vous ?', de: 'Es wird immer schwerer. Wie weit reist du?' },
   mixed: { en: 'Mixed', nl: 'Gemengd', fr: 'Mélangé', de: 'Gemischt' },
@@ -51,6 +53,7 @@ const TEXTS = {
 
   // During the game
   countryOf: { en: 'Country {n} of {all}', nl: 'Land {n} van {all}', fr: 'Pays {n} sur {all}', de: 'Land {n} von {all}' },
+  roundOf: { en: 'Round {n} of {all}', nl: 'Ronde {n} van {all}', fr: 'Manche {n} sur {all}', de: 'Runde {n} von {all}' },
   countryNumber: { en: 'Country {n}', nl: 'Land {n}', fr: 'Pays {n}', de: 'Land {n}' },
   points: { en: '{n} points', nl: '{n} punten', fr: '{n} points', de: '{n} Punkte' },
   distance: { en: '{km} km', nl: '{km} km', fr: '{km} km', de: '{km} km' },
@@ -81,6 +84,7 @@ const TEXTS = {
   yourAnswer: { en: 'you said: {answer}', nl: 'jij zei: {answer}', fr: 'votre réponse : {answer}', de: 'deine Antwort: {answer}' },
   shape: { en: 'Shape', nl: 'Vorm', fr: 'Forme', de: 'Umriss' },
   flag: { en: 'Flag', nl: 'Vlag', fr: 'Drapeau', de: 'Flagge' },
+  place: { en: 'Map', nl: 'Kaart', fr: 'Carte', de: 'Karte' },
 
   // For screen readers
   answers: { en: 'Answers', nl: 'Antwoorden', fr: 'Réponses', de: 'Antworten' },
@@ -93,7 +97,13 @@ const TEXTS = {
   enter: { en: 'Enter', nl: 'Enter', fr: 'Valider', de: 'Enter' },     // word-screen.js knows this key
   timeLeft: { en: 'Time left {time}', nl: 'Resterende tijd {time}', fr: 'Temps restant {time}', de: 'Restzeit {time}' },
 
+  // Between two rounds
+  roundOver: { en: 'Round {n} is over', nl: 'Ronde {n} is om', fr: 'Manche {n} terminée', de: 'Runde {n} ist um' },
+  roundNext: { en: 'Next round: {name}. The clock starts when you close this.', nl: 'Volgende ronde: {name}. De klok loopt zodra je dit sluit.', fr: 'Manche suivante : {name}. Le chrono démarre quand vous fermez ceci.', de: 'Nächste Runde: {name}. Die Uhr läuft, sobald du das schließt.' },
+  startRound: { en: 'Start', nl: 'Start', fr: 'Commencer', de: 'Los' },
+
   // At the end
+  rightOf: { en: '{n} of {all} right ({part})', nl: '{n} van de {all} juist ({part})', fr: ['{n} bonne sur {all} ({part})', '{n} bonnes sur {all} ({part})'], de: '{n} von {all} richtig ({part})' },
   timeUp: { en: 'Time is up!', nl: 'De tijd is om!', fr: 'Temps écoulé !', de: 'Die Zeit ist um!' },
   threeMistakes: { en: 'Three mistakes', nl: 'Drie fouten', fr: 'Trois erreurs', de: 'Drei Fehler' },
   scoreOf: { en: '{n} out of {all} points', nl: '{n} van de {all} punten', fr: '{n} points sur {all}', de: '{n} von {all} Punkten' },
@@ -121,6 +131,7 @@ const TEXTS = {
   ruleDaily: { en: 'Everybody gets the same countries today, in every language. So you can compare.', nl: 'Iedereen krijgt vandaag dezelfde landen, in elke taal. Zo kunnen jullie vergelijken.', fr: 'Tout le monde a les mêmes pays aujourd’hui, dans toutes les langues. Vous pouvez donc comparer.', de: 'Alle bekommen heute die gleichen Länder, in jeder Sprache. So könnt ihr vergleichen.' },
   ruleFriends: { en: 'Each player visits a whole country and then passes the phone on. The most points win.', nl: 'Elke speler bezoekt een heel land en geeft dan de telefoon door. De meeste punten winnen.', fr: 'Chaque joueur visite un pays entier, puis passe le téléphone. Le plus de points gagne.', de: 'Jeder besucht ein ganzes Land und gibt dann das Handy weiter. Die meisten Punkte gewinnen.' },
   ruleTimed: { en: 'You have two minutes. A mistake costs no points, only a moment.', nl: 'Je hebt twee minuten. Een fout kost geen punten, alleen wat tijd.', fr: 'Vous avez deux minutes. Une erreur ne coûte pas de points, juste un peu de temps.', de: 'Du hast zwei Minuten. Ein Fehler kostet keine Punkte, nur etwas Zeit.' },
+  ruleRounds: { en: 'Three rounds of two minutes: first shapes, then flags, then the map. A mistake costs no points, only a moment. You get no hints.', nl: 'Drie rondes van twee minuten: eerst vormen, dan vlaggen, dan de kaart. Een fout kost geen punten, alleen wat tijd. Je krijgt geen hints.', fr: 'Trois manches de deux minutes : d’abord les formes, puis les drapeaux, puis la carte. Une erreur ne coûte pas de points, juste un peu de temps. Il n’y a pas d’indices.', de: 'Drei Runden von zwei Minuten: erst Umrisse, dann Flaggen, dann die Karte. Ein Fehler kostet keine Punkte, nur etwas Zeit. Es gibt keine Tipps.' },
   ruleLives: { en: 'The journey goes on until your third mistake. A pin that would get fewer than 50 points without a hint is a mistake too.', nl: 'De reis gaat door tot je derde fout. Een speld die zonder hint minder dan 50 punten zou krijgen, is ook een fout.', fr: 'Le voyage continue jusqu’à votre troisième erreur. Une épingle qui vaudrait moins de 50 points sans indice compte aussi comme erreur.', de: 'Die Reise geht weiter bis zu deinem dritten Fehler. Eine Nadel, die ohne Tipp weniger als 50 Punkte bekäme, ist auch ein Fehler.' },
   ruleHint: { en: 'A hint takes two wrong answers away, or colours the country on the map. You then get half the points.', nl: 'Een hint haalt twee foute antwoorden weg, of kleurt het land op de kaart. Je krijgt dan de helft van de punten.', fr: 'Un indice enlève deux mauvaises réponses, ou colore le pays sur la carte. Vous avez alors la moitié des points.', de: 'Ein Tipp nimmt zwei falsche Antworten weg oder färbt das Land auf der Karte. Du bekommst dann die Hälfte der Punkte.' },
   ruleKeys: { en: 'On a keyboard: A to D for the answers, Enter to go on.', nl: 'Op een toetsenbord: A tot D voor de antwoorden, Enter om verder te gaan.', fr: 'Au clavier : de A à D pour répondre, Entrée pour continuer.', de: 'Auf einer Tastatur: A bis D für die Antworten, Enter für weiter.' },

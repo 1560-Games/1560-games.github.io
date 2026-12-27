@@ -24,6 +24,8 @@
   - countAs(game): what the statistics remember about a finished game, see countGame() in statistics-page.js.
     Give null for a game that should not count
   - makeStatistics(): what the statistics page shows
+  - nextRound(): optional, for a timed game with several rounds. When the time is up it starts the next round and
+    returns true, or returns false if this was the last one
 */
 
 const BEST_KEY = STORAGE_NAME + '.best';
@@ -99,7 +101,10 @@ function takeWords(list, count, mode, dice, language) {
 function tick() {
   const { timed } = MODES[game.mode];
   game.seconds++;
-  if (timed && game.seconds >= timed) { endGame(true); return true; }
+  if (timed && game.seconds >= timed) {
+    if (typeof nextRound !== 'function' || !nextRound()) endGame(true);
+    return true;
+  }
   if (game.seconds % 10 === 0) saveGame();
   return false;
 }

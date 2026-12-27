@@ -18,6 +18,7 @@
     resultNow(best)          { title, word, text } for the pop-up at the end. word is optional
     typeKey(key)             somebody typed 'A', 'Enter' or 'Backspace', on the screen or on a real keyboard
     askFirst(mode)           optional: true if this mode needs its own pop-up before it starts
+    showRound()              only for a game with nextRound(), see word-game.js: a pop-up before the next round
 */
 
 const find = id => document.getElementById(id);
@@ -297,7 +298,8 @@ function startScreen() {
     if (!timeIsUp) return;
     clearTaps();
     draw();
-    showResult(0);
+    if (game.finished) showResult(0);
+    else showRound();
   }, 1000);
 
   // Save when the player switches to another app. Android may close us after that.

@@ -73,17 +73,31 @@ function garageTab(world) {
 
 /* ---------- The drivers ---------- */
 
-const skills = driver => `<dl class="bars">${[['speed', 'speed'], ['care', 'care'], ['rainSkill', 'rain'], ['fight', 'fight']].map(([word, skill]) =>
+// The word and the name in the driver of every skill
+const SKILLS = [['speed', 'speed'], ['care', 'care'], ['rainSkill', 'rain'], ['fight', 'fight']];
+const skills = driver => `<dl class="bars">${SKILLS.map(([word, skill]) =>
   `<div><dt>${t(word)}</dt><dd>${bar(driver[skill])}<span class="value">${Math.round(driver[skill])}</span></dd></div>`).join('')}</dl>`;
+
+// How much better or worse a candidate is than your own driver, from the rounded numbers that are on the screen
+function difference(candidate, mine) {
+  const more = Math.round(candidate) - Math.round(mine);
+  return `<td class="${more > 0 ? 'better' : more < 0 ? 'worse' : ''}">${more > 0 ? '+' : more < 0 ? '−' : '='}${Math.abs(more) || ''}</td>`;
+}
+
+// The skills of a candidate, with a column for each of your drivers. The button below it hires in that place.
+const compareTable = (driver, mine, cost, canPay) => `<table class="compare">
+  <thead><tr><td>${t('comparedWith')}</td>${mine.map(own => `<th scope="col" aria-label="${nameOf(own)}">${codeOf(own)}</th>`).join('')}</tr></thead>
+  <tbody>${SKILLS.map(([word, skill]) => `<tr><th scope="row"><span>${t(word)} <b>${Math.round(driver[skill])}</b></span>${bar(driver[skill])}</th>${
+    mine.map(own => difference(driver[skill], own[skill])).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><td>${t('hireFor', { cost })}</td>${mine.map((own, seat) => `<td><button data-do="hire" data-id="${driver.id}" data-seat="${seat}" ${canPay ? '' : 'disabled'}
+    aria-label="${t('hireInstead', { name: nameOf(driver), other: nameOf(own), cost })}">${codeOf(own)}</button></td>`).join('')}</tr></tfoot></table>`;
 
 function driversTab(world) {
   const { drivers } = myTeam(world);
   const head = (driver, extra) => `<h3>${nameOf(driver)}</h3><p class="small">${[t('years', { n: driver.age }), t('salary', { n: money(salaryOf(driver)) }), extra].filter(Boolean).join(', ')}</p>`;
   return drivers.map(driver => `<section class="card">${head(driver)}${skills(driver)}</section>`).join('') +
     `<h2 class="between">${t('forHire')}</h2><p class="between small">${t('hireAbout')}</p>` +
-    driversForHire(world).slice(0, 14).map(({ driver, team, cost }) => `<section class="card">${head(driver, team === null ? t('noTeam') : teamName(world.teams[team]))}${skills(driver)}
-      <div class="hire"><span>${t('hireFor', { cost: money(cost) })}</span>${drivers.map((mine, seat) =>
-        `<button data-do="hire" data-id="${driver.id}" data-seat="${seat}" ${world.money < cost ? 'disabled' : ''} aria-label="${t('hireInstead', { name: nameOf(driver), other: nameOf(mine), cost: money(cost) })}">${codeOf(mine)}</button>`).join('')}</div></section>`).join('');
+    driversForHire(world).slice(0, 14).map(({ driver, team, cost }) => `<section class="card">${head(driver, team === null ? t('noTeam') : teamName(world.teams[team]))}${compareTable(driver, drivers, money(cost), world.money >= cost)}</section>`).join('');
 }
 
 /* ---------- Standings ---------- */

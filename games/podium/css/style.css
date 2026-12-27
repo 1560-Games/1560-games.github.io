@@ -71,10 +71,18 @@ h2.between { font-size: 20px; margin-top: 6px; }
 .rows li > div { flex: 1; display: grid; gap: 3px; }
 .rows small { line-height: 1.25; }
 .rows .bar { margin-top: 3px; }
-.rows button, .hire button { flex: none; min-width: 92px; min-height: 46px; padding: 0 10px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; white-space: nowrap; }
-.hire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: 14px; }
-.hire span { flex: 1; }
-.hire button { min-width: 58px; }
+.rows button, .compare button { flex: none; min-width: 92px; min-height: 46px; padding: 0 10px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* A candidate next to your own drivers: better, worse or the same, each in the column of the button below */
+.compare { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.compare :is(td, th) { padding: 4px 0; text-align: left; font-weight: 400; }
+.compare :is(td, th):not(:first-child) { width: 66px; padding-left: 8px; text-align: center; font-weight: 700; }
+.compare thead td { color: var(--ink-soft); }
+.compare tbody span { display: flex; justify-content: space-between; margin-bottom: 3px; }
+.compare tbody td { font-size: 16px; }
+.compare .better { color: light-dark(#157347, #7ff0c4); }
+.compare .worse { color: light-dark(#c0392b, #ff9d8c); }
+.compare tfoot td { padding-top: 8px; }
+.compare button { width: 100%; min-width: 0; padding: 0; }
 .name-field { display: grid; gap: 6px; }
 .name-field input { height: 48px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; }
 

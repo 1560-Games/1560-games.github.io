@@ -91,6 +91,7 @@ const TEXTS = {
   salary: { en: '{n} per race', nl: '{n} per race', fr: '{n} par course', de: '{n} pro Rennen' },
   forHire: { en: 'You can hire', nl: 'Je kan aanwerven', fr: 'Vous pouvez engager', de: 'Du kannst verpflichten' },
   hireAbout: { en: 'Pick whose seat the new driver takes. In winter, drivers of other teams may come too.', nl: 'Kies wiens plaats de nieuwe rijder krijgt. In de winterstop willen ook rijders van andere teams soms komen.', fr: 'Choisissez qui le nouveau pilote remplace. Pendant l’hiver, des pilotes d’autres écuries peuvent aussi venir.', de: 'Wähle, wessen Platz der neue Fahrer bekommt. Im Winter kommen manchmal auch Fahrer anderer Teams.' },
+  comparedWith: { en: 'Compared with your drivers', nl: 'Vergeleken met je rijders', fr: 'Par rapport à vos pilotes', de: 'Im Vergleich zu deinen Fahrern' },
   hireFor: { en: '{cost}, replaces', nl: '{cost}, in plaats van', fr: '{cost}, remplace', de: '{cost}, ersetzt' },
   hireInstead: { en: 'Hire {name} instead of {other}, {cost}', nl: '{name} aanwerven in plaats van {other}, {cost}', fr: 'Engager {name} à la place de {other}, {cost}', de: '{name} statt {other} verpflichten, {cost}' },
   noTeam: { en: 'no team', nl: 'zonder team', fr: 'sans écurie', de: 'ohne Team' },

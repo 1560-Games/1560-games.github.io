@@ -54,6 +54,7 @@ const PARTS = ['europe', 'africa', 'asia', 'northAmerica', 'southAmerica', 'ocea
 //   steps:   the questions for every country
 //   count:   how many countries there are. Without it, they go on until the time or your mistakes run out
 //   lives:   the game is over after this many mistakes
+//   rounds:  the steps come one after the other, each in a round of its own that lasts `timed` seconds
 //   friends: play in turns; the level says how many players there are, and `count` is for each player
 // And in a level:
 //   known:   the levels in countries.js that join in. Without it, easy ones come first
@@ -66,6 +67,7 @@ const MODES = {
   shapes:  { about: 'aboutShapes', levels: BY_DIFFICULTY, steps: ['shape'], count: 10, variant: true },
   flags:   { about: 'aboutFlags', levels: BY_DIFFICULTY, steps: ['flag'], count: 10, variant: true },
   places:  { about: 'aboutPlaces', levels: BY_DIFFICULTY, steps: ['place'], count: 10, variant: true },
+  rounds:  { about: 'aboutRounds', levels: { mixed: {} }, steps: JOURNEY, rounds: true, timed: 120, variant: true },
   timed:   { about: 'aboutTimed', levels: { mixed: {} }, steps: ['flag'], timed: 120, variant: true },
   lives:   { about: 'aboutLives', levels: { mixed: {} }, steps: JOURNEY, lives: 3, variant: true }
 };
@@ -76,6 +78,10 @@ const GOOD_PLACE = 50;             // a pin with fewer points than this is a mis
 
 const playersOf = ({ mode, level }) => MODES[mode].levels[level].players ?? 1;
 const countOf = ({ mode, level }) => (MODES[mode].count ? MODES[mode].count * playersOf({ mode, level }) : null);
+
+// The questions for every country. With rounds, that is only the one of this round, counted from 0
+const stepsOf = (mode, round = 0) => (MODES[mode].rounds ? [MODES[mode].steps[round]] : MODES[mode].steps);
+const roundOf = ({ mode, asked, at }) => (MODES[mode].rounds ? MODES[mode].steps.indexOf(asked[at].step) : 0);
 
 /* ---------- Making a game ---------- */
 
@@ -88,8 +94,8 @@ function risingLevel(place, count) {
 const canAsk = (code, steps) => !(steps.includes('shape') && NO_SHAPE.includes(code));
 
 // Takes one country that is not in `taken` yet. Outside the daily game, the one you did not have for the longest time.
-function takeCountry(mode, level, place, taken, dice) {
-  const { steps, daily } = MODES[mode], { known, part, players = 1 } = MODES[mode].levels[level];
+function takeCountry(mode, level, steps, place, taken, dice) {
+  const { daily } = MODES[mode], { known, part, players = 1 } = MODES[mode].levels[level];
   const recent = daily ? [] : load(RECENT_KEY) ?? [], free = CODES.filter(code => !taken.includes(code) && canAsk(code, steps) && (!part || partOf(code) === part));
   if (!free.length) return null;
   // With friends, everybody gets a country of the same level in one round
@@ -130,11 +136,11 @@ function choosePlace(code, difficulty, dice) {
 // All questions about one country.
 //   options: the codes of the four countries you can choose from. picked: the code you chose, or where you put the pin
 //   gone: options that a hint took away. hint: was there a hint? points: how many you got, once you answered
-function makeStop(mode, level, place, taken, dice) {
-  const code = takeCountry(mode, level, place, taken, dice);
+function makeStop(mode, level, place, taken, dice, round) {
+  const steps = stepsOf(mode, round), code = takeCountry(mode, level, steps, place, taken, dice);
   if (!code) return [];
   const difficulty = MODES[mode].levels[level].known?.[0] ?? levelOf(code);
-  return MODES[mode].steps.map(step => ({
+  return steps.map(step => ({
     step, country: code, picked: null, hint: false,
     ...(step === 'place' ? { place: choosePlace(code, difficulty, dice) } : { options: makeOptions(step, code, difficulty, dice), gone: [] })
   }));
@@ -158,11 +164,18 @@ const isWhole = saved => Array.isArray(saved.asked) && saved.at < saved.asked.le
 
 const askedNow = () => game.asked[game.at];
 const answered = () => game.asked.filter(({ picked }) => picked !== null);
-const stepsNow = () => MODES[game.mode].steps.length;
+const stepsNow = () => stepsOf(game.mode).length;
 const stopNow = () => Math.floor(game.at / stepsNow());           // the how manieth country this is, from 0
+// The countries that were asked, with rounds only those of this round
+const countriesNow = () => game.asked.filter(({ step }) => step === askedNow().step).map(({ country }) => country);
 
 // A hint costs half of the points, but it does not make a good answer wrong
 const isRight = ({ step, country, picked, points, hint }) => (step === 'place' ? points * (hint ? 2 : 1) >= GOOD_PLACE : picked === country);
+// How many answers were right, of all questions or of one kind: { right, all }
+function countRight(step) {
+  const questions = answered().filter(question => !step || question.step === step);
+  return { right: questions.filter(isRight).length, all: questions.length };
+}
 const mistakes = () => answered().filter(question => !isRight(question)).length;
 
 const playerOf = place => Math.floor(place / stepsNow()) % playersOf(game);
@@ -183,8 +196,8 @@ function isLast() {
   if (lives && mistakes() >= lives) return true;
   if (game.at + 1 < game.asked.length) return false;
   if (!lives && !timed) return true;
-  const taken = new Set(game.asked.map(({ country }) => country));
-  return !CODES.some(code => !taken.has(code) && canAsk(code, MODES[game.mode].steps));
+  const taken = new Set(countriesNow()), steps = stepsOf(game.mode, roundOf(game));
+  return !CODES.some(code => !taken.has(code) && canAsk(code, steps));
 }
 
 /* ---------- Moves ---------- */
@@ -218,10 +231,23 @@ function goOn() {
   if (game.finished || askedNow().picked === null) return;
   if (isLast()) return endGame(!MODES[game.mode].friends);
   if (game.at + 1 === game.asked.length) {
-    game.asked.push(...makeStop(game.mode, game.level, stopNow() + 1, game.asked.map(({ country }) => country), Math.random));
+    const taken = countriesNow();
+    game.asked.push(...makeStop(game.mode, game.level, taken.length, taken, Math.random, roundOf(game)));
   }
   game.at++;
   saveGame();
+}
+
+// word-game.js calls this when the time is up. A question without an answer does not count, so it goes away.
+function nextRound() {
+  const { rounds, steps } = MODES[game.mode], round = roundOf(game) + 1;
+  if (!rounds || round === steps.length) return false;
+  if (askedNow().picked === null) game.asked.pop();
+  game.asked.push(...makeStop(game.mode, game.level, 0, [], Math.random, round));
+  game.at = game.asked.length - 1;
+  game.seconds = 0;
+  saveGame();
+  return true;
 }
 
 const canHint = () => !game.finished && askedNow().picked === null && !askedNow().hint;
@@ -239,11 +265,11 @@ function takeHint() {
 
 function countAs({ mode, won, seconds, hints, score }) {
   if (MODES[mode].friends) return null;
-  const of = step => answered().filter(question => question.step === step), right = step => of(step).filter(isRight).length;
+  const pins = answered().filter(({ step }) => step === 'place'), shapes = countRight('shape'), flags = countRight('flag');
   return {
-    won, seconds, help: hints > 0, score,
-    shapes: of('shape').length, shapesRight: right('shape'), flags: of('flag').length, flagsRight: right('flag'),
-    pins: of('place').length, km: of('place').reduce((sum, { km }) => sum + km, 0),
+    won, seconds: seconds + roundOf(game) * (MODES[mode].timed ?? 0), help: hints > 0, score,
+    shapes: shapes.all, shapesRight: shapes.right, flags: flags.all, flagsRight: flags.right,
+    pins: pins.length, km: pins.reduce((sum, { km }) => sum + km, 0),
     seen: [...new Set(answered().map(({ country }) => country))].join(' ')
   };
 }
