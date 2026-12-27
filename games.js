@@ -42,6 +42,40 @@ const PARTS = {
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
 const NEW_GAMES = ['graph-ride', 'free-body', 'energy-track', 'hoist', 'under-pressure', 'force-knot', 'belfries', 'drums', 'borders'];
 
+// When the games came, for sorting on new and old: the first line came first. Whoever adds a game puts it at the end,
+// on a line of its own. A game that is missing here counts as the newest.
+const ADDED = [
+  'sudoku block-puzzle queens 2048 minesweeper water-sort binary-puzzle arrow-puzzle physics target-number klondike spider freecell chess checkers four-in-a-row tic-tac-toe reversi',
+  'bridges light-up loop tents towers crazy-eights rummy hearts spades euchre',
+  'army',
+  'fifteen flip pegs same-game untangle snake rebound hedgehog',
+  'secret-word word-search hangman word-scramble',
+  'knife-wheel',
+  'jellyfish gravel soap-bubbles',
+  'morris mancala ludo dominoes',
+  'ribbons sliding-blocks nonogram mahjong',
+  'action-game',
+  'net galaxies signpost tracks hidden-dominoes',
+  'cross-sums letter-wheel button-box tilt-maze minigolf tower',
+  'backgammon go corners',
+  'waffles',
+  'ramparts',
+  'filling flood colour-code sum-blocks unequal singles rectangles',
+  'gables',
+  'masks pool cans will-it-hold',
+  'beams-and-balls inertia magnets colour-map mosaic line-of-sight haunted-mirrors',
+  'rolling-cube row-shift net-slide quarter-turn slant palisade pearl-loop',
+  'cheese',
+  'eels',
+  'trivia dunes knock-on',
+  'crossword',
+  'clover',
+  'borders',
+  'drums',
+  'belfries',
+  'graph-ride free-body energy-track hoist under-pressure force-knot'
+].map(line => line.split(' '));
+
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
   klondike: 'solitaire patience', spider: 'solitaire patience', freecell: 'solitaire patience', 'crazy-eights': 'pesten jeu des 8 mau-mau',
@@ -440,6 +474,30 @@ const TEXTS = {
   favourites: { en: 'Favourites', nl: 'Favorieten', fr: 'Favoris', de: 'Favoriten' },
   addFavourite: { en: 'Add {name} to your favourites', nl: '{name} bij je favorieten zetten', fr: 'Ajouter aux favoris : {name}', de: '{name} zu den Favoriten hinzufügen' },
   removeFavourite: { en: 'Remove {name} from your favourites', nl: '{name} uit je favorieten halen', fr: 'Retirer des favoris : {name}', de: '{name} aus den Favoriten entfernen' },
+
+  featured: { en: 'Featured today', nl: 'Vandaag uitgelicht', fr: 'À l’affiche aujourd’hui', de: 'Heute im Rampenlicht' },
+
+  // The page with all games in one list, and the orders of sorting. See SORTS in menu.js.
+  sortGames: { en: 'Sort games', nl: 'Spellen sorteren', fr: 'Trier les jeux', de: 'Spiele sortieren' },
+  sortBy: { en: 'Order of the games', nl: 'Volgorde van de spellen', fr: 'Ordre des jeux', de: 'Reihenfolge der Spiele' },
+  sortStandard: { en: 'Standard order', nl: 'Vaste volgorde', fr: 'Ordre habituel', de: 'Feste Reihenfolge' },
+  sortNameUp: { en: 'Name A to Z', nl: 'Naam A tot Z', fr: 'Nom de A à Z', de: 'Name A bis Z' },
+  sortNameDown: { en: 'Name Z to A', nl: 'Naam Z tot A', fr: 'Nom de Z à A', de: 'Name Z bis A' },
+  sortNewest: { en: 'Newest first', nl: 'Nieuwste eerst', fr: 'Plus récents', de: 'Neueste zuerst' },
+  sortOldest: { en: 'Oldest first', nl: 'Oudste eerst', fr: 'Plus anciens', de: 'Älteste zuerst' },
+  sortEasiest: { en: 'Easiest first', nl: 'Makkelijkste eerst', fr: 'Plus faciles', de: 'Leichteste zuerst' },
+  sortHardest: { en: 'Hardest first', nl: 'Moeilijkste eerst', fr: 'Plus difficiles', de: 'Schwerste zuerst' },
+  sortMostPlayed: { en: 'Most played', nl: 'Vaakst gespeeld', fr: 'Plus joués', de: 'Meistgespielt' },
+  sortLeastPlayed: { en: 'Least played', nl: 'Minst gespeeld', fr: 'Moins joués', de: 'Selten gespielt' },
+  sortLastPlayed: { en: 'Last played', nl: 'Laatst gespeeld', fr: 'Joués récemment', de: 'Zuletzt gespielt' },
+  timesPlayed: { en: ['Played {n} time', 'Played {n} times'], nl: ['{n} keer gespeeld', '{n} keer gespeeld'], fr: ['Joué {n} fois', 'Joué {n} fois'], de: ['{n} Mal gespielt', '{n} Mal gespielt'] },
+  notPlayedYet: { en: 'Not counted yet', nl: 'Nog niet geteld', fr: 'Pas encore compté', de: 'Noch nicht gezählt' },
+  countAbout: {
+    en: 'Counted on this device only, each time you start or continue a game.',
+    nl: 'Alleen op dit toestel geteld, elke keer dat je een spel start of verderspeelt.',
+    fr: 'Compté uniquement sur cet appareil, chaque fois que vous commencez ou reprenez une partie.',
+    de: 'Nur auf diesem Gerät gezählt, jedes Mal, wenn du ein Spiel startest oder fortsetzt.'
+  },
 
   randomGame: { en: 'Random game', nl: 'Willekeurig spel', fr: 'Jeu au hasard', de: 'Zufälliges Spiel' },
 

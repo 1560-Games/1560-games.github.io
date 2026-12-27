@@ -4,7 +4,7 @@
 
   game-info.js: press and hold a game on the start screen, and a pop-up tells what it is, how hard it is, for which age,
   and how to play. It works for every link to a game with data-game="<id>", also when that link is drawn later.
-  Load it after menu.js, with game-info.css. For a new game: add a line to RATINGS and run make-rules.js.
+  Load it after games.js and before menu.js, which sorts by RATINGS. It needs game-info.css. For a new game: add a line to RATINGS and run make-rules.js.
 */
 
 // For every game: [challenge, age, why that age].
