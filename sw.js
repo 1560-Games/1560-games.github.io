@@ -2055,15 +2055,13 @@ const FILES = {
  "games/word-search/js/word-themes.js": "8869ed583df8",
  "games/word-search/js/word-tools.js": "93f542c25ab2",
  "games.js": "fa205fafb0fa",
- "icons/192.png": "314b4cd0971b",
- "icons/512.png": "4f0208385842",
- "icons/icon.svg": "540849d0c03f",
- "index.html": "16aa1f8a0d0e",
+ "icons/icon.svg": "66fbedd7f450",
+ "index.html": "50e90fdc0726",
  "install.js": "24fe6d7ad678",
  "language.js": "cfac105be72c",
  "look.css": "ec5188b0a04f",
  "look.js": "f807d6f7e5e2",
- "manifest.webmanifest": "5b7c9a4a09f2",
+ "manifest.webmanifest": "951605ae3901",
  "menu.css": "0a10cc3abf24",
  "menu.js": "c7bde58ad776",
  "picture.js": "c6a6c9c08ca3",
@@ -2189,7 +2187,10 @@ const FILES = {
  "rules/en.js": "19e54157e464",
  "rules/fr.js": "c517566b92c0",
  "rules/nl.js": "f7044c0a28ff",
- "test-mode.js": "f6462e22160e"
+ "test-mode.js": "f6462e22160e",
+ "icons/owl-192.png": "d21a7d280ae6",
+ "icons/owl-512.png": "7260a1f5a789",
+ "icons/owl-maskable-512.png": "3a3094565220"
 };
 const STORE = '1560-games';
 const HOME = new URL('./', self.location).href;
