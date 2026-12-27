@@ -33,7 +33,12 @@ const TEXTS = {
   aboutBusy: { en: 'Fast traffic', nl: 'Snel verkeer', fr: 'Circulation rapide', de: 'Schneller Verkehr' },
 
   // While playing
-  tapOrSwipe: { en: 'Tap to hop, swipe to turn', nl: 'Tik om te springen, veeg voor opzij', fr: 'Touchez pour sauter, balayez pour tourner', de: 'Tippen zum Hüpfen, wischen zum Abbiegen' },
+  tapOrSwipe: {
+    en: 'Tap to start. After that: tap to hop, swipe to turn',
+    nl: 'Tik om te beginnen. Daarna: tik om te springen, veeg voor opzij',
+    fr: 'Touchez pour commencer. Ensuite : touchez pour sauter, balayez pour tourner',
+    de: 'Tippe zum Starten. Danach: tippen zum Hüpfen, wischen zum Abbiegen'
+  },
   livesLeft: { en: ['{n} hedgehog', '{n} hedgehogs'], nl: ['{n} egel', '{n} egels'], fr: ['{n} hérisson', '{n} hérissons'], de: ['{n} Igel', '{n} Igel'] },
 
   // How to play

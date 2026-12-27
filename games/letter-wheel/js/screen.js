@@ -92,12 +92,28 @@ function drawPuzzle() {
     `${t('wordOf', { n: found.length, all: places.length })}. ${found.map(i => places[i].word).join(', ')}`);
 }
 
+// The extra words, on one line below the puzzle. Against the clock the words are on the board already.
+function drawExtra() {
+  const { extra } = game;
+  find('extra-button').hidden = !extra.length || Boolean(MODES[game.mode].timed);
+  find('extra-count').textContent = t('extraCount', { n: extra.length });
+  find('extra-last').textContent = extra.toReversed().join(', ');
+}
+
+// All of them in a pop-up, in the order of the alphabet, so you can quickly see if you had a word
+function showExtra() {
+  find('extra-title').textContent = t('extraCount', { n: game.extra.length });
+  find('extra-words').innerHTML = game.extra.toSorted().map(word => `<b>${word}</b>`).join(' ');
+  find('extra-dialog').showModal();
+}
+
 function drawGame() {
   const { places, found, finished, score } = game, { timed, mist } = MODES[game.mode];
   // Closed the app just after the fifth word: go on with other letters
   if (timed && !finished && !waiting && game.extra.length >= WORDS_PER_WHEEL) nextWheel();
   find('level-text').textContent = t(game.level);
   find('middle-text').textContent = timed ? t('points', { n: score }) : t('wordOf', { n: found.length, all: places.length });
+  drawExtra();             // before the puzzle, which takes the space that is left
   drawPuzzle();
   drawWheel();
   drawWord();
@@ -242,6 +258,8 @@ connect('hint-button', () => {
   fresh = [];
   if (game.finished) showResult();
 });
+
+find('extra-button').addEventListener('click', showExtra);      // also when the puzzle is finished
 
 // Another size of the screen, for example a phone that is turned
 window.addEventListener('resize', () => { if (view !== 'home' && middleLetter()) drawPuzzle(); });

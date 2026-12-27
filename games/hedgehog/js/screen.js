@@ -41,14 +41,16 @@ function endTexts() {
 }
 
 /* ---------- Hopping ----------
-   A tap is a hop forward. A swipe during a hop is kept for right after it, so fast players lose nothing. */
+   A tap is a hop forward. A swipe during a hop is kept for right after it, so fast players lose nothing.
+   While the game waits, at the start and after a pause, the first tap or swipe only sets it going:
+   otherwise the hedgehog would hop into the traffic before you had a look. */
 
 let wanted = null, angle = 0;      // the next hop, and which way the hedgehog looks
 const ANGLES = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 
 function onSwipe(way, goesOn) {
   if (goesOn) return;
-  goOn();
+  if (isWaiting) return goOn();
   wanted = way;
 }
 const onTap = () => onSwipe('up', false);

@@ -23,9 +23,10 @@
   <main id="home" class="home">
     <!-- The button to change the language, filled by language.js -->
     <div data-language-picker></div>
-    <!-- A crossword with GAMES, GAS and a word that is still empty, and the wheel -->
+    <!-- A crossword with GAMES, GAS and a word that is still empty, the owl of the logo, and the wheel -->
     <svg class="picture" viewBox="0 0 268 134" aria-hidden="true">
       <g><rect class="open" x="6" y="24" width="24" height="24" rx="5"/><text x="18" y="43">G</text><rect class="open" x="33" y="24" width="24" height="24" rx="5"/><text x="45" y="43">A</text><rect class="open" x="60" y="24" width="24" height="24" rx="5"/><text x="72" y="43">M</text><rect class="open" x="87" y="24" width="24" height="24" rx="5"/><text x="99" y="43">E</text><rect class="open" x="114" y="24" width="24" height="24" rx="5"/><text x="126" y="43">S</text><rect class="shut" x="114" y="51" width="24" height="24" rx="5"/><rect class="shut" x="114" y="78" width="24" height="24" rx="5"/><rect class="shut" x="114" y="105" width="24" height="24" rx="5"/><rect class="open" x="6" y="51" width="24" height="24" rx="5"/><text x="18" y="70">A</text><rect class="open" x="6" y="78" width="24" height="24" rx="5"/><text x="18" y="97">S</text></g>
+      <g data-owl class="owl" transform="translate(32 52) scale(.3)"></g>
       <g transform="translate(46)"><circle class="under" cx="168" cy="88" r="49"/><circle class="rim" cx="168" cy="84" r="46"/><path class="spoke" d="M168 84L168.0 53.0"/><path class="spoke" d="M168 84L197.5 74.4"/><path class="spoke" d="M168 84L186.2 109.1"/><path class="spoke" d="M168 84L149.8 109.1"/><path class="spoke" d="M168 84L138.5 74.4"/><polyline class="trail" points="197.5,74.4 186.2,109.1 168.0,53.0"/><circle class="knob" cx="168.0" cy="53.0" r="13"/><text class="on-knob" x="168.0" y="60.0">S</text><circle class="knob" cx="197.5" cy="74.4" r="13"/><text class="on-knob" x="197.5" y="81.4">G</text><circle class="knob" cx="186.2" cy="109.1" r="13"/><text class="on-knob" x="186.2" y="116.1">A</text><circle class="knob" cx="149.8" cy="109.1" r="13"/><text class="on-knob" x="149.8" y="116.1">E</text><circle class="knob" cx="138.5" cy="74.4" r="13"/><text class="on-knob" x="138.5" y="81.4">M</text></g>
     </svg>
 
@@ -58,7 +59,14 @@
 
     <!-- The crossword, filled by drawPuzzle() in screen.js -->
     <div class="stage">
-      <div class="sheet"><div><div id="board" role="img"></div></div></div>
+      <div class="sheet">
+        <div class="board-space"><div id="board" role="img"></div></div>
+        <!-- The extra words you have, the last one first. A tap shows them all. Filled by drawExtra() -->
+        <button id="extra-button" class="extra-button" aria-haspopup="dialog" hidden>
+          <b id="extra-count"></b><span id="extra-last"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="controls">
@@ -125,6 +133,12 @@
     <button class="main-button" data-close data-text="backToGame"></button>
   </dialog>
 
+  <dialog id="extra-dialog" aria-labelledby="extra-title">
+    <h2 id="extra-title"></h2>
+    <p id="extra-words" class="words"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
   <dialog id="win-dialog" aria-labelledby="win-title">
     <h2 id="win-title"></h2>
     <p id="win-word" class="big-word"></p>
@@ -140,6 +154,7 @@
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
   <script src="js/word-texts.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/word-tools.js"></script>
   <script src="js/game.js"></script>
   <script src="js/wheels-en.js"></script>
