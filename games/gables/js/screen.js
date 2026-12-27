@@ -45,18 +45,22 @@ function endTexts() {
 }
 
 /* ---------- One thumb ----------
-   Below the board is a fixed place for your thumb, with a left and a right side. Rest your thumb on the right side and
-   the cat runs to the right, until you let go. Where exactly does not matter, so a thumb that slides a bit changes
-   nothing. Swipe up to jump. You may let go while swiping: the cat then finishes its jump in the same direction.
+   Below the board is a place for your thumb, with a left and a right side. The side where the thumb comes down only
+   says how the cat starts. From then on the movement counts: slide back a little and the cat turns around, wherever
+   the thumb is by then. So you never have to go back to the middle. Let go and the cat stops.
+   Swipe up to jump. You may let go while swiping: the cat then finishes its jump in the same direction.
    A tap on the board jumps too, also with a second finger. In On the run every tap jumps. */
 
-const CENTRE = 12;                 // pixels around the middle: a thumb that comes down there does not walk
-const TURN = 8;                    // a thumb that slides over the middle turns the cat this far behind it
+const CENTRE = 12;                 // pixels around the middle: a thumb that comes down there does not walk yet
+const START = 8;                   // from there, a slide this long makes the cat walk
+const TURN = 14;                   // while it walks, a slide back this long turns it around
+const DRIFT = 12;                  // a resting thumb may shift this many pixels per second without turning the cat
 const FLICK = { up: 14, time: 150 };            // so many pixels up within so many milliseconds is a jump
 
 const input = { way: 0, jump: false, holds: false };
-// The finger that walks: { pointer, way, trail, isUp, top, isGone }. trail: where it was just now. isUp: it swiped up,
-// top: how high it came. isGone: it let go while swiping, and the cat is still in the air.
+// The finger that walks: { pointer, way, mark, trail, isUp, top, isGone }. mark: how far it came in the direction of the
+// cat, sliding back is measured from there. trail: where it was just now. isUp: it swiped up, top: how high it came.
+// isGone: it let go while swiping, and the cat is still in the air.
 let thumb = null;
 let jumper = null;                 // the finger that jumps
 const keys = new Set(), pads = new Map();       // the keys that are down, and the buttons with the finger on them
@@ -79,7 +83,7 @@ find('game').addEventListener('pointerdown', event => {
     return;
   }
   const beside = besideMiddle(event);
-  thumb = { pointer: event.pointerId, way: Math.abs(beside) < CENTRE ? 0 : Math.sign(beside), trail: [], isUp: false, isGone: false };
+  thumb = { pointer: event.pointerId, way: Math.abs(beside) < CENTRE ? 0 : Math.sign(beside), mark: event.clientX, trail: [], isUp: false, isGone: false };
   follow(event);
 });
 
@@ -90,17 +94,30 @@ function follow({ clientX: x, clientY: y, timeStamp: time }) {
   return thumb.trail.some(spot => spot.y - y > FLICK.up && spot.y - y > Math.abs(x - spot.x));
 }
 
+// Turns the cat when the thumb slides back. `before` is where the thumb was at the previous event.
+function steer(x, time, before) {
+  const [from] = thumb.trail, { y } = thumb.trail.at(-1), high = Math.abs(y - from.y);
+  // Up or down for a jump: a thumb never goes straight up, so what it moves to the side meanwhile does not count
+  if (high > 5 && high > Math.abs(x - from.x)) { thumb.mark += x - before.x; return; }
+  if (thumb.way) {
+    const back = (thumb.mark - x) * thumb.way;
+    // Further on, the mark comes along at once. Back it follows slowly, so only a real slide turns the cat.
+    thumb.mark = back <= 0 ? x : thumb.mark - thumb.way * Math.min(back, DRIFT * (time - before.time) / 1000);
+  }
+  const slid = x - thumb.mark;
+  if (Math.sign(slid) !== thumb.way && Math.abs(slid) >= (thumb.way ? TURN : START)) Object.assign(thumb, { way: Math.sign(slid), mark: x });
+}
+
 window.addEventListener('pointermove', event => {
   if (!thumb || thumb.isGone || thumb.pointer !== event.pointerId) return;
-  const y = event.clientY, beside = besideMiddle(event), isFlick = follow(event);
-  // During a swipe up the direction stays as it was, because a thumb never goes straight up
-  if (!thumb.isUp && !isFlick && Math.abs(beside) > TURN) thumb.way = Math.sign(beside);
+  const { clientX: x, clientY: y, timeStamp: time } = event, before = thumb.trail.at(-1), isFlick = follow(event);
+  steer(x, time, before);
   if (!thumb.isUp) {
     if (isFlick) { thumb.isUp = true; thumb.top = y; press(); }
     return;
   }
   thumb.top = Math.min(thumb.top, y);
-  if (y > thumb.top + 7) { thumb.isUp = false; thumb.trail = []; input.holds = jumper !== null; }      // down again: the jump gets short
+  if (y > thumb.top + 7) { thumb.isUp = false; thumb.trail = thumb.trail.slice(-1); input.holds = jumper !== null; }      // down again: the jump gets short
 });
 
 function letGo(event) {
@@ -171,7 +188,7 @@ function playStep(seconds) {
   // Back on the roof after a swipe: a thumb that is still there can swipe again, and one that let go stops the cat
   if (thumb?.isUp && !input.jump && game.world.cat.onGround) {
     if (thumb.isGone) { thumb = null; input.holds = jumper !== null; }
-    else Object.assign(thumb, { isUp: false, trail: [] });
+    else Object.assign(thumb, { isUp: false, trail: thumb.trail.slice(-1) });
   }
   const pressed = [...pads.values()], held = [...keys].map(key => WAY_KEYS[key] ?? 0);
   input.way = Math.sign((thumb?.way ?? 0) + held.reduce((a, b) => a + b, 0) + (pressed.includes('right') ? 1 : 0) - (pressed.includes('left') ? 1 : 0));
@@ -235,10 +252,30 @@ function drawBoard(pen, time) {
 // The picture on the start screen: an evening in the town, the same every time
 function drawPicture() {
   const world = makeCatWorld({ pieces: ['pigeon', 'twin'], look: 'evening', lives: 9, seed: 1 });
-  Object.assign(world.cat, { x: 17.2, y: 6.6, onGround: false, down: -3, right: 5 });
+  Object.assign(world.cat, { x: 18.2, y: 6.4, onGround: false, down: -3, right: 5 });
   world.foes[0].x = 21;
   const target = find('picture').getContext('2d');
   drawTown({ drawImage: () => target.drawImage(sheet, 0, -78) }, world, 176, 14 * TILE, [], false);
+  drawOwl(target);
+}
+
+// The owl of the logo sits on the roof with its mirror, in pixels like the rest of the town
+async function drawOwl(target) {
+  const size = 48, left = 4, top = 23;
+  const inPixels = async colour => {
+    const picture = new Image(), small = Object.assign(document.createElement('canvas'), { width: size, height: size }), pen = small.getContext('2d');
+    picture.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="12 4 256 256" color="${colour}">${owl()}</svg>`);
+    await picture.decode();
+    pen.drawImage(picture, 0, 0);
+    const dots = pen.getImageData(0, 0, size, size);
+    for (let i = 3; i < dots.data.length; i += 4) dots.data[i] = dots.data[i] > 120 ? 255 : 0;      // no half pixels
+    pen.putImageData(dots, 0, 0);
+    return small;
+  };
+  const [line, body] = await Promise.all([inPixels(INKS.K), inPixels(INKS.W)]);
+  // The dark one, moved one pixel to each side, becomes the line around the light one
+  for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) target.drawImage(line, left + x, top + y);
+  target.drawImage(body, left, top);
 }
 
 function fillLists() {
