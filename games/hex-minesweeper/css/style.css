@@ -1,0 +1,168 @@
+/*
+  Hexagon Minesweeper, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Same look as Sudoku and Lone Queens: deep violet, with bright mint for whatever is most important.
+
+   The parts that all games have, such as buttons and pop-ups, are in common.css. The page loads that
+   file first, so a rule here wins from the same rule there. */
+
+/* ---------- Colours ----------
+   Only the ones this game adds or changes. The others are in common.css.
+   light-dark(a, b) uses a in light mode and b in dark mode. */
+:root {
+  /* Colours of this game. The closed cells are mixed from the shared colours, so they follow
+     the theme that the player picks. The others mean something and stay the same. */
+  --tile: color-mix(in srgb, var(--own) 42%, var(--paper));
+  --flag: light-dark(#b00f38, #ffc2cb);
+  --hit: #c01530;                               /* the mine you opened */
+  --number-1: light-dark(#1552c4, #8fbcff);
+  --number-2: light-dark(#1b6e35, #86dd9c);
+  --number-3: light-dark(#c01530, #ff9aa8);
+  --number-4: light-dark(#5a2ba8, #cdb4ff);
+  --number-5: light-dark(#8f4100, #ffbd80);
+  --number-6: light-dark(#08686b, #7fdfe0);
+  --number-7: light-dark(#a0177f, #ff9fe2);
+  --number-8: light-dark(#454054, #d5d0e2);     /* and higher, in Two rings */
+  --counted: light-dark(#fff0b8, #5c4a10);      /* what the number you tapped counts */
+
+  /* A hexagon that stands on a point, and one that stands on a side for a field that lies down */
+  --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --hexagon-turned: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%);
+  /* The same with a hole in it, for a ring */
+  --ring: polygon(evenodd, 50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%, 50% 0, 50% 10%, 91% 30%, 91% 70%, 50% 90%, 9% 70%, 9% 30%, 50% 10%);
+  --ring-turned: polygon(evenodd, 0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%, 10% 50%, 30% 9%, 70% 9%, 90% 50%, 70% 91%, 30% 91%, 10% 50%);
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(170px, 38vh, 360px); overflow: visible; }
+.picture .paper { fill: var(--paper); }
+.picture .tile { fill: var(--tile); }
+.picture text { font-size: .64px; font-weight: 800; text-anchor: middle; }
+.picture use { color: var(--ink); }
+.picture .owl { color: var(--on-ground); }
+
+/* The flag and the mine, see <symbol> in index.html */
+.cloth { fill: var(--flag); }
+.pole { fill: var(--ink); }
+
+/* The colours of the numbers, for the field and the picture */
+.picture .number-1, .board .number-1 { color: var(--number-1); fill: var(--number-1); }
+.picture .number-2, .board .number-2 { color: var(--number-2); fill: var(--number-2); }
+.picture .number-3, .board .number-3 { color: var(--number-3); fill: var(--number-3); }
+.picture .number-4, .board .number-4 { color: var(--number-4); fill: var(--number-4); }
+.picture .number-5, .board .number-5 { color: var(--number-5); fill: var(--number-5); }
+.picture .number-6, .board .number-6 { color: var(--number-6); fill: var(--number-6); }
+.picture .number-7, .board .number-7 { color: var(--number-7); fill: var(--number-7); }
+.picture .number-8, .board .number-8 { color: var(--number-8); fill: var(--number-8); }
+
+/* ---------- Around the board ---------- */
+/* Two fingers enlarge the field and not the page, so the buttons always stay in view (see screen.js) */
+.game, .game * { touch-action: pan-x pan-y; }
+#mines-text { display: inline-flex; align-items: center; gap: 6px; }
+#mines-text svg { width: 20px; height: 20px; }
+
+/* ---------- Field ----------
+   The stage is the place on the screen. The field in it can be bigger; you then move it with a finger.
+   screen.js sets --cell, the width of one hexagon, --wide and --high, the size of the field in those widths,
+   and for each button its place: --x in half cells and --y in rows. */
+.stage { grid-area: stage; display: grid; overflow: hidden; border-radius: 8px; }
+.board, .cover { grid-area: 1 / 1; margin: auto; }   /* auto: in the middle, or at the edge when it does not fit */
+.board { position: relative; width: calc(var(--cell) * var(--wide)); height: calc(var(--cell) * var(--high)); }
+.board.turned { width: calc(var(--cell) * var(--high)); height: calc(var(--cell) * var(--wide)); }
+.board button {
+  --short: calc(var(--x) * var(--cell) / 2);         /* along the row */
+  --long: calc(var(--y) * var(--cell) * .8660254);   /* from row to row */
+  position: absolute;
+  isolation: isolate;                                /* keeps ::before behind the number, but in front of the page */
+  left: var(--short);
+  top: var(--long);
+  width: var(--cell);
+  height: calc(var(--cell) * 1.1547005);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  clip-path: var(--hexagon);                         /* also for the finger: the corners belong to the neighbours */
+  color: var(--ink);
+  font-size: calc(var(--cell) * .58);
+  line-height: 1;
+  font-weight: 800;
+  -webkit-touch-callout: none;
+}
+.board.turned button { left: var(--long); top: var(--short); width: calc(var(--cell) * 1.1547005); height: var(--cell); clip-path: var(--hexagon-turned); }
+/* The hexagon you see lies just inside the button, so that a thin line stays free between two of them */
+.board button::before { content: ""; position: absolute; z-index: -1; inset: 2.5%; clip-path: var(--hexagon); background: var(--paper); }
+.board .closed::before { background: linear-gradient(160deg, rgb(255 255 255 / .2) 20%, transparent 45% 62%, rgb(20 8 60 / .24) 95%), var(--tile); }
+.board .closed:active::before { filter: brightness(.88); }
+.board button svg { position: relative; width: calc(var(--cell) * .62); height: calc(var(--cell) * .62); fill: currentColor; stroke: none; }
+.board .flag svg { animation: arrive .18s ease-out; }
+@keyframes arrive { from { transform: scale(.4); } }
+
+/* No edges: the ring around the field shows the opposite side. It is faded, so the real field stands out. */
+.board .copy { opacity: .45; }
+
+/* Two rings: the cells that the number you tapped counts */
+.board .counted:not(.closed)::before { background: var(--counted); }
+.board .counted.closed::before { background: linear-gradient(var(--counted), var(--counted)) center / 100% 100%, var(--tile); filter: saturate(1.3) brightness(.92); }
+
+/* After a mine */
+.board .hit { color: #fff; }
+.board .hit::before { background: var(--hit); }
+.board .wrong svg { opacity: .55; }
+.board .wrong::after { content: ""; position: absolute; inset: 14%; background: linear-gradient(45deg, transparent 46%, var(--flag) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--flag) 46% 54%, transparent 54%); }
+
+/* A hint: a dark ring around the numbers that prove it, mint with a ring for the cells it is about.
+   The keyboard gets a ring too, because an ordinary outline would be cut off. */
+.board .because::after, .board .target::after, .board :focus-visible::after { content: ""; position: absolute; inset: 2.5%; clip-path: var(--ring); background: var(--ink); pointer-events: none; }
+.board.turned button::before { clip-path: var(--hexagon-turned); }
+.board.turned .because::after, .board.turned .target::after, .board.turned :focus-visible::after { clip-path: var(--ring-turned); }
+.board .target::before { background: var(--accent); }
+.board .target::after { background: var(--on-accent); }
+.board .target .pole { fill: var(--on-accent); }
+.board .target .cloth { fill: #b00f38; }
+.board :focus-visible { outline: none; }
+
+.board.solved .flag svg { animation: hop .45s ease-in-out 2 alternate; }
+@keyframes hop { to { transform: translateY(-14%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .board .flag svg, .board.solved .flag svg { animation: none; } }
+
+.cover { width: 100%; height: 100%; border-radius: 8px; display: grid; place-content: center; text-align: center; background: var(--paper); color: var(--ink); font-size: 24px; font-weight: 700; }
+
+/* ---------- Controls ---------- */
+/* Room for a hint of three lines, so the field does not jump */
+.message { min-height: 78px; padding: 8px 0; display: grid; place-content: center; text-align: center; font-size: 16px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.legend { display: flex; justify-content: center; gap: 4px 18px; flex-wrap: wrap; font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- Pop-ups ---------- */
+#win-dialog, #mine-dialog { text-align: center; }
+#mine-picture { width: 84px; display: block; margin: 4px auto 14px; color: var(--ink); }
+#win-picture { width: 104px; display: block; margin: 4px auto 14px; }
+#win-picture > path { fill: var(--accent); }
+#win-picture { color: var(--on-accent); }
+
+/* ---------- Wide screens: board on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture { height: min(70vh, 460px); }
+  .game {
+    max-width: 1060px;
+    min-height: 330px;
+    column-gap: clamp(20px, 4vw, 48px);
+    grid-template: "stage top" auto "stage status" auto "stage controls" 1fr / minmax(0, 1fr) minmax(280px, 340px);
+    padding-block: clamp(12px, 4vh, 40px);
+  }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 700px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .message { min-height: 64px; padding: 0; }
+}
+/* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
+@media (max-width: 340px) { .top h1 { font-size: 26px; } .tools button { font-size: 13px; } }
+
+/* Very narrow phones: the name of the game is one long word */
+@media (max-width: 340px) { .home h1 { font-size: 40px; } }

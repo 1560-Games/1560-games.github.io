@@ -18,6 +18,7 @@ const RATINGS = {
   'queens': [2, 3],
   '2048': [2, 3],
   'minesweeper': [2, 3],
+  'hex-minesweeper': [2, 3],
   'water-sort': [2, 3],
   'binary-puzzle': [2, 3],
   'arrow-puzzle': [1, 3],
