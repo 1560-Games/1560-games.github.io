@@ -2,8 +2,8 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  all-games.js: puts an "All games" link at the top of a game's start screen, and remembers
-  for the home screen what you played last.
+  all-games.js: puts an "All games" link at the top of a game's start screen and the credits at the bottom, and
+  remembers for the home screen what you played last.
   build.sh adds this file to every game, so the games themselves stay unchanged and
   still work on their own. It expects the start screen to have id="home".
 */
@@ -37,14 +37,23 @@
     link.style.padding = '0 9px';
     corner.style.left = 'calc(max(16px, env(safe-area-inset-left)) + 52px)';
   }
-  translatePage();                     // from the game's language.js: fills in the words
+
+  // At the bottom: who made the game, when it came out and what others made, see credits.js. The words change along
+  // with the language, which language.js also writes in <html lang="...">.
+  const id = location.pathname.split('/').at(-2);
+  const credits = document.createElement('dl');
+  credits.className = 'credits';
+  home.querySelector('.home-text').append(credits);
+  new MutationObserver(() => { credits.innerHTML = creditRows(id); })
+    .observe(document.documentElement, { attributeFilter: ['lang'] });
+  translatePage();                     // from the game's language.js: fills in the words, also those of the credits
 
   // During a game the address ends in its mode, such as #daily. The home screen uses this
   // for "Continue playing", for the order of the daily puzzles and for sorting on most played.
   // Loading the page again in the middle of a game does not count as playing it once more.
   let playing = performance.getEntriesByType('navigation')[0]?.type === 'reload' && location.hash.length > 1;
   const rememberGame = () => {
-    const mode = location.hash.slice(1), id = location.pathname.split('/').at(-2);
+    const mode = location.hash.slice(1);
     const starts = mode && !playing;   // from the start screen into a game, not from one mode or pop-up to the next
     playing = Boolean(mode);
     if (!mode) return;

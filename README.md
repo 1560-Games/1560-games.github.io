@@ -12,3 +12,7 @@ Play at https://1560-games.github.io
 - Beams and balls, Bridges, Colour code, Colour the map, Fifteen, Filling, Flip, Flood, Galaxies, Haunted mirrors, Hidden dominoes, Inertia, Light Up, Line of sight, Loop, Magnets, Mosaic, Net, Net slide, Palisade, Pearl loop, Pegs, Quarter turn, Rectangles, Rolling cube, Row shift, Same Game, Signpost, Singles, Slant, Sum blocks, Tents, Towers, Tracks, Unequal and Untangle use the puzzles of [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/) (MIT licence). Their C code is in `source/logic-engine/`.
 - Go is played by [GNU Go](https://www.gnu.org/software/gnugo/) 3.8 of the Free Software Foundation (GPL-3.0 or later). Its source is in `source/go-engine/`.
 - Letter wheel, Secret word and Word scramble use word lists made from several open word lists. The sources and their licences are in `source/word-lists/`.
+- The drawings of the chess pieces are by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) (GPL-2.0 or later).
+- Gable Cat, Loose Ends and Waffle Watch use the font Press Start 2P by CodeMan38 (SIL Open Font License 1.1). Its licence is next to it, in the `css/` folder of each game.
+- 2048 is our own code. The idea comes from [2048](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli.
+- `credits.js` holds the author, the release date and these credits per game. Every game shows them on its start screen.

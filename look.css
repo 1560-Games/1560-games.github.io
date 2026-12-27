@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  look.css: the colours and fonts a player can choose, see look.js.
+  look.css: the colours and fonts a player can choose, see look.js, and the look of the credits, see credits.js.
 */
 
 /* ---------- Colours ----------
@@ -70,3 +70,11 @@
 .font-standard { --font: system-ui, Roboto, sans-serif; }
 /* !important, because some parts of a game name a font themselves */
 :root[data-font] *, [class^="font-"] { font-family: var(--font) !important; }
+
+/* ---------- Credits ----------
+   Who made a game, see credits.js. At the bottom of every game's start screen, and in the info pop-up of the list. */
+.credits { display: grid; gap: 4px; font-size: 14px; line-height: 1.4; }
+.credits div { display: flex; gap: 10px; }
+.credits dt { flex: 0 0 7.5em; opacity: .85; }
+.credits dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.credits a { color: inherit; }

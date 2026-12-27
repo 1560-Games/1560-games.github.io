@@ -45,41 +45,9 @@ const PARTS = {
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
 const NEW_GAMES = ['unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper', 'graph-ride', 'free-body', 'energy-track'];
 
-// When the games came, for sorting on new and old: the first line came first. Whoever adds a game puts it at the end,
-// on a line of its own. A game that is missing here counts as the newest.
-const ADDED = [
-  'sudoku block-puzzle queens 2048 minesweeper water-sort binary-puzzle arrow-puzzle physics target-number klondike spider freecell chess checkers four-in-a-row tic-tac-toe reversi',
-  'bridges light-up loop tents towers crazy-eights rummy hearts spades euchre',
-  'army',
-  'fifteen flip pegs same-game untangle snake rebound hedgehog',
-  'secret-word word-search hangman word-scramble',
-  'knife-wheel',
-  'jellyfish gravel soap-bubbles',
-  'morris mancala ludo dominoes',
-  'ribbons sliding-blocks nonogram mahjong',
-  'action-game',
-  'net galaxies signpost tracks hidden-dominoes',
-  'cross-sums letter-wheel button-box tilt-maze minigolf tower',
-  'backgammon go corners',
-  'waffles',
-  'ramparts',
-  'filling flood colour-code sum-blocks unequal singles rectangles',
-  'gables',
-  'masks pool cans will-it-hold',
-  'beams-and-balls inertia magnets colour-map mosaic line-of-sight haunted-mirrors',
-  'rolling-cube row-shift net-slide quarter-turn slant palisade pearl-loop',
-  'cheese',
-  'eels',
-  'trivia dunes knock-on',
-  'crossword',
-  'clover',
-  'borders',
-  'drums',
-  'belfries',
-  'graph-ride free-body energy-track hoist under-pressure force-knot',
-  'hex-minesweeper',
-  'unit-circle sine-waves land-survey fountain star-curves'
-].map(line => line.split(' '));
+// When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
+// RELEASED in credits.js. A game that is missing there counts as the newest.
+const ADDED = RELEASED.map(([, games]) => games.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
