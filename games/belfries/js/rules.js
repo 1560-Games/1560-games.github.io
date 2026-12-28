@@ -6,12 +6,14 @@
   The computer players are in computer.js, the maps in maps.js.
 
   A world has:
-    towers    { x, y, kind, owner, count, clock, spare }. owner is the number of a player, or NOBODY
+    towers    { x, y, kind, owner, count, clock, spare, since }. owner is the number of a player, or NOBODY.
+              since: when it last changed colour, if it ever did
     ponds     { x, y, size }: no road can cross them
     roads     { from, to, clock, age }: from and to are places in the list of towers
     walkers   { from, to, owner, power, way }: soldiers on a road. way: how far they have come
     players   one per colour: { brain, clock }. brain is null for a person, else a line of BRAINS in computer.js
     rule      'plain', 'apart' (roads never cross), 'single' (one road per tower) or 'hidden' (numbers you cannot see)
+    calm      seconds since a tower last changed colour, see stormOf()
     over      null, or the number of the player who won. In a game with three rivals it also ends when you are out.
 */
 
@@ -24,6 +26,8 @@ const SEND = .8;                     // seconds between two soldiers on a road
 const SECOND_ROAD = 10, THIRD_ROAD = 30;       // from how many soldiers a tower may have two or three roads
 const TOWER_SIZE = 5;                // a road cannot pass closer than this to another tower
 const MOST_SPARE = 20;
+const CALM = 30, STORM = 10;         // seconds without a tower taken before a storm begins, and until it grows stronger
+const HOLD = 10;                     // a tower that goes back and forth faster than this does not end a storm
 
 // grow and send: times the numbers above, so less is faster. power: what one soldier counts for.
 // most: how many fit in. range and shoot: how far the bowmen reach, and the seconds between two arrows.
@@ -37,7 +41,7 @@ const KINDS = {
 function makeBelfryWorld({ towers, ponds = [], brains, rule = 'plain', seed = 1 }) {
   return {
     towers: towers.map(tower => ({ kind: 'belfry', owner: NOBODY, count: 5, clock: 0, spare: 0, ...tower })),
-    ponds, rule, seed, step: 0, time: 0, left: 0, over: null, taken: 0,
+    ponds, rule, seed, step: 0, time: 0, left: 0, calm: 0, over: null, taken: 0,
     roads: [], walkers: [], arrows: [],
     players: brains.map(brain => ({ brain, clock: 0 }))
   };
@@ -102,6 +106,15 @@ function cutRoad(world, from, to) {
   world.roads = world.roads.filter(road => road.from !== from || road.to !== to);
 }
 
+/* ---------- The storm ----------
+   With full towers and equal roads everywhere, nothing would ever change again. So when no tower has been taken
+   for a while, two colours on the same road no longer stop each other, and soldiers who reach an enemy tower count
+   for more: first double, then three times and so on. Helpers in their own tower still count once.
+   As soon as a tower is really taken, the storm is over. */
+
+// What a soldier who attacks a tower counts for: 1 is no storm
+const stormOf = ({ calm = 0 }) => (calm < CALM ? 1 : 2 + Math.floor((calm - CALM) / STORM));
+
 /* ---------- One step ---------- */
 
 const isIn = ({ towers }, player) => towers.some(({ owner }) => owner === player);
@@ -113,6 +126,9 @@ function playBelfries(world, seconds) {
   while (world.left >= TICK && world.over === null) {
     world.left -= TICK;
     world.time += TICK;
+    const before = stormOf(world);
+    world.calm = (world.calm ?? 0) + TICK;                    // a game saved before there were storms has no calm
+    if (before === 1 && stormOf(world) > 1) events.push({ type: 'storm' });
     growAndSend(world);
     walk(world);
     fight(world);
@@ -157,8 +173,9 @@ function walk(world) {
   for (const walker of world.walkers) walker.way += WALK * TICK;
 }
 
-// Soldiers of two colours who meet on the same road
+// Soldiers of two colours who meet on the same road. In a storm they pass without seeing each other.
 function fight(world) {
+  if (stormOf(world) > 1) return;
   const lanes = new Map();
   for (const walker of world.walkers) {
     const name = walker.from * 100 + walker.to;
@@ -192,10 +209,12 @@ function arrive(world, events) {
       tower.spare = Math.min(MOST_SPARE, tower.spare + walker.power - room);
       return false;
     }
-    tower.count -= walker.power;
+    tower.count -= walker.power * stormOf(world);
     if (tower.count >= 0) return false;
+    if (world.time - (tower.since ?? -HOLD) >= HOLD) world.calm = 0;
+    tower.since = world.time;
     const before = tower.owner;
-    Object.assign(tower, { owner: walker.owner, count: -tower.count, clock: 0, spare: 0 });
+    Object.assign(tower, { owner: walker.owner, count: Math.min(walker.power, -tower.count), clock: 0, spare: 0 });
     world.roads = world.roads.filter(({ from }) => from !== walker.to);
     if (walker.owner === 0) world.taken++;
     events.push({ type: 'taken', x: tower.x, y: tower.y, owner: walker.owner, before });

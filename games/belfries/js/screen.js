@@ -13,6 +13,7 @@ const SOUNDS = {
   no:    { tone: [160, 120], time: .12, volume: .05 },
   mine:  { tone: [392, 784], time: .25, volume: .06, shape: 'triangle' },
   gone:  { tone: [330, 130], time: .3, volume: .06 },
+  storm: { hiss: 300, time: 1.2, volume: .12 },
   arrow: { hiss: 3200, time: .05, volume: .05 },
   won:   { tone: [523, 1568], time: .8, volume: .07, shape: 'triangle' },
   lost:  { tone: [300, 80], time: .8, volume: .07 }
@@ -235,6 +236,7 @@ function noteText() {
   const { world, mode, level } = game;
   if (message && performance.now() < messageUntil) return message;
   if (picked.chosen !== null) return t('noteChosen');
+  if (stormOf(world) > 1) return t('noteStorm', { n: stormOf(world) });
   if (mode === 'journey') {
     const n = numberOf(level), tips = { 1: 'tipRoad', 2: 'tipCut', 3: 'tipPond', 4: 'kind_mill', 5: 'tipGrow', 6: 'tipHelp', 7: 'kind_smithy', 11: 'kind_bowmen' };
     if (tips[n]) return t(tips[n]);
@@ -263,6 +265,15 @@ function drawPicture() {
   game = { mode: 'classic', world };                             // drawTower() asks which way to play it is
   drawMap(target, world, picked, .3);
   game = saved;
+  drawOwl(target);
+}
+
+// The owl of the logo looks out over the battle, with its mirror
+async function drawOwl(target) {
+  const picture = new Image();
+  picture.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="12 4 256 256" color="#43307a">${owl()}</svg>`);
+  await picture.decode();
+  target.drawImage(picture, 79, 49, 20, 20);
 }
 
 // The sixty battles are small squares with a number and stars. This changes the list that askLevel() in

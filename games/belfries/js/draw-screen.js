@@ -28,6 +28,7 @@ function drawMap(pen, world, picked, clock) {
   drawPicked(pen, world, picked);
   // From top to bottom, so that a tower in front covers the one behind it
   world.towers.map((tower, i) => ({ tower, i })).sort((a, b) => a.tower.y - b.tower.y).forEach(({ tower, i }) => drawTower(pen, world, tower, i, clock));
+  if (stormOf(world) > 1) drawStorm(pen, clock);
   world.towers.forEach((tower, i) => drawNumber(pen, world, tower, i));         // later, so that no flag covers a number
   pen.strokeStyle = INK;
   pen.lineWidth = .35;
@@ -82,6 +83,22 @@ function drawLand(pen, world) {
     }
     pen.stroke();
   }
+}
+
+// Dusk and rain. The rain stands still for people who want no movement.
+function drawStorm(pen, clock) {
+  pen.fillStyle = 'rgb(38 50 78 / .28)';
+  pen.fillRect(0, -SKY, WIDE, HIGH + SKY);
+  pen.strokeStyle = 'rgb(235 243 255 / .6)';
+  pen.lineWidth = .35;
+  pen.beginPath();
+  for (let i = 0; i < 90; i++) {
+    const fall = isCalm.matches ? 0 : clock * (70 + i % 5 * 8);
+    const x = (i * 37.7) % (WIDE + 10), y = (i * 53.3 + fall) % (HIGH + SKY + 6) - SKY - 6;
+    pen.moveTo(x, y);
+    pen.lineTo(x - 1.2, y + 5);
+  }
+  pen.stroke();
 }
 
 /* ---------- Roads and soldiers ----------
