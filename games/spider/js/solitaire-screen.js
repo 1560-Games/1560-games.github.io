@@ -280,13 +280,10 @@ function drawHome() {
 // Where you were, for example "Medium, 3:12". A variant has only one level, so there it is "12 moves, 3:12".
 const describeSaved = saved => `${MODES[saved.mode].variant ? t('moves', { n: saved.history.length }) : t(saved.level)}, ${formatTime(saved.seconds)}`;
 
-// The level of today. A game without the level expert has a hard one on Sunday as well.
-const levelToday = mode => Object.hasOwn(MODES[mode].levels, dailyLevel()) ? dailyLevel() : 'hard';
-
 // For example "Wednesday, Draw 3" or "Won in 6:40, next one tomorrow"
 function describeDaily(saved) {
   if (saved?.finished) return t('wonNextTomorrow', { time: formatTime(saved.seconds) });
-  return `${weekdayName()}, ${saved ? describeSaved(saved) : t(levelToday('daily'))}`;
+  return `${weekdayName()}, ${saved ? describeSaved(saved) : t(dailyLevel())}`;
 }
 
 let messageTimer;
@@ -690,7 +687,7 @@ function tapHome(event) {
   if (!mode) return;
   const saved = readSavedGame(mode);
   if (button.dataset.play && saved && (MODES[mode].daily || !saved.finished)) continueGame(mode);
-  else if (MODES[mode].daily) dealAndShow(mode, levelToday(mode), undefined, today());
+  else if (MODES[mode].daily) dealAndShow(mode, dailyLevel(), undefined, today());
   // A variant has no levels to choose from, so it can start at once if nothing gets lost
   else if (MODES[mode].variant && button.dataset.play) dealAndShow(mode, mode);
   else openNewDialog(mode);

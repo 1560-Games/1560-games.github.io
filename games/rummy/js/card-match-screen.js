@@ -84,7 +84,7 @@ const describeSaved = ({ level, rounds }) => `${t(level)}, ${t('roundNumber', { 
 
 function describeDaily(saved) {
   if (saved?.finished) return t(saved.winner === 0 ? 'dailyWon' : 'dailyLost');
-  return `${weekdayName()}, ${t(saved?.level ?? levelToday())}`;
+  return `${weekdayName()}, ${t(saved?.level ?? dailyLevel())}`;
 }
 
 /* ---------- Taking turns ---------- */
@@ -242,7 +242,7 @@ function startAndShow(choices) {
 }
 
 function startDaily(mode) {
-  startAndShow({ mode, level: levelToday(), players: MODES[mode].players[0] });
+  startAndShow({ mode, level: dailyLevel(), players: MODES[mode].players[0] });
 }
 
 function showRound() {

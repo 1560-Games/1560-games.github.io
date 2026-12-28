@@ -59,9 +59,9 @@ const TEXTS = {
     de: 'Fehler werden sofort rot.'
   },
   touchRule: {
-    en: 'With Notes on, you write small numbers that are still possible. Tap a sign to mark it as ready.',
-    nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen. Tik op een teken om het als klaar te markeren.',
-    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Touchez un signe pour le marquer comme terminé.',
-    de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind. Tippe auf ein Zeichen, um es als fertig zu markieren.'
+    en: 'With Notes on, you write small numbers that are still possible. A number you fill in disappears by itself from the notes in its row and column. Tap a sign to mark it as ready.',
+    nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen. Een cijfer dat je invult, verdwijnt vanzelf uit de notities in zijn rij en kolom. Tik op een teken om het als klaar te markeren.',
+    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Un chiffre que vous placez disparaît tout seul des notes de sa ligne et de sa colonne. Touchez un signe pour le marquer comme terminé.',
+    de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind. Eine Zahl, die du einträgst, verschwindet von selbst aus den Notizen in ihrer Zeile und Spalte. Tippe auf ein Zeichen, um es als fertig zu markieren.'
   }
 };

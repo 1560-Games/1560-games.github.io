@@ -54,9 +54,9 @@ const TEXTS = {
     de: 'Bei − und ÷ hat ein Block zwei Felder, und die größere Zahl darf in jedem davon stehen. Eine Zahl darf in einem Block zweimal vorkommen.'
   },
   touchRule: {
-    en: 'With Notes on, you write small numbers that are still possible.',
-    nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen.',
-    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles.',
-    de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind.'
+    en: 'With Notes on, you write small numbers that are still possible. A number you fill in disappears by itself from the notes in its row and column.',
+    nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen. Een cijfer dat je invult, verdwijnt vanzelf uit de notities in zijn rij en kolom.',
+    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Un chiffre que vous placez disparaît tout seul des notes de sa ligne et de sa colonne.',
+    de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind. Eine Zahl, die du einträgst, verschwindet von selbst aus den Notizen in ihrer Zeile und Spalte.'
   }
 };

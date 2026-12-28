@@ -16,6 +16,7 @@ changed/         our own versions of upstream files, for a puzzle with new rules
                  tracks.c marks every change with "1560:", and tracks-land.h is new
 puzzles/*.c      for each puzzle: which step does a hint give?
 search.c         looks many moves ahead, for the hints of puzzles with moves, such as Pegs and Rolling cube
+puzzles/tidy-notes.h  a number that you fill in disappears from the notes in its row and column (Unequal, Towers, Keen)
 puzzles/slide-rows.h  what Sixteen and Netslide have in common
 engine.c         connects the two with our page: drawing, touching, saving, undo
 small-libc.c     short versions of four functions of C itself. Without these every puzzle is about 40% bigger

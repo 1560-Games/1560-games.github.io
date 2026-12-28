@@ -99,7 +99,8 @@ function takeCountry(mode, level, steps, place, taken, dice) {
   const recent = daily ? [] : load(RECENT_KEY) ?? [], free = CODES.filter(code => !taken.includes(code) && canAsk(code, steps) && (!part || partOf(code) === part));
   if (!free.length) return null;
   // With friends, everybody gets a country of the same level in one round
-  const wanted = known?.[0] ?? risingLevel(Math.floor(place / players), MODES[mode].count);
+  const rising = risingLevel(Math.floor(place / players), MODES[mode].count);
+  const wanted = known?.[0] ?? (daily ? Math.min(rising, 2) : rising);       // the daily game has no hard countries
   const older = known ?? [wanted];
   // How little a country fits: first its level, then how recently you had it
   const last = taken.at(-1);

@@ -5,8 +5,13 @@
   The hint for Unequal. First a number that is wrong, then the empty square that is easiest to work out:
   the one with the fewest empty squares in its row or column.
 */
+#include "tidy-notes.h"
 #include "../upstream/unequal.c"
 #include "engine.h"
+#include "tidy-notes-moves.h"
+
+static void clear_note(game_state *state, int x, int y, int number) { HINT(state, x, y, number - 1) = 0; }
+static int numbers_in_row(const game_state *state) { return state->order; }
 
 bool find_hint(const game_state *now, const game_state *solution, const game_drawstate *ds, hint_step *hint)
 {
@@ -24,7 +29,7 @@ bool find_hint(const game_state *now, const game_state *solution, const game_dra
     if (best < 0) return false;
     x = best % w; y = best / w;
     hint->mistake = now->nums[best];
-    sprintf(hint->move, "R%d,%d,%d", x, y, hint->mistake ? 0 : solution->nums[best]);
+    sprintf(hint->move, "N%d,%d,%d", x, y, hint->mistake ? 0 : solution->nums[best]);
     hint->x = COORD(x); hint->y = COORD(y);
     hint->w = hint->h = TILE_SIZE;
     return true;

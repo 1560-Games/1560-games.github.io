@@ -128,6 +128,16 @@ const drawing = {
   js_stopped: place => { throw Error(`The puzzle stopped: ${readText(place)}`); }
 };
 
+/* ---------- Levels ---------- */
+
+// A mode with sizes and difficulties gets a level for every pair of them, see logic-game.js.
+// 'small-easy' is then the id of the size with that of the difficulty behind it: '9x11n14' and 'de' give '9x11n14de'.
+for (const mode of Object.values(MODES)) {
+  if (!mode.sizes) continue;
+  mode.levels = Object.fromEntries(Object.entries(mode.sizes).flatMap(([size, start]) =>
+    Object.entries(mode.difficulties).map(([difficulty, end]) => [`${size}-${difficulty}`, start + end])));
+}
+
 /* ---------- Starting ---------- */
 
 // Loads the puzzle. This takes a moment, so wait for it: await startEngine()

@@ -10,14 +10,24 @@
 const STORAGE_NAME = 'sumblocks';
 
 // the id is the number of squares in a row, d = level e, n, h or x, m = only multiplication.
+// The size does not change how hard the thinking is:
+//   e: which numbers can stand in this block at all
+//   n: also in which of its squares each of those numbers can stand
+//   h: also which numbers a block surely needs in a row, so that the rest of that row cannot have them
+//   x: also longer chains: "if this is a 3, then that is a 5, and then..."
 // Level u also exists, but then you must guess.
-const LEVELS = { easy: '4de', medium: '5dn', hard: '6dh', expert: '6dx' };
+const DAILY = { easy: '4de', medium: '5dn', hard: '6dh', expert: '6dx' };
 
 const MODES = {
-  daily:   { daily: true, levels: LEVELS },
-  classic: { about: 'aboutClassic', levels: LEVELS },
-  times:   { about: 'aboutTimes', rule: 'ruleTimes', variant: true, levels: { easy: '4dem', medium: '5dem', hard: '6dnm', expert: '6dhm' } },
-  giant:   { about: 'aboutLarge', variant: true, levels: { medium: '7dn', hard: '8dh' } }
+  daily:   { daily: true, levels: DAILY },
+  classic: { about: 'aboutClassic', sizes: { small: '4', medium: '5', large: '6' },
+    difficulties: { easy: 'de', medium: 'dn', hard: 'dh', expert: 'dx' },
+    formerly: { easy: 'small-easy', medium: 'medium-medium', hard: 'large-hard', expert: 'large-expert' } },
+  times:   { about: 'aboutTimes', rule: 'ruleTimes', variant: true, sizes: { small: '4', medium: '5', large: '6' },
+    difficulties: { easy: 'dem', medium: 'dnm', hard: 'dhm' },
+    formerly: { easy: 'small-easy', medium: 'medium-easy', hard: 'large-medium', expert: 'large-hard' } },
+  giant:   { about: 'aboutLarge', variant: true, sizes: { large: '7', giant: '8' },
+    difficulties: { easy: 'de', medium: 'dn', hard: 'dh' }, formerly: { medium: 'large-medium', hard: 'giant-hard' } }
 };
 
 const INPUT = {

@@ -10,14 +10,23 @@
 const STORAGE_NAME = 'unequal';
 
 // the id is the number of squares in a row, a = neighbours instead of larger and smaller, d = level e, k or x.
+// The size does not change how hard the thinking is:
+//   e: one sign and one row or column at a time are enough
+//   k: also "these two squares share the same two numbers, so the others cannot have those"
+//   x: also longer chains: "if this is a 3, then that is a 5, and then..."
 // Level r also exists, but then you must guess.
-const LEVELS = { easy: '4de', medium: '5dk', hard: '6dk', expert: '6dx' };
+const DAILY = { easy: '4de', medium: '5dk', hard: '6dk', expert: '6dx' };
+const DIFFICULTIES = { easy: 'de', medium: 'dk', hard: 'dx' };
 
 const MODES = {
-  daily:      { daily: true, levels: LEVELS },
-  classic:    { about: 'aboutClassic', levels: LEVELS },
-  neighbours: { about: 'aboutNeighbours', rule: 'ruleNeighbours', variant: true, levels: { easy: '4ade', medium: '5adk', hard: '6adk', expert: '6adx' } },
-  giant:      { about: 'aboutLarge', variant: true, levels: { medium: '7dk', hard: '7dx', expert: '8dx' } }
+  daily:      { daily: true, levels: DAILY },
+  classic:    { about: 'aboutClassic', sizes: { small: '4', medium: '5', large: '6' }, difficulties: DIFFICULTIES,
+    formerly: { easy: 'small-easy', medium: 'medium-medium', hard: 'large-medium', expert: 'large-hard' } },
+  neighbours: { about: 'aboutNeighbours', rule: 'ruleNeighbours', variant: true,
+    sizes: { small: '5a', medium: '6a', large: '7a' }, difficulties: DIFFICULTIES,        // 4 by 4 would always be easy
+    formerly: { easy: 'small-easy', medium: 'small-medium', hard: 'medium-medium', expert: 'medium-hard' } },
+  giant:      { about: 'aboutLarge', variant: true, sizes: { large: '7', giant: '8' }, difficulties: DIFFICULTIES,
+    formerly: { medium: 'large-medium', hard: 'large-hard', expert: 'giant-hard' } }
 };
 
 const INPUT = {

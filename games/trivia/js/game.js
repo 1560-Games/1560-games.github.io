@@ -70,7 +70,8 @@ function takeQuestion(mode, level, place, taken, dice) {
   const { difficulty, theme, players } = MODES[mode].levels[level];
   const count = countOf({ mode, level }), recent = MODES[mode].daily ? [] : load(RECENT_KEY) ?? [];
   // With friends, everybody gets a question of the same level in one round
-  const wanted = difficulty ?? risingLevel(players ? Math.floor(place / players) : place, players ? count / players : count);
+  const rising = risingLevel(players ? Math.floor(place / players) : place, players ? count / players : count);
+  const wanted = difficulty ?? (MODES[mode].daily ? Math.min(rising, 2) : rising);         // the daily game has no hard questions
   const free = allQuestions().filter(question => !taken.includes(question.id) && (!theme || question.theme === theme));
   const fitting = free.filter(question => question.level === wanted);
   // Two of the same theme after each other is dull, unless you asked for it

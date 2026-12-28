@@ -30,8 +30,9 @@ function today() {
   return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
 }
 
-// The week starts easy and ends hard. getDay() gives 0 for Sunday, 1 for Monday...
-const DAILY_LEVELS = ['expert', 'easy', 'easy', 'medium', 'medium', 'hard', 'hard'];
+// Easy from Monday to Wednesday, medium from Thursday to Sunday, never harder: a daily puzzle is a quick one.
+// getDay() gives 0 for Sunday, 1 for Monday...
+const DAILY_LEVELS = ['medium', 'easy', 'easy', 'easy', 'medium', 'medium', 'medium'];
 const dailyLevel = () => DAILY_LEVELS[new Date().getDay()];
 
 /* ---------- The clock ---------- */

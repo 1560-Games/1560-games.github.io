@@ -30,10 +30,10 @@ const TEXTS = {
     de: 'Eine Zahl am Rand sagt, wie viele Türme du von dort siehst. Ein hoher Turm verdeckt die niedrigeren dahinter.'
   },
   touchRule: {
-    en: 'With Notes on, you write small numbers that are still possible. Tap a number at the edge to mark it as ready.',
-    nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen. Tik op een cijfer aan de rand om het als klaar te markeren.',
-    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Touchez un chiffre au bord pour le marquer comme terminé.',
-    de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind. Tippe auf eine Zahl am Rand, um sie als fertig zu markieren.'
+    en: 'With Notes on, you write small numbers that are still possible. A number you fill in disappears by itself from the notes in its row and column. Tap a number at the edge to mark it as ready.',
+    nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen. Een cijfer dat je invult, verdwijnt vanzelf uit de notities in zijn rij en kolom. Tik op een cijfer aan de rand om het als klaar te markeren.',
+    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Un chiffre que vous placez disparaît tout seul des notes de sa ligne et de sa colonne. Touchez un chiffre au bord pour le marquer comme terminé.',
+    de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind. Eine Zahl, die du einträgst, verschwindet von selbst aus den Notizen in ihrer Zeile und Spalte. Tippe auf eine Zahl am Rand, um sie als fertig zu markieren.'
   },
   flat: { en: 'Flat towers, only numbers', nl: 'Platte torens, alleen cijfers', fr: 'Tours plates, seulement des chiffres', de: 'Flache Türme, nur Zahlen' },
   aboutSeven: { en: 'Seven towers in every row', nl: 'Zeven torens in elke rij', fr: 'Sept tours dans chaque ligne', de: 'Sieben Türme in jeder Zeile' }

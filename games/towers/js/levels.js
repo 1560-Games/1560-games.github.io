@@ -9,13 +9,20 @@
 
 const STORAGE_NAME = 'towers';
 
-// the id is the number of towers in a row, d = level e, h or x. Level u also exists, but then you must guess.
-const LEVELS = { easy: '4de', medium: '5de', hard: '5dh', expert: '6dh' };
+// the id is the number of towers in a row, d = level e, h or x. The size does not change how hard the thinking is:
+//   e: one number at the edge and one row or column at a time are enough
+//   h: also working out every way to fill a row that fits the numbers at its edge
+//   x: also longer chains: "if this is a 3, then that is a 5, and then..."
+// Level u also exists, but then you must guess.
+const DAILY = { easy: '4de', medium: '5de', hard: '5dh', expert: '6dh' };
+const DIFFICULTIES = { easy: 'de', medium: 'dh', hard: 'dx' };
 
 const MODES = {
-  daily:   { daily: true, levels: LEVELS },
-  classic: { about: 'aboutClassic', levels: LEVELS },
-  giant:   { about: 'aboutSeven', variant: true, levels: { easy: '7de', medium: '7dh', hard: '7dx' } }
+  daily:   { daily: true, levels: DAILY },
+  classic: { about: 'aboutClassic', sizes: { small: '4', medium: '5', large: '6' }, difficulties: DIFFICULTIES,
+    formerly: { easy: 'small-easy', medium: 'medium-easy', hard: 'medium-medium', expert: 'large-medium' } },
+  giant:   { about: 'aboutSeven', variant: true, sizes: { giant: '7' }, difficulties: DIFFICULTIES,
+    formerly: { easy: 'giant-easy', medium: 'giant-medium', hard: 'giant-hard' } }
 };
 
 const INPUT = {

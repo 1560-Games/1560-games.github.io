@@ -135,7 +135,7 @@ function saveGame() {
 // Returns the saved game of a mode, or null if there is none or it is damaged.
 function readSavedGame(mode, level = levelOf(mode)) {
   const saved = load(saveKey(mode, level));
-  if (!saved || saved.mode !== mode || saved.level !== level || !Array.isArray(saved.points) || !saved.exercise?.fields) return null;
+  if (!saved || saved.mode !== mode || (saved.level !== level && !MODES[mode].daily) || !Array.isArray(saved.points) || !saved.exercise?.fields) return null;
   if (MODES[mode].daily && saved.date !== today()) return null;                     // yesterday's round is gone
   return saved;
 }

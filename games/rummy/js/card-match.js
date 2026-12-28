@@ -84,9 +84,6 @@ const thinkingDice = () => makeSeededRandom(Math.floor(dice() * 2 ** 32));
 
 /* ---------- Playing ---------- */
 
-// The Daily game has the same level for everyone: easy at the start of the week, hard at the end
-const levelToday = () => (dailyLevel() === 'expert' ? 'hard' : dailyLevel());
-
 function startGame({ mode, level, players, people = 1, goal = 0 }) {
   const { daily } = MODES[mode];
   game = {

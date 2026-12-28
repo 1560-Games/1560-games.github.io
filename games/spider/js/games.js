@@ -31,7 +31,7 @@ const VARIANTS = {
 };
 
 // All ways to play, in the order of the start screen. Each has its own saved game.
-// daily: one deal per date; the day of the week decides the level. Spider has no expert, so Sunday is hard too.
+// daily: one deal per date; the day of the week decides the level.
 const MODES = {
   daily:    { levels: LEVELS, daily: true },
   classic:  { levels: LEVELS, about: 'aboutClassic' },
