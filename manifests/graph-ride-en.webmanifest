@@ -1,0 +1,32 @@
+{
+ "name": "Ride the graph",
+ "short_name": "Ride the graph",
+ "description": "Set the speed and pass the gates on time",
+ "lang": "en",
+ "id": "../games/graph-ride/",
+ "start_url": "../games/graph-ride/?home-screen",
+ "scope": "../games/graph-ride/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/graph-ride-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/graph-ride-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/graph-ride-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Zeepbellen",
+ "short_name": "Zeepbellen",
+ "description": "Mik, schiet en laat drie van een kleur knappen",
+ "lang": "nl",
+ "id": "../games/soap-bubbles/",
+ "start_url": "../games/soap-bubbles/?home-screen",
+ "scope": "../games/soap-bubbles/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/soap-bubbles-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/soap-bubbles-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/soap-bubbles-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

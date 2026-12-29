@@ -1,0 +1,32 @@
+{
+ "name": "Palissade",
+ "short_name": "Palissade",
+ "description": "Clôturez des zones de même taille",
+ "lang": "fr",
+ "id": "../games/palisade/",
+ "start_url": "../games/palisade/?home-screen",
+ "scope": "../games/palisade/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/palisade-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/palisade-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/palisade-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

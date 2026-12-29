@@ -1,0 +1,32 @@
+{
+ "name": "Trèfle et terre",
+ "short_name": "Trèfle et terre",
+ "description": "Une petite ferme au fil des quatre saisons",
+ "lang": "fr",
+ "id": "../games/clover/",
+ "start_url": "../games/clover/?home-screen",
+ "scope": "../games/clover/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/clover-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/clover-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/clover-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

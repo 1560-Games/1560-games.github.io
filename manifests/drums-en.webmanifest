@@ -1,0 +1,32 @@
+{
+ "name": "Drums at Dawn",
+ "short_name": "Drums at Dawn",
+ "description": "Take towns with pikes, bows, horses and drums",
+ "lang": "en",
+ "id": "../games/drums/",
+ "start_url": "../games/drums/?home-screen",
+ "scope": "../games/drums/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/drums-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/drums-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/drums-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

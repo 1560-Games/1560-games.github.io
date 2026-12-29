@@ -1,0 +1,32 @@
+{
+ "name": "Trommels bij dageraad",
+ "short_name": "Trommels bij dageraad",
+ "description": "Verover steden met pieken, bogen, paarden en trommels",
+ "lang": "nl",
+ "id": "../games/drums/",
+ "start_url": "../games/drums/?home-screen",
+ "scope": "../games/drums/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/drums-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/drums-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/drums-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

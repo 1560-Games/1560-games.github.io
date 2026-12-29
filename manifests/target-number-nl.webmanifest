@@ -1,0 +1,32 @@
+{
+ "name": "Doelgetal",
+ "short_name": "Doelgetal",
+ "description": "Reken naar het doel, voor elke leeftijd",
+ "lang": "nl",
+ "id": "../games/target-number/",
+ "start_url": "../games/target-number/?home-screen",
+ "scope": "../games/target-number/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/target-number-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/target-number-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/target-number-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

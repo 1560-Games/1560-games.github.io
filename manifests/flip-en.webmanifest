@@ -1,0 +1,32 @@
+{
+ "name": "Flip",
+ "short_name": "Flip",
+ "description": "Turn squares until all are light",
+ "lang": "en",
+ "id": "../games/flip/",
+ "start_url": "../games/flip/?home-screen",
+ "scope": "../games/flip/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/flip-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/flip-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/flip-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

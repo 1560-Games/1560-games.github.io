@@ -1,0 +1,32 @@
+{
+ "name": "Euchre",
+ "short_name": "Euchre",
+ "description": "Wähle Trumpf, gewinne drei von fünf",
+ "lang": "de",
+ "id": "../games/euchre/",
+ "start_url": "../games/euchre/?home-screen",
+ "scope": "../games/euchre/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/euchre-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/euchre-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/euchre-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Rechtecke",
+ "short_name": "Rechtecke",
+ "description": "Teile das Feld in Rechtecke",
+ "lang": "de",
+ "id": "../games/rectangles/",
+ "start_url": "../games/rectangles/?home-screen",
+ "scope": "../games/rectangles/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/rectangles-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/rectangles-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/rectangles-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

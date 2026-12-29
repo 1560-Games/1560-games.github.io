@@ -1,0 +1,32 @@
+{
+ "name": "Belfriede und Bastionen",
+ "short_name": "Belfriede und Bastionen",
+ "description": "Verbinde Türme und erobere die Karte",
+ "lang": "de",
+ "id": "../games/belfries/",
+ "start_url": "../games/belfries/?home-screen",
+ "scope": "../games/belfries/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/belfries-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/belfries-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/belfries-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

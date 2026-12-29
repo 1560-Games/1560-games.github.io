@@ -1,0 +1,32 @@
+{
+ "name": "Hidden dominoes",
+ "short_name": "Hidden dominoes",
+ "description": "Find where every domino lies",
+ "lang": "en",
+ "id": "../games/hidden-dominoes/",
+ "start_url": "../games/hidden-dominoes/?home-screen",
+ "scope": "../games/hidden-dominoes/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/hidden-dominoes-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/hidden-dominoes-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/hidden-dominoes-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

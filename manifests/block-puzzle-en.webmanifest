@@ -1,0 +1,32 @@
+{
+ "name": "Block puzzle",
+ "short_name": "Block puzzle",
+ "description": "Fit the shapes, clear the lines",
+ "lang": "en",
+ "id": "../games/block-puzzle/",
+ "start_url": "../games/block-puzzle/?home-screen",
+ "scope": "../games/block-puzzle/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/block-puzzle-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/block-puzzle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/block-puzzle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

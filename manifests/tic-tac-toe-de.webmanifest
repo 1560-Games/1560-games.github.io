@@ -1,0 +1,32 @@
+{
+ "name": "Tic-Tac-Toe",
+ "short_name": "Tic-Tac-Toe",
+ "description": "Drei in einer Reihe, in sieben Varianten",
+ "lang": "de",
+ "id": "../games/tic-tac-toe/",
+ "start_url": "../games/tic-tac-toe/?home-screen",
+ "scope": "../games/tic-tac-toe/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/tic-tac-toe-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tic-tac-toe-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tic-tac-toe-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

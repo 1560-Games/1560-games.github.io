@@ -1,0 +1,32 @@
+{
+ "name": "Minigolf",
+ "short_name": "Minigolf",
+ "description": "En un minimum de coups",
+ "lang": "fr",
+ "id": "../games/minigolf/",
+ "start_url": "../games/minigolf/?home-screen",
+ "scope": "../games/minigolf/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/minigolf-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/minigolf-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/minigolf-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

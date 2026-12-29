@@ -1,0 +1,32 @@
+{
+ "name": "Vang de golf",
+ "short_name": "Vang de golf",
+ "description": "Vorm een sinus tot hij past",
+ "lang": "nl",
+ "id": "../games/sine-waves/",
+ "start_url": "../games/sine-waves/?home-screen",
+ "scope": "../games/sine-waves/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/sine-waves-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/sine-waves-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/sine-waves-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

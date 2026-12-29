@@ -1,0 +1,32 @@
+{
+ "name": "Beams and balls",
+ "short_name": "Beams and balls",
+ "description": "Find the hidden balls",
+ "lang": "en",
+ "id": "../games/beams-and-balls/",
+ "start_url": "../games/beams-and-balls/?home-screen",
+ "scope": "../games/beams-and-balls/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/beams-and-balls-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/beams-and-balls-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/beams-and-balls-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

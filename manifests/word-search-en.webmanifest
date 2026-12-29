@@ -1,0 +1,32 @@
+{
+ "name": "Word search",
+ "short_name": "Word search",
+ "description": "Find the words between the letters",
+ "lang": "en",
+ "id": "../games/word-search/",
+ "start_url": "../games/word-search/?home-screen",
+ "scope": "../games/word-search/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/word-search-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/word-search-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/word-search-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

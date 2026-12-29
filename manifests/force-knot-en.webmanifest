@@ -1,0 +1,32 @@
+{
+ "name": "Knot of forces",
+ "short_name": "Knot of forces",
+ "description": "Pull until nothing moves",
+ "lang": "en",
+ "id": "../games/force-knot/",
+ "start_url": "../games/force-knot/?home-screen",
+ "scope": "../games/force-knot/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/force-knot-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/force-knot-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/force-knot-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Blikken om",
+ "short_name": "Blikken om",
+ "description": "Mik, schiet en gooi alles om",
+ "lang": "nl",
+ "id": "../games/cans/",
+ "start_url": "../games/cans/?home-screen",
+ "scope": "../games/cans/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/cans-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/cans-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/cans-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

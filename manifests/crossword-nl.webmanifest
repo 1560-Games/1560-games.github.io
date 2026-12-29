@@ -1,0 +1,32 @@
+{
+ "name": "Kruiswoord",
+ "short_name": "Kruiswoord",
+ "description": "Lees de omschrijvingen, vul de woorden in",
+ "lang": "nl",
+ "id": "../games/crossword/",
+ "start_url": "../games/crossword/?home-screen",
+ "scope": "../games/crossword/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/crossword-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/crossword-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/crossword-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

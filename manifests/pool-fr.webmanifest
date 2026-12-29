@@ -1,0 +1,32 @@
+{
+ "name": "Billard",
+ "short_name": "Billard",
+ "description": "Empochez toutes les billes",
+ "lang": "fr",
+ "id": "../games/pool/",
+ "start_url": "../games/pool/?home-screen",
+ "scope": "../games/pool/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/pool-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/pool-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/pool-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

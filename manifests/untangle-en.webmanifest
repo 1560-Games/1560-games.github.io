@@ -1,0 +1,32 @@
+{
+ "name": "Untangle",
+ "short_name": "Untangle",
+ "description": "Drag until no lines cross",
+ "lang": "en",
+ "id": "../games/untangle/",
+ "start_url": "../games/untangle/?home-screen",
+ "scope": "../games/untangle/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/untangle-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/untangle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/untangle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

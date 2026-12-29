@@ -1,0 +1,32 @@
+{
+ "name": "Rund um den Kreis",
+ "short_name": "Rund um den Kreis",
+ "description": "Winkel, Sinus und Gleichungen am Kreis",
+ "lang": "de",
+ "id": "../games/unit-circle/",
+ "start_url": "../games/unit-circle/?home-screen",
+ "scope": "../games/unit-circle/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/unit-circle-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/unit-circle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/unit-circle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

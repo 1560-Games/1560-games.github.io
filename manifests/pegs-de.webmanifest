@@ -1,0 +1,32 @@
+{
+ "name": "Solitär",
+ "short_name": "Solitär",
+ "description": "Springe, bis ein Stift übrig ist",
+ "lang": "de",
+ "id": "../games/pegs/",
+ "start_url": "../games/pegs/?home-screen",
+ "scope": "../games/pegs/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/pegs-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/pegs-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/pegs-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

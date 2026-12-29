@@ -1,0 +1,32 @@
+{
+ "name": "Through the stars",
+ "short_name": "Through the stars",
+ "description": "Lead curves with roots and asymptotes",
+ "lang": "en",
+ "id": "../games/star-curves/",
+ "start_url": "../games/star-curves/?home-screen",
+ "scope": "../games/star-curves/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/star-curves-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/star-curves-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/star-curves-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

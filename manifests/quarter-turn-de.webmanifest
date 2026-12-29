@@ -1,0 +1,32 @@
+{
+ "name": "Blöcke drehen",
+ "short_name": "Blöcke drehen",
+ "description": "Drehe Blöcke, bis alles in Ordnung ist",
+ "lang": "de",
+ "id": "../games/quarter-turn/",
+ "start_url": "../games/quarter-turn/?home-screen",
+ "scope": "../games/quarter-turn/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/quarter-turn-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/quarter-turn-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/quarter-turn-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

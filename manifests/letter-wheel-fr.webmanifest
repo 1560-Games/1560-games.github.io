@@ -1,0 +1,32 @@
+{
+ "name": "Roue des lettres",
+ "short_name": "Roue des lettres",
+ "description": "Formez des mots, remplissez la grille",
+ "lang": "fr",
+ "id": "../games/letter-wheel/",
+ "start_url": "../games/letter-wheel/?home-screen",
+ "scope": "../games/letter-wheel/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/letter-wheel-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/letter-wheel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/letter-wheel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

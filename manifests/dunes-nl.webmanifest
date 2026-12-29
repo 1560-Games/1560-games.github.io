@@ -1,0 +1,32 @@
+{
+ "name": "Duinen en dijken",
+ "short_name": "Duinen en dijken",
+ "description": "Oogst, bouw en ruil op een eiland",
+ "lang": "nl",
+ "id": "../games/dunes/",
+ "start_url": "../games/dunes/?home-screen",
+ "scope": "../games/dunes/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/dunes-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/dunes-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/dunes-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

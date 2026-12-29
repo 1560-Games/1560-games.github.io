@@ -18,8 +18,9 @@
 
   // Coming from the list, we step back to it. A normal link would put the list in the
   // browser's history a second time, and the phone's Back button would then go in circles.
+  // Somebody who opened the game itself, from a shared link or the home screen, has no list to step back to.
   link.addEventListener('click', event => {
-    if (history.length < 2) return;
+    if (history.length < 2 || document.referrer.split(/[?#]/)[0].replace(/index\.html$/, '') !== new URL('./', link.href).href) return;
     event.preventDefault();
     history.back();
   });

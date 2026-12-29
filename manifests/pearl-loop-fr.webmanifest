@@ -1,0 +1,32 @@
+{
+ "name": "Boucle de perles",
+ "short_name": "Boucle de perles",
+ "description": "Une seule boucle par toutes les perles",
+ "lang": "fr",
+ "id": "../games/pearl-loop/",
+ "start_url": "../games/pearl-loop/?home-screen",
+ "scope": "../games/pearl-loop/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/pearl-loop-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/pearl-loop-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/pearl-loop-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

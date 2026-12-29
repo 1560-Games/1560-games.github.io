@@ -1,0 +1,32 @@
+{
+ "name": "Unter Druck",
+ "short_name": "Unter Druck",
+ "description": "Wasser, Luft und Öl, die drücken",
+ "lang": "de",
+ "id": "../games/under-pressure/",
+ "start_url": "../games/under-pressure/?home-screen",
+ "scope": "../games/under-pressure/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/under-pressure-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/under-pressure-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/under-pressure-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

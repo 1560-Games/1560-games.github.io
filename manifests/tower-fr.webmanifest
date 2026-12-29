@@ -1,0 +1,32 @@
+{
+ "name": "Tour à empiler",
+ "short_name": "Tour à empiler",
+ "description": "Jusqu’où irez-vous ?",
+ "lang": "fr",
+ "id": "../games/tower/",
+ "start_url": "../games/tower/?home-screen",
+ "scope": "../games/tower/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/tower-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tower-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tower-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

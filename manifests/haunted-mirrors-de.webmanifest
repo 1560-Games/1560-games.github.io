@@ -1,0 +1,32 @@
+{
+ "name": "Spukspiegel",
+ "short_name": "Spukspiegel",
+ "description": "Wer steckt zwischen den Spiegeln?",
+ "lang": "de",
+ "id": "../games/haunted-mirrors/",
+ "start_url": "../games/haunted-mirrors/?home-screen",
+ "scope": "../games/haunted-mirrors/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/haunted-mirrors-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/haunted-mirrors-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/haunted-mirrors-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

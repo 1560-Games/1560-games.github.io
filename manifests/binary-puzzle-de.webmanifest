@@ -1,0 +1,32 @@
+{
+ "name": "Binärrätsel",
+ "short_name": "Binärrätsel",
+ "description": "Fülle das Gitter mit 0 und 1",
+ "lang": "de",
+ "id": "../games/binary-puzzle/",
+ "start_url": "../games/binary-puzzle/?home-screen",
+ "scope": "../games/binary-puzzle/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/binary-puzzle-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/binary-puzzle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/binary-puzzle-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

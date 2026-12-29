@@ -1,0 +1,32 @@
+{
+ "name": "Sudoku",
+ "short_name": "Sudoku",
+ "description": "Fülle das Gitter, in vielen Varianten",
+ "lang": "de",
+ "id": "../games/sudoku/",
+ "start_url": "../games/sudoku/?home-screen",
+ "scope": "../games/sudoku/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/sudoku-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/sudoku-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/sudoku-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

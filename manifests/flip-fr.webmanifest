@@ -1,0 +1,32 @@
+{
+ "name": "Retourner",
+ "short_name": "Retourner",
+ "description": "Retournez tout du côté clair",
+ "lang": "fr",
+ "id": "../games/flip/",
+ "start_url": "../games/flip/?home-screen",
+ "scope": "../games/flip/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/flip-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/flip-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/flip-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Energiebaan",
+ "short_name": "Energiebaan",
+ "description": "Van hoogte naar snelheid, en wat verloren gaat",
+ "lang": "nl",
+ "id": "../games/energy-track/",
+ "start_url": "../games/energy-track/?home-screen",
+ "scope": "../games/energy-track/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/energy-track-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/energy-track-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/energy-track-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

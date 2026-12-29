@@ -1,0 +1,32 @@
+{
+ "name": "Sum blocks",
+ "short_name": "Sum blocks",
+ "description": "Make every sum right",
+ "lang": "en",
+ "id": "../games/sum-blocks/",
+ "start_url": "../games/sum-blocks/?home-screen",
+ "scope": "../games/sum-blocks/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/sum-blocks-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/sum-blocks-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/sum-blocks-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

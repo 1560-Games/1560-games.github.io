@@ -1,0 +1,32 @@
+{
+ "name": "Land Ahoy",
+ "short_name": "Land Ahoy",
+ "description": "Shape, flag and map: know the world",
+ "lang": "en",
+ "id": "../games/land-ahoy/",
+ "start_url": "../games/land-ahoy/?home-screen",
+ "scope": "../games/land-ahoy/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/land-ahoy-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/land-ahoy-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/land-ahoy-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

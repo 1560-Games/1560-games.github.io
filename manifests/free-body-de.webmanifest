@@ -1,0 +1,32 @@
+{
+ "name": "Schneide es frei",
+ "short_name": "Schneide es frei",
+ "description": "Zeichne die Kräfte, finde das Gleichgewicht",
+ "lang": "de",
+ "id": "../games/free-body/",
+ "start_url": "../games/free-body/?home-screen",
+ "scope": "../games/free-body/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/free-body-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/free-body-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/free-body-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

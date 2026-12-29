@@ -1,0 +1,32 @@
+{
+ "name": "Türme",
+ "short_name": "Türme",
+ "description": "Welche Türme siehst du?",
+ "lang": "de",
+ "id": "../games/towers/",
+ "start_url": "../games/towers/?home-screen",
+ "scope": "../games/towers/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/towers-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/towers-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/towers-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

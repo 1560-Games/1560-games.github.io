@@ -1,0 +1,32 @@
+{
+ "name": "Roads and Ramparts",
+ "short_name": "Roads and Ramparts",
+ "description": "Lay a land of towns, roads and mills",
+ "lang": "en",
+ "id": "../games/ramparts/",
+ "start_url": "../games/ramparts/?home-screen",
+ "scope": "../games/ramparts/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/ramparts-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/ramparts-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/ramparts-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

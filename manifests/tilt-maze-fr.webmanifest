@@ -1,0 +1,32 @@
+{
+ "name": "Labyrinthe à bille",
+ "short_name": "Labyrinthe à bille",
+ "description": "Penchez, roulez, évitez les trous",
+ "lang": "fr",
+ "id": "../games/tilt-maze/",
+ "start_url": "../games/tilt-maze/?home-screen",
+ "scope": "../games/tilt-maze/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/tilt-maze-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tilt-maze-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tilt-maze-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

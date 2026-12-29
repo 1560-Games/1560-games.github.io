@@ -1,0 +1,32 @@
+{
+ "name": "Schuifnet",
+ "short_name": "Schuifnet",
+ "description": "Schuif de kabels aan elkaar",
+ "lang": "nl",
+ "id": "../games/net-slide/",
+ "start_url": "../games/net-slide/?home-screen",
+ "scope": "../games/net-slide/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/net-slide-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/net-slide-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/net-slide-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

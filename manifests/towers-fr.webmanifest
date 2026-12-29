@@ -1,0 +1,32 @@
+{
+ "name": "Tours",
+ "short_name": "Tours",
+ "description": "Quelles tours voyez-vous ?",
+ "lang": "fr",
+ "id": "../games/towers/",
+ "start_url": "../games/towers/?home-screen",
+ "scope": "../games/towers/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/towers-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/towers-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/towers-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "De fontein",
+ "short_name": "De fontein",
+ "description": "Richt het water met kwadraten",
+ "lang": "nl",
+ "id": "../games/fountain/",
+ "start_url": "../games/fountain/?home-screen",
+ "scope": "../games/fountain/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/fountain-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/fountain-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/fountain-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

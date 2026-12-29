@@ -1,0 +1,32 @@
+{
+ "name": "Wegen en wallen",
+ "short_name": "Wegen en wallen",
+ "description": "Leg een land van steden, wegen en molens",
+ "lang": "nl",
+ "id": "../games/ramparts/",
+ "start_url": "../games/ramparts/?home-screen",
+ "scope": "../games/ramparts/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/ramparts-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/ramparts-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/ramparts-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

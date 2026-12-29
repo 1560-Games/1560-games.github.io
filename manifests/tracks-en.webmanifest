@@ -1,0 +1,32 @@
+{
+ "name": "Tracks",
+ "short_name": "Tracks",
+ "description": "Lay the railway from A to B",
+ "lang": "en",
+ "id": "../games/tracks/",
+ "start_url": "../games/tracks/?home-screen",
+ "scope": "../games/tracks/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/tracks-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tracks-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/tracks-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

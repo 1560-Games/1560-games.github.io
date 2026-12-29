@@ -1,0 +1,32 @@
+{
+ "name": "Anagrammes",
+ "short_name": "Anagrammes",
+ "description": "Remettez les lettres dans l’ordre",
+ "lang": "fr",
+ "id": "../games/word-scramble/",
+ "start_url": "../games/word-scramble/?home-screen",
+ "scope": "../games/word-scramble/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/word-scramble-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/word-scramble-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/word-scramble-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
