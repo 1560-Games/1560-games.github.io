@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+  Paint by numbers, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Paint by numbers</title>
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <link rel="manifest" href="../../manifests/paint-by-numbers-en.webmanifest">
+  <link rel="icon" href="../../pictures/paint-by-numbers.svg">
+  <link rel="apple-touch-icon" href="../../icons/games/paint-by-numbers-192.png">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Three screens share this page: home, gallery and game. openView() in screen.js shows one and hides the others. -->
+  <main id="home" class="home">
+    <div data-language-picker></div>
+    <!-- The owl of the logo next to its painting: half of it is painted, the other half still has numbers -->
+    <svg class="picture" viewBox="0 0 330 170" aria-hidden="true">
+      <defs>
+        <clipPath id="canvas-shape"><rect x="112" y="10" width="190" height="140" rx="6"/></clipPath>
+        <clipPath id="painted-half"><path d="M100 0H214C204 30 226 52 210 84C200 108 222 130 206 170H100Z"/></clipPath>
+        <g id="home-scene">
+          <path class="a" d="M112 10H302V100H112Z"/>
+          <circle class="b" cx="268" cy="42" r="17"/>
+          <path class="c" d="M112 96C150 78 190 82 226 94C256 102 284 92 302 86V150H112Z"/>
+          <path class="d" d="M112 122C160 108 230 118 302 112V150H112Z"/>
+          <path class="e" d="M168 122L175 66H199L206 122Z"/>
+          <path class="f" d="M172 67Q187 46 202 67Z"/>
+          <path class="e" d="M187 64L149 38L155 29L190 58ZM187 64L213 26L222 32L193 68ZM187 64L225 90L219 99L184 70ZM187 64L161 102L152 96L181 60Z"/>
+          <path class="f" d="M180 122V108Q187 98 194 108V122Z"/>
+        </g>
+      </defs>
+      <g transform="translate(12 0)">
+      <rect class="wood" x="106" y="4" width="202" height="152" rx="9"/>
+      <g clip-path="url(#canvas-shape)">
+        <use href="#home-scene" class="plain"/>
+        <g class="figures"><text x="245" y="66">1</text><text x="268" y="47">2</text><text x="268" y="106">3</text><text x="252" y="137">4</text></g>
+        <g clip-path="url(#painted-half)"><use href="#home-scene" class="painted"/></g>
+      </g>
+      </g>
+      <g data-owl class="owl" transform="translate(-6 58) scale(.42)"></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row for each place where pictures come from, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="album-button" class="statistics-button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/></svg><span data-text="album"></span>
+      </button>
+      <section class="way-part">
+        <h2 data-text="way"></h2>
+        <div class="ways choice"></div>
+        <p></p>
+      </section>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <!-- A wall with pictures, see gallery-screen.js -->
+  <main id="gallery" class="gallery" hidden>
+    <header class="top">
+      <button id="gallery-back" class="round" data-label="backToStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="gallery-title"></h1>
+    </header>
+    <section id="size-choice">
+      <h2 data-text="sizes"></h2>
+      <div class="choice"><button data-size="large"></button><button data-size="middle"></button><button data-size="small"></button></div>
+    </section>
+    <div id="kind-choice" class="kinds" role="group" data-label="kinds"></div>
+    <section id="photo-part" class="photo-part">
+      <label class="main-button choose-photo"><input id="photo-file" type="file" accept="image/*"><span data-text="choosePhoto"></span></label>
+      <p id="photo-message" role="status"></p>
+      <p><span data-text="photoPrivate"></span> <span data-text="photoTip"></span></p>
+    </section>
+    <p id="gallery-empty" data-text="albumEmpty" hidden></p>
+    <ul id="cards" class="cards"></ul>
+    <button id="more-button" class="main-button" data-text="more"></button>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="picture-title"></h1>
+      <!-- Only there when you have come closer -->
+      <button id="fit-button" class="round" data-label="wholePicture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="hint-button" class="round" data-label="showNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6 6 0 1 1 6 0v1H9zM10 21h4"/></svg></button>
+      <button id="menu-button" class="round" data-label="optionsAndRules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <div id="progress" class="progress" aria-hidden="true"></div>
+
+    <!-- canvas-screen.js draws the picture here -->
+    <div id="stage" class="stage">
+      <canvas id="canvas" tabindex="0" role="button"></canvas>
+      <p id="cover" class="cover" role="status"></p>
+    </div>
+
+    <div class="controls">
+      <!-- Short messages, also read aloud by screen readers -->
+      <p id="message" class="message" role="status"></p>
+      <div id="palette" class="palette" role="group" data-label="colours"></div>
+      <section id="end" class="end" hidden>
+        <svg data-owl viewBox="12 4 256 256" aria-hidden="true"></svg>
+        <div><h2 data-text="done"></h2><p id="end-text"></p></div>
+        <div class="end-buttons">
+          <button id="again-button" class="main-button" data-text="another"></button>
+          <button id="share-picture" class="soft-button" data-text="savePicture"></button>
+          <button id="film-button" class="soft-button" data-text="watchAgain"></button>
+          <button id="real-button" class="soft-button"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="way"></h2>
+    <div class="ways choice"></div>
+    <p></p>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="ruleChoose"></p>
+    <p data-text="ruleTap"></p>
+    <p data-text="ruleHold"></p>
+    <p data-text="ruleZoom"></p>
+    <p data-text="ruleHint"></p>
+    <p data-text="ruleWays"></p>
+    <p data-text="ruleSaved"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses functions from the ones before it.
+       All words are in texts.js; data-text and data-label say which one goes where. -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/owl.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/areas.js"></script>
+  <script src="js/pen.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/paintings.js"></script>
+  <script src="js/paintings/previews.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/canvas-screen.js"></script>
+  <script src="js/gallery-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../credits.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../share.js"></script>
+  <script src="../../add-to-home.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

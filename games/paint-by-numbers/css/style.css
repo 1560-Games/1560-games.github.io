@@ -1,0 +1,103 @@
+/*
+  Paint by numbers, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  style.css: what this game adds to common.css. The colours of the pictures themselves are in js/.
+*/
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(140px, 27vh, 260px); }
+.picture .wood { fill: #a9784a; }
+.picture .plain { fill: #fff; stroke: #8d889c; stroke-width: 1.3; }
+.picture .figures { fill: #2d2838; font: 600 14px system-ui, sans-serif; text-anchor: middle; }
+/* The parts of the little picture. They take their colour from the copy they are in. */
+.painted { --a: #aed6ee; --b: #fbd45c; --c: #8fc15f; --d: #d9434f; --e: #f7efdc; --f: #8c4a3a; }
+.plain { --a: #fff; --b: #fff; --c: #fff; --d: #fff; --e: #fff; --f: #fff; }
+.a { fill: var(--a); } .b { fill: var(--b); } .c { fill: var(--c); } .d { fill: var(--d); } .e { fill: var(--e); } .f { fill: var(--f); }
+.picture .owl { color: var(--on-ground); }
+
+.way-part { padding: 14px 16px; border-radius: 14px; background: var(--ground-deep); }
+.way-part h2 { font-size: 20px; line-height: 1.2; margin-bottom: 10px; }
+.way-part p { margin-top: 10px; font-size: 15px; min-height: 2.8em; }
+
+/* A choice of three, with the chosen one lit up */
+.choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.choice button, .kinds button { min-height: 48px; padding: 6px 8px; border-radius: 12px; background: var(--paper); color: var(--ink); font-weight: 700; line-height: 1.15; }
+.choice [aria-pressed="true"], .kinds [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+dialog .choice { margin-bottom: 10px; }
+dialog .choice button { background: var(--peer); }
+dialog .choice [aria-pressed="true"] { background: var(--accent); }
+
+/* ---------- Choosing a picture ---------- */
+.gallery { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+  padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.gallery .top { grid-area: auto; }
+#size-choice h2 { font-size: 16px; margin-bottom: 6px; }
+#size-choice .choice { max-width: 460px; }
+.kinds { display: flex; gap: 6px; overflow-x: auto; margin-inline: -16px; padding: 3px 16px; scrollbar-width: none; }
+.kinds button { flex: none; padding: 6px 16px; min-height: 44px; border-radius: 22px; background: var(--ground-deep); color: var(--on-ground); }
+.cards { list-style: none; padding: 0; display: grid; gap: 16px 14px; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); }
+.picture-card { display: block; color: inherit; text-decoration: none; border-radius: 12px; }
+.picture-card b, .picture-card small { display: block; line-height: 1.25; }
+.picture-card small { color: inherit; opacity: .85; }
+.frame { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; margin-bottom: 6px; padding: 7px; border-radius: 12px; background: #fff; overflow: hidden; }
+.frame canvas { max-width: 100%; max-height: 100%; border-radius: 6px; opacity: 0; transition: opacity .3s; }
+.frame .ready { opacity: 1; }
+.mark { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; padding: 6px; border-radius: 18px; background: #43307a; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.part { width: auto; padding: 0 12px; color: #fff; font-weight: 700; line-height: 36px; }
+.only-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#more-button { max-width: 460px; justify-self: center; min-height: 56px; font-size: 18px; }
+.photo-part { display: grid; gap: 8px; max-width: 560px; }
+.choose-photo { position: relative; display: grid; place-items: center; min-height: 56px; font-size: 18px; cursor: pointer; }
+.choose-photo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.choose-photo:has(:focus-visible) { outline: 3px solid var(--on-ground); outline-offset: 2px; }
+#photo-message { font-weight: 700; }
+#photo-message:empty { display: none; }
+.remove-photo { min-height: 44px; padding: 4px 0; background: none; text-decoration: underline; font-size: 15px; }
+
+/* ---------- Painting ---------- */
+.game { max-width: 1100px; min-height: 0; height: 100dvh; grid-template: "top" auto "progress" auto "stage" minmax(0, 1fr) "controls" auto / minmax(0, 1fr); }
+.top h1 { overflow: hidden; text-overflow: ellipsis; }
+.game .top h1 { font-size: 20px; line-height: 1.15; max-height: 2.3em; }
+.game .round { width: 48px; height: 48px; }
+.progress { grid-area: progress; height: 8px; margin: 8px 0; border-radius: 4px; background: linear-gradient(var(--accent) 0 0) no-repeat 0 / var(--part, 0%) var(--ground-deep); overflow: hidden; transition: background-size .3s; }
+.stage { grid-area: stage; position: relative; border-radius: 10px; overflow: hidden; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+#canvas:focus-visible { outline-offset: -3px; }
+.cover { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 700; text-align: center; }
+.message { min-height: 26px; padding-top: 4px; text-align: center; font-weight: 700; }
+
+/* The colours: a ring around each shows how much of it is painted */
+.palette { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 10px 16px 6px; scrollbar-width: none; justify-content: safe center; }
+.palette button { position: relative; flex: none; width: 60px; height: 60px; border-radius: 50%; color: var(--on-colour); font-size: 23px;
+  background: radial-gradient(circle closest-side, var(--colour) 77%, #fff 79% 85%, transparent 87%), conic-gradient(var(--accent) var(--part), #ffffff59 0); }
+.palette [aria-pressed="true"] { transform: scale(1.13); box-shadow: 0 0 0 4px #fff; }
+
+.end { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; }
+.end > svg { width: 64px; height: 64px; }
+.end h2 { font-size: 26px; line-height: 1.1; }
+.end-buttons { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.soft-button { min-height: 48px; padding: 4px 10px; border-radius: 10px; background: var(--ground-deep); font-weight: 700; }
+.end-buttons:has(#real-button[hidden]) .main-button { grid-column: 1 / -1; }
+
+/* ---------- Other screens ---------- */
+@media (min-width: 700px) {
+  .palette button { width: 72px; height: 72px; font-size: 27px; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .end { grid-template-columns: auto auto 1fr; }
+  .end-buttons { grid-column: auto; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+  .end-buttons:has(#real-button[hidden]) .main-button { grid-column: auto; }
+}
+/* A screen that is wider than it is high: the colours stand beside the picture, which is then much bigger */
+@media (orientation: landscape) and (max-height: 900px) {
+  .game { max-width: none; grid-template: "top controls" auto "progress controls" auto "stage controls" minmax(0, 1fr) / minmax(0, 1fr) clamp(150px, 24vw, 300px); column-gap: 14px; }
+  .controls { min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .palette { flex-wrap: wrap; align-content: start; margin: 0; padding: 8px; overflow: visible; }
+  .end { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .end-buttons { grid-template-columns: 1fr; width: 100%; }
+  .end-buttons .main-button { grid-column: auto; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .palette button { width: 54px; height: 54px; font-size: 20px; }
+}
+@media (max-width: 340px) { .choice button { font-size: 14px; } .game .top { gap: 5px; } }

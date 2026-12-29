@@ -46,7 +46,8 @@ const RELEASED = [
   ['2026-12-27', 'unit-circle sine-waves land-survey fountain star-curves'],
   ['2026-12-27', 'land-ahoy'],
   ['2026-12-27', 'podium'],
-  ['2026-12-27', 'pinball']
+  ['2026-12-27', 'pinball'],
+  ['2026-12-29', 'paint-by-numbers']
 ];
 
 // What others made. For each kind (see CREDIT_TEXTS): the ids of the games, and the makers with their licence and website.
@@ -78,6 +79,8 @@ const MADE_FROM = [
     makers: [['Natural Earth', 'public domain', 'https://www.naturalearthdata.com']] },
   { kind: 'flags', games: 'land-ahoy',
     makers: [['flag-icons, Panayiotis Lipiridis', 'MIT', 'https://github.com/lipis/flag-icons']] },
+  { kind: 'paintings', games: 'paint-by-numbers',
+    makers: [['The Metropolitan Museum of Art, Open Access', 'CC0', 'https://www.metmuseum.org/openaccess']] },
   { kind: 'titleFont', games: 'gables waffles action-game',
     makers: [['Press Start 2P, CodeMan38', 'SIL OFL 1.1', 'https://fonts.google.com/specimen/Press+Start+2P']] }
 ];
@@ -93,6 +96,7 @@ const CREDIT_TEXTS = {
   wordLists: { en: 'Word lists', nl: 'Woordenlijsten', fr: 'Listes de mots', de: 'Wortlisten' },
   maps: { en: 'Maps and cities', nl: 'Kaarten en steden', fr: 'Cartes et villes', de: 'Karten und Städte' },
   flags: { en: 'Flags', nl: 'Vlaggen', fr: 'Drapeaux', de: 'Flaggen' },
+  paintings: { en: 'Pictures of the paintings', nl: 'Foto’s van de schilderijen', fr: 'Photos des tableaux', de: 'Fotos der Gemälde' },
   titleFont: { en: 'Font of the titles', nl: 'Lettertype van de titels', fr: 'Police des titres', de: 'Schrift der Titel' }
 };
 

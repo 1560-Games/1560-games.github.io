@@ -124,6 +124,7 @@ const RATINGS = {
   'soap-bubbles': [1, 3],
   'tilt-maze': [2, 3],
   'minigolf': [2, 3],
+  'paint-by-numbers': [1, 3],
   'pinball': [2, 3],
   'tower': [1, 3],
   'pool': [3, 3],

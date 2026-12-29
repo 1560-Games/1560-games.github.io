@@ -1,0 +1,32 @@
+{
+ "name": "Peinture par numéros",
+ "short_name": "Peinture par numéros",
+ "description": "Touchez pour mettre les couleurs",
+ "lang": "fr",
+ "id": "../games/paint-by-numbers/",
+ "start_url": "../games/paint-by-numbers/?home-screen",
+ "scope": "../games/paint-by-numbers/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/paint-by-numbers-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/paint-by-numbers-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/paint-by-numbers-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

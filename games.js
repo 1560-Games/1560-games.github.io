@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves', 'hex-minesweeper'];
+const NEW_GAMES = ['paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -69,6 +69,7 @@ const ALSO = {
   'unit-circle': 'unit circle radians sine cosine tangent trigonometry equations school goniometrische cirkel radialen sinus cosinus goniometrie vergelijkingen cercle trigonométrique einheitskreis bogenmaß kosinus',
   'sine-waves': 'amplitude period sine cosine tangent arcsin tide trigonometry school periode sinusfunctie getij goniometrie période marée trigonométrie schwingung gezeiten',
   'land-survey': 'triangle sine rule cosine rule law of sines area school driehoek sinusregel cosinusregel oppervlakte goniometrie triangle loi des sinus aire dreieck sinussatz kosinussatz fläche',
+  'paint-by-numbers': 'colouring coloring colour color book painting art relax calm photo van gogh kleuren kleurboek schilderij kunst rustig foto coloriage colorier peindre tableau calme ausmalen malbuch gemälde kunst ruhig',
   pinball: 'flipper bumper arcade flipperen flipperautomaat billard électrique flipperautomat',
   fountain: 'parabola quadratic equation discriminant vertex zeros school parabool vierkantsvergelijking tweedegraadsfunctie top nulwaarden parabole équation second degré sommet parabel quadratische gleichung scheitel nullstellen',
   'star-curves': 'polynomial cubic rational irrational asymptote square root inverse function school veeltermfunctie rationale irrationale functie wortel asymptoot polynôme fonction rationnelle racine polynom wurzel umkehrfunktion'
@@ -142,6 +143,9 @@ const GAMES = [
   { id: 'same-game', group: 'shapes', quick: true, daily: 'samegame.game.daily',
     name: { en: 'Same Game', nl: 'Zelfde kleur', fr: 'Même couleur', de: 'Gleiche Farbe' },
     about: { en: 'Clear groups of one colour', nl: 'Speel groepen van één kleur weg', fr: 'Videz les groupes d’une couleur', de: 'Räume Gruppen einer Farbe' } },
+  { id: 'paint-by-numbers', group: 'shapes', daily: 'paintbynumbers.game.daily',
+    name: { en: 'Paint by numbers', nl: 'Schilderen op nummer', fr: 'Peinture par numéros', de: 'Malen nach Zahlen' },
+    about: { en: 'Tap the colours into the picture', nl: 'Tik de kleuren in de prent', fr: 'Touchez pour mettre les couleurs', de: 'Tippe die Farben ins Bild' } },
   { id: 'untangle', group: 'shapes', quick: true, daily: 'untangle.game.daily',
     name: { en: 'Untangle', nl: 'Ontwarren', fr: 'Démêler', de: 'Entwirren' },
     about: { en: 'Drag until no lines cross', nl: 'Sleep tot er geen lijnen kruisen', fr: 'Déplacez, plus rien ne se croise', de: 'Ziehe, bis sich nichts kreuzt' } },
