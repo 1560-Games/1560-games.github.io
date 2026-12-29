@@ -6,8 +6,9 @@
   It stores every file of the site on the device and answers from there, so all games work offline.
 
   FILES holds every file with a fingerprint of what is in it. make-website.sh fills it in.
-  After an update only files with a new fingerprint are downloaded. The new version
-  starts once all pages of the old one are closed, so a game never changes halfway.
+  After an update only files with a new fingerprint are downloaded. The new version starts once all
+  pages of the old one are closed, or when you open the start screen and nothing else is open. So a
+  game never changes halfway.
 */
 const FILES = {
  "all-games.js": "5d2aa31aa949",
@@ -24,6 +25,7 @@ const FILES = {
  "fonts/nunito.woff2": "ba344451eab2",
  "game-info.css": "99d4f7091bce",
  "game-info.js": "f8399bdb03c0",
+ "games.js": "252edaade614",
  "games/2048/css/common.css": "e47e3a53b84e",
  "games/2048/css/style.css": "c48ce0cec6bf",
  "games/2048/index.html": "370f6d91f8d3",
@@ -1225,24 +1227,6 @@ const FILES = {
  "games/mosaic/js/statistics-page.js": "b29e2bee4a87",
  "games/mosaic/js/texts.js": "2f2fac9c06dd",
  "games/mosaic/js/zoom.js": "3da0e98ae317",
- "games/net/css/common.css": "e47e3a53b84e",
- "games/net/css/logic.css": "ea56e9b950f9",
- "games/net/css/save-points.css": "79876641e371",
- "games/net/css/style.css": "c0e096684b9f",
- "games/net/index.html": "db93528ffa7a",
- "games/net/js/basics.js": "40d38981479a",
- "games/net/js/language.js": "cfac105be72c",
- "games/net/js/levels.js": "1b3ca9656bff",
- "games/net/js/logic-board.js": "6eac23f7834d",
- "games/net/js/logic-game.js": "ef927f4d0382",
- "games/net/js/logic-screen.js": "b34c726f4948",
- "games/net/js/logic-texts.js": "3432d01c5460",
- "games/net/js/puzzle.js": "d4ae19348479",
- "games/net/js/save-points-texts.js": "c79313c703c8",
- "games/net/js/save-points.js": "248cceeea593",
- "games/net/js/statistics-page.js": "b29e2bee4a87",
- "games/net/js/texts.js": "5b7b0fc8dcb6",
- "games/net/js/zoom.js": "3da0e98ae317",
  "games/net-slide/css/common.css": "e47e3a53b84e",
  "games/net-slide/css/logic.css": "ea56e9b950f9",
  "games/net-slide/css/save-points.css": "79876641e371",
@@ -1261,6 +1245,24 @@ const FILES = {
  "games/net-slide/js/statistics-page.js": "b29e2bee4a87",
  "games/net-slide/js/texts.js": "4c1612fa235b",
  "games/net-slide/js/zoom.js": "3da0e98ae317",
+ "games/net/css/common.css": "e47e3a53b84e",
+ "games/net/css/logic.css": "ea56e9b950f9",
+ "games/net/css/save-points.css": "79876641e371",
+ "games/net/css/style.css": "c0e096684b9f",
+ "games/net/index.html": "db93528ffa7a",
+ "games/net/js/basics.js": "40d38981479a",
+ "games/net/js/language.js": "cfac105be72c",
+ "games/net/js/levels.js": "1b3ca9656bff",
+ "games/net/js/logic-board.js": "6eac23f7834d",
+ "games/net/js/logic-game.js": "ef927f4d0382",
+ "games/net/js/logic-screen.js": "b34c726f4948",
+ "games/net/js/logic-texts.js": "3432d01c5460",
+ "games/net/js/puzzle.js": "d4ae19348479",
+ "games/net/js/save-points-texts.js": "c79313c703c8",
+ "games/net/js/save-points.js": "248cceeea593",
+ "games/net/js/statistics-page.js": "b29e2bee4a87",
+ "games/net/js/texts.js": "5b7b0fc8dcb6",
+ "games/net/js/zoom.js": "3da0e98ae317",
  "games/nonogram/css/common.css": "e47e3a53b84e",
  "games/nonogram/css/logic.css": "ea56e9b950f9",
  "games/nonogram/css/save-points.css": "79876641e371",
@@ -2134,19 +2136,19 @@ const FILES = {
  "games/word-search/js/word-texts.js": "b138c57f4240",
  "games/word-search/js/word-themes.js": "8869ed583df8",
  "games/word-search/js/word-tools.js": "93f542c25ab2",
- "games.js": "252edaade614",
  "icons/icon.svg": "66fbedd7f450",
  "icons/owl-192.png": "d21a7d280ae6",
  "icons/owl-512.png": "7260a1f5a789",
  "icons/owl-maskable-512.png": "3a3094565220",
- "index.html": "50e90fdc0726",
- "install.js": "24fe6d7ad678",
+ "index.html": "83f5b9fcc706",
+ "install.js": "ef085948c1fa",
  "language.js": "cfac105be72c",
  "look.css": "ec5188b0a04f",
  "look.js": "f807d6f7e5e2",
  "manifest.webmanifest": "951605ae3901",
- "menu.css": "0a10cc3abf24",
+ "menu.css": "b8e084fc8532",
  "menu.js": "c7bde58ad776",
+ "owl.js": "95929d24c833",
  "picture.js": "c6a6c9c08ca3",
  "pictures/2048.svg": "b8e21f4f7187",
  "pictures/action-game.svg": "5239dfe214ef",
@@ -2308,8 +2310,15 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const request of await store.keys()) if (!needed.has(request.url)) await store.delete(request);
 })()));
 
-// The menu of the test mode can start a new version at once, see test-mode.js
-self.addEventListener('message', event => { if (event.data === 'start now') self.skipWaiting(); });
+// 'start now' comes from the menu of the test mode, see test-mode.js. 'start if alone' comes from the start screen,
+// see install.js: only when no other page is open, so a game in another tab never changes halfway.
+self.addEventListener('message', event => {
+  if (event.data === 'start now') self.skipWaiting();
+  if (event.data === 'start if alone') {
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then(pages => (pages.length === 1 ? self.skipWaiting() : null)));
+  }
+});
 
 self.addEventListener('fetch', event => {
   const { request } = event;

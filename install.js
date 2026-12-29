@@ -3,7 +3,7 @@
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
   install.js: only on the website, not in the Android app.
-  1. Starts sw.js, which keeps all games on the device so they work without internet.
+  1. Starts sw.js, which keeps all games on the device so they work without internet, and lets a new version start.
   2. Adds the button "Install on this device" to the home screen.
   It is loaded after games.js and before menu.js, so menu.js fills in the words.
 */
@@ -25,7 +25,23 @@ Object.assign(TEXTS, {
 
 if ('serviceWorker' in navigator) {
   // Wait until the page is ready, so that storing the games does not slow it down
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* then it only works online */ }));
+  window.addEventListener('load', async () => {
+    const worker = await navigator.serviceWorker.register('sw.js').catch(() => null);   // null: it only works online
+    if (!worker) return;
+    // An installed app often stays open in the background for days. So we start a new version that is ready when
+    // you open the start screen or come back to it, but not while you are searching or have a pop-up open.
+    const startNewVersion = () => {
+      if (!worker.waiting || document.querySelector('dialog[open]') || document.getElementById('search').value) return;
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+      worker.waiting.postMessage('start if alone');
+    };
+    startNewVersion();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      startNewVersion();
+      worker.update().catch(() => { /* no internet: next time */ });
+    });
+  });
 }
 
 {
