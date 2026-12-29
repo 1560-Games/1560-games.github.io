@@ -1,0 +1,9 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  share.css: the buttons that share a game or a result, see share.js. The rest of their look comes from common.css.
+*/
+.share-button svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+dialog .share-button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.share-button[hidden] { display: none; }
