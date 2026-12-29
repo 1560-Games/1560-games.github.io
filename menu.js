@@ -203,10 +203,11 @@ const listTools = () => `<div class="list-tools">${randomButton()}${sortChoice()
 
 const TODAY = 'today';                             // the page with all daily puzzles
 const ALL = 'all';                                 // the page with all games in one list
+const SETTINGS = 'settings';                       // the page with the settings, see settings.js and backup.js
 const inSection = id => shownGames().filter(game => id === ALL || game.group === id);
 function pageNow() {
   const name = location.hash.slice(1);
-  return name === TODAY || ((name === ALL || Object.hasOwn(GROUPS, name)) && inSection(name).length) ? name : '';
+  return [TODAY, SETTINGS].includes(name) || ((name === ALL || Object.hasOwn(GROUPS, name)) && inSection(name).length) ? name : '';
 }
 
 const sectionList = () => `
@@ -287,7 +288,7 @@ function foundPage() {
 // the search found. On the start screen that is every game.
 function listedGames() {
   const page = pageNow();
-  if (page && page !== TODAY) return inSection(page).filter(game => !filter || game[filter]);
+  if (page && page !== TODAY && page !== SETTINGS) return inSection(page).filter(game => !filter || game[filter]);
   return wanted().length ? findGames(wanted()) : shownGames();
 }
 
@@ -318,13 +319,16 @@ function draw() {
   const page = pageNow(), groups = document.getElementById('groups');
   document.getElementById('welcome').hidden = Boolean(page);
   document.getElementById('more').hidden = Boolean(page) || wanted().length > 0;
+  document.getElementById('settings').hidden = page !== SETTINGS;
+  document.getElementById('settings-button').hidden = page === SETTINGS;
   // The rows you can swipe stay where they were
   const swiped = [...document.querySelectorAll('.swipe')].map(row => row.scrollLeft);
-  groups.innerHTML = page === TODAY ? todayPage() : page ? sectionPage(page) : wanted().length ? listTools() + foundPage() : startPage();
+  groups.innerHTML = page === TODAY ? todayPage() : page === SETTINGS ? pageTop(t('settings')) : page ? sectionPage(page) : wanted().length ? listTools() + foundPage() : startPage();
   document.querySelectorAll('.swipe').forEach((row, i) => { row.scrollLeft = swiped[i] ?? 0; });
   document.getElementById('slogan').textContent = t('slogan', { n: GAMES.length });   // also the hidden games
   document.getElementById('search').placeholder = t('search');
-  drawLookChoices();
+  drawSettings();
+  drawCopySettings();
   drawMyGames();
 }
 
@@ -336,21 +340,22 @@ document.getElementById('search').addEventListener('keydown', event => {
 // Going to a section and back. The start screen comes back at the place where you left it.
 // sessionStorage, because a game in between loads this page again.
 const SCROLL_KEY = 'playfield.startScroll';
-document.getElementById('groups').addEventListener('click', event => {
+document.querySelector('main').addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link) return;
   if (!pageNow()) {
     try { sessionStorage.setItem(SCROLL_KEY, scrollY); } catch { /* then back to the top */ }
     return;
   }
-  // The arrow steps back when the start screen is behind us, so the phone's Back button never goes in circles
-  if (history.state?.fromStart) { event.preventDefault(); history.back(); }
+  // The arrow steps back when we came from another page of ours, so the phone's Back button never goes in circles
+  if (link.matches('.back') && history.state?.steppedIn) { event.preventDefault(); history.back(); }
 });
 let pageShown = pageNow();
 window.addEventListener('hashchange', () => {
   const page = pageNow();
   if (page === pageShown) return;
-  if (page && !pageShown) history.replaceState({ fromStart: true }, '');
+  // The settings open from the start screen and from a section. A page we come back to has its mark already.
+  if (page && (!pageShown || page === SETTINGS)) history.replaceState({ steppedIn: true }, '');
   pageShown = page;
   setFilter('');
   draw();
@@ -416,66 +421,9 @@ myGamesDialog.addEventListener('click', event => {
 });
 myGamesDialog.addEventListener('close', () => { draw(); scrollTo(0, 0); });
 
-/* ---------- Colours and font ----------
-   look.js knows the choices and applies them. Here we only show them in the pop-up. */
-function drawLookChoices() {
-  const look = readLook();
-  for (const [part, names] of Object.entries(LOOK_CHOICES)) {
-    document.getElementById(part + '-choice').innerHTML = names.map(name => `
-      <label class="${part}-${name}"><input type="radio" name="${part}" value="${name}" ${look[part] === name ? 'checked' : ''}>
-        ${part === 'color' ? `<i class="sample"><b>7</b></i>${t(name)}` : `<span>${t(name)}</span>`}</label>`).join('');
-  }
-  document.getElementById('own-colors').hidden = look.color !== 'own';
-  document.getElementById('light-or-dark').hidden = look.color === 'own';
-  document.getElementById('own-colors').innerHTML = Object.keys(OWN_PARTS).map(part => `
-    <label>${t('own' + part[0].toUpperCase() + part.slice(1))} <input type="color" data-part="${part}" value="${look.own[part]}"></label>`).join('') +
-    `<p>${t('ownAbout')}</p>`;
-  drawOwnSample(look.own);
-}
-
-function drawOwnSample(own) {
-  const sample = document.querySelector('.color-own');
-  for (const [name, color] of Object.entries(ownVariables(own))) sample.style.setProperty(name, color);
-}
-
-// The colours of the page as it is now, as a start for your own
-function colorsNow() {
-  const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
-  const probe = document.body.appendChild(document.createElement('i')), own = {};
-  for (const [part, variable] of Object.entries(OWN_PARTS)) {
-    probe.style.color = `var(${variable})`;
-    canvas.fillStyle = getComputedStyle(probe).color;
-    canvas.fillRect(0, 0, 1, 1);
-    own[part] = '#' + [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).map(value => value.toString(16).padStart(2, '0')).join('');
-  }
-  probe.remove();
-  return own;
-}
-
-const lookDialog = document.getElementById('look-dialog');
-document.getElementById('look-button').addEventListener('click', () => lookDialog.showModal());
-document.getElementById('look-done').addEventListener('click', () => lookDialog.close());
-lookDialog.addEventListener('change', event => {
-  if (event.target.dataset.part) return;           // see below
-  const look = readLook(), { name, value } = event.target;
-  if (value === 'own' && !look.hasOwn) Object.assign(look, { own: colorsNow(), hasOwn: true });
-  saveLook({ ...look, [name]: value });
-  if (name !== 'color') return;
-  drawLookChoices();
-  document.querySelector(`#color-choice [value="${value}"]`).focus({ preventScroll: true });
-});
-// While you choose a colour, the page changes along
-lookDialog.addEventListener('input', event => {
-  const { part } = event.target.dataset, look = readLook();
-  if (!part) return;
-  look.own[part] = event.target.value;
-  saveLook({ ...look, hasOwn: true });
-  drawOwnSample(look.own);
-});
-
 // Coming back to this page: there may be a new tick, or a new day
-document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
-window.addEventListener('pageshow', event => { if (event.persisted) draw(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); copyByItself(); } });
+window.addEventListener('pageshow', event => { if (event.persisted) { draw(); copyByItself(); } });
 
 /* ---------- The test mode ----------
    Seven quick taps on the name at the top switch it on. Then you also see the games that are still a
@@ -490,3 +438,4 @@ document.querySelector('#welcome h1').addEventListener('click', event => {
 
 useLanguage(draw);   // see language.js
 draw();
+startSaving();       // see backup.js

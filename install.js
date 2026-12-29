@@ -32,6 +32,8 @@ if ('serviceWorker' in navigator) {
     // you open the start screen or come back to it, but not while you are searching or have a pop-up open.
     const startNewVersion = () => {
       if (!worker.waiting || document.querySelector('dialog[open]') || document.getElementById('search').value) return;
+      // Not on the settings either: choosing a file also hides this page for a moment. copyBusy is in backup.js.
+      if (pageNow() === SETTINGS || copyBusy) return;
       navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
       worker.waiting.postMessage('start if alone');
     };

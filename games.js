@@ -510,7 +510,11 @@ const TEXTS = {
 
   randomGame: { en: 'Random game', nl: 'Willekeurig spel', fr: 'Jeu au hasard', de: 'Zufälliges Spiel' },
 
-  // The pop-up for colours and fonts, see look.js
+  // The page with settings, see settings.js
+  settings: { en: 'Settings', nl: 'Instellingen', fr: 'Réglages', de: 'Einstellungen' },
+  settingsAndBackup: { en: 'Settings and backup', nl: 'Instellingen en reservekopie', fr: 'Réglages et sauvegarde', de: 'Einstellungen und Sicherung' },
+
+  // Colours and fonts, see look.js
   look: { en: 'Colours and font', nl: 'Kleuren en lettertype', fr: 'Couleurs et police', de: 'Farben und Schrift' },
   lookAbout: { en: 'Your choice counts for all games.', nl: 'Je keuze geldt voor alle spellen.', fr: 'Votre choix vaut pour tous les jeux.', de: 'Deine Wahl gilt für alle Spiele.' },
   colors: { en: 'Colours', nl: 'Kleuren', fr: 'Couleurs', de: 'Farben' },
@@ -553,24 +557,107 @@ const TEXTS = {
   showNone: { en: 'Untick all', nl: 'Alles uitvinken', fr: 'Tout décocher', de: 'Alle abwählen' },
   noGames: { en: 'You have not ticked any games.', nl: 'Je hebt geen spellen aangevinkt.', fr: 'Vous n’avez coché aucun jeu.', de: 'Du hast keine Spiele angehakt.' },
 
-  // The pop-up for a copy of all saved games, see backup.js
-  backup: { en: 'Back up your progress', nl: 'Je voortgang bewaren', fr: 'Sauvegarder vos parties', de: 'Spielstände sichern' },
-  backupAbout: {
-    en: 'Save all your games, scores and settings in one file. With that file you can go on after a reset or on another phone.',
-    nl: 'Bewaar al je spellen, scores en instellingen in één bestand. Daarmee speel je verder na een reset of op een andere telefoon.',
-    fr: 'Enregistrez toutes vos parties, vos scores et vos réglages dans un fichier. Il vous permet de continuer après une réinitialisation ou sur un autre téléphone.',
-    de: 'Sichere alle Spiele, Punkte und Einstellungen in einer Datei. Damit spielst du nach einem Zurücksetzen oder auf einem anderen Handy weiter.'
+  // Saving, on the page with settings. See backup.js
+  saving: { en: 'Saving', nl: 'Opslag', fr: 'Enregistrement', de: 'Speichern' },
+  savedNow: {
+    en: 'Everything you play is saved at once in this browser, on this device. That is {size} kB now.',
+    nl: 'Alles wat je speelt, wordt meteen bewaard in deze browser, op dit toestel. Dat is nu {size} kB.',
+    fr: 'Tout ce que vous jouez est enregistré aussitôt dans ce navigateur, sur cet appareil. Cela fait {size} ko.',
+    de: 'Alles, was du spielst, wird sofort in diesem Browser auf diesem Gerät gespeichert. Das sind jetzt {size} kB.'
   },
-  saveBackup: { en: 'Save to a file', nl: 'In een bestand bewaren', fr: 'Enregistrer dans un fichier', de: 'In einer Datei sichern' },
+  isProtected: {
+    en: 'Protected: the browser does not clear it by itself, even when your device is full. It is gone if you clear the browser’s data yourself.',
+    nl: 'Beschermd: de browser wist dit niet vanzelf, ook niet als je toestel vol is. Wis je zelf de browsergegevens, dan ben je het wel kwijt.',
+    fr: 'Protégé : le navigateur n’efface rien de lui-même, même si votre appareil est plein. Si vous effacez vous-même les données du navigateur, tout est perdu.',
+    de: 'Geschützt: Der Browser löscht nichts von selbst, auch wenn dein Gerät voll ist. Löschst du die Browserdaten selbst, ist alles weg.'
+  },
+  notProtected: {
+    en: 'Not protected yet: the browser may clear it when your device is full.',
+    nl: 'Nog niet beschermd: de browser kan dit wissen als je toestel vol is.',
+    fr: 'Pas encore protégé : le navigateur peut tout effacer si votre appareil est plein.',
+    de: 'Noch nicht geschützt: Der Browser kann alles löschen, wenn dein Gerät voll ist.'
+  },
+  askProtection: { en: 'Ask for protection', nl: 'Bescherming vragen', fr: 'Demander la protection', de: 'Schutz anfragen' },
+  protectionRefused: {
+    en: 'The browser does not allow it yet. It often does once you install 1560 Games or play more.',
+    nl: 'De browser staat het nog niet toe. Dat lukt vaak wel als je 1560 Games installeert of vaker speelt.',
+    fr: 'Le navigateur ne l’autorise pas encore. Cela marche souvent si vous installez 1560 Games ou jouez plus.',
+    de: 'Der Browser erlaubt es noch nicht. Oft klappt es, wenn du 1560 Games installierst oder öfter spielst.'
+  },
+  backup: { en: 'Backup', nl: 'Reservekopie', fr: 'Sauvegarde', de: 'Sicherungskopie' },
+  backupAbout: {
+    en: 'With a backup file you can go on after a reset or on another phone.',
+    nl: 'Met een reservekopie in een bestand speel je verder na een reset of op een andere telefoon.',
+    fr: 'Avec un fichier de sauvegarde, vous continuez après une réinitialisation ou sur un autre téléphone.',
+    de: 'Mit einer Sicherungsdatei spielst du nach einem Zurücksetzen oder auf einem anderen Handy weiter.'
+  },
+  copyWhat: { en: 'What goes in', nl: 'Wat erin gaat', fr: 'Contenu', de: 'Was hineinkommt' },
+  partGames: { en: 'Games, scores and statistics', nl: 'Spellen, scores en statistieken', fr: 'Parties, scores et statistiques', de: 'Spiele, Punkte und Statistik' },
+  partSettings: { en: 'Language, colours, font and favourites', nl: 'Taal, kleuren, lettertype en favorieten', fr: 'Langue, couleurs, police et favoris', de: 'Sprache, Farben, Schrift und Favoriten' },
+  copyWhere: { en: 'Where', nl: 'Waar', fr: 'Où', de: 'Wo' },
+  placeNew: { en: 'New file each time', nl: 'Telkens een nieuw bestand', fr: 'Un nouveau fichier à chaque fois', de: 'Jedes Mal eine neue Datei' },
+  placeFixed: { en: 'One fixed file', nl: 'Eén vast bestand', fr: 'Un seul fichier fixe', de: 'Eine feste Datei' },
+  placeAbout: {
+    en: 'A new file goes to your downloads when you tap “Save now”. A fixed file can renew itself. Pick a new file for it, not an existing backup, because that is overwritten.',
+    nl: 'Een nieuw bestand komt bij je downloads als je op ‘Nu bewaren’ tikt. Een vast bestand kan zichzelf bijwerken. Kies daarvoor een nieuw bestand en geen bestaande reservekopie, want die wordt overschreven.',
+    fr: 'Un nouveau fichier arrive dans vos téléchargements quand vous touchez « Enregistrer maintenant ». Un fichier fixe peut se mettre à jour tout seul. Choisissez un nouveau fichier et non une sauvegarde existante, car elle serait remplacée.',
+    de: 'Eine neue Datei landet in deinen Downloads, wenn du auf „Jetzt sichern“ tippst. Eine feste Datei kann sich selbst erneuern. Wähle dafür eine neue Datei und keine vorhandene Sicherung, denn die wird überschrieben.'
+  },
+  noFixedFile: {
+    en: 'Each file goes to your downloads. This browser cannot keep one fixed file up to date.',
+    nl: 'Elk bestand komt bij je downloads. Deze browser kan geen vast bestand bijwerken.',
+    fr: 'Chaque fichier arrive dans vos téléchargements. Ce navigateur ne peut pas mettre à jour un fichier fixe.',
+    de: 'Jede Datei landet in deinen Downloads. Dieser Browser kann keine feste Datei erneuern.'
+  },
+  fixedFile: { en: 'Your file: {name}', nl: 'Je bestand: {name}', fr: 'Votre fichier : {name}', de: 'Deine Datei: {name}' },
+  otherFile: { en: 'Choose another file', nl: 'Ander bestand kiezen', fr: 'Choisir un autre fichier', de: 'Andere Datei wählen' },
+  copyOften: { en: 'How often', nl: 'Hoe vaak', fr: 'À quelle fréquence', de: 'Wie oft' },
+  oftenAlways: { en: 'After every game', nl: 'Na elk spel', fr: 'Après chaque partie', de: 'Nach jedem Spiel' },
+  oftenDay: { en: 'Every day', nl: 'Elke dag', fr: 'Chaque jour', de: 'Jeden Tag' },
+  oftenWeek: { en: 'Every week', nl: 'Elke week', fr: 'Chaque semaine', de: 'Jede Woche' },
+  oftenNever: { en: 'Only by hand', nl: 'Alleen zelf', fr: 'À la main', de: 'Nur von Hand' },
+  oftenAbout: {
+    en: 'This happens when you open the start screen or come back to it, and only if something has changed.',
+    nl: 'Dat gebeurt als je het startscherm opent of ernaar terugkeert, en alleen als er iets veranderd is.',
+    fr: 'Cela se fait quand vous ouvrez l’accueil ou y revenez, et seulement si quelque chose a changé.',
+    de: 'Das passiert, wenn du den Startbildschirm öffnest oder dorthin zurückkehrst, und nur, wenn sich etwas geändert hat.'
+  },
+  saveBackup: { en: 'Save now', nl: 'Nu bewaren', fr: 'Enregistrer maintenant', de: 'Jetzt sichern' },
   openBackup: { en: 'Restore from a file', nl: 'Uit een bestand terugzetten', fr: 'Restaurer depuis un fichier', de: 'Aus einer Datei laden' },
-  backupSaved: { en: 'Your progress is saved in the file.', nl: 'Je voortgang staat in het bestand.', fr: 'Vos parties sont dans le fichier.', de: 'Deine Spielstände sind in der Datei.' },
-  backupFailed: { en: 'That did not work. Nothing has changed.', nl: 'Dat is niet gelukt. Er is niets veranderd.', fr: 'Cela n’a pas fonctionné. Rien n’a changé.', de: 'Das hat nicht geklappt. Es wurde nichts geändert.' },
-  notABackup: { en: 'This file is not a copy of your progress. Nothing has changed.', nl: 'Dit bestand is geen kopie van je voortgang. Er is niets veranderd.', fr: 'Ce fichier n’est pas une copie de vos parties. Rien n’a changé.', de: 'Diese Datei ist keine Kopie deiner Spielstände. Es wurde nichts geändert.' },
+  lastCopy: { en: 'Last backup: {date}', nl: 'Laatste reservekopie: {date}', fr: 'Dernière sauvegarde : {date}', de: 'Letzte Sicherung: {date}' },
+  copyWaits: {
+    en: 'The automatic backup is waiting for your permission. Tap “Save now” in the settings.',
+    nl: 'De automatische reservekopie wacht op je toestemming. Tik bij de instellingen op ‘Nu bewaren’.',
+    fr: 'La sauvegarde automatique attend votre autorisation. Touchez « Enregistrer maintenant » dans les réglages.',
+    de: 'Die automatische Sicherung wartet auf deine Erlaubnis. Tippe in den Einstellungen auf „Jetzt sichern“.'
+  },
+  copyLost: {
+    en: 'The automatic backup did not work. Choose the file again in the settings.',
+    nl: 'De automatische reservekopie is niet gelukt. Kies het bestand opnieuw bij de instellingen.',
+    fr: 'La sauvegarde automatique n’a pas fonctionné. Choisissez de nouveau le fichier dans les réglages.',
+    de: 'Die automatische Sicherung hat nicht geklappt. Wähle die Datei in den Einstellungen neu aus.'
+  },
+  backupSaved: { en: 'Your backup is saved.', nl: 'Je reservekopie is bewaard.', fr: 'Votre sauvegarde est enregistrée.', de: 'Deine Sicherung ist gespeichert.' },
+  backupRestored: { en: 'Your backup is back in place.', nl: 'Je reservekopie is teruggezet.', fr: 'Votre sauvegarde est restaurée.', de: 'Deine Sicherung ist wiederhergestellt.' },
+  backupFailed: { en: 'That did not work.', nl: 'Dat is niet gelukt.', fr: 'Cela n’a pas fonctionné.', de: 'Das hat nicht geklappt.' },
+  notABackup: { en: 'This file is not a backup of 1560 Games. Nothing has changed.', nl: 'Dit bestand is geen reservekopie van 1560 Games. Er is niets veranderd.', fr: 'Ce fichier n’est pas une sauvegarde de 1560 Games. Rien n’a changé.', de: 'Diese Datei ist keine Sicherung von 1560 Games. Es wurde nichts geändert.' },
   replaceSure: {
-    en: 'This copy is from {date}. It replaces everything that is in the app now.',
-    nl: 'Deze kopie is van {date}. Ze vervangt alles wat nu in de app staat.',
-    fr: 'Cette copie date du {date}. Elle remplace tout ce qui se trouve dans l’appli.',
-    de: 'Diese Kopie ist vom {date}. Sie ersetzt alles, was jetzt in der App ist.'
+    en: 'This backup is from {date}. It replaces all games, scores and settings on this device.',
+    nl: 'Deze reservekopie is van {date}. Ze vervangt alle spellen, scores en instellingen op dit toestel.',
+    fr: 'Cette sauvegarde date du {date}. Elle remplace toutes les parties, les scores et les réglages de cet appareil.',
+    de: 'Diese Sicherung ist vom {date}. Sie ersetzt alle Spiele, Punkte und Einstellungen auf diesem Gerät.'
+  },
+  replaceGames: {
+    en: 'This backup is from {date}. It replaces all games and scores on this device. Your settings stay as they are.',
+    nl: 'Deze reservekopie is van {date}. Ze vervangt alle spellen en scores op dit toestel. Je instellingen blijven zoals ze zijn.',
+    fr: 'Cette sauvegarde date du {date}. Elle remplace toutes les parties et les scores de cet appareil. Vos réglages ne changent pas.',
+    de: 'Diese Sicherung ist vom {date}. Sie ersetzt alle Spiele und Punkte auf diesem Gerät. Deine Einstellungen bleiben, wie sie sind.'
+  },
+  replaceSettings: {
+    en: 'This backup is from {date}. It replaces only your language, colours, font and favourites. Your games stay as they are.',
+    nl: 'Deze reservekopie is van {date}. Ze vervangt alleen je taal, kleuren, lettertype en favorieten. Je spellen blijven zoals ze zijn.',
+    fr: 'Cette sauvegarde date du {date}. Elle remplace seulement la langue, les couleurs, la police et les favoris. Vos parties ne changent pas.',
+    de: 'Diese Sicherung ist vom {date}. Sie ersetzt nur Sprache, Farben, Schrift und Favoriten. Deine Spiele bleiben, wie sie sind.'
   },
   replace: { en: 'Replace', nl: 'Vervangen', fr: 'Remplacer', de: 'Ersetzen' },
   close: { en: 'Close', nl: 'Sluiten', fr: 'Fermer', de: 'Schließen' },

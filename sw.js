@@ -12,7 +12,7 @@
 */
 const FILES = {
  "all-games.js": "5d2aa31aa949",
- "backup.js": "3870691dfcaa",
+ "backup.js": "c70c106d8f05",
  "basics.js": "40d38981479a",
  "credits.js": "9006a583d613",
  "feedback.css": "9e62e39c6ba5",
@@ -25,7 +25,7 @@ const FILES = {
  "fonts/nunito.woff2": "ba344451eab2",
  "game-info.css": "99d4f7091bce",
  "game-info.js": "f8399bdb03c0",
- "games.js": "252edaade614",
+ "games.js": "0ed30543a5c8",
  "games/2048/css/common.css": "e47e3a53b84e",
  "games/2048/css/style.css": "c48ce0cec6bf",
  "games/2048/index.html": "370f6d91f8d3",
@@ -2140,14 +2140,14 @@ const FILES = {
  "icons/owl-192.png": "d21a7d280ae6",
  "icons/owl-512.png": "7260a1f5a789",
  "icons/owl-maskable-512.png": "3a3094565220",
- "index.html": "83f5b9fcc706",
- "install.js": "ef085948c1fa",
+ "index.html": "05789667e8d4",
+ "install.js": "ac62043b8fe0",
  "language.js": "cfac105be72c",
  "look.css": "ec5188b0a04f",
  "look.js": "f807d6f7e5e2",
  "manifest.webmanifest": "951605ae3901",
- "menu.css": "b8e084fc8532",
- "menu.js": "c7bde58ad776",
+ "menu.css": "814a9646d782",
+ "menu.js": "bc6ede4ab3a9",
  "owl.js": "95929d24c833",
  "picture.js": "c6a6c9c08ca3",
  "pictures/2048.svg": "b8e21f4f7187",
@@ -2275,6 +2275,7 @@ const FILES = {
  "rules/en.js": "ec8c7159f6d8",
  "rules/fr.js": "b66ac87277b4",
  "rules/nl.js": "3011db7e06c9",
+ "settings.js": "ed7aeae4009e",
  "test-mode.js": "f6462e22160e"
 };
 const STORE = '1560-games';
