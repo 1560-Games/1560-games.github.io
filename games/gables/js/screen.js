@@ -14,6 +14,7 @@ const SOUNDS = {
   life:   { tone: [523, 1568], time: .4, volume: .06 },
   pounce: { tone: [420, 180], time: .14, volume: .05 },
   awning: { tone: [200, 900], time: .25, volume: .05, shape: 'triangle' },
+  bark:   { tone: [340, 170], time: .1, volume: .07, shape: 'square' },
   crack:  { hiss: 900, time: .12, volume: .12 },
   hurt:   { tone: [520, 140], time: .35, volume: .06 },
   splash: { hiss: 480, time: .45, volume: .28 },
@@ -29,7 +30,7 @@ function boardSize() {
   const { clientWidth, clientHeight } = find('stage');
   return { width: Math.round(Math.max(NARROWEST, Math.min(WIDEST, HIGH * clientWidth / Math.max(1, clientHeight))) / 2) * 2, height: HIGH };
 }
-const startText = () => (isRun() ? (game.seconds ? 'tapToGoOn' : 'tapToRun') : game.seconds ? 'touchToGoOn' : settings.showArrows ? 'useButtons' : 'slideToWalk');
+const startText = () => tip ?? (isRun() ? (game.seconds ? 'tapToGoOn' : 'tapToRun') : game.seconds ? 'touchToGoOn' : settings.showArrows ? 'useButtons' : 'slideToWalk');
 function statusTexts() {
   const { world } = game;
   return [world.lives, hasBell(game.mode) ? `${world.fish}/${world.allFish}` : world.score, hasBell(game.mode) ? formatTime(Math.floor(game.seconds)) : t('metres', { n: world.far })];
@@ -42,6 +43,22 @@ function endTexts() {
   if (world.over !== 'won') return { title: t('over_lost'), big: '☆☆☆', text: t('tryAgain') };
   return { title: t('over_won'), big: '★'.repeat(starsOf(world)).padEnd(3, '☆'),
     text: `${t('fishOf', { n: world.fish, all: world.allFish })}. ${world.lost ? t('livesLost', { n: world.lost }) : t('noLivesLost')}` };
+}
+
+/* ---------- The first dog ----------
+   The first time that a dog barks at you, the game stands still and tells how to get past it. */
+
+const TIP_TIME = 700;              // milliseconds that a touch does not count yet, or who was just jumping never reads it
+let tip = null, tipSince = 0;      // the key of the text that shows now, and when it came
+
+const isTipNew = () => tip && performance.now() - tipSince < TIP_TIME;
+
+function meetFirstDog() {
+  changeSetting('knowsDog', true);
+  tip = 'firstDog';
+  tipSince = performance.now();
+  forgetFingers();
+  pause();
 }
 
 /* ---------- One thumb ----------
@@ -74,7 +91,7 @@ function besideMiddle(event) {
 }
 
 find('game').addEventListener('pointerdown', event => {
-  if (event.button !== 0 || event.target.closest('button') || !canPlay()) return;
+  if (event.button !== 0 || event.target.closest('button') || !canPlay() || isTipNew()) return;
   const isFirst = isWaiting, isOnBoard = event.target.closest('#board, #wait-text');
   goOn();
   if (isRun() || isOnBoard || settings.showArrows || (thumb && !thumb.isGone)) {
@@ -135,7 +152,7 @@ window.addEventListener('pointercancel', letGo);
 // The three buttons, for who likes those better. You can slide from left to right without letting go.
 for (const kind of ['pointerdown', 'pointermove']) {
   find('pad').addEventListener(kind, event => {
-    if (!canPlay() || (kind === 'pointermove' && !pads.has(event.pointerId))) return;
+    if (!canPlay() || isTipNew() || (kind === 'pointermove' && !pads.has(event.pointerId))) return;
     const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('#pad button');
     if (!button) return;
     if (kind === 'pointerdown') {
@@ -160,7 +177,7 @@ window.addEventListener('keydown', event => {
   event.preventDefault();
   event.stopPropagation();
   wakeSound();
-  if (event.repeat) return;
+  if (event.repeat || isTipNew()) return;
   const isFirst = isWaiting;
   goOn();
   keys.add(key);
@@ -185,6 +202,8 @@ const onSwipe = () => {};          // fingers and keys are handled above
 const onTap = () => {};
 
 function playStep(seconds) {
+  if (isWaiting) return [];        // the first dog just stopped the game
+  tip = null;
   // Back on the roof after a swipe: a thumb that is still there can swipe again, and one that let go stops the cat
   if (thumb?.isUp && !input.jump && game.world.cat.onGround) {
     if (thumb.isGone) { thumb = null; input.holds = jumper !== null; }
@@ -195,6 +214,7 @@ function playStep(seconds) {
   if (find('walker').dataset.way !== String(input.way)) find('walker').dataset.way = input.way;
   const events = playCat(game.world, seconds, input);
   input.jump = false;
+  if (!settings.knowsDog && events.some(({ type }) => type === 'bark')) meetFirstDog();
   return events;
 }
 
@@ -208,7 +228,7 @@ function showControls() {
 }
 function onShow() {
   effects = [];
-  camera = null;
+  camera = tip = null;
   forgetFingers();
   showControls();
   for (const way of ['left', 'right']) find('pad').querySelector(`[data-way=${way}]`).hidden = isRun();
@@ -249,9 +269,9 @@ function drawBoard(pen, time) {
 
 /* ---------- The start screen and the rules ---------- */
 
-// The picture on the start screen: an evening in the town, the same every time
+// The picture on the start screen: an evening in the town, always the same but for the cat
 function drawPicture() {
-  const world = makeCatWorld({ pieces: ['pigeon', 'twin'], look: 'evening', lives: 9, seed: 1 });
+  const world = makeCatWorld({ breed: chosenBreed(), pieces: ['pigeon', 'twin'], look: 'evening', lives: 9, seed: 1 });
   Object.assign(world.cat, { x: 18.2, y: 6.4, onGround: false, down: -3, right: 5 });
   world.foes[0].x = 21;
   const target = find('picture').getContext('2d');
@@ -278,20 +298,58 @@ async function drawOwl(target) {
   target.drawImage(body, left, top);
 }
 
+// A small picture on the page, twice or more as large
+function pictureOf(sprite, size = 2) {
+  const holder = document.createElement('canvas');
+  holder.width = sprite.width;
+  holder.height = sprite.height;
+  holder.getContext('2d').drawImage(sprite, 0, 0);
+  holder.style.width = sprite.width * size + 'px';
+  return holder;
+}
+
 function fillLists() {
   const line = (sprite, text) => {
-    const item = document.createElement('li'), holder = document.createElement('canvas'), words = document.createElement('span');
-    holder.width = sprite.width;
-    holder.height = sprite.height;
-    holder.getContext('2d').drawImage(sprite, 0, 0);
-    holder.style.width = sprite.width * 2 + 'px';
+    const item = document.createElement('li'), words = document.createElement('span');
     words.textContent = text;
-    item.append(holder, words);
+    item.append(pictureOf(sprite), words);
     return item;
   };
   find('who-list').replaceChildren(...['fish', 'pigeon', 'gull', 'dog'].map(name => line(spriteOf(name), t('about_' + name))));
 }
 find('menu-button').addEventListener('click', fillLists);
 
+/* ---------- Choosing a cat ---------- */
+
+function showBreed() {
+  const breed = chosenBreed();
+  find('breed-picture').replaceChildren(pictureOf(catSprite('sit', 0, true, breed)));
+  // data-text too, so that language.js can translate them when you change the language
+  for (const [id, key] of [['breed-name', breed], ['breed-about', 'about_' + breed]]) { find(id).dataset.text = key; find(id).textContent = t(key); }
+}
+find('breed-button').addEventListener('click', event => {
+  event.stopPropagation();         // or arcade-screen.js takes it for a play button
+  find('breed-list').replaceChildren(...Object.keys(BREEDS).map(breed => {
+    const button = document.createElement('button'), words = document.createElement('span'), name = document.createElement('b'), about = document.createElement('small');
+    button.dataset.breed = breed;
+    button.setAttribute('aria-pressed', breed === chosenBreed());
+    name.textContent = t(breed);
+    about.textContent = t('about_' + breed);
+    words.append(name, about);
+    button.append(pictureOf(catSprite('sit', 0, true, breed), 3), words);
+    return button;
+  }));
+  find('breed-dialog').showModal();
+});
+find('breed-list').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  changeSetting('breed', button.dataset.breed);
+  find('breed-dialog').close();
+  showBreed();
+  drawPicture();
+});
+
 drawPicture();
 startArcade();
+showBreed();

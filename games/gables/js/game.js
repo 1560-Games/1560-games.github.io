@@ -36,12 +36,16 @@ const MODES = {
 
 const DAY_LOOKS = ['morning', 'noon', 'evening', 'snow'];
 
+// The cat you chose. The Daily game always has the ginger one, or you could not compare your scores.
+const chosenBreed = () => (Object.hasOwn(BREEDS, settings.breed ?? '') ? settings.breed : 'ginger');
+
 function makeWorld(mode, level, seed) {
-  if (mode === 'journey') return makeCatWorld({ ...STREETS[level], lives: STREET_LIVES, seed: 0 });
-  if (mode === 'streets') return makeCatWorld({ ...makeStreet(seed), lives: STREET_LIVES, seed });
+  const breed = MODES[mode].daily ? 'ginger' : chosenBreed();
+  if (mode === 'journey') return makeCatWorld({ ...STREETS[level], breed, lives: STREET_LIVES, seed: 0 });
+  if (mode === 'streets') return makeCatWorld({ ...makeStreet(seed), breed, lives: STREET_LIVES, seed });
   // The Daily game keeps to the typed pieces, so that a date still gives the roofs it always gave
   const { rule, isDark, look, daily } = MODES[mode], { lives, hardest } = MODES[mode].levels[level];
-  return makeCatWorld({ rule, lives, hardest, seed, isMade: !daily, look: isDark ? 'night' : look ?? DAY_LOOKS[Math.floor(seededRandom(seed, 999) * DAY_LOOKS.length)] });
+  return makeCatWorld({ rule, breed, lives, hardest, seed, isMade: !daily, look: isDark ? 'night' : look ?? DAY_LOOKS[Math.floor(seededRandom(seed, 999) * DAY_LOOKS.length)] });
 }
 
 // Does this way to play have streets with a bell at the end?

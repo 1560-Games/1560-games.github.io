@@ -47,6 +47,15 @@ const FRAMES = {
   paw: [['.K.KK.K.', 'KWKWWKWK', 'KWKWWKWK', '.K.KK.K.', '..KWWK..', '.KWWWWK.', '.KWWWWK.', '..KKKK..']]
 };
 
+// The other breeds are the same cat with other colours. marks: at some of these letters comes another colour, for spots or
+// stripes. where: at which ones, x and y count from the top left.
+const COATS = {
+  ginger: { inks: {} },
+  siamese: { inks: { O: '#5c4038', W: '#f4e6cc', P: '#c88a80', E: '#2f86dc', R: '#3c9a78' } },
+  bengal: { inks: { O: '#d8923a', o: '#6a3c1c', W: '#f2cc8c', E: '#2c7a40', R: '#3a78c8' }, marks: 'OW', where: (x, y) => (x + y * 2) % 5 === 0 && y % 2 === 0 },
+  coon: { inks: { O: '#8a7868', o: '#54463e', W: '#d6cabc', E: '#8a6a10', R: '#8a5ac0' }, marks: 'O', where: x => x % 3 === 0 }
+};
+
 // Digits and signs of 3 by 5 pixels
 const DIGITS = { ...['XXXX.XX.XX.XXXX', '.X.XX..X..X.XXX', 'XXX..XXXXX..XXX', 'XXX..XXXX..XXXX', 'X.XX.XXXX..X..X', 'XXXX..XXX..XXXX', 'XXXX..XXXX.XXXX', 'XXX..X..X.X..X.', 'XXXX.XXXXX.XXXX', 'XXXX.XXXX..XXXX'],
   '+': '....X.XXX.X....', '-': '......XXX......' };
@@ -64,6 +73,15 @@ function makeSprite(rows, inks = INKS) {
     ink.fillRect(x, y, 1, 1);
   }));
   return sheet;
+}
+
+// The coat of a breed on a picture of the cat
+function wearCoat(rows, { marks = '', where }) {
+  return rows.map((row, y) => [...row].map((letter, x) => (marks.includes(letter) && where(x, y) ? 'o' : letter)).join(''));
+}
+function catSprite(name, frame = 0, toRight = true, breed = 'ginger') {
+  const coat = COATS[breed];
+  return sprites[`${name}${frame}${toRight}${breed}`] ??= makeSprite(wearCoat(FRAMES[name][frame], coat).map(row => (toRight ? row : [...row].reverse().join(''))), { ...INKS, ...coat.inks });
 }
 
 const sprites = {};                // every picture is made only once

@@ -153,16 +153,22 @@ function drawCat(pen, world, left) {
   const speed = Math.abs(cat.right);
   const [name, frame] = !cat.onGround ? [cat.down < 0 ? 'jump' : 'fall', 0]
     : speed > .5 ? ['run', Math.floor(cat.x * 1.6) & 1] : ['sit', world.time % 3 > 2.7 ? 1 : 0];
-  const sprite = spriteOf(name, frame, cat.face > 0);
+  const sprite = catSprite(name, frame, cat.face > 0, world.breed);
   pen.drawImage(sprite, Math.round(cat.x * TILE - left - 9), Math.round(cat.y * TILE) - sprite.height + 1);
 }
 
 function drawFoe(pen, world, foe, left) {
-  const pace = { pigeon: 6, gull: 5, dog: foe.runs ? 14 : 5 }[foe.kind];
+  const pace = { pigeon: 6, gull: 5, dog: foe.mood === 'runs' ? 14 : foe.mood === 'barks' ? 9 : 5 }[foe.kind];
   const sprite = spriteOf(foe.kind, Math.floor(world.time * pace + foe.mid) & 1, foe.way > 0);
   const x = Math.round(foe.x * TILE - left - sprite.width / 2), y = Math.round(foe.y * TILE) - sprite.height + (foe.kind === 'gull' ? 2 : 1);
   pen.drawImage(sprite, x, y);
-  if (foe.runs) { block(pen, INKS.K, x + 8, y - 9, 4, 8); block(pen, '#ffd24a', x + 9, y - 8, 2, 4); block(pen, '#ffd24a', x + 9, y - 3, 2, 1); }
+  // An exclamation mark jumps up above a dog that barks, and stays while it runs
+  if (foe.mood === 'barks' || foe.mood === 'runs') {
+    const top = y - 15 - (foe.mood === 'barks' ? Math.floor(world.time * 9) % 2 * 3 : 0), colour = foe.mood === 'barks' ? '#ffd24a' : '#ff6a5a';
+    block(pen, INKS.K, x + 7, top, 6, 14);
+    block(pen, colour, x + 8, top + 1, 4, 7);
+    block(pen, colour, x + 8, top + 10, 4, 3);
+  }
 }
 
 function drawSteam(pen, world, x, y, left) {

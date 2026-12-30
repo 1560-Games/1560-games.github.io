@@ -27,9 +27,18 @@ const HOIST = { half: 1.5, far: 2.6, time: 4.2, up: 2.3, upTime: 4 };   // half 
 const FOES = {
   pigeon: { speed: 1.3, half: .35, tall: .6 },
   gull:   { speed: 2.2, half: .45, tall: .5, flies: 2.4 },              // flies this far to each side
-  dog:    { speed: 1.5, runs: 4.6, sees: 6, half: .5, tall: .8 }
+  dog:    { speed: 1.5, runs: 4.6, sees: 6, half: .5, tall: .8, barks: .6, sulks: 1.6 }     // the last two in seconds, see moveDog()
 };
 const FOE_LETTERS = { p: 'pigeon', g: 'gull', d: 'dog' };
+// The breeds you can choose from. Each is good at one thing and a little worse at another. The numbers say how many times
+// more or less than the ones above: run (top speed), jump, start and stop (how fast it gets going and stands still), and
+// barks (how long a dog barks first). The test proves that every breed can pass every piece, so test a change.
+const BREEDS = {
+  ginger:  { run: 1, jump: 1, start: 1, stop: 1, barks: 1 },
+  siamese: { run: .93, jump: 1.07, start: 1, stop: 1, barks: 1 },
+  bengal:  { run: 1.1, jump: 1, start: 1, stop: .45, barks: 1 },
+  coon:    { run: 1, jump: 1, start: .55, stop: 1, barks: 2 }
+};
 const SAFE = 1.6;                  // seconds that nothing can hurt you after you lost a life
 const EXTRA_LIFE = 50;             // fish
 
@@ -38,10 +47,10 @@ const EXTRA_LIFE = 50;             // fish
 // rule: 'plain', 'run' (the cat runs by itself), 'ice' (slippery) or 'feather' (light).
 // pieces: the names for a street with an end. Without it the roofs go on for ever, and `hardest` gives the
 // highest rank at the start and how many pieces it takes until harder ones come.
-// isMade: also use the pieces that makers.js makes, and not only the typed ones.
-function makeCatWorld({ pieces = null, look, rule = 'plain', lives, seed, hardest = null, isMade = false }) {
+// isMade: also use the pieces that makers.js makes, and not only the typed ones. breed: a key of BREEDS.
+function makeCatWorld({ pieces = null, look, rule = 'plain', breed = 'ginger', lives, seed, hardest = null, isMade = false }) {
   const world = {
-    rule, look, lives, most: lives, seed, hardest, isMade, dice: 0, time: 0,
+    rule, breed, look, lives, most: lives, seed, hardest, isMade, dice: 0, time: 0,
     todo: pieces && ['start', ...pieces, 'finish'],
     pieces: [], placed: 0,         // { name, x, wide }: the pieces around you, and how many there have been
     items: [], foes: [], hoists: [], loose: {},
@@ -129,6 +138,9 @@ function steamOf(world, x) {
   return now < STEAM.off ? 'off' : now < STEAM.off + STEAM.warns ? 'warns' : 'on';
 }
 
+// Games that were saved before there were breeds have the ginger cat
+const breedOf = world => BREEDS[world.breed] ?? BREEDS.ginger;
+
 /* ---------- One step ---------- */
 
 // input: { way: -1, 0 or 1, jump: pressed just now, holds: still pressed }
@@ -138,7 +150,7 @@ function playCat(world, seconds, input) {
   const events = [], { cat } = world;
   world.time += seconds;
   moveHoists(world);
-  moveFoes(world, seconds);
+  moveFoes(world, seconds, events);
   moveCat(world, seconds, input, events);
   meet(world, events);
 
@@ -163,30 +175,55 @@ function moveHoists(world) {
   }
 }
 
-function moveFoes(world, seconds) {
+function moveFoes(world, seconds, events) {
   const { cat } = world;
   for (const foe of world.foes) {
     if (Math.abs(foe.x - cat.x) > 16) continue;              // who is far away waits for you
-    const { speed, flies, runs, sees, half } = FOES[foe.kind];
+    const { speed, flies } = FOES[foe.kind];
     if (flies) {
       foe.x += foe.way * speed * seconds;
       if (Math.abs(foe.x - foe.mid) > flies) foe.way = foe.x > foe.mid ? -1 : 1;
       continue;
     }
-    const isSeen = runs && Math.abs(foe.x - cat.x) < sees && Math.abs(foe.y - cat.y) < 1.2;
-    if (isSeen && Math.abs(foe.x - cat.x) > .3) foe.way = cat.x > foe.x ? 1 : -1;
-    foe.runs = Boolean(isSeen);
-    const x = foe.x + foe.way * (isSeen ? runs : speed) * seconds, front = Math.floor(x + foe.way * half), row = Math.round(foe.y);
-    // It turns around at a wall and at the edge of the roof
-    if (isWall(letterAt(world, front, row - 1)) || !isWall(letterAt(world, front, row))) foe.way = -foe.way;
-    else foe.x = x;
+    if (foe.kind === 'dog') moveDog(world, foe, seconds, events);
+    else walk(world, foe, speed * seconds);
+  }
+}
+
+// Returns false at a wall and at the edge of the roof. There the animal turns around.
+function walk(world, foe, distance) {
+  const x = foe.x + foe.way * distance, front = Math.floor(x + foe.way * FOES[foe.kind].half), row = Math.round(foe.y);
+  if (isWall(letterAt(world, front, row - 1)) || !isWall(letterAt(world, front, row))) { foe.way = -foe.way; return false; }
+  foe.x = x;
+  return true;
+}
+
+// A dog always does the same, so you can see what comes. foe.mood:
+//   (nothing)  it walks to and fro until it sees you
+//   'barks'    it stands still and barks for a moment, looking at you
+//   'runs'     it runs straight on, also when you jump over it. Once you are well behind it, it has to see you again
+//   'sulks'    it came to a wall or the edge, and walks away without looking. So it never keeps waiting behind a chimney
+function moveDog(world, foe, seconds, events) {
+  const { cat } = world, { speed, runs, sees, barks, sulks } = FOES.dog, away = cat.x - foe.x;
+  foe.wait = Math.max(0, (foe.wait ?? 0) - seconds);         // seconds until it stops barking or sulking
+  if (foe.mood === 'barks') {
+    if (!foe.wait) foe.mood = 'runs';
+  } else if (foe.mood === 'runs') {
+    if (!walk(world, foe, runs * seconds)) Object.assign(foe, { mood: 'sulks', wait: sulks });
+    else if (away * foe.way < -1.5 || Math.abs(away) > sees) foe.mood = null;
+  } else {
+    if (!foe.wait) foe.mood = null;
+    walk(world, foe, speed * seconds);
+    if (foe.mood || Math.abs(away) > sees || Math.abs(foe.y - cat.y) > 1.2) return;
+    Object.assign(foe, { mood: 'barks', wait: barks * breedOf(world).barks, way: away > 0 ? 1 : -1 });
+    events.push({ type: 'bark', x: foe.x, y: foe.y });
   }
 }
 
 function moveCat(world, seconds, input, events) {
-  const { cat, rule } = world, runs = rule === 'run';
-  const way = runs ? 1 : input.way, top = runs ? Math.min(6.6, 5.2 + world.far / 500) : RUN;
-  const wanted = way * top, grip = cat.onGround ? (way ? GRIP : STOP) * (rule === 'ice' ? .16 : 1) : AIR * (rule === 'ice' ? .7 : 1);
+  const { cat, rule } = world, runs = rule === 'run', breed = breedOf(world);
+  const way = runs ? 1 : input.way, top = (runs ? Math.min(6.6, 5.2 + world.far / 500) : RUN) * breed.run;
+  const wanted = way * top, grip = cat.onGround ? (way ? GRIP * breed.start : STOP * breed.stop) * (rule === 'ice' ? .16 : 1) : AIR * (rule === 'ice' ? .7 : 1);
   const change = grip * seconds;
   cat.right += Math.max(-change, Math.min(change, wanted - cat.right));
   if (way) cat.face = way;
@@ -194,7 +231,7 @@ function moveCat(world, seconds, input, events) {
   cat.late = cat.onGround ? LATE : Math.max(0, cat.late - seconds);
   cat.early = input.jump ? EARLY : Math.max(0, cat.early - seconds);
   if (cat.early && cat.late) {
-    cat.down = -JUMP;
+    cat.down = -JUMP * breed.jump;
     cat.early = cat.late = 0;
     cat.onGround = false;
     cat.jumps = true;                                        // a jump of its own, that can be cut short

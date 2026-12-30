@@ -65,6 +65,20 @@ const TEXTS = {
   jump: { en: 'Jump', nl: 'Springen', fr: 'Sauter', de: 'Springen' },
   showButtons: { en: 'Show buttons instead of using one thumb', nl: 'Toon knoppen in plaats van met één duim te spelen', fr: 'Afficher des boutons au lieu de jouer avec un pouce', de: 'Tasten anzeigen statt mit einem Daumen zu spielen' },
 
+  firstDog: { en: 'A dog! It barks first, then runs straight at you. Jump over it. Touch to go on', nl: 'Een hond! Hij blaft eerst en rent dan recht op je af. Spring erover. Raak het scherm aan om verder te gaan', fr: 'Un chien ! Il aboie d’abord, puis fonce droit sur vous. Sautez par-dessus. Touchez pour continuer', de: 'Ein Hund! Er bellt erst und rennt dann geradeaus auf dich zu. Spring darüber. Berühre den Bildschirm zum Weiterspielen' },
+
+  // The breeds, see BREEDS in rules.js
+  pickBreed: { en: 'Which cat?', nl: 'Welke kat?', fr: 'Quel chat ?', de: 'Welche Katze?' },
+  ginger: { en: 'Ginger cat', nl: 'Rosse kat', fr: 'Chat roux', de: 'Rote Katze' },
+  about_ginger: { en: 'Good at everything', nl: 'Goed in alles', fr: 'Bon en tout', de: 'Kann alles gut' },
+  siamese: { en: 'Siamese', nl: 'Siamees', fr: 'Siamois', de: 'Siamkatze' },
+  about_siamese: { en: 'Jumps higher, runs a bit slower', nl: 'Springt hoger, loopt wat trager', fr: 'Saute plus haut, court un peu moins vite', de: 'Springt höher, läuft etwas langsamer' },
+  bengal: { en: 'Bengal', nl: 'Bengaal', fr: 'Bengal', de: 'Bengalkatze' },
+  about_bengal: { en: 'Runs faster, but does not stop as quickly', nl: 'Loopt sneller, maar staat minder vlug stil', fr: 'Court plus vite, mais s’arrête moins vite', de: 'Läuft schneller, bleibt aber nicht so schnell stehen' },
+  coon: { en: 'Maine Coon', nl: 'Maine Coon', fr: 'Maine Coon', de: 'Maine Coon' },
+  about_coon: { en: 'So big that dogs bark longer first, but slow to get going', nl: 'Zo groot dat honden eerst langer blaffen, maar komt traag op gang', fr: 'Si grand que les chiens aboient plus longtemps, mais lent à démarrer', de: 'So groß, dass Hunde erst länger bellen, kommt aber langsam in Gang' },
+  breedNote: { en: 'Every cat can pass every street. Your choice counts from your next new game. The Daily always has the ginger cat, so that you can compare scores.', nl: 'Elke kat raakt door elke straat. Je keuze telt vanaf je volgende nieuwe spel. Het dagelijkse spel heeft altijd de rosse kat, zodat je scores kunt vergelijken.', fr: 'Chaque chat peut passer toutes les rues. Votre choix compte dès la prochaine nouvelle partie. Le jeu du jour a toujours le chat roux, pour pouvoir comparer les scores.', de: 'Jede Katze schafft jede Straße. Deine Wahl zählt ab deinem nächsten neuen Spiel. Das tägliche Spiel hat immer die rote Katze, damit ihr Punkte vergleichen könnt.' },
+
   // How to play
   ruleGoal: {
     en: 'Run and jump over the roofs to the end of the street, and jump up to ring the bell. If you fall in the canal or meet a dog, you lose one of your nine lives, and start again at the last roof.',
@@ -108,7 +122,7 @@ const TEXTS = {
   about_fish: { en: 'Catch as many as you can.', nl: 'Vang er zoveel je kunt.', fr: 'Attrapez-en le plus possible.', de: 'Fang so viele, wie du kannst.' },
   about_pigeon: { en: 'Jump on top of a pigeon and it flies away. Do not walk into it.', nl: 'Spring boven op een duif en ze vliegt weg. Loop er niet tegenaan.', fr: 'Sautez sur un pigeon et il s’envole. Ne lui rentrez pas dedans.', de: 'Spring auf eine Taube, und sie fliegt weg. Lauf nicht gegen sie.' },
   about_gull: { en: 'The same goes for a gull, but it flies to and fro.', nl: 'Bij een meeuw ook, maar die vliegt heen en weer.', fr: 'Pareil pour une mouette, mais elle va et vient.', de: 'Bei einer Möwe auch, aber sie fliegt hin und her.' },
-  about_dog: { en: 'Too big to jump on. It runs at you when it sees you: jump over it.', nl: 'Te groot om op te springen. Hij rent op je af als hij je ziet: spring erover.', fr: 'Trop grand pour lui sauter dessus. Il fonce sur vous dès qu’il vous voit : sautez par-dessus.', de: 'Zu groß, um daraufzuspringen. Er rennt auf dich zu, wenn er dich sieht: Spring darüber.' },
+  about_dog: { en: 'Too big to jump on. It barks first, and then runs straight at you: jump over it. At a chimney or an edge it gives up and walks away.', nl: 'Te groot om op te springen. Hij blaft eerst en rent dan recht op je af: spring erover. Bij een schouw of een rand geeft hij het op en loopt hij weg.', fr: 'Trop grand pour lui sauter dessus. Il aboie d’abord, puis fonce droit sur vous : sautez par-dessus. Devant une cheminée ou un bord, il abandonne et s’éloigne.', de: 'Zu groß, um daraufzuspringen. Er bellt erst und rennt dann geradeaus auf dich zu: Spring darüber. An einem Schornstein oder einer Kante gibt er auf und geht weg.' },
   ruleStars: {
     en: 'One star for ringing the bell, one for catching three quarters of the fish, and one for not losing a life.',
     nl: 'Eén ster als je de klok luidt, één voor drie kwart van de vissen, en één als je geen enkel leven verliest.',

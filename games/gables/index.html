@@ -7,7 +7,7 @@
 <head>
   <meta charset="utf-8">
   <title>Gable Cat</title>
-  <meta name="claude:search" content="A playable platform game for phones and computers in 8-bit style. A cat runs and jumps over the stepped gables of an old town, catches fish, chases birds and rings the bell. A journey of twelve streets, endless roofs at three levels, daily roofs and four variants: on the run, by night, slippery and light as a feather. One thumb, buttons or keyboard. In English, Dutch, French and German.">
+  <meta name="claude:search" content="A playable platform game for phones and computers in 8-bit style. A cat runs and jumps over the stepped gables of an old town, catches fish, chases birds and rings the bell. A journey of twelve streets, endless roofs at three levels, daily roofs, four breeds of cat and four variants: on the run, by night, slippery and light as a feather. One thumb, buttons or keyboard. In English, Dutch, French and German.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
@@ -33,6 +33,12 @@
       <h1 data-text="gameName"></h1>
       <!-- One row per mode, filled by drawHome() in arcade-screen.js -->
       <ul id="mode-list" class="mode-list"></ul>
+      <!-- Which cat you play with, filled by showBreed() in screen.js -->
+      <button id="breed-button" class="variants-button breed-button">
+        <i id="breed-picture"></i>
+        <span><b id="breed-name"></b><small id="breed-about"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
       <!-- Other rules, all behind one button -->
       <button id="variants-button" class="variants-button">
         <span><b data-text="variants"></b><small id="variants-text"></small></span>
@@ -92,6 +98,13 @@
   <dialog id="variants-dialog" aria-labelledby="variants-title">
     <h2 id="variants-title" data-text="variants"></h2>
     <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="breed-dialog" aria-labelledby="breed-title">
+    <h2 id="breed-title" data-text="pickBreed"></h2>
+    <div id="breed-list" class="breed-list"></div>
+    <p data-text="breedNote"></p>
     <button class="plain-button" data-close data-text="cancel"></button>
   </dialog>
 
