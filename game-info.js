@@ -109,6 +109,7 @@ const RATINGS = {
   'dunes': [3, 3],
   'borders': [3, 7, 'soldiers'],
   'drums': [3, 7, 'soldiers'],
+  'caravels': [1, 7, 'cannons'],
   'army': [3, 7, 'soldiers'],
   'action-game': [2, 12, 'fights'],
   'belfries': [2, 7, 'soldiers'],
@@ -146,6 +147,7 @@ Object.assign(TEXTS, {
   ageFrom: { en: '{n} and up', nl: 'Vanaf {n} jaar', fr: 'Dès {n} ans', de: 'Ab {n} Jahren' },
   soldiers: { en: 'Soldiers fight, without blood', nl: 'Soldaten vechten, zonder bloed', fr: 'Des soldats se battent, sans sang', de: 'Soldaten kämpfen, ohne Blut' },
   shooting: { en: 'You shoot at space jellyfish', nl: 'Je schiet op ruimtekwallen', fr: 'On tire sur des méduses de l’espace', de: 'Du schießt auf Weltraum\u00ADquallen' },
+  cannons: { en: 'Ships sink each other with cannons', nl: 'Schepen schieten elkaar tot zinken', fr: 'Des navires se coulent au canon', de: 'Schiffe versenken sich mit Kanonen' },
   knives: { en: 'You throw knives at a wheel', nl: 'Je gooit messen naar een rad', fr: 'On lance des couteaux sur une roue', de: 'Du wirfst Messer auf ein Rad' },
   fights: { en: 'Fights between people, without blood', nl: 'Gevechten tussen mensen, zonder bloed', fr: 'Des combats entre personnes, sans sang', de: 'Kämpfe zwischen Menschen, ohne Blut' },
   ratingsAbout: {

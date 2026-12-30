@@ -47,7 +47,8 @@ const RELEASED = [
   ['2026-12-27', 'land-ahoy'],
   ['2026-12-27', 'podium'],
   ['2026-12-27', 'pinball'],
-  ['2026-12-29', 'paint-by-numbers']
+  ['2026-12-29', 'paint-by-numbers'],
+  ['2026-12-30', 'caravels']
 ];
 
 // What others made. For each kind (see CREDIT_TEXTS): the ids of the games, and the makers with their licence and website.

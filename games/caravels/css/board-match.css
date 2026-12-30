@@ -1,0 +1,106 @@
+/*
+  1560 Games, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  board-match.css: the start screen, the names of the players and the pop-ups of a board game for two to four
+  players, see board-match-screen.js. This file is the same in every game that loads it. Change it only in
+  games/shared/, and then run "node shared/check-texts.js --copy". Load it after common.css.
+*/
+
+/* ---------- Colours of the players ----------
+   The same in every theme. Every player also has an own shape or place, for who sees colours differently. */
+:root {
+  --p0: #f6f1ff; --p0-rim: #a99bd0;             /* white */
+  --p1: #1b1136; --p1-rim: #6b58a6;             /* black */
+  --dark: #231744;                              /* text and lines on light things that stay light in every theme */
+}
+
+/* ---------- Start screen ---------- */
+.picture { display: block; width: 100%; height: clamp(120px, 32vh, 320px); overflow: visible; }
+/* Below the language button. In the app the "All games" link already keeps that place free. */
+.language:first-child + .picture { margin-top: 44px; }
+.home h1 { font-size: min(48px, 12.5vw); }
+
+/* ---------- Around the board ----------
+   A column: header, players, board, (player), controls. The board takes the space that is left. */
+.game {
+  grid-template: "top" auto "players1" auto "stage" minmax(0, 1fr) "players2" auto "controls" auto / minmax(0, 1fr);
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+}
+.top h1 { font-size: min(28px, 7.4vw); }
+
+.players { display: flex; gap: 6px; margin: 0; padding: 6px 0; list-style: none; }
+#players-top { grid-area: players1; }
+#players-bottom { grid-area: players2; }
+.players:empty { display: none; }
+.player { flex: 1; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; border-radius: 10px; background: var(--ground-deep); font-size: 14px; }
+.player b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.player small { display: block; font-size: 12px; font-weight: 400; color: inherit; opacity: .85; }
+.player.on-turn { background: var(--accent); color: var(--on-accent); }
+.mark { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--p0); box-shadow: inset 0 0 0 2px var(--p0-rim); }
+.mark.p1 { background: var(--p1); box-shadow: inset 0 0 0 2px var(--p1-rim); }
+.count { font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Four names next to each other on a narrow phone */
+.players:has(:nth-child(4)) .player { flex-wrap: wrap; justify-content: center; column-gap: 5px; row-gap: 0; padding-inline: 4px; font-size: 13px; }
+.players:has(:nth-child(4)) .player b { flex: 0 1 auto; }
+@media (max-width: 340px) { .players:has(:nth-child(4)) .player { column-gap: 3px; padding-inline: 2px; font-size: 12px; } }
+
+/* When the phone lies between two players, the top line faces the other player */
+@media (orientation: portrait) { .turned #players-top { rotate: 180deg; } }
+
+/* container-type lets the board use cqw/cqh: percentages of the stage's width and height */
+.stage { grid-area: stage; position: relative; container-type: size; display: grid; place-items: center; }
+
+/* Room for two lines, so that the board does not jump */
+.message { min-height: 48px; padding: 4px; display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.go-on { display: block; margin: 0 auto; min-height: 48px; padding: 0 24px; border-radius: 24px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.tools { margin-top: 4px; }
+
+/* ---------- Pop-ups ---------- */
+#new-dialog { padding-block: 16px 8px; }
+.level-list { gap: 6px; }
+.level-list button { padding-block: 6px; }
+.level-list small { line-height: 1.3; }
+#fair-play { margin: 10px 0 0; }
+dialog .mode p { margin: 0; }
+.scores { margin: 0; }
+.score-scroll { max-height: 34vh; overflow: auto; margin-bottom: 12px; }
+.scores tfoot th, .scores tfoot td { position: sticky; bottom: 0; background: var(--peer); font-weight: 700; }
+.scores tfoot th { text-align: left; }
+
+/* Buttons next to each other of which one is chosen */
+.choice { padding: 0; margin: 0 0 10px; border: 0; }
+.choice legend { padding: 0; margin-bottom: 4px; font-weight: 600; font-size: 15px; }
+.choice div { display: flex; gap: 6px; }
+.choice label { flex: 1; position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 44px; padding: 0 4px; border-radius: 10px; background: var(--peer); font-weight: 600; font-size: 15px; line-height: 1.15; text-align: center; }
+.choice :checked + span { background: var(--accent); color: var(--on-accent); }
+.choice :focus-visible + span { outline: 3px solid var(--own); outline-offset: 2px; }
+
+/* ---------- Wide screens: the board on the left, everything else on the right ---------- */
+@media (min-width: 640px) and (orientation: landscape) {
+  .home { max-width: 1060px; grid-template-columns: minmax(0, 1.1fr) minmax(300px, 1fr); align-items: center; column-gap: clamp(20px, 4vw, 56px); }
+  .picture, .language:first-child + .picture { height: min(70vh, 420px); margin-top: 0; }
+  .game {
+    max-width: 1140px;
+    min-height: 300px;
+    column-gap: clamp(12px, 2vw, 40px);
+    grid-template: "stage top" auto "stage players1" auto "stage players2" auto "stage controls" 1fr / minmax(0, 1fr) minmax(230px, 300px);
+    padding-block: clamp(8px, 3vh, 32px);
+  }
+  #players-top { flex-wrap: wrap; }
+  #players-top .player { flex-basis: 45%; }
+  .controls { align-self: end; }
+}
+/* A phone held sideways has little height */
+@media (min-width: 640px) and (max-height: 430px) {
+  .home h1 { font-size: 36px; }
+  .top h1 { font-size: 22px; }
+  .players { padding-block: 3px; }
+}
+/* Very narrow phones: room for the longer words of some languages */
+@media (max-width: 340px) {
+  .tools button { font-size: 13px; }
+  .choice span { font-size: 13px; }
+}

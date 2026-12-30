@@ -17,6 +17,7 @@
                   facing:     two players sit opposite each other, with their names above and below the board
                   asksStart:  you can pick who starts. Otherwise the dice decide
                   hidden:     players have something that the others may not see, so the phone goes from hand to hand
+                  noUndo:     no move can be taken back, because it shows you something
     and if you can tick extra rules in the pop-up for a new game:
       EXTRA_RULES   a list of { name, fits }. fits({ mode, players }) tells if the rule is of any use there.
                     The texts are called name and nameInfo
@@ -131,7 +132,7 @@ const isPersonsTurn = () => !game.table.over && isPerson(game.table.turn);
 const allowedMoves = () => (game.table.over ? [] : rules.allowedMoves(game.table));
 
 // With hidden things there is no undo between friends: the next player may have seen something already
-const hasUndo = () => !FEATURES.hidden || game.people === 1;
+const hasUndo = () => !FEATURES.noUndo && (!FEATURES.hidden || game.people === 1);
 
 // Does a move of the player whose turn it is. Returns false if it is not allowed.
 function playMove(move) {

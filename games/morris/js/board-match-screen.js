@@ -359,7 +359,7 @@ function openNewDialog(mode) {
   find('level-list').innerHTML = Object.keys(LEVELS).map(level =>
     `<button data-level="${level}"><b>${t(level)}</b><small>${t(level + 'Info')}</small></button>`).join('');
   const old = readSavedGame(mode);
-  find('new-warning').hidden = !isUnfinished(old) || (!old.past.length && !old.rounds.length && old.people === 1);
+  find('new-warning').hidden = !isUnfinished(old) || (!FEATURES.noUndo && !old.past.length && !old.rounds.length && old.people === 1);
   showChoices();
   if (!find('new-dialog').open) find('new-dialog').showModal();
 }

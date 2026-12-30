@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves'];
+const NEW_GAMES = ['caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -51,6 +51,7 @@ const ADDED = RELEASED.map(([, games]) => games.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
+  caravels: 'sea battle naval war ships fleet zeeslag schepen vloot bataille navale touché coulé navires flotte schiffe versenken seeschlacht',
   podium: 'racing manager team cars motorsport race circuit strategy tyres raceteam autosport racen banden strategie course automobile écurie pneus rennsport rennstall reifen',
   'land-ahoy': 'geography countries flags capitals cities monuments map world school aardrijkskunde landen vlaggen hoofdsteden steden monumenten wereldkaart géographie pays drapeaux capitales villes monde erdkunde geografie länder flaggen hauptstädte städte weltkarte',
   minesweeper: 'mines', 'hex-minesweeper': 'mines hexagon honeycomb honingraat hexagone nid d’abeilles bienenwabe sechsecke',
@@ -380,6 +381,9 @@ const GAMES = [
   { id: 'drums', group: 'boards', friend: true,
     name: { en: 'Drums at Dawn', nl: 'Trommels bij dageraad', fr: 'Tambours à l’aube', de: 'Trommeln im Morgengrauen' },
     about: { en: 'Take towns with pikes, bows, horses and drums', nl: 'Verover steden met pieken, bogen, paarden en trommels', fr: 'Prenez des villes avec piques, arcs, chevaux et tambours', de: 'Erobere Städte mit Piken, Bögen, Pferden und Trommeln' } },
+  { id: 'caravels', group: 'boards', friend: true, quick: true,
+    name: { en: 'Caravels and Cannons', nl: 'Karvelen en kanonnen', fr: 'Caravelles et canons', de: 'Karavellen und Kanonen' },
+    about: { en: 'Sea battle: hide your fleet and sink the other', nl: 'Zeeslag: verstop je vloot, laat de andere zinken', fr: 'Bataille navale : cachez votre flotte, coulez l’autre', de: 'Schiffe versenken: Versteck deine Flotte, versenke die andere' } },
   { id: 'army', group: 'boards', friend: true, daily: 'army.game.daily',
     name: { en: 'Pike and Powder', nl: 'Piek en kruit', fr: 'Piques et poudre', de: 'Pike und Pulver' },
     about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } },
