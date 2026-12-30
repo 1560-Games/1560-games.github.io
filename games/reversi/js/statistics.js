@@ -44,6 +44,7 @@ function makeStatistics(which = 'all', list = readStatistics()) {
     withoutHelp: computer.filter(finished => finished.winner === finished.human && !finished.help).length,
     levels: Object.fromEntries(Object.keys(COMPUTER_LEVELS).map(level =>
       [level, countResults(computer.filter(finished => finished.level === level))])),
+    online: countResults(games.filter(finished => finished.mode === 'online')),
     friends: countResults(games.filter(finished => finished.mode === 'friend'), () => 1)   // seen from black
   };
 }

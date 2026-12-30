@@ -23,9 +23,10 @@
 /* ---------- Start screen ---------- */
 .picture { display: block; width: 100%; height: clamp(150px, 38vh, 340px); overflow: visible; }
 .picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .owl { color: var(--on-ground); }
 .picture .paper { fill: var(--paper); }
 .picture .winning { fill: var(--accent); }
-.picture path { fill: none; stroke-linecap: round; }
+.picture path:where(:not(.owl *)) { fill: none; stroke-linecap: round; }
 .picture .lines { stroke: var(--line); stroke-width: .04; stroke-linecap: butt; }
 .picture .one, .picture .two { stroke: var(--player); stroke-width: .13; }
 /* The winning squares are bright mint in every theme, so the crosses need the dark orange there */

@@ -22,6 +22,7 @@
 /* ---------- Start screen ---------- */
 .picture { display: block; width: 100%; height: clamp(150px, 38vh, 340px); overflow: visible; }
 .picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .owl { color: var(--on-ground); }
 .picture .ground { fill: var(--field); }
 .picture .lines { fill: none; stroke: var(--edge); stroke-width: .03; opacity: .6; }
 .picture .edge { fill: none; stroke: var(--edge); stroke-width: .07; }

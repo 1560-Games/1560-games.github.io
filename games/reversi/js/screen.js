@@ -50,7 +50,7 @@ function draw(playedFrom = null) {
   find('game').hidden = view === 'home';
   if (view === 'home') return drawHome();
 
-  find('mode-title').textContent = t(MODES[view].name);
+  find('mode-title').textContent = (game.place && titleOf(game)) || t(MODES[view].name);
   buildBoard();
   find('game').classList.toggle('turned', !game.human && settings.faceEachOther);
 
@@ -80,8 +80,12 @@ function draw(playedFrom = null) {
   find('variant').textContent = describeVariant(game.variant);
   find('variant').hidden = isNormal(game.variant);
 
+  const isOnline = Boolean(game.place);
+  onlineScreen.drawButtons();
+  find('new-button').hidden = isOnline && !result;         // first finish this one, or give up
+  find('undo-button').hidden = isOnline;
   find('undo-button').disabled = !canUndo();
-  find('hint-button').hidden = !game.human;                // no secret help against a friend
+  find('hint-button').hidden = !game.human || isOnline;    // no secret help against a friend
   find('hint-button').disabled = !isHumanTurn() || busy === 'hint';
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
   find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
@@ -115,6 +119,7 @@ function drawPlayer(id, side, count) {
   disc.className = `disc ${colorOf(side)}`;
   if (!game.human) name.textContent = t(colorOf(side));
   else if (side === game.human) name.textContent = t('you');
+  else if (game.place) name.textContent = onlineMode.friendLabel();
   else name.textContent = t('computerLevel', { level: t(game.level) });
   number.textContent = count;
   number.setAttribute('aria-label', t('discs', { n: count }));
@@ -123,20 +128,24 @@ function drawPlayer(id, side, count) {
 
 // The line below the board
 function messageNow() {
+  const problem = game.place && onlineMode.problem();
+  if (problem) return problem;
   if (result) return endTitle();
   if (busy === 'hint') return t('searchingHint');
   if (hint) return t('tryMove');
   if (position.passed) {
+    if (game.place) return t(position.passed === game.human ? 'youSkipFriend' : 'friendSkips', { name: friendName(game) });
     if (!game.human) return t(position.passed === BLACK ? 'blackSkips' : 'whiteSkips');
     return t(position.passed === game.human ? 'youSkip' : 'computerSkips');
   }
-  if (game.human && !isHumanTurn()) return t('thinking');
+  if (game.human && !isHumanTurn()) return game.place ? onlineMode.turnText() : t('thinking');
   if (position.placing) return t('placeMiddle', { turn: t(game.human ? 'you' : colorOf(position.turn)) });
-  if (game.human) return t('yourTurn');
+  if (game.human) return game.place ? onlineMode.turnText() : t('yourTurn');
   return t(position.turn === BLACK ? 'blackTurn' : 'whiteTurn');
 }
 
 function endTitle() {
+  if (game.place) return onlineMode.endTitle();
   const { winner } = result;
   if (!winner) return t('draw');
   if (game.human) return t(winner === game.human ? 'youWin' : 'computerWins');
@@ -157,10 +166,10 @@ function describeVariant({ size, goal, start, holes }) {
 // "New" is only there when a saved game would be replaced.
 function drawHome() {
   find('mode-list').innerHTML = Object.entries(MODES).map(([mode, { name, about }]) => {
-    const saved = readSavedGame(mode), goesOn = isUnfinished(saved);
+    const saved = mode === 'online' ? null : readSavedGame(mode), goesOn = isUnfinished(saved);
     const label = { name: t(name) };
     return `<li class="mode">
-      <div><h2>${t(name)}</h2><p>${goesOn ? describeSaved(saved) : t(about)}</p></div>
+      <div><h2>${t(name)}</h2><p>${goesOn ? describeSaved(saved) : mode === 'online' ? onlineScreen.describeAll() : t(about)}</p></div>
       ${goesOn ? `<button class="new" data-new="${mode}" aria-label="${t('newGameIn', label)}">${t('new')}</button>` : ''}
       <button class="play" data-play="${mode}" aria-label="${t(goesOn ? 'continueMode' : 'playMode', label)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
@@ -197,9 +206,15 @@ function play(name) {
   const { row, col } = cells.find(cell => cell.name === name);
   cursor = { row, col };
   draw(name);
-  // First let everybody see the last discs turn
-  if (result) endTimer = setTimeout(showEnd, 1300);
+  if (result) showEndAfter(TURN_TIME);
   else letComputerPlay();
+}
+
+const TURN_TIME = 1300;    // first let everybody see the last discs turn
+
+function showEndAfter(milliseconds) {
+  clearTimeout(endTimer);
+  endTimer = setTimeout(showEnd, milliseconds);
 }
 
 // Asks the computer for a move. Returns null when nobody waits for the answer any more.
@@ -216,7 +231,7 @@ async function ask(what, settings, wait) {
 
 // Does nothing when it is a person's turn.
 async function letComputerPlay() {
-  if (!game.human || result || isHumanTurn()) return;
+  if (!game.human || game.place || result || isHumanTurn()) return;
   // Wait until the discs have turned, and longer when there is a message that you skip a turn
   const answer = await ask('thinking', COMPUTER_LEVELS[game.level], position.passed ? 2200 : 1000);
   if (answer) play(answer);
@@ -261,11 +276,13 @@ function drawVariants() {
   find('variant-now').textContent = describeVariant(settings);
 }
 
-function openNewDialog(mode) {
-  const { levels } = MODES[mode], saved = readSavedGame(mode);
+// `friend` is only for a new online game: the saved game with this friend
+function openNewDialog(mode, friend) {
+  const { levels } = MODES[mode], isOnline = mode === 'online', saved = isOnline ? null : readSavedGame(mode);   // online, a new game replaces nothing
   dialogMode = mode;
   find('new-warning').hidden = !isUnfinished(saved) || !saved.moves.length;
-  find('computer-choices').hidden = !levels;
+  find('computer-choices').hidden = !levels && !isOnline;
+  onlineMode.drawNew(mode, friend);
   find('start-button').hidden = Boolean(levels);
   find('level-list').innerHTML = Object.keys(levels ?? {}).map(level =>
     `<button data-level="${level}"><b>${t(level)}</b><small>${t(level + 'About')}</small></button>`).join('');
@@ -277,12 +294,16 @@ function openNewDialog(mode) {
 
 function startNew(mode, level = null) {
   clearPlans();
-  let human = 0;
-  if (level) human = settings.color === 'random' ? (Math.random() < .5 ? BLACK : WHITE) : settings.color === 'white' ? WHITE : BLACK;
-  startGame(mode, level, human, makeVariant(settings));
+  startGame(mode, level, level ? pickSide() : 0, makeVariant(settings));
   startCursor();
   show(mode);
   letComputerPlay();
+}
+
+// The side you play, from your choice in the pop-up
+function pickSide() {
+  if (settings.color === 'random') return Math.random() < .5 ? BLACK : WHITE;
+  return settings.color === 'white' ? WHITE : BLACK;
 }
 
 // The keyboard starts in the middle
@@ -292,17 +313,23 @@ function startCursor() {
 }
 
 function showEnd() {
+  if (view === 'home' || document.querySelector('dialog[open]')) return;
+  drawEnd();
+  find('end-dialog').showModal();
+  if (game.place) onlineScreen.sawEnd();
+}
+
+function drawEnd() {
   const { black, white } = rules.countDiscs(position), { winner, reason } = result;
   const text = { most: 'count', fewest: 'countFewest', resign: winner === -game.human ? 'youGaveUp' : 'resign' }[reason];
   find('end-title').textContent = endTitle();
   find('end-text').textContent = t(text, { black, white });
-  find('end-score').textContent = scoreNow();
+  find('end-score').textContent = game.place ? onlineScreen.score(game) : scoreNow();
   for (const [id, count] of [['end-black', black], ['end-white', white]]) {
     find(id).textContent = count;
     find(id).style.flex = count;
     find(id).hidden = !count;
   }
-  find('end-dialog').showModal();
 }
 
 // For example "Easy: 3 won, 1 drawn, 2 lost", or the score between black and white
@@ -314,7 +341,7 @@ function scoreNow() {
 
 // `which` is 'all', 'normal' or 'variants'
 function drawStatistics(which) {
-  const { played, total, levels, withoutHelp, friends } = makeStatistics(which);
+  const { played, total, levels, withoutHelp, online, friends } = makeStatistics(which);
   const facts = [
     [t('played'), played],
     [t('wonPart'), played ? Math.round(total.won / played * 100) + '%' : '-'],
@@ -324,6 +351,7 @@ function drawStatistics(which) {
   const numbers = ({ won, drawn, lost }) => [won, drawn, lost].map(n => `<td>${n || '-'}</td>`).join('');
   find('level-results').innerHTML = Object.entries(levels)
     .map(([level, count]) => `<tr><th scope="row">${t(level)}</th>${numbers(count)}</tr>`).join('');
+  find('online-results').innerHTML = `<tr><th scope="row">${t('games')}</th>${numbers(online)}</tr>`;
   find('friend-results').innerHTML = `<tr><th scope="row">${t('games')}</th>${numbers(friends)}</tr>`;
 }
 
@@ -337,7 +365,8 @@ function openStatistics() {
 
 function openMenu() {
   find('face-option').hidden = Boolean(game.human);
-  find('resign-button').hidden = Boolean(result) || !game.moves.length;
+  find('resign-button').hidden = Boolean(result || game.place) || !game.moves.length;     // online-mode.js has its own
+  onlineMode.drawMenu();
   find('resign-button').textContent = t(game.human ? 'giveUp' : position.turn === BLACK ? 'blackGivesUp' : 'whiteGivesUp');
   find('menu-dialog').showModal();
 }
@@ -361,29 +390,7 @@ connectTwoTaps('resign-button', 'tapAgain', () => {
 connectTwoTaps('clear-button', 'tapAgainClear', () => { clearStatistics(); openStatistics(); });
 
 /* ---------- Going from screen to screen ----------
-   The part of the address after # holds the screen, for example index.html#friend.
-   That makes the Back button of the phone go to the start screen instead of
-   closing the game. */
-
-let openedFromHome = false; // is there a start screen behind us in the browser's history?
-
-function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
-  if (view !== name) {
-    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-    if (name === 'home') clearPlans();
-    const cameFromHome = view === 'home';
-    view = name;
-    scrollTo(0, 0);
-    if (location.hash !== hash) {
-      if (name === 'home' && openedFromHome) window.history.back();
-      else if (name === 'home') location.replace('#');
-      else location.hash = hash;
-      openedFromHome = name !== 'home' && cameFromHome;
-    }
-  }
-  draw();
-}
+   show() and openAddress() are in online-mode.js, because the address can also be that of an online game. */
 
 // Opens the saved game of a mode.
 function continueGame(mode) {
@@ -396,14 +403,6 @@ function continueGame(mode) {
   letComputerPlay();
 }
 
-// The browser calls this after Back or Forward.
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
-  else show('home');
-});
-
 /* ---------- Buttons ---------- */
 
 // A click also comes from the Enter key, the space bar and screen readers
@@ -413,7 +412,7 @@ find('board').addEventListener('click', event => {
 });
 find('undo-button').addEventListener('click', undoMove);
 find('hint-button').addEventListener('click', askHint);
-find('new-button').addEventListener('click', () => openNewDialog(game.mode));
+find('new-button').addEventListener('click', () => openNewDialog(game.mode, game));
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
 
@@ -428,7 +427,8 @@ find('mode-list').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const mode = button.dataset.play || button.dataset.new;
-  if (button.dataset.play && isUnfinished(readSavedGame(mode))) continueGame(mode);
+  if (mode === 'online') onlineScreen.openList();
+  else if (button.dataset.play && isUnfinished(readSavedGame(mode))) continueGame(mode);
   else openNewDialog(mode);
 });
 
@@ -446,12 +446,14 @@ find('level-list').addEventListener('click', event => {
   startNew(dialogMode, button.dataset.level);
 });
 find('start-button').addEventListener('click', () => {
+  if (dialogMode === 'online') return onlineMode.startRound({ variant: makeVariant(settings), side: pickSide() });
   find('new-dialog').close();
   startNew(dialogMode);
 });
 find('again-button').addEventListener('click', () => {
   find('end-dialog').close();
-  openNewDialog(game.mode);
+  if (game.place) find('rematch-button').click();
+  else openNewDialog(game.mode);
 });
 
 // Connects a checkbox to a setting.
@@ -496,9 +498,25 @@ find('picture-discs').innerHTML = [
   ['black', 0, 3], ['white', 2, 3]
 ].map(([kind, x, y]) => `<circle class="${kind}" cx="${x + .5}" cy="${y + .5}" r="${kind === 'goal' ? .24 : .39}"/>`).join('');
 
+onlineMode.start({
+  startCursor, drawEnd,
+  drawMove() {
+    draw(game.moves.at(-1));
+    return TURN_TIME;
+  },
+  showEnd: showEndAfter,
+  openNew: friend => openNewDialog('online', friend),
+  // The same variant with other holes, and the colours the other way round
+  nextSetup: ({ variant, human }) => ({ variant: makeVariant({ ...variant, holes: variant.holes.length ? 'some' : 'none' }), side: -human }),
+  isFirst: ({ side }) => side === BLACK,
+  describeRules: ({ variant }) => describeVariant(variant),
+  describeSaved,
+  describeResult({ result, reason, variant, black, white }) {
+    const how = reason === 'resign' ? onlineMode.gaveUpText(result < 0) : t('count', { black, white });
+    return isNormal(variant) ? how : `${describeVariant(variant)}. ${how}`;
+  }
+});
 useLanguage(draw);
 
 // Normally the start screen, or straight into a game when the address says so
-const wanted = location.hash.slice(1);
-if (isMode(wanted)) continueGame(wanted);
-else draw();
+openAddress();

@@ -7,11 +7,12 @@
 <head>
   <meta charset="utf-8">
   <title>Tic-tac-toe</title>
-  <meta name="claude:search" content="A playable tic-tac-toe game (noughts and crosses) for phones and computers. Play against the computer at three levels or with a friend on the same screen, in seven variants: classic, vanishing marks, a five by five board, Ultimate with nine boards, reverse (misère), free choice of mark (wild) and only crosses (Notakto). Keeps the score, with undo and hints, in English, Dutch, French and German. Orange crosses and blue noughts on a white board on deep violet.">
+  <meta name="claude:search" content="A playable tic-tac-toe game (noughts and crosses) for phones and computers. Play against the computer at three levels or with a friend on the same screen, or against a friend on another phone with one link, in seven variants: classic, vanishing marks, a five by five board, Ultimate with nine boards, reverse (misère), free choice of mark (wild) and only crosses (Notakto). Keeps the score, with undo and hints, in English, Dutch, French and German. Orange crosses and blue noughts on a white board on deep violet.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
   <link rel="manifest" href="../../manifests/tic-tac-toe-en.webmanifest">
@@ -27,7 +28,7 @@
     <div data-language-picker></div>
 
     <!-- A finished game. One square is 1 by 1 in this drawing. -->
-    <svg class="picture" viewBox="-.4 -.4 3.8 3.8" aria-hidden="true">
+    <svg class="picture" viewBox="-.4 -1 3.8 4.4" aria-hidden="true">
       <g transform="rotate(-9 1.5 1.5)">
         <rect class="shadow" x="0" y=".06" width="3.1" height="3.1" rx=".18"/>
         <rect class="paper" width="3" height="3" rx=".14"/>
@@ -35,6 +36,8 @@
         <path class="lines" d="M1 0V3M2 0V3M0 1H3M0 2H3"/>
         <path class="one" d="M.28 2.28l.44 .44M.72 2.28l-.44 .44M1.28 1.28l.44 .44M1.72 1.28l-.44 .44M2.28 .28l.44 .44M2.72 .28l-.44 .44M2.28 2.28l.44 .44M2.72 2.28l-.44 .44"/>
         <path class="two" d="M.26 .5a.24 .24 0 1 0 .48 0a.24 .24 0 1 0-.48 0M.26 1.5a.24 .24 0 1 0 .48 0a.24 .24 0 1 0-.48 0M1.26 2.5a.24 .24 0 1 0 .48 0a.24 .24 0 1 0-.48 0"/>
+        <!-- The owl of the logo. owl.js draws it. -->
+        <g data-owl class="owl" transform="translate(.95 -1.04) scale(.0043)"></g>
       </g>
     </svg>
 
@@ -103,7 +106,7 @@
 
   <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
   <dialog id="new-dialog" aria-labelledby="new-title">
-    <h2 id="new-title" data-text="newGame"></h2>
+    <h2 id="new-title"></h2>
     <p id="new-warning" data-text="replacesGame"></p>
     <!-- screen.js adds the choices to these three -->
     <fieldset id="variant-choice" class="choice"><legend data-text="variant"></legend></fieldset>
@@ -112,7 +115,8 @@
       <fieldset id="level-choice" class="choice"><legend data-text="level"></legend></fieldset>
       <fieldset id="starts-choice" class="choice"><legend data-text="whoStarts"></legend></fieldset>
     </div>
-    <button id="start-button" class="main-button" data-text="start"></button>
+    <p id="new-problem" role="status" hidden></p>
+    <button id="start-button" class="main-button"></button>
     <button class="plain-button" data-close data-text="cancel"></button>
   </dialog>
 
@@ -122,9 +126,11 @@
     <p id="rules-variant"></p>
     <p id="rules-extra"></p>
     <p id="rules-tip"></p>
-    <p data-text="rulesScore"></p>
+    <p id="rules-score" data-text="rulesScore"></p>
     <button id="clear-button" class="plain-button clear-button"></button>
-    <p class="promise" data-text="promise"></p>
+    <!-- online-mode.js puts two buttons in here -->
+    <div data-online-menu></div>
+    <p id="promise" class="promise"></p>
     <button class="main-button" data-close data-text="backToGame"></button>
   </dialog>
 
@@ -133,9 +139,16 @@
   <script src="js/basics.js"></script>
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
+  <script src="js/online-texts.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
+  <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/computer.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/online-mode.js"></script>
   <script src="js/screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

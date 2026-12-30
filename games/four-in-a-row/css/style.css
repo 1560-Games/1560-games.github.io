@@ -41,6 +41,7 @@
 /* ---------- Start screen ---------- */
 .picture { display: block; width: 100%; height: clamp(140px, 36vh, 340px); overflow: visible; }
 .picture .shadow { fill: #0c0620; opacity: .3; }
+.picture .owl { color: var(--on-ground); }
 
 /* The chosen variant: its name, a line about it, and an arrow */
 .variant-button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 14px; background: var(--ground-deep); text-align: left; }
@@ -123,7 +124,7 @@ dialog .variant-button { margin-bottom: 12px; border-radius: 10px; background: v
 }
 /* A phone held sideways has little height */
 @media (min-width: 700px) and (max-height: 430px) {
-  .home h1 { font-size: 36px; }
+  .home h1 { font-size: 36px; padding-right: 80px; }                                /* room for the language button */
 }
 /* Very narrow phones: room for the longer words of some languages, such as "Ongedaan" */
 @media (max-width: 340px) {

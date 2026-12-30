@@ -21,7 +21,8 @@ const { YELLOW, PINK, VARIANTS } = rules;
 // All modes, in the order of the start screen. `name` and `about` are keys in texts.js.
 const MODES = {
   computer: { name: 'againstComputer', about: 'againstComputerAbout', levels: COMPUTER_LEVELS },
-  friend:   { name: 'againstFriend', about: 'againstFriendAbout' }
+  friend:   { name: 'againstFriend', about: 'againstFriendAbout' },
+  online:   { name: 'online', about: 'onlineAbout' }       // a friend on another phone. There can be many of these games.
 };
 const isMode = name => Object.hasOwn(MODES, name);
 
@@ -31,6 +32,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 //   first:         who began, YELLOW or PINK. Against the computer you are always yellow.
 //   moves:         all moves as text, for example ['4', '4', 'x4'], see rules.js. The rest follows from this.
 //   counted:       true when it is in the scores, so that it never counts twice
+//   human, place, turn and more: only online, see online-mode.js
 let game = null;
 
 // These follow from game.moves, see replay():
@@ -52,7 +54,8 @@ function changeSetting(name, value) {
 // save() and load() are in basics.js.
 
 function saveGame() {
-  if (game) save(saveKey(game.mode, game.variant), game);
+  if (game?.place) onlineGames.keep(game);
+  else if (game) save(saveKey(game.mode, game.variant), game);
 }
 
 // Returns the saved game, or null if there is none or it is damaged.
@@ -81,7 +84,7 @@ function playMoves({ variant, first, moves }) {
 // Call this whenever game.moves changed.
 function replay() {
   position = playMoves(game);
-  result = rules.findEnd(position);
+  result = rules.findEnd(position) ?? game.ended ?? null;   // `ended`: a friend online can give up
 }
 
 function openGame(saved) {
@@ -90,13 +93,15 @@ function openGame(saved) {
 }
 
 function startGame(mode, variant, level = null) {
-  let first;
-  if (level) {
-    const starter = settings.starter === 'random' ? (Math.random() < .5 ? 'you' : 'computer') : settings.starter;
-    first = starter === 'you' ? YELLOW : PINK;
-  } else first = nextToStart(variant);
+  const first = level ? chooseFirst() : nextToStart(variant);
   openGame({ mode, variant, level, first, moves: [], counted: false });
   saveGame();
+}
+
+// Who starts, from your choice in the pop-up. You are yellow. Online, 'computer' stands for your friend.
+function chooseFirst() {
+  const starter = settings.starter === 'random' ? (Math.random() < .5 ? 'you' : 'computer') : settings.starter;
+  return starter === 'you' ? YELLOW : PINK;
 }
 
 // Starting is an advantage, so two players take turns to start. A game without moves does not count.
@@ -108,21 +113,26 @@ function nextToStart(variant) {
 
 /* ---------- Playing ---------- */
 
+// The side of the player with this phone, or 0 when two people share it
+const yourSide = ({ place, human, level } = game) => (place ? human : level ? YELLOW : 0);
+
 // Is it a person's turn, and not the computer's?
-const isHumanTurn = () => !result && (!game.level || position.turn === YELLOW);
+const isHumanTurn = () => !result && (!yourSide() || position.turn === yourSide());
 
 function playMove(text) {
+  if (game.place) return onlineMode.say(text);
   game.moves.push(text);
   replay();
   if (result && !game.counted) {
-    addToScores();
+    addToScores(game, result);
     game.counted = true;
   }
   saveGame();
 }
 
 // Undo goes back to the player's own turn, so against the computer it usually takes back two moves.
-const canUndo = () => game.moves.length > (game.level && game.first === PINK ? 1 : 0);
+// A move that you sent to a friend online is a move.
+const canUndo = () => !game.place && game.moves.length > (game.level && game.first === PINK ? 1 : 0);
 
 function undo() {
   if (!canUndo()) return;
@@ -134,7 +144,7 @@ function undo() {
 }
 
 /* ---------- Scores ----------
-   Per variant and level: how many games won, drawn and lost. With two players that is seen from yellow.
+   Per variant and level: how many games won, drawn and lost. With two players on one phone that is seen from yellow.
    You may undo the end of a game and play on, but the first result stands. */
 
 const scoreName = ({ mode, variant, level }) => [mode, variant, level].filter(Boolean).join('.');
@@ -144,10 +154,10 @@ function readScore(played) {
   return { won, drawn, lost };
 }
 
-function addToScores() {
-  const score = readScore(game);
-  score[result.winner === YELLOW ? 'won' : result.winner === PINK ? 'lost' : 'drawn']++;
-  save(SCORES_KEY, { ...load(SCORES_KEY), [scoreName(game)]: score });
+function addToScores(played, { winner }) {
+  const score = readScore(played);
+  score[!winner ? 'drawn' : winner === (yourSide(played) || YELLOW) ? 'won' : 'lost']++;
+  save(SCORES_KEY, { ...load(SCORES_KEY), [scoreName(played)]: score });
 }
 
 /* ---------- Statistics ----------
@@ -159,10 +169,10 @@ function makeStatistics() {
     title: t('statTitle', { mode: t('againstComputer'), name: t(variant) }), columns: ['won', 'drawn', 'lost'],
     rows: levels.map(level => ({ name: t(level), count: readScore({ mode: 'computer', variant, level }) }))
   }));
-  const friends = variants.map(variant => ({ name: t(variant), count: readScore({ mode: 'friend', variant }) }));
+  const [online, friends] = ['online', 'friend'].map(mode => variants.map(variant => ({ name: t(variant), count: readScore({ mode, variant }) })));
   return {
     facts: scoreFacts(computer.flatMap(({ rows }) => rows), friends, t('againstFriend')),
-    tables: [...computer, {
+    tables: [...computer, { title: t('online'), columns: ['won', 'drawn', 'lost'], rows: online }, {
       title: t('againstFriend'), columns: ['won', 'drawn', 'lost'],
       headings: [t('yellow'), t('statDrawn'), t('pink')], rows: friends
     }]
@@ -170,3 +180,22 @@ function makeStatistics() {
 }
 
 const clearStatistics = () => save(SCORES_KEY, {});
+
+/* ---------- Online games ----------
+   What online-mode.js has to know. The setup of a game is { variant, first, side }. */
+
+const onlineRules = {
+  game: 'four-in-a-row',
+  sides: [YELLOW, PINK],
+  read: ({ variant, first }) => (Object.hasOwn(VARIANTS, variant) && [YELLOW, PINK].includes(first) ? { variant, first } : null),
+  begin: ({ variant, first }) => rules.startPosition(variant, first),
+  play(position, text) {
+    const move = rules.textToMove(position, text);
+    if (move === null) return null;
+    rules.makeMove(position, move);
+    return text;
+  },
+  findEnd: position => rules.findEnd(position),
+  detailsOf: ({ variant }) => ({ variant }),
+  onResult: saved => addToScores(saved, saved.ended)
+};

@@ -93,7 +93,7 @@ function draw() {
 
   buildBoard();
   const { shape, board, heights, turn } = position, humanTurn = isHumanTurn();
-  find('variant-title').textContent = t(game.variant);
+  find('variant-title').textContent = [t(game.variant), game.place && titleOf(game)].filter(Boolean).join(': ');
 
   // Only draw the discs again when one changed. Otherwise a falling disc would stop halfway.
   if (shownDiscs !== board.join()) {
@@ -128,6 +128,9 @@ function draw() {
   drawPlayer('player-pink', PINK);
   find('message').textContent = messageNow();
 
+  onlineScreen.drawButtons();
+  find('new-button').hidden = Boolean(game.place && !result);   // first finish this one, or give up
+  find('undo-button').hidden = Boolean(game.place);
   find('undo-button').disabled = !canUndo();
   find('hint-button').hidden = !game.level;                // no secret help against a friend
   find('hint-button').disabled = !humanTurn || busy === 'hint';
@@ -151,16 +154,22 @@ function marksPicture() {
 }
 
 function drawPlayer(id, player) {
-  const [name, extra] = !game.level ? [t(colorOf(player)), ''] : player === YELLOW ? [t('you'), ''] : [t('againstComputer'), t(game.level)];
+  let name = t(colorOf(player)), extra = '';
+  if (player === yourSide()) name = t('you');
+  else if (game.place) [name, extra] = [asHtml(friendName(game)), online.status.here ? t('onlineNow') : ''];
+  else if (game.level) [name, extra] = [t('againstComputer'), t(game.level)];
   find(id).innerHTML = `<svg viewBox="0 0 1 1" aria-hidden="true">${discPicture(player, 0, 0)}</svg><span>${name}${extra ? `<small>${extra}</small>` : ''}</span>`;
   find(id).classList.toggle('on-turn', !result && position.turn === player);
 }
 
 // The line below the board
 function messageNow() {
+  const problem = game.place && onlineMode.problem();
+  if (problem) return problem;
   if (result) return endTitle();
   if (busy === 'hint') return t('searchingHint');
   if (hint) return hint[0] === 'x' ? t('tryTakeOut', { n: hint.slice(1) }) : t('tryDrop', { n: hint });
+  if (game.place) return onlineMode.turnText();
   if (!isHumanTurn()) return t('thinking');
   if (game.moves.length < 2 && game.level) return t('firstTurn');
   if (game.level) return t('yourTurn');
@@ -168,6 +177,7 @@ function messageNow() {
 }
 
 function endTitle() {
+  if (game.place) return onlineMode.endTitle();
   const { winner } = result;
   if (!winner) return t('draw');
   if (game.level) return t(winner === YELLOW ? 'youWin' : 'computerWins');
@@ -178,10 +188,10 @@ function endTitle() {
 // "New" is only there when a saved game would be replaced.
 function drawHome() {
   find('mode-list').innerHTML = Object.entries(MODES).map(([mode, { name, about }]) => {
-    const saved = readSavedGame(mode, settings.variant), goesOn = isUnfinished(saved);
+    const saved = mode === 'online' ? null : readSavedGame(mode, settings.variant), goesOn = isUnfinished(saved);
     const label = { name: t(name) };
     return `<li class="mode">
-      <div><h2>${t(name)}</h2><p>${goesOn ? describeSaved(saved) : t(about)}</p></div>
+      <div><h2>${t(name)}</h2><p>${goesOn ? describeSaved(saved) : mode === 'online' ? onlineScreen.describeAll() : t(about)}</p></div>
       ${goesOn ? `<button class="new" data-new="${mode}" aria-label="${t('newGameIn', label)}">${t('new')}</button>` : ''}
       <button class="play" data-play="${mode}" aria-label="${t(goesOn ? 'continueMode' : 'playMode', label)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
@@ -251,11 +261,21 @@ function play(text) {
   clearPlans();
   playMove(text);
   lastMoveAt = performance.now();
+  const time = drawMove();
+  if (result) showEndAfter(time);
+  else letComputerPlay();
+}
+
+// Draws the screen with the last disc falling. Returns how long to wait for the pop-up at the end: first show the row.
+function drawMove() {
   draw();
   fall();
-  // First show the row, then the pop-up
-  if (result) endTimer = setTimeout(showEnd, 1400);
-  else letComputerPlay();
+  return 1400;
+}
+
+function showEndAfter(milliseconds) {
+  clearTimeout(endTimer);
+  endTimer = setTimeout(showEnd, milliseconds);
 }
 
 // Asks the computer for a move. Returns null when nobody waits for the answer any more.
@@ -272,7 +292,7 @@ async function ask(what, settings, wait) {
 
 // Does nothing when it is a person's turn.
 async function letComputerPlay() {
-  if (result || isHumanTurn()) return;
+  if (!game.level || result || isHumanTurn()) return;
   const answer = await ask('thinking', COMPUTER_LEVELS[game.level], 800);
   if (answer) play(answer);
 }
@@ -304,25 +324,36 @@ function undoMove() {
 
 /* ---------- Pop-ups ---------- */
 
-let dialogMode, dialogVariant;   // what the New game pop-up is going to start
+let dialogMode, dialogVariant, dialogFriend;   // what the New game pop-up is going to start
 
-function openNewDialog(mode, variant) {
+// `friend` is only for a new online game: the saved game with this friend
+function openNewDialog(mode, variant, friend) {
   dialogMode = mode;
   dialogVariant = variant;
+  dialogFriend = friend;
+  onlineMode.drawNew(mode, friend);
   drawNewDialog();
   find('new-dialog').showModal();
 }
 
 function drawNewDialog() {
-  const { levels } = MODES[dialogMode], saved = readSavedGame(dialogMode, dialogVariant);
+  const { levels } = MODES[dialogMode], isOnline = dialogMode === 'online', saved = isOnline ? null : readSavedGame(dialogMode, dialogVariant);
   find('new-warning').hidden = !isUnfinished(saved) || !saved.moves.length;
   drawVariantButton('new-variant', dialogVariant);
-  find('computer-choices').hidden = !levels;
+  find('computer-choices').hidden = !levels && !isOnline;
+  find('other-starter').textContent = t(isOnline ? 'onlineFriend' : 'againstComputer');
   find('friend-choices').hidden = Boolean(levels);
   find('level-list').innerHTML = Object.keys(levels ?? {}).map(level =>
     `<button data-level="${level}"><b>${t(level)}</b><small>${t(level + 'About')}</small></button>`).join('');
   find('starter-choice').querySelector(`[value="${settings.starter}"]`).checked = true;
+  find('take-turns').hidden = isOnline;
   find('take-turns').textContent = t('takeTurns', { color: t(colorOf(nextToStart(dialogVariant))).toLowerCase() });
+}
+
+function startOnline() {
+  changeSetting('variant', dialogVariant);
+  const side = dialogFriend?.human ?? YELLOW;               // with a friend you both keep your colour
+  onlineMode.startRound({ variant: dialogVariant, first: chooseFirst() === YELLOW ? side : -side, side });
 }
 
 function startNew(mode, variant, level) {
@@ -345,17 +376,28 @@ function openVariants(current, choose) {
 
 function showEnd() {
   if (view === 'home' || !result || document.querySelector('dialog[open]')) return;
-  const { winner, reason } = result, { avoid, goal } = position.shape;
-  const score = readScore(game);
+  drawEnd();
+  find('end-dialog').showModal();
+  if (game.place) onlineScreen.sawEnd();
+}
+
+// How it ended, for example "4 in a row after 21 turns."
+function describeEnd({ reason, variant, moves, isLost }) {
+  const { avoid, goal } = VARIANTS[variant];
+  if (reason === 'resign') return onlineMode.gaveUpText(isLost);
+  if (reason === 'full') return t('endFull');
+  if (reason === 'repeat') return t('endRepeat');
+  return avoid ? t(isLost ? 'endAvoidYou' : 'endAvoid') : t('endRow', { goal, n: moves });
+}
+
+function drawEnd() {
+  const { winner, reason } = result, score = readScore(game);
   find('end-title').textContent = endTitle();
-  if (reason === 'full') find('end-text').textContent = t('endFull');
-  else if (reason === 'repeat') find('end-text').textContent = t('endRepeat');
-  else if (avoid) find('end-text').textContent = t(game.level && winner === PINK ? 'endAvoidYou' : 'endAvoid');
-  else find('end-text').textContent = t('endRow', { goal, n: game.moves.length });
-  find('end-score').textContent = game.level ? t('scoreLevel', { level: t(game.level), ...score }) : t('scoreFriends', score);
+  find('end-text').textContent = describeEnd({ reason, variant: game.variant, moves: game.moves.length, isLost: winner === -yourSide() });
+  if (game.place) find('end-score').textContent = onlineScreen.score(game);
+  else find('end-score').textContent = game.level ? t('scoreLevel', { level: t(game.level), ...score }) : t('scoreFriends', score);
   // One disc for the winner, or both after a draw
   find('end-picture').innerHTML = winner ? discPicture(winner, 0, 0) : discPicture(YELLOW, -.05, -.05) + discPicture(PINK, .2, .05);
-  find('end-dialog').showModal();
 }
 
 // The rules of the variant you are playing
@@ -364,34 +406,13 @@ function openMenu() {
   const lines = [avoid ? t('rulesAvoid') : t('rulesGoal', { goal })];
   if (round) lines.push(t('rulesRound'));
   if (takeOut) lines.push(t('rulesTakeout'));
+  onlineMode.drawMenu();
   find('variant-rules').innerHTML = lines.map(line => `<p>${line}</p>`).join('');
   find('menu-dialog').showModal();
 }
 
 /* ---------- Going from screen to screen ----------
-   The part of the address after # holds the screen, for example index.html#friend.
-   That makes the Back button of the phone go to the start screen instead of
-   closing the game. */
-
-let openedFromHome = false; // is there a start screen behind us in the browser's history?
-
-function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
-  if (view !== name) {
-    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-    if (name === 'home') clearPlans();
-    const cameFromHome = view === 'home';
-    view = name;
-    scrollTo(0, 0);
-    if (location.hash !== hash) {
-      if (name === 'home' && openedFromHome) window.history.back();
-      else if (name === 'home') location.replace('#');
-      else location.hash = hash;
-      openedFromHome = name !== 'home' && cameFromHome;
-    }
-  }
-  draw();
-}
+   show() and openAddress() are in online-mode.js, because the address can also be that of an online game. */
 
 // Opens the saved game of a mode, in the variant you played last.
 function continueGame(mode) {
@@ -402,14 +423,6 @@ function continueGame(mode) {
   show(mode);
   letComputerPlay();
 }
-
-// The browser calls this after Back or Forward.
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
-  else show('home');
-});
 
 /* ---------- Buttons ---------- */
 
@@ -429,7 +442,7 @@ connectList('take-outs', 'takeOut', column => tapMove('x' + (Number(column) + 1)
 
 find('undo-button').addEventListener('click', undoMove);
 find('hint-button').addEventListener('click', askHint);
-find('new-button').addEventListener('click', () => openNewDialog(game.mode, game.variant));
+find('new-button').addEventListener('click', () => openNewDialog(game.mode, game.variant, game));
 find('home-button').addEventListener('click', () => show('home'));
 find('statistics-button').addEventListener('click', () => openStatistics(draw));     // in statistics-page.js
 find('menu-button').addEventListener('click', openMenu);
@@ -439,7 +452,8 @@ for (const button of document.querySelectorAll('[data-close]')) {
 
 // The start screen. Two players have nothing to choose, so that game starts at once.
 connectList('mode-list', 'play', mode => {
-  if (isUnfinished(readSavedGame(mode, settings.variant))) continueGame(mode);
+  if (mode === 'online') onlineScreen.openList();
+  else if (isUnfinished(readSavedGame(mode, settings.variant))) continueGame(mode);
   else if (MODES[mode].levels) openNewDialog(mode, settings.variant);
   else startNew(mode, settings.variant);
 });
@@ -464,12 +478,14 @@ connectList('level-list', 'level', level => {
   startNew(dialogMode, dialogVariant, level);
 });
 find('start-button').addEventListener('click', () => {
+  if (dialogMode === 'online') return startOnline();
   find('new-dialog').close();
   startNew(dialogMode, dialogVariant);
 });
 find('again-button').addEventListener('click', () => {
   find('end-dialog').close();
-  startNew(game.mode, game.variant, game.level ?? undefined);
+  if (game.place) find('rematch-button').click();
+  else startNew(game.mode, game.variant, game.level ?? undefined);
 });
 
 /* ---------- Keyboard, for playing on a computer ----------
@@ -504,12 +520,21 @@ document.addEventListener('keydown', event => {
   const row = [[1, 0], [2, 1], [3, 2], [4, 3]].map(([x, height]) => `<circle class="done" cx="${x + .5}" cy="${rows - .5 - height}" r=".4"/>`);
   find('picture').innerHTML = `<g transform="rotate(5 3.5 2.5)">
     <rect class="shadow" x="${-FRAME}" y="${-FRAME + .12}" width="${7 + 2 * FRAME}" height="${rows + 2 * FRAME}" rx=".3"/>
-    ${holesPicture(7, rows)}${discs.join('')}${frontPicture(7, rows)}${row.join('')}${discPicture(PINK, 1, -1.25)}</g>`;
+    ${holesPicture(7, rows)}${discs.join('')}${frontPicture(7, rows)}${row.join('')}${discPicture(PINK, 1, -1.25)}
+    <g class="owl" transform="translate(3.75 -2.22) scale(.0085)">${owl()}</g></g>`;
 }
 
+onlineMode.start({
+  drawMove, drawEnd,
+  showEnd: showEndAfter,
+  openNew: friend => openNewDialog('online', friend?.variant ?? settings.variant, friend),
+  nextSetup: ({ variant, first, human }) => ({ variant, first: -first, side: human }),       // the other player starts
+  isFirst: ({ first, side }) => first === side,
+  describeRules: ({ variant }) => t(variant),
+  describeSaved: ({ variant, moves }) => `${t(variant)}, ${t('savedMoves', { n: moves.length })}`,
+  describeResult: ({ result, ...details }) => `${t(details.variant)}. ${describeEnd({ ...details, isLost: result < 0 })}`
+});
 useLanguage(draw);
 
 // Normally the start screen, or straight into a game when the address says so
-const wanted = location.hash.slice(1);
-if (isMode(wanted)) continueGame(wanted);
-else draw();
+openAddress();

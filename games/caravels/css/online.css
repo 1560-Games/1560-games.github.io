@@ -14,6 +14,9 @@
 /* The pop-up for a new game in a game with board-match-online.js */
 #online-mode-option .text-field { margin-bottom: 4px; }
 #online-mode-about { display: block; margin-bottom: 14px; font-weight: 400; color: var(--ink-soft); }
+/* Names and giving up, in the menu of a game with online-mode.js */
+[data-online-menu] button { margin: 0 0 10px; background: var(--peer); }
+[data-online-menu] button:last-child { margin-bottom: 18px; }
 /* The title can be a name that you made up */
 .game .top h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

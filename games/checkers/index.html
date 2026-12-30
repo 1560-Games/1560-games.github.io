@@ -7,11 +7,12 @@
 <head>
   <meta charset="utf-8">
   <title>Checkers</title>
-  <meta name="claude:search" content="A playable checkers (draughts, dammen) game for phones and computers. Five sets of rules: International 10x10, English 8x8, Brazilian, Russian and Frisian, each also as Giveaway or First king. Play against the computer at five levels, or against a friend on the same screen. Has undo, hints, possible moves and statistics, in English, Dutch, French and German. A soft violet board on deep violet, with bright mint highlights.">
+  <meta name="claude:search" content="A playable checkers (draughts, dammen) game for phones and computers. Five sets of rules: International 10x10, English 8x8, Brazilian, Russian and Frisian, each also as Giveaway or First king. Play against the computer at five levels, or against a friend on the same screen, or against a friend on another phone with one link. Has undo, hints, possible moves and statistics, in English, Dutch, French and German. A soft violet board on deep violet, with bright mint highlights.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
   <link rel="manifest" href="../../manifests/checkers-en.webmanifest">
@@ -52,6 +53,8 @@
         <g class="piece black"><use href="#man" x="1.04" y=".04" width=".92" height=".92"/><use href="#man" x="2.04" y="1.04" width=".92" height=".92"/><use href="#king" x=".04" y="1.04" width=".92" height=".92"/></g>
         <path class="jump" d="M1.62 2.38Q1.9 1 3.12 .72"/>
         <g class="piece white"><use href="#king" x="3.04" y=".04" width=".92" height=".92"/><use href="#man" x=".04" y="3.04" width=".92" height=".92"/><use href="#man" x="2.04" y="3.04" width=".92" height=".92"/><use href="#man" x="3.04" y="2.04" width=".92" height=".92"/></g>
+        <!-- The owl of the logo. owl.js draws it. -->
+        <g data-owl="alone" class="owl" transform="translate(3.09 2.66) scale(.005)"></g>
       </g>
     </svg>
 
@@ -70,7 +73,7 @@
       <button id="home-button" class="round" data-label="backToStart">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <div class="title"><h1 data-text="gameName"></h1><p id="rules-title"></p></div>
+      <div class="title"><h1 id="game-title"></h1><p id="rules-title"></p></div>
       <button id="menu-button" class="round" data-label="optionsAndRules">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -92,6 +95,10 @@
       <p id="message" class="message" role="status"></p>
 
       <div class="tools">
+        <!-- online-screen.js adds more buttons for online games. This one is only for online games too. -->
+        <button id="accept-button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-text="acceptDraw"></span>
+        </button>
         <button id="undo-button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
         </button>
@@ -107,7 +114,7 @@
 
   <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
   <dialog id="new-dialog" aria-labelledby="new-title">
-    <h2 id="new-title" data-text="newGame"></h2>
+    <h2 id="new-title"></h2>
     <p id="new-warning" data-text="replacesGame"></p>
     <label class="pick"><span data-text="rules"></span><select id="rules-choice"></select></label>
     <p id="rules-about" class="promise"></p>
@@ -126,7 +133,8 @@
       <!-- A tap on a level starts the game -->
       <div id="level-list" class="level-list"></div>
     </div>
-    <button id="start-button" class="main-button" data-text="start"></button>
+    <p id="new-problem" role="status" hidden></p>
+    <button id="start-button" class="main-button"></button>
     <button class="plain-button" data-close data-text="cancel"></button>
   </dialog>
 
@@ -146,11 +154,13 @@
     </label>
     <button id="draw-button" class="plain-button end-button"></button>
     <button id="resign-button" class="plain-button end-button"></button>
+    <!-- online-mode.js puts two buttons in here -->
+    <div data-online-menu></div>
     <h2 data-text="howToPlay"></h2>
     <h3 id="how-title"></h3>
     <!-- drawRules() in screen.js: only the rules of this game -->
     <ul id="how-list" class="how-list"></ul>
-    <p class="promise" data-text="promise"></p>
+    <p id="promise" class="promise"></p>
     <button class="main-button" data-close data-text="backToGame"></button>
   </dialog>
 
@@ -173,6 +183,11 @@
       <thead><tr><td></td><th scope="col" data-text="won"></th><th scope="col" data-text="drawn"></th><th scope="col" data-text="lost"></th></tr></thead>
       <tbody id="level-results"></tbody>
     </table>
+    <h3 data-text="online"></h3>
+    <table class="results">
+      <thead><tr><td></td><th scope="col" data-text="won"></th><th scope="col" data-text="drawn"></th><th scope="col" data-text="lost"></th></tr></thead>
+      <tbody id="online-results"></tbody>
+    </table>
     <h3 data-text="againstFriend"></h3>
     <table class="results">
       <thead><tr><td></td><th scope="col" data-text="white"></th><th scope="col" data-text="drawn"></th><th scope="col" data-text="black"></th></tr></thead>
@@ -187,10 +202,17 @@
   <script src="js/language.js"></script>
   <script src="js/basics.js"></script>
   <script src="js/texts.js"></script>
+  <script src="js/online-texts.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
+  <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/computer.js"></script>
   <script src="js/statistics.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/online-mode.js"></script>
   <script src="js/screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

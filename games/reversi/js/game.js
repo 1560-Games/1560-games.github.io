@@ -19,7 +19,8 @@ const { BLACK, WHITE } = rules;
 // All modes, in the order of the start screen. `name` and `about` are keys in texts.js.
 const MODES = {
   computer: { name: 'againstComputer', about: 'againstComputerAbout', levels: COMPUTER_LEVELS },
-  friend:   { name: 'againstFriend', about: 'againstFriendAbout' }
+  friend:   { name: 'againstFriend', about: 'againstFriendAbout' },
+  online:   { name: 'online', about: 'onlineAbout' }       // a friend on another phone. There can be many of these games.
 };
 const isMode = name => Object.hasOwn(MODES, name);
 
@@ -71,6 +72,7 @@ function isVariant(variant) {
 //   ended:       null, or { winner, reason: 'resign' } when somebody gave up
 //   help:        true after an undo or a hint
 //   counted:     true when it is in the statistics, so that it never counts twice
+//   place, turn and more: only online, see online-mode.js. `human` is then your side.
 let game = null;
 
 // These follow from game.moves, see replay():
@@ -86,7 +88,8 @@ for (const name of Object.keys(VARIANTS)) if (!VARIANTS[name].includes(settings[
 // save() and load() are in basics.js.
 
 function saveGame() {
-  if (game) save(saveKey(game.mode), game);
+  if (game?.place) onlineGames.keep(game);
+  else if (game) save(saveKey(game.mode), game);
 }
 
 // Returns the saved game of a mode, or null if there is none or it is damaged.
@@ -138,6 +141,7 @@ const isHumanTurn = () => !result && (!game.human || position.turn === game.huma
 const allowedMoves = () => (result ? [] : rules.movesFor(position, position.turn));
 
 function playMove(name) {
+  if (game.place) return onlineMode.say(name);
   game.moves.push(name);
   replay();
   countWhenOver();
@@ -145,16 +149,17 @@ function playMove(name) {
 }
 
 // Puts a finished game in the statistics. You may still undo and play on, but the first result stands.
-function countWhenOver() {
-  if (!result || game.counted) return;
-  const { mode, level, human, variant, help } = game;
-  addToStatistics({ mode, level, human, variant, ...result, ...rules.countDiscs(position), help, date: new Date().toISOString() });
-  game.counted = true;
+function countWhenOver(played = game, end = result) {
+  if (!end || played.counted) return;
+  const { mode, level, human, variant, help } = played, discs = rules.countDiscs(playMoves(played).position);
+  addToStatistics({ mode, level, human, variant, ...end, ...discs, help, date: new Date().toISOString() });
+  played.counted = true;
 }
 
 // Undo goes back to the last time it was the player's own turn. Against the computer that is usually two
 // moves, but more when the computer played twice. Returns -1 when there is nothing to undo.
-const undoPoint = () => (game.ended ? -1 : game.human ? turns.lastIndexOf(game.human) : game.moves.length - 1);
+// A move that you sent to a friend online is a move.
+const undoPoint = () => (game.ended || game.place ? -1 : game.human ? turns.lastIndexOf(game.human) : game.moves.length - 1);
 const canUndo = () => undoPoint() >= 0;
 
 function undo() {
@@ -171,3 +176,28 @@ function giveUp() {
   countWhenOver();
   saveGame();
 }
+
+/* ---------- Online games ----------
+   What online-mode.js has to know. The setup of a game is { variant, side }. */
+
+const onlineRules = {
+  game: 'reversi',
+  sides: [BLACK, WHITE],
+  read({ variant }) {
+    if (!isVariant(variant)) return null;
+    // Holes in the middle would stop the first four discs
+    const { size, goal, start, holes } = variant, position = rules.makePosition({ size });
+    const isRight = holes.length <= HOLE_PAIRS[size] * 2 && !position.middle.some(square => holes.includes(rules.squareName(position, square)));
+    return isRight ? { variant: { size, goal, start, holes } } : null;
+  },
+  begin: ({ variant }) => rules.makePosition(variant),
+  play(position, name) {
+    const square = rules.nameToSquare(position, name);
+    if (square < 0 || !rules.movesFor(position, position.turn).includes(square)) return null;
+    rules.makeMove(position, square);
+    return name;
+  },
+  findEnd: position => rules.findEnd(position),
+  detailsOf: saved => ({ variant: saved.variant, ...rules.countDiscs(playMoves(saved).position) }),
+  onResult: saved => countWhenOver(saved, saved.ended)
+};

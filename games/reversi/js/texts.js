@@ -62,6 +62,8 @@ const TEXTS = {
   thinking: { en: 'The computer is thinking', nl: 'De computer denkt na', fr: 'L’ordinateur réfléchit', de: 'Der Computer denkt nach' },
   youSkip: { en: 'You cannot move, so the computer plays again', nl: 'Je kunt niet spelen, dus de computer is nog eens', fr: 'Vous ne pouvez pas jouer, l’ordinateur rejoue', de: 'Du kannst nicht ziehen, der Computer ist noch einmal dran' },
   computerSkips: { en: 'The computer cannot move. Your turn again', nl: 'De computer kan niet spelen. Jij bent nog eens', fr: 'L’ordinateur ne peut pas jouer. Encore à vous', de: 'Der Computer kann nicht ziehen. Du bist noch einmal dran' },
+  youSkipFriend: { en: 'You cannot move, so {name} plays again', nl: 'Je kunt niet spelen, dus {name} is nog eens', fr: 'Vous ne pouvez pas jouer, {name} rejoue', de: 'Du kannst nicht ziehen, {name} ist noch einmal dran' },
+  friendSkips: { en: '{name} cannot move. Your turn again', nl: '{name} kan niet spelen. Jij bent nog eens', fr: '{name} ne peut pas jouer. Encore à vous', de: '{name} kann nicht ziehen. Du bist noch einmal dran' },
   blackSkips: { en: 'Black cannot move, so White plays again', nl: 'Zwart kan niet spelen, dus wit is nog eens', fr: 'Les noirs ne peuvent pas jouer, les blancs rejouent', de: 'Schwarz kann nicht ziehen, Weiß ist noch einmal dran' },
   whiteSkips: { en: 'White cannot move, so Black plays again', nl: 'Wit kan niet spelen, dus zwart is nog eens', fr: 'Les blancs ne peuvent pas jouer, les noirs rejouent', de: 'Weiß kann nicht ziehen, Schwarz ist noch einmal dran' },
   searchingHint: { en: 'Looking for a good move', nl: 'Een goede zet zoeken', fr: 'Recherche d’un bon coup', de: 'Guter Zug wird gesucht' },

@@ -183,6 +183,10 @@ const TEXTS = {
   whiteGivesUp: { en: 'White gives up', nl: 'Wit geeft op', fr: 'Les blancs abandonnent', de: 'Weiß gibt auf' },
   blackGivesUp: { en: 'Black gives up', nl: 'Zwart geeft op', fr: 'Les noirs abandonnent', de: 'Schwarz gibt auf' },
   agreeDraw: { en: 'Agree on a draw', nl: 'Remise afspreken', fr: 'Convenir d’une nulle', de: 'Remis vereinbaren' },
+  offerDraw: { en: 'Offer a draw', nl: 'Remise voorstellen', fr: 'Proposer la nulle', de: 'Remis anbieten' },
+  acceptDraw: { en: 'Accept the draw', nl: 'Remise aannemen', fr: 'Accepter la nulle', de: 'Remis annehmen' },
+  youOffered: { en: 'You offered a draw. {turn}', nl: 'Je stelde remise voor. {turn}', fr: 'Vous avez proposé la nulle. {turn}', de: 'Du hast Remis angeboten. {turn}' },
+  friendOffered: { en: '{name} offers a draw. {turn}', nl: '{name} stelt remise voor. {turn}', fr: '{name} propose la nulle. {turn}', de: '{name} bietet Remis an. {turn}' },
   tapAgain: { en: 'Tap again to end the game', nl: 'Tik nog eens om te stoppen', fr: 'Touchez encore pour terminer', de: 'Zum Beenden noch einmal tippen' },
 
   // How to play. drawRules() in screen.js picks the ones that belong to the chosen rules.

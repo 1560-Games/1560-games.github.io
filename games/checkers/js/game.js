@@ -19,7 +19,8 @@ const { WHITE, BLACK, KING } = rules;
 // All modes, in the order of the start screen. `name` and `about` are keys in texts.js.
 const MODES = {
   computer: { name: 'againstComputer', about: 'againstComputerAbout', levels: COMPUTER_LEVELS },
-  friend:   { name: 'againstFriend', about: 'againstFriendAbout' }
+  friend:   { name: 'againstFriend', about: 'againstFriendAbout' },
+  online:   { name: 'online', about: 'onlineAbout' }       // a friend on another phone. There can be many of these games.
 };
 const isMode = name => Object.hasOwn(MODES, name);
 
@@ -34,6 +35,7 @@ const RULE_NAMES = ['international', 'english', 'brazilian', 'russian', 'frisian
 //   ended:       null, or { winner, reason } when somebody gave up or both agreed to a draw
 //   help:        true after an undo or a hint
 //   counted:     true when it is in the statistics, so that it never counts twice
+//   place, offer, turn and more: only online, see online-mode.js. `human` is then your side.
 let game = null;
 
 // These follow from game.moves, see replay():
@@ -49,7 +51,8 @@ const settings = { rules: null, goal: 'normal', color: 'white', showMoves: true,
 // save() and load() are in basics.js.
 
 function saveGame() {
-  if (game) save(saveKey(game.mode), game);
+  if (game?.place) onlineGames.keep(game);
+  else if (game) save(saveKey(game.mode), game);
 }
 
 // Returns the saved game of a mode, or null if there is none or it is damaged.
@@ -98,6 +101,7 @@ function startGame(mode, choices) {
 const isHumanTurn = () => !result && (!game.human || position.turn === game.human);
 
 function playMove(text) {
+  if (game.place) return onlineMode.say(text);
   game.moves.push(text);
   replay();
   countWhenOver();
@@ -106,19 +110,19 @@ function playMove(text) {
 
 // Puts a finished game in the statistics. After the end you may still undo and play on,
 // but the first result stands.
-function countWhenOver() {
-  if (!result || game.counted) return;
-  const { mode, rules, goal, level, human, moves, help } = game;
-  addToStatistics({ mode, rules, goal, level, human, ...result, moves: countMoves(moves), help, date: new Date().toISOString() });
-  game.counted = true;
+function countWhenOver(played = game, end = result) {
+  if (!end || played.counted) return;
+  const { mode, rules, goal, level, human, moves, help } = played;
+  addToStatistics({ mode, rules, goal, level, human, ...end, moves: countMoves(moves), help, date: new Date().toISOString() });
+  played.counted = true;
 }
 
 // One move of each side together counts as one
 const countMoves = moves => Math.ceil(moves.length / 2);
 
 // Undo goes back to the player's own turn, so against the computer it usually takes back two moves.
-// After giving up or agreeing on a draw the game is really over.
-const canUndo = () => !game.ended && game.moves.length > (game.human === -position.rule.first ? 1 : 0);
+// After giving up or agreeing on a draw the game is really over. And a move that you sent to a friend online is a move.
+const canUndo = () => !game.ended && !game.place && game.moves.length > (game.human === -position.rule.first ? 1 : 0);
 
 function undo() {
   if (!canUndo()) return;
@@ -128,15 +132,42 @@ function undo() {
   saveGame();
 }
 
-// Ends the game early. The reason is 'resign' or 'agreed'.
+// Ends the game early. The reason is 'resign' or 'agreed'. Online, 'agreed' can also be only an offer.
 function endGame(winner, reason) {
+  if (game.place) return onlineMode.say(reason === 'resign' ? 'resign' : 'draw');
   game.ended = { winner, reason };
   replay();
   countWhenOver();
   saveGame();
 }
 
+/* ---------- Online games ----------
+   What online-mode.js has to know. The setup of a game is { rules, goal, side }. */
+
+const onlineRules = {
+  game: 'checkers',
+  sides: [WHITE, BLACK],
+  hasOffers: true,
+  read: ({ rules: name, goal }) => (Object.hasOwn(rules.RULES, name) && rules.GOALS.includes(goal) ? { rules: name, goal } : null),
+  begin: ({ rules: name, goal }) => rules.readPosition(name, goal),
+  play(position, text) {
+    const move = rules.textToMove(position, text);
+    if (!move) return null;
+    rules.makeMove(position, move);
+    return text;
+  },
+  findEnd: position => rules.findEnd(position),
+  detailsOf: ({ rules, goal, ended, turn }) => ({ rules, goal, text: endText(ended.reason, turn) }),
+  onResult: saved => countWhenOver(saved, saved.ended)
+};
+
 /* ---------- Questions about the game ---------- */
+
+// The key of the text about the end. Most reasons have a text with the same name. `turn` is the side that would be next.
+function endText(reason, turn) {
+  const [side, other] = turn === WHITE ? ['white', 'black'] : ['black', 'white'];
+  return { noPieces: side + 'NoPieces', noMoves: side + 'NoMoves', firstKing: other + 'FirstKing' }[reason] ?? reason;
+}
 
 // The moves in the short notation, such as ['32-28', '19-23', '28×19'].
 function moveNames() {

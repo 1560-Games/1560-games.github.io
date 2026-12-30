@@ -64,6 +64,7 @@ function draw() {
   find('game').hidden = view === 'home';
   if (view === 'home') return drawHome();
 
+  find('game-title').textContent = (game.place && titleOf(game)) || t('gameName');
   find('rules-title').textContent = nameOfRules(game);
   buildBoard();
   // Two players with the phone between them: the black side faces the other player
@@ -113,8 +114,13 @@ function draw() {
   drawMoveList();
   find('message').textContent = messageNow();
 
+  const { place, offer } = game;                            // only online
+  onlineScreen.drawButtons();
+  find('accept-button').hidden = !place || Boolean(result) || offer !== -game.human;
+  find('new-button').hidden = Boolean(place && !result);   // first finish this one, or give up
+  find('undo-button').hidden = Boolean(place);
   find('undo-button').disabled = !canUndo();
-  find('hint-button').hidden = !game.human;                // no secret help against a friend
+  find('hint-button').hidden = !game.human || Boolean(place);   // no secret help against a friend
   find('hint-button').disabled = !isHumanTurn() || busy === 'hint';
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
   find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
@@ -124,6 +130,7 @@ function drawPlayer(id, side) {
   const [name, captured] = find(id).children, count = capturedBy(side);
   if (!game.human) name.textContent = t(side === WHITE ? 'white' : 'black');
   else if (side === game.human) name.textContent = t('you');
+  else if (game.place) name.textContent = onlineMode.friendLabel();
   else name.textContent = t('computerLevel', { level: t(game.level) });
   captured.innerHTML = count ? pictureOf(-side) + `<span aria-label="${t('capturedCount', { n: count })}">${count}</span>` : '';
   find(id).classList.toggle('on-turn', !result && position.turn === side);
@@ -141,17 +148,21 @@ function drawMoveList() {
 
 // The line below the board
 function messageNow() {
+  const problem = game.place && onlineMode.problem();
+  if (problem) return problem;
   if (result) return endTitle();
   if (busy === 'hint') return t('searchingHint');
   if (hint) return t('tryMove', { move: rules.describeMove(position, hint) });
   if (notice) return t(notice);
   if (path.length) return t('goOnCapturing');
-  if (game.human && !isHumanTurn()) return t('thinking');
-  const turn = t(game.human ? 'yourTurn' : position.turn === WHITE ? 'whiteTurn' : 'blackTurn');
-  return mustCapture() ? t('hasToCapture', { turn }) : turn;
+  if (game.human && !game.place && !isHumanTurn()) return t('thinking');
+  const turn = game.place ? onlineMode.turnText() : t(game.human ? 'yourTurn' : position.turn === WHITE ? 'whiteTurn' : 'blackTurn');
+  const now = isHumanTurn() && mustCapture() ? t('hasToCapture', { turn }) : turn;
+  return game.offer ? t(game.offer === game.human ? 'youOffered' : 'friendOffered', { name: friendName(game), turn: now }) : now;
 }
 
 function endTitle() {
+  if (game.place) return onlineMode.endTitle();
   const { winner } = result;
   if (!winner) return t('draw');
   if (game.human) return t(winner === game.human ? 'youWin' : 'computerWins');
@@ -162,10 +173,10 @@ function endTitle() {
 // "New" is only there when a saved game would be replaced.
 function drawHome() {
   find('mode-list').innerHTML = Object.entries(MODES).map(([mode, { name, about }]) => {
-    const saved = readSavedGame(mode), goesOn = isUnfinished(saved);
+    const saved = mode === 'online' ? null : readSavedGame(mode), goesOn = isUnfinished(saved);
     const label = { name: t(name) };
     return `<li class="mode">
-      <div><h2>${t(name)}</h2><p>${goesOn ? describeSaved(saved) : t(about)}</p></div>
+      <div><h2>${t(name)}</h2><p>${goesOn ? describeSaved(saved) : mode === 'online' ? onlineScreen.describeAll() : t(about)}</p></div>
       ${goesOn ? `<button class="new" data-new="${mode}" aria-label="${t('newGameIn', label)}">${t('new')}</button>` : ''}
       <button class="play" data-play="${mode}" aria-label="${t(goesOn ? 'continueMode' : 'playMode', label)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
@@ -215,6 +226,13 @@ function showMove(from, steps, captured) {
   return duration;
 }
 
+// Draws the screen and shows the last move, of a friend online. Returns how long it takes.
+function drawMove() {
+  const { move, pieces } = position.past.at(-1);
+  draw();
+  return showMove(move.from, move.captured.length ? move.path : [move.to], move.captured.map((cell, i) => ({ cell, piece: pieces[i] }))) + 300;
+}
+
 /* ---------- Actions ---------- */
 
 const canPlay = () => view !== 'home' && isHumanTurn() && busy !== 'thinking';
@@ -243,7 +261,7 @@ function play(move, dropped = false) {
   cursor = move.to;
   draw();
   const time = steps.length && !dropped && builtFor === builtBefore ? showMove(from, steps, captured) : 0;
-  if (result) later(showEnd, time + 300);
+  if (result) showEndAfter(time + 300);
   else letComputerPlay(time);
 }
 
@@ -252,6 +270,8 @@ function later(action, milliseconds) {
   const myNumber = questionNumber;
   setTimeout(() => { if (myNumber === questionNumber && view !== 'home') action(); }, milliseconds);
 }
+
+const showEndAfter = milliseconds => later(showEnd, milliseconds);
 
 // Asks the computer for a move. Returns null when nobody waits for the answer any more.
 async function ask(what, settings, wait) {
@@ -267,7 +287,7 @@ async function ask(what, settings, wait) {
 
 // Does nothing when it is a person's turn. `time`: how long the move before this is still moving.
 async function letComputerPlay(time = 0) {
-  if (!game.human || result || isHumanTurn()) return;
+  if (!game.human || game.place || result || isHumanTurn()) return;
   const move = await ask('thinking', COMPUTER_LEVELS[game.level], time + 500);
   if (move) play(move);
 }
@@ -375,11 +395,13 @@ const chosenRules = () => (RULE_NAMES.includes(settings.rules) ? settings.rules 
 
 const listRules = names => names.map(name => `<option value="${name}">${t(name)}</option>`).join('');
 
-function openNewDialog(mode) {
-  const { levels } = MODES[mode], saved = readSavedGame(mode);
+// `friend` is only for a new online game: the saved game with this friend
+function openNewDialog(mode, friend) {
+  const { levels } = MODES[mode], isOnline = mode === 'online', saved = isOnline ? null : readSavedGame(mode);   // online, a new game replaces nothing
   dialogMode = mode;
   find('new-warning').hidden = !isUnfinished(saved) || !saved.moves.length;
-  find('computer-choices').hidden = !levels;
+  find('computer-choices').hidden = !levels && !isOnline;
+  onlineMode.drawNew(mode, friend);
   find('start-button').hidden = Boolean(levels);
   find('level-list').innerHTML = Object.keys(levels ?? {}).map(level =>
     `<button data-level="${level}"><b>${t(level)}</b><small>${t(level + 'About')}</small></button>`).join('');
@@ -403,27 +425,36 @@ function describeChoices() {
 
 function startNew(mode, level = null) {
   clearPlans();
-  const color = settings.color === 'random' ? (Math.random() < .5 ? 'white' : 'black') : settings.color;
-  const human = MODES[mode].levels ? (color === 'white' ? WHITE : BLACK) : 0;
-  startGame(mode, { rules: chosenRules(), goal: settings.goal, level, human });
-  cursor = options[0].from;
+  startGame(mode, { rules: chosenRules(), goal: settings.goal, level, human: MODES[mode].levels ? pickSide() : 0 });
+  startCursor();
   show(mode);
   letComputerPlay();
 }
 
+// The side you play, from your choice in the pop-up
+function pickSide() {
+  const color = settings.color === 'random' ? (Math.random() < .5 ? 'white' : 'black') : settings.color;
+  return color === 'white' ? WHITE : BLACK;
+}
+
+function startCursor() {
+  cursor = options[0]?.from ?? position.place.cells[1];
+}
+
 function showEnd() {
   if (document.querySelector('dialog[open]')) return;
-  const { winner, reason } = result, side = position.turn === WHITE ? 'white' : 'black', other = position.turn === WHITE ? 'black' : 'white';
-  let text = reason;                                       // most reasons have a text with the same name
-  if (reason === 'noPieces') text = side + 'NoPieces';
-  if (reason === 'noMoves') text = side + 'NoMoves';
-  if (reason === 'firstKing') text = other + 'FirstKing';  // the side that just moved
-  if (reason === 'resign' && winner === -game.human) text = 'youGaveUp';     // the computer never gives up
+  drawEnd();
+  find('end-dialog').showModal();
+  if (game.place) onlineScreen.sawEnd();
+}
+
+function drawEnd() {
+  const { winner, reason } = result;
+  const text = reason === 'resign' && winner === -game.human ? 'youGaveUp' : endText(reason, position.turn);   // the computer never gives up
   find('end-title').textContent = endTitle();
   find('end-text').textContent = t(text, { n: position.rule.kingMoves });
-  find('end-score').textContent = `${nameOfRules(game)}. ${scoreNow()}`;
+  find('end-score').textContent = game.place ? onlineScreen.score(game) : `${nameOfRules(game)}. ${scoreNow()}`;
   find('end-picture').innerHTML = pictureOf((winner || WHITE) * KING);
-  find('end-dialog').showModal();
 }
 
 // For example "Easy: 3 won, 1 drawn, 2 lost", or the score between white and black. Only with these rules.
@@ -435,7 +466,7 @@ function scoreNow() {
 
 // `name` is one of the rules, or 'all'
 function drawStatistics(name) {
-  const { played, total, levels, bestStreak, withoutHelp, friends } = makeStatistics(name === 'all' ? {} : { rules: name });
+  const { played, total, levels, bestStreak, withoutHelp, online, friends } = makeStatistics(name === 'all' ? {} : { rules: name });
   const facts = [
     [t('played'), played],
     [t('wonPart'), played ? Math.round(total.won / played * 100) + '%' : '-'],
@@ -446,6 +477,7 @@ function drawStatistics(name) {
   const cells = ({ won, drawn, lost }) => [won, drawn, lost].map(n => `<td>${n || '-'}</td>`).join('');
   find('level-results').innerHTML = Object.entries(levels)
     .map(([level, count]) => `<tr><th scope="row">${t(level)}</th>${cells(count)}</tr>`).join('');
+  find('online-results').innerHTML = `<tr><th scope="row">${t('games')}</th>${cells(online)}</tr>`;
   find('friend-results').innerHTML = `<tr><th scope="row">${t('games')}</th>${cells(friends)}</tr>`;
 }
 
@@ -458,11 +490,13 @@ function openStatistics() {
 }
 
 function openMenu() {
-  const canEnd = !result && game.moves.length > 0;
+  const canEnd = !result && game.moves.length > 0, { place, offer, human } = game;
   find('turn-board-option').hidden = Boolean(game.human);
-  find('draw-button').hidden = !canEnd || Boolean(game.human);
-  find('resign-button').hidden = !canEnd;
-  find('draw-button').textContent = t('agreeDraw');
+  // Two people at one phone agree on a draw. Online you can only offer it, or accept the offer.
+  find('draw-button').hidden = !canEnd || (place ? offer === human : Boolean(human));
+  find('draw-button').textContent = t(!place ? 'agreeDraw' : offer === -human ? 'acceptDraw' : 'offerDraw');
+  find('resign-button').hidden = !canEnd || Boolean(place);     // online-mode.js has its own
+  onlineMode.drawMenu();
   find('resign-button').textContent = t(game.human ? 'giveUp' : position.turn === WHITE ? 'whiteGivesUp' : 'blackGivesUp');
   drawRules();
   find('menu-dialog').showModal();
@@ -502,36 +536,14 @@ function stopGame(winner, reason) {
   clearPlans();
   endGame(winner, reason);
   draw();
-  showEnd();
+  if (result) showEnd();                                   // online it may be only an offer
 }
 connectTwoTaps('resign-button', 'tapAgain', () => stopGame(game.human ? -game.human : -position.turn, 'resign'));
 connectTwoTaps('draw-button', 'tapAgain', () => stopGame(0, 'agreed'));
 connectTwoTaps('clear-button', 'tapAgainClear', () => { clearStatistics(); openStatistics(); });
 
 /* ---------- Going from screen to screen ----------
-   The part of the address after # holds the screen, for example index.html#friend.
-   That makes the Back button of the phone go to the start screen instead of
-   closing the game. */
-
-let openedFromHome = false; // is there a start screen behind us in the browser's history?
-
-function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
-  if (view !== name) {
-    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-    if (name === 'home') clearPlans();
-    const cameFromHome = view === 'home';
-    view = name;
-    scrollTo(0, 0);
-    if (location.hash !== hash) {
-      if (name === 'home' && openedFromHome) window.history.back();
-      else if (name === 'home') location.replace('#');
-      else location.hash = hash;
-      openedFromHome = name !== 'home' && cameFromHome;
-    }
-  }
-  draw();
-}
+   show() and openAddress() are in online-mode.js, because the address can also be that of an online game. */
 
 // Opens the saved game of a mode.
 function continueGame(mode) {
@@ -539,18 +551,10 @@ function continueGame(mode) {
   if (!saved) return show('home');
   clearPlans();
   openGame(saved);
-  cursor = options[0]?.from ?? position.place.cells[1];
+  startCursor();
   show(mode);
   letComputerPlay();
 }
-
-// The browser calls this after Back or Forward.
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
-  else show('home');
-});
 
 /* ---------- Taps and drags on the board ---------- */
 
@@ -587,6 +591,7 @@ find('board').addEventListener('pointerdown', event => {
 window.addEventListener('pointermove', event => {
   if (!drag || !event.isPrimary) return;
   const right = event.clientX - drag.x, down = event.clientY - drag.y;
+  if (!canPlay()) { drag = null; return; }                  // a friend online gave up
   if (!drag.moved) {
     if (Math.hypot(right, down) < 8) return;               // a finger is never completely still
     drag.moved = true;
@@ -630,7 +635,8 @@ find('board').addEventListener('click', event => {
 
 find('undo-button').addEventListener('click', undoMove);
 find('hint-button').addEventListener('click', askHint);
-find('new-button').addEventListener('click', () => openNewDialog(game.mode));
+find('new-button').addEventListener('click', () => openNewDialog(game.mode, game));
+find('accept-button').addEventListener('click', () => stopGame(0, 'agreed'));
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
 
@@ -645,7 +651,8 @@ find('mode-list').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const mode = button.dataset.play || button.dataset.new;
-  if (button.dataset.play && isUnfinished(readSavedGame(mode))) continueGame(mode);
+  if (mode === 'online') onlineScreen.openList();
+  else if (button.dataset.play && isUnfinished(readSavedGame(mode))) continueGame(mode);
   else openNewDialog(mode);
 });
 
@@ -664,12 +671,14 @@ find('level-list').addEventListener('click', event => {
   startNew(dialogMode, button.dataset.level);
 });
 find('start-button').addEventListener('click', () => {
+  if (dialogMode === 'online') return onlineMode.startRound({ rules: chosenRules(), goal: settings.goal, side: pickSide() });
   find('new-dialog').close();
   startNew(dialogMode);
 });
 find('again-button').addEventListener('click', () => {
   find('end-dialog').close();
-  openNewDialog(game.mode);
+  if (game.place) find('rematch-button').click();
+  else openNewDialog(game.mode);
 });
 
 // Connects a checkbox to a setting.
@@ -716,9 +725,20 @@ document.addEventListener('keydown', event => {
 find('goal-choice').insertAdjacentHTML('beforeend', rules.GOALS.map(goal =>
   `<label><input type="radio" name="goal" value="${goal}"><span data-text="${goal}"></span></label>`).join(''));
 
+onlineMode.start({
+  startCursor, drawMove, drawEnd,
+  showEnd: showEndAfter,
+  openNew: friend => openNewDialog('online', friend),
+  nextSetup: ({ rules, goal, human }) => ({ rules, goal, side: -human }),
+  isFirst: ({ rules: name, side }) => rules.RULES[name].first === side,
+  describeRules: nameOfRules,
+  describeSaved,
+  describeResult({ result, reason, text, ...chosen }) {
+    const how = reason === 'resign' ? onlineMode.gaveUpText(result < 0) : t(text, { n: rules.RULES[chosen.rules].kingMoves });
+    return `${nameOfRules(chosen)}. ${how}`;
+  }
+});
 useLanguage(draw);
 
 // Normally the start screen, or straight into a game when the address says so
-const wanted = location.hash.slice(1);
-if (isMode(wanted)) continueGame(wanted);
-else draw();
+openAddress();

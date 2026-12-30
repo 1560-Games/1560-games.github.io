@@ -7,11 +7,12 @@
 <head>
   <meta charset="utf-8">
   <title>Reversi</title>
-  <meta name="claude:search" content="A playable Reversi game for phones and computers, the board game where you close in discs and turn them to your colour. Play against the computer at five levels or against a friend on the same screen. Has boards of 6, 8 and 10 squares, a variant where the fewest discs wins, holes in the board, hints, undo and statistics, in English, Dutch, French and German. Black and white discs on a soft violet board, with bright mint highlights.">
+  <meta name="claude:search" content="A playable Reversi game for phones and computers, the board game where you close in discs and turn them to your colour. Play against the computer at five levels or against a friend on the same screen, or against a friend on another phone with one link. Has boards of 6, 8 and 10 squares, a variant where the fewest discs wins, holes in the board, hints, undo and statistics, in English, Dutch, French and German. Black and white discs on a soft violet board, with bright mint highlights.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
   <link rel="manifest" href="../../manifests/reversi-en.webmanifest">
@@ -27,13 +28,15 @@
     <div data-language-picker></div>
 
     <!-- A corner of the board. One square is 1 by 1 in this drawing, screen.js adds the discs. -->
-    <svg class="picture" viewBox="-.5 -.5 5 5" aria-hidden="true">
+    <svg class="picture" viewBox="-.5 -1.1 5 5.6" aria-hidden="true">
       <g transform="rotate(-9 2 2)">
         <rect class="shadow" x="0" y=".08" width="4.14" height="4.14" rx=".16"/>
         <rect class="ground" width="4" height="4" rx=".08"/>
         <path class="lines" d="M1 0v4M2 0v4M3 0v4M0 1h4M0 2h4M0 3h4"/>
         <g id="picture-discs"></g>
         <rect class="edge" width="4" height="4" rx=".08"/>
+        <!-- The owl of the logo. owl.js draws it. -->
+        <g data-owl class="owl" transform="translate(2.3 -1.33) scale(.0053)"></g>
       </g>
     </svg>
 
@@ -89,7 +92,7 @@
 
   <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
   <dialog id="new-dialog" aria-labelledby="new-title">
-    <h2 id="new-title" data-text="newGame"></h2>
+    <h2 id="new-title"></h2>
     <p id="new-warning" data-text="replacesGame"></p>
     <!-- <details> folds open when you tap its <summary> -->
     <details class="variants">
@@ -107,7 +110,8 @@
       <!-- A tap on a level starts the game -->
       <div id="level-list" class="level-list"></div>
     </div>
-    <button id="start-button" class="main-button" data-text="start"></button>
+    <p id="new-problem" role="status" hidden></p>
+    <button id="start-button" class="main-button"></button>
     <button class="plain-button" data-close data-text="cancel"></button>
   </dialog>
 
@@ -122,12 +126,14 @@
       <span><span data-text="faceEachOther"></span><small data-text="faceEachOtherAbout"></small></span>
     </label>
     <button id="resign-button" class="plain-button end-button"></button>
+    <!-- online-mode.js puts two buttons in here -->
+    <div data-online-menu></div>
     <h2 data-text="howToPlay"></h2>
     <p data-text="rulesMove"></p>
     <p data-text="rulesEnd"></p>
     <p data-text="rulesTip"></p>
     <p data-text="rulesVariants"></p>
-    <p class="promise" data-text="promise"></p>
+    <p id="promise" class="promise"></p>
     <button class="main-button" data-close data-text="backToGame"></button>
   </dialog>
 
@@ -155,6 +161,11 @@
       <thead><tr><td></td><th scope="col" data-text="won"></th><th scope="col" data-text="drawn"></th><th scope="col" data-text="lost"></th></tr></thead>
       <tbody id="level-results"></tbody>
     </table>
+    <h3 data-text="online"></h3>
+    <table class="results">
+      <thead><tr><td></td><th scope="col" data-text="won"></th><th scope="col" data-text="drawn"></th><th scope="col" data-text="lost"></th></tr></thead>
+      <tbody id="online-results"></tbody>
+    </table>
     <h3 data-text="againstFriend"></h3>
     <table class="results">
       <thead><tr><td></td><th scope="col" data-text="black"></th><th scope="col" data-text="drawn"></th><th scope="col" data-text="white"></th></tr></thead>
@@ -169,10 +180,17 @@
   <script src="js/language.js"></script>
   <script src="js/basics.js"></script>
   <script src="js/texts.js"></script>
+  <script src="js/online-texts.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
+  <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/computer.js"></script>
   <script src="js/statistics.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/online-mode.js"></script>
   <script src="js/screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

@@ -18,7 +18,8 @@ const saveKey = mode => `${STORAGE_NAME}.game.${mode}`;   // each mode has its o
 // All modes, in the order of the start screen. `name` and `about` are keys in texts.js.
 const MODES = {
   computer: { name: 'againstComputer', about: 'againstComputerAbout', levels: COMPUTER_LEVELS },
-  friend:   { name: 'againstFriend', about: 'againstFriendAbout' }
+  friend:   { name: 'againstFriend', about: 'againstFriendAbout' },
+  online:   { name: 'online', about: 'onlineAbout' }       // a friend on another phone. There can be many of these games.
 };
 const isMode = name => Object.hasOwn(MODES, name);
 
@@ -30,6 +31,7 @@ const COMPUTER = 2;      // against the computer you are player 1, and the compu
 //   first:         the player who began, 1 or 2
 //   moves:         all moves as numbers, see rules.js. The rest follows from this.
 //   help:          true after an undo or a hint against the computer. Such a game does not count.
+//   human, place, turn and more: only online, see online-mode.js
 let game = null;
 
 let position = null;     // the situation on the board, see rules.js. It follows from game.moves.
@@ -44,7 +46,8 @@ const saveSettings = () => save(SETTINGS_KEY, settings);
 // save() and load() are in basics.js.
 
 function saveGame() {
-  if (game) save(saveKey(game.mode), game);
+  if (game?.place) onlineGames.keep(game);
+  else if (game) save(saveKey(game.mode), game);
 }
 
 // Returns the saved game of a mode, or null if there is none or it is damaged.
@@ -71,9 +74,15 @@ function playMoves({ variant, first, moves }) {
   return position;
 }
 
+// Call this whenever game.moves changed.
+function replay() {
+  position = playMoves(game);
+  if (game.ended) position.winner = game.ended.winner;     // a friend online can give up
+}
+
 function openGame(saved) {
   game = saved;
-  position = playMoves(game);
+  replay();
 }
 
 function startGame(mode, variant, level = null) {
@@ -87,12 +96,13 @@ function startGame(mode, variant, level = null) {
 
 const isOver = () => position.winner !== null;
 
-// Is it a person's turn, and not the computer's?
-const isHumanTurn = () => !isOver() && !(game.mode === 'computer' && position.turn === COMPUTER);
+// Is it the turn of somebody with this phone, and not of the computer or of a friend online?
+const isHumanTurn = () => !isOver() && (game.place ? position.turn === game.human : !(game.mode === 'computer' && position.turn === COMPUTER));
 
 function playMove(move) {
+  if (game.place) return onlineMode.say(String(move));
   game.moves.push(move);
-  position = playMoves(game);
+  replay();
   if (isOver()) finishGame();
   saveGame();
 }
@@ -100,17 +110,18 @@ function playMove(move) {
 function finishGame() {
   settings.next[game.mode] = rules.other(game.first);
   saveSettings();
-  if (!game.help) countGame();
+  if (!game.help) countGame(game, position.winner);
 }
 
 // Undo goes back to the player's own turn, so against the computer it usually takes back two moves.
-const canUndo = () => !isOver() && game.moves.length > (game.mode === 'computer' && game.first === COMPUTER ? 1 : 0);
+// A move that you sent to a friend online is a move.
+const canUndo = () => !isOver() && !game.place && game.moves.length > (game.mode === 'computer' && game.first === COMPUTER ? 1 : 0);
 
 function undo() {
   if (!canUndo()) return;
   do {
     game.moves.pop();
-    position = playMoves(game);
+    replay();
   } while (!isHumanTurn());
   if (game.mode === 'computer') game.help = true;
   saveGame();
@@ -118,16 +129,17 @@ function undo() {
 
 /* ---------- The score ----------
    Every variant and level has its own score: [draws, won by player 1, won by player 2].
-   So score[winner] is the number to raise, because a draw has winner 0. */
+   So score[winner] is the number to raise, because a draw has winner 0.
+   Online you count as player 1, also when you are player 2 on the board. */
 
 const scoreName = ({ mode, variant, level } = game) => [mode, variant, level].filter(Boolean).join('.');   // 'computer.classic.easy'
 const readScores = () => load(SCORES_KEY) ?? {};
 const readScore = (played = game) => readScores()[scoreName(played)] ?? [0, 0, 0];
 
-function countGame() {
-  const score = readScore();
-  score[position.winner]++;
-  save(SCORES_KEY, { ...readScores(), [scoreName()]: score });
+function countGame(played, winner) {
+  const score = readScore(played);
+  score[winner]++;
+  save(SCORES_KEY, { ...readScores(), [scoreName(played)]: score });
 }
 
 function clearScore() {
@@ -147,10 +159,10 @@ function makeStatistics() {
     title: t('statTitle', { mode: t('againstComputer'), name: t(variant) }), columns: ['won', 'drawn', 'lost'],
     rows: levels.map(level => ({ name: t(level), count: countOf({ mode: 'computer', variant, level }) }))
   }));
-  const friends = variants.map(variant => ({ name: t(variant), count: countOf({ mode: 'friend', variant }) }));
+  const [online, friends] = ['online', 'friend'].map(mode => variants.map(variant => ({ name: t(variant), count: countOf({ mode, variant }) })));
   return {
     facts: scoreFacts(computer.flatMap(({ rows }) => rows), friends, t('againstFriend')),
-    tables: [...computer, {
+    tables: [...computer, { title: t('online'), columns: ['won', 'drawn', 'lost'], rows: online }, {
       title: t('againstFriend'), columns: ['won', 'drawn', 'lost'],
       headings: [t('player', { n: 1 }), t('statDrawn'), t('player', { n: 2 })], rows: friends
     }]
@@ -158,3 +170,25 @@ function makeStatistics() {
 }
 
 const clearStatistics = () => save(SCORES_KEY, {});
+
+/* ---------- Online games ----------
+   What online-mode.js has to know. The setup of a game is { variant, first, side }. */
+
+const onlineRules = {
+  game: 'tic-tac-toe',
+  sides: [1, 2],
+  read: ({ variant, first }) => (Object.hasOwn(VARIANTS, variant) && [1, 2].includes(first) ? { variant, first } : null),
+  begin: ({ variant, first }) => rules.startPosition(variant, first),
+  play(position, text) {
+    const move = rules.legalMoves(position).find(move => String(move) === text);
+    if (move === undefined) return null;
+    rules.play(position, move);
+    return move;
+  },
+  findEnd(position) {
+    if (position.winner !== null) return { winner: position.winner, reason: position.winner ? 'row' : 'full' };
+    return rules.isRepeated(position) ? { winner: 0, reason: 'repeated' } : null;
+  },
+  detailsOf: ({ variant }) => ({ variant }),
+  onResult: ({ ended: { winner }, human, ...saved }) => countGame(saved, !winner ? 0 : winner === human ? 1 : 2)
+};

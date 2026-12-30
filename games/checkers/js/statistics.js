@@ -53,6 +53,7 @@ function makeStatistics(wanted = {}, list = readStatistics()) {
     total: countResults(computer),
     levels: Object.fromEntries(Object.keys(COMPUTER_LEVELS).map(level =>
       [level, countResults(computer.filter(finished => finished.level === level))])),
+    online: countResults(games.filter(finished => finished.mode === 'online')),
     streak, bestStreak,
     withoutHelp: wins.filter(finished => !finished.help).length,
     friends: countResults(games.filter(finished => finished.mode === 'friend'), () => 1)   // seen from white
