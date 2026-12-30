@@ -296,12 +296,12 @@ function makeRules() {
   }
 
   // Who wins when `piece` attacks `other`? 1 = the attacker, -1 = the defender, 0 = both are lost.
-  function fight(position, piece, other) {
+  function fight(position, piece, other, drum = drumBonus(position, piece)) {
     const attacker = position.type[piece], defender = position.type[other];
     if (defender === 'F' || defender === 'X') return 1;
     if (defender === 'K') return attacker === 'E' ? 1 : -1;
     if (attacker === 'Y' && defender === 'C') return 1;
-    const difference = PIECES[attacker].rank + drumBonus(position, piece) - PIECES[defender].rank - hillBonus(position, other);
+    const difference = PIECES[attacker].rank + drum - PIECES[defender].rank - hillBonus(position, other);
     return Math.sign(difference);
   }
 
@@ -318,6 +318,7 @@ function makeRules() {
 
   // Changes the position. takeBack() undoes it. Returns what happened, for the screen:
   // { kind, piece, other, result, drum, hill, shown } with the letters of the pieces.
+  // Online a phone may not know the drummer of the other player, so then the move says it: move.drum is 1 or 0.
   function makeMove(position, move) {
     const { at, type, owner, cell, known, moved, turn, last } = position, { kind, from, to } = move;
     const piece = at[from], other = at[to];
@@ -343,9 +344,9 @@ function makeRules() {
         // Only a scout runs, and only a bridge builder crosses water
         if (position.board.far[from][to] > 1 || position.board.water[to]) show(piece);
       } else {
-        event.drum = drumBonus(position, piece);
+        event.drum = move.drum ?? drumBonus(position, piece);
         event.hill = hillBonus(position, other);
-        const result = event.result = fight(position, piece, other);
+        const result = event.result = fight(position, piece, other, event.drum);
         show(piece); show(other);
         if (result >= 0) lose(other);
         if (result <= 0) lose(piece);
@@ -388,12 +389,12 @@ function makeRules() {
 
   const QUIET_LIMIT = 100;         // 50 turns each
 
-  // Has this player a piece that can go somewhere?
+  // Has this player a piece that can go somewhere? A piece that this phone does not know ("?", only online) may go anywhere.
   function canMove({ board, at, type, owner, cell }, player) {
     for (let piece = 0; piece < type.length; piece++) {
-      if (owner[piece] !== player || cell[piece] < 0 || PIECES[type[piece]].fixed) continue;
+      if (owner[piece] !== player || cell[piece] < 0 || PIECES[type[piece]]?.fixed) continue;
       for (const to of board.next[cell[piece]]) {
-        if (at[to] >= 0 ? owner[at[to]] !== player : !board.water[to] || type[piece] === 'B') return true;
+        if (at[to] >= 0 ? owner[at[to]] !== player : !board.water[to] || 'B?'.includes(type[piece])) return true;
       }
     }
     return false;
@@ -453,7 +454,7 @@ function makeRules() {
 
   return {
     viewFor, PIECES, LETTERS, SIZES, MAPS, NORMAL, SIGHTS, ARMIES, FORBIDS, CANNON_STRENGTH, QUIET_LIMIT, isAllowed, count, costOf, sortArmy, roomFor, problemWith, randomArmy, fitArmy, fillArmy,
-    boardOf, homeCells, startPosition, legalMoves, makeMove, takeBack, note, fight, lostPieces, canHeal, moveToText, textToMove
+    boardOf, homeCells, startPosition, legalMoves, makeMove, takeBack, note, fight, drumBonus, lostPieces, canHeal, moveToText, textToMove
   };
 }
 

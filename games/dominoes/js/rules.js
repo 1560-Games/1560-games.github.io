@@ -39,6 +39,7 @@ function makeRules() {
   }
 
   /* ---------- A round ----------
+     round:   which round of the game this is, from 0
      hands:   the tiles of every player
      stock:   the tiles in the pile
      line:    the tiles on the table, from left to right
@@ -63,7 +64,7 @@ function makeRules() {
       turn = hands.findIndex(hand => hand.includes(opening));
     }
     return {
-      mode, hands, stock: tiles, line: [], first: 0, opening, turn,
+      mode, round, hands, stock: tiles, line: [], first: 0, opening, turn,
       lacks: hands.map(() => []), scores: hands.map(() => 0), made: 0, last: null, over: null
     };
   }

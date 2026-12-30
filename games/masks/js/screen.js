@@ -14,6 +14,7 @@ const { HOUSES } = rules;
 const variantNow = () => rules.VARIANTS[game.mode];
 const nameOfMask = mask => rules.maskName(game.mode, mask);
 const coinsText = n => t('coins', { n });
+const nameHtml = player => asHtml(nameOf(player));
 
 /* ---------- What you have tapped ---------- */
 
@@ -88,7 +89,7 @@ function drawStrip({ phase, called, now, out, arrested, robbed, over }) {
   if (phase === 'pick') return;
   fill('strip', [1, 2, 3, 4, 5, 6, 7, 8].map(mask => {
     const isAway = out.includes(mask), player = called[mask] ?? -1, isNow = mask === now && !over, state = isAway ? 'maskAway' : mask === arrested ? 'maskArrested' : mask === robbed ? 'maskRobbed' : '';
-    const label = [`${mask}, ${t(nameOfMask(mask))}`, player >= 0 ? nameOf(player) : '', state && t(state)].filter(Boolean).join(', ');
+    const label = [`${mask}, ${t(nameOfMask(mask))}`, player >= 0 ? nameHtml(player) : '', state && t(state)].filter(Boolean).join(', ');
     return `<li><button data-about="${mask}" class="${isNow ? 'now' : ''} ${isAway || (mask < now && player < 0) ? 'gone' : ''}" aria-label="${label}">${maskSvg(nameOfMask(mask))}<b>${mask}</b>
       ${mask === arrested ? '<i class="sign">✕</i>' : mask === robbed ? `<i class="sign">${COIN}</i>` : ''}</button></li>`;
   }).join(''));
@@ -105,7 +106,7 @@ function drawStreets(table, moves) {
       const isShown = Boolean(over) || called[mask] === player, isKnown = isShown || isMine(player);
       return isKnown ? `<span class="${isShown ? '' : 'secret'}">${maskSvg(nameOfMask(mask))}</span>` : `<span>${HIDDEN_MASK}</span>`;
     }).join('');
-    const isOn = !over && player === turn, label = t('playerState', { name: nameOf(player), coins: coins[player], cards: hands[player].length, houses: streets[player].length, goal: houses, points: score[player] });
+    const isOn = !over && player === turn, label = t('playerState', { name: nameHtml(player), coins: coins[player], cards: hands[player].length, houses: streets[player].length, goal: houses, points: score[player] });
     const lots = Array.from({ length: Math.max(houses, streets[player].length) }, (_, i) => {
       const house = streets[player][i];
       if (house === undefined) return '<i class="lot"></i>';
@@ -113,7 +114,7 @@ function drawStreets(table, moves) {
       return `<button ${isOpen ? `data-move="${move}" aria-pressed="${picked === move}"` : `data-house="${house}"`} class="${isOpen ? 'open' : ''}" aria-label="${t(HOUSES[house].name)}, ${HOUSES[house].cost}">${houseSvg(house)}</button>`;
     }).join('');
     return `<li class="street ${isOn ? 'on' : ''} ${player === me ? 'mine' : ''}" data-player="${player}" ${isOn ? 'aria-current="true"' : ''}>
-      <div class="who" role="group" aria-label="${label}"><b>${nameOf(player)}${partners ? `<small> + ${nameOf(partnerOf(player))}</small>` : ''}</b><span class="worn">${worn}</span>${phase === 'pick' && crown === player ? `<span class="first">1</span>` : ''}
+      <div class="who" role="group" aria-label="${label}"><b>${nameHtml(player)}${partners ? `<small> + ${nameHtml(partnerOf(player))}</small>` : ''}</b><span class="worn">${worn}</span>${phase === 'pick' && crown === player ? `<span class="first">1</span>` : ''}
         <span class="has">${COIN}${coins[player]}</span><span class="has">${CARD}${hands[player].length + (isOn && act?.drawn ? act.drawn.length : 0)}</span><span class="points">${score[player]}</span></div>
       <div class="lots">${lots}</div></li>`;
   }).join(''));
@@ -153,7 +154,7 @@ function drawPanel(table, moves) {
     const isSpy = nameOfMask(now) === 'spy';
     html = movesOf(moves, isSpy ? 'spy' : 'swap').map(move => {
       const { one } = rules.parse(move);
-      return plainButton(`data-move="${move}" aria-pressed="${picked === move}"`, t(isSpy ? 'spyFrom' : 'swapWith', { name: nameOf(one), n: `${CARD}${hands[one].length}` }));
+      return plainButton(`data-move="${move}" aria-pressed="${picked === move}"`, t(isSpy ? 'spyFrom' : 'swapWith', { name: nameHtml(one), n: `${CARD}${hands[one].length}` }));
     }).join('') + (moves.includes('fresh') ? plainButton(`data-move="fresh" aria-pressed="${picked === 'fresh'}"`, t('freshButton')) : '') + plainButton('data-do="back"', t('back'));
   } else if (choosing === 'raze') html = plainButton('data-do="back"', t('back'));
   else {
@@ -244,7 +245,7 @@ const playsItself = ([move]) => move === 'end';
 // An event from `told` or `last` in rules.js as a short text, without the name of the player
 function tellEvent({ what, n, mask, house, victim, bonus, bonusCards }) {
   const more = [bonus && t('didBonus', { coins: coinsText(bonus) }), bonusCards && t('didBonusCards', { n: bonusCards })].filter(Boolean).map(text => ', ' + text).join('');
-  const values = { n, coins: n === undefined ? '' : coinsText(n), mask: mask ? t(nameOfMask(mask)) : '', house: house === undefined ? '' : t(HOUSES[house].name), victim: victim === undefined ? '' : game.people === 1 && victim === 0 ? t('toYou') : nameOf(victim) };
+  const values = { n, coins: n === undefined ? '' : coinsText(n), mask: mask ? t(nameOfMask(mask)) : '', house: house === undefined ? '' : t(HOUSES[house].name), victim: victim === undefined ? '' : game.people === 1 && victim === me() ? t('toYou') : nameOf(victim) };
   const key = 'did' + what[0].toUpperCase() + what.slice(1);
   return TEXTS[key] ? t(key, values) + more : '';
 }
@@ -312,7 +313,7 @@ const describeEnd = () => t('endInfo');
 function endDetails() {
   const { table } = game, players = table.score.map((_, player) => player), points = players.map(player => rules.pointsOf(table, player));
   const row = (title, values) => `<tr><th scope="row">${title}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`;
-  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameOf(player)}</th>`).join('')}</tr></thead>
+  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameHtml(player)}</th>`).join('')}</tr></thead>
     <tbody>${[['endHouses', 'houses'], ['endColours', 'colours'], ['endFinished', 'finished'], ['endWonders', 'wonders']].map(([key, name]) => row(t(key), points.map(one => one[name]))).join('')}</tbody>
     <tfoot>${row(t('total'), table.score)}${variantNow().partners ? row(t('endTogether'), players.map(player => table.score[player] + table.score[partnerOf(player)])) : ''}</tfoot></table>`;
 }
@@ -331,7 +332,7 @@ function rulesText() {
 function openStory() {
   const { told, before, phase, players } = game.table, order = Array.from({ length: players }, (_, player) => player);
   const list = (title, events) => {
-    const rows = order.filter(player => events[player].length).map(player => `<p><b>${nameOf(player)}</b>: ${events[player].map(event => tellEvent({ ...event, bonus: 0, bonusCards: 0 })).filter(Boolean).join(', ')}.</p>`).join('');
+    const rows = order.filter(player => events[player].length).map(player => `<p><b>${nameHtml(player)}</b>: ${events[player].map(event => asHtml(tellEvent({ ...event, bonus: 0, bonusCards: 0 }))).filter(Boolean).join(', ')}.</p>`).join('');
     return rows ? `<h3>${t(title)}</h3>${rows}` : '';
   };
   find('story-list').innerHTML = (phase === 'act' ? list('thisRound', told) : '') + (before ? list('lastRound', before) : '') || `<p>${t('nothingYet')}</p>`;
@@ -340,7 +341,7 @@ function openStory() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ points: game.table.score[0], first: game.table.first === 0 ? 1 : 0 });
+const extraDetails = () => ({ points: game.table.score[me()], first: game.table.first === me() ? 1 : 0 });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends');

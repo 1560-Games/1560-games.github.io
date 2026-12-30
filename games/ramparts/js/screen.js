@@ -298,7 +298,7 @@ const describeEnd = () => t(variantNow().goal && Math.max(...game.table.score) >
 function endDetails() {
   const { by, score } = game.table, players = score.map((_, player) => player), kinds = ['town', 'road', 'mill', 'canal', 'field'].filter(kind => by.some(points => points[kind]));
   const row = (title, values) => `<tr><th scope="row">${title}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`;
-  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameOf(player)}</th>`).join('')}</tr></thead>
+  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${asHtml(nameOf(player))}</th>`).join('')}</tr></thead>
     <tbody>${kinds.map(kind => row(t(kind), by.map(points => points[kind]))).join('')}</tbody><tfoot>${row(t('total'), score)}</tfoot></table>`;
 }
 
@@ -312,7 +312,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ points: game.table.score[0], town: game.table.most[0] });
+const extraDetails = () => ({ points: game.table.score[me()], town: game.table.most[me()] });
 
 function extraFacts(games) {
   const most = name => Math.max(0, ...games.filter(({ level }) => level !== 'friends').map(played => played[name] ?? 0));

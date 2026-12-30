@@ -27,12 +27,16 @@
   game.js has a mode 'online' in MODES, replay() that works out the board from `game`, and an object onlineRules:
      game                the name of its folder, such as 'four-in-a-row'
      sides               the two sides, such as [WHITE, BLACK]
-     read(setup)         what the game saves for these rules, such as { variant }. Null when the setup is wrong, because it
+     read(setup, luck)   what the game saves for these rules, such as { variant }. Null when the setup is wrong, because it
                          comes from another phone. A setup also has `side`: that of the player who asks for the round.
+                         `luck` is a number from the server for whatever is random, see online.js.
      begin(saved)        the position before the first move. It has a `turn`.
-     play(position, text)    plays a move and gives what to keep in saved.moves. Null when it is not allowed.
+     play(position, text, side)    plays a move and gives what to keep in saved.moves. Null when it is not allowed.
      findEnd(position)   null, or { winner, reason }. The winner is a side, or 0 for a draw.
      hasOffers           may you offer a draw?
+     turnFor(position, side)    may be left out. Whose turn it is, seen from this side: sometimes both can do something
+     answer()            may be left out. For a game with secrets (../army): a line that this phone has to say in the open
+                         game without asking the player, or null
      detailsOf(saved)    what to remember about a round that is over, for describeResult() below
      onResult(saved)     for the statistics of the game
   screen.js calls onlineMode.start({ ... }) before useLanguage(), with:
@@ -56,6 +60,8 @@ const onlineMode = (() => {
   const other = side => onlineRules.sides.find(one => one !== side);
   const isMyTurn = ({ isOver, turn, human }) => !isOver && turn === human;
 
+  const turnFor = (position, side) => (onlineRules.turnFor ? onlineRules.turnFor(position, side) : position.turn);
+
   /* ---------- From the lines to the game ---------- */
 
   // Skips every line that is not allowed at that moment. The other phone does exactly the same, so both show the same game.
@@ -70,7 +76,7 @@ const onlineMode = (() => {
         if (offer === other(side)) ended = { winner: 0, reason: 'agreed' };
         else offer = side;
       } else {
-        const move = side === position.turn ? onlineRules.play(position, text) : null;
+        const move = side === turnFor(position, side) ? onlineRules.play(position, text, side) : null;
         if (move === null) return false;
         moves.push(move);
         if (offer === other(side)) offer = 0;              // playing on means: no draw
@@ -78,15 +84,15 @@ const onlineMode = (() => {
       }
       return ended;
     });
-    Object.assign(saved, { moves, ended, offer, turn: position.turn });
+    Object.assign(saved, { moves, ended, offer, turn: turnFor(position, saved.human) });
     return last;
   }
 
   onlineGames.start({
     game: onlineRules.game,
     key: STORAGE_NAME + '.online',                         // do not change after release, see STORAGE_NAME
-    deal(setup, { seat, mySeat }) {
-      const chosen = onlineRules.sides.includes(setup.side) && onlineRules.read(setup);
+    deal(setup, { seat, mySeat, luck }) {
+      const chosen = onlineRules.sides.includes(setup.side) && onlineRules.read(setup, luck);
       if (!chosen) return null;
       return { mode: 'online', level: null, ...chosen, human: seat === mySeat ? setup.side : other(setup.side), moves: [], ended: null, offer: 0, help: false, counted: false };
     },
@@ -103,9 +109,21 @@ const onlineMode = (() => {
   let screen = null;                                       // what screen.js gave to start()
   let drawn = { moves: 0, isOver: false };                 // what the player saw last
 
+  let refused = '';                                        // where an answer was not allowed. Then we don't try again and again
+
+  // Returns how many lines this phone said by itself
   function update() {
     replay();
+    let answers = 0;
+    for (let line; !game.isOver && (line = onlineRules.answer?.()); answers++) {
+      const { place, moves } = game, now = [place.table, place.round, moves.length].join();
+      if (now === refused) break;
+      onlineScreen.say(line);
+      replay();
+      if (game.moves.length === moves.length) refused = now;
+    }
     drawn = { moves: game.moves.length, isOver: game.isOver };
+    return answers;
   }
 
   // Says a line, and brings the board up to date. Draw it afterwards.
@@ -120,9 +138,8 @@ const onlineMode = (() => {
 
   // Something changed: a move of the friend, an offer, a new round, or the connection itself
   function hearNews({ isNewRound }) {
-    const before = drawn;
-    update();
-    const fresh = game.moves.length - before.moves, isEnd = game.isOver && (isNewRound || !before.isOver);
+    const before = drawn, answers = update();
+    const fresh = game.moves.length - before.moves - answers, isEnd = game.isOver && (isNewRound || !before.isOver);
     if (isNewRound || isEnd || fresh) clearPlans();
     if (isNewRound) screen.startCursor?.();
     let time = 0;

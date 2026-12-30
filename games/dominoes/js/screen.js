@@ -107,7 +107,7 @@ function targets() {
 }
 
 function drawLine() {
-  const { table } = game, element = find('line'), wanted = targets(), line = [...table.line], key = [game.seed, game.rounds.length - (table.over ? 1 : 0)].join();
+  const { table } = game, element = find('line'), wanted = targets(), line = [...table.line], key = [game.place?.table, game.place?.round, game.seed, table.round].join();
   if (shownGame !== key) {                                 // another round: start with an empty table
     for (const tile of shownTiles.values()) tile.remove();
     shownTiles = new Map();
@@ -252,6 +252,9 @@ function messageNow() {
   return t('tapTile');
 }
 
+// For an invitation: nobody knows yet who has that tile
+const startText = () => t('highestStarts');
+
 const describeHint = () => t('tryTile');
 
 function describeEnd() {
@@ -273,7 +276,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ points: totals()[0], best: Math.max(0, ...game.rounds.map(points => points[0])) });
+const extraDetails = () => ({ points: totals()[me()], best: Math.max(0, ...game.rounds.map(points => points[me()])) });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends');

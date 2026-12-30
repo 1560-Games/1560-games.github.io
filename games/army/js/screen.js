@@ -25,12 +25,12 @@ let cursor = 0;          // the square for the keyboard
 //   'covered' nobody's pieces are visible; 'open' the player can move; 'moved' the player sees what happened
 let handover = 'open';
 
-const twoPlayers = () => !againstComputer();
+const twoPlayers = () => !againstComputer() && !game.place;
 const isCovered = () => twoPlayers() && handover === 'covered' && !resultNow();
 
 // The player who has the phone, or gets it next
 function looker() {
-  if (!twoPlayers()) return 0;
+  if (!twoPlayers()) return game.place ? game.player : 0;
   if (game.phase !== 'battle') return game.player;
   return handover === 'moved' ? enemyOf(position.turn) : position.turn;
 }
@@ -42,7 +42,11 @@ const escapeText = text => text.replace(/[&<>"]/g, sign => ({ '&': '&amp;', '<':
 const nameOf = letter => t(PIECES[letter].name);
 const nameAndRank = letter => (PIECES[letter].rank ? `${nameOf(letter)} ${PIECES[letter].rank}` : nameOf(letter));
 const colorName = player => t(player ? 'turquoise' : 'gold');
-const playerName = player => (twoPlayers() ? colorName(player) : t(player ? 'againstComputer' : 'you'));
+function playerName(player) {
+  if (twoPlayers()) return colorName(player);
+  if (player === looker()) return t('you');
+  return game.place ? friendName(game) : t('againstComputer');
+}
 
 /* ---------- Building the board ---------- */
 
@@ -71,6 +75,7 @@ function buildBoard() {
 // The letter of a piece if the player with the phone may see it, otherwise null
 function letterFor(piece) {
   const { type, owner, known, spied } = position, player = looker();
+  if (type[piece] === '?') return null;                    // online, a piece of the friend
   if (game.finished) return type[piece];
   if (isCovered()) return null;
   if (owner[piece] === player || game.battle.see === 'open') return type[piece];
@@ -85,11 +90,13 @@ function draw() {
   if (view === 'home') return drawHome();
 
   buildBoard();
+  seenEvents = events.length;
   const { board, at, owner, known, moved } = position, player = looker(), covered = isCovered();
   const setupPhase = game.phase !== 'battle', open = game.battle.see === 'open';
-  find('title').innerHTML = t(isClassic(game.battle) ? 'classic' : board.map) + (twoPlayers() ? '' : `<small>${t(game.level)}</small>`);
+  find('title').innerHTML = t(isClassic(game.battle) ? 'classic' : board.map) + (game.level ? `<small>${t(game.level)}</small>` : game.place && titleOf(game) ? `<small>${escapeText(titleOf(game))}</small>` : '');
 
   const targets = new Map(movesFromChosen().map(move => [move.to, move])), last = events.at(-1);
+  const asked = game.place && onlineState.asked?.move;      // online, an attack that waits for the phone of the friend
   // In your first turns the pieces that can move light up
   const starts = new Set(canPlay() && chosen === null && !hint && events.length < 6 ? rules.legalMoves(position).map(({ from }) => from) : []);
   for (const button of find('cells').children) {
@@ -109,8 +116,8 @@ function draw() {
       'can-go': target && piece < 0,
       'can-fight': target && piece >= 0,
       hinted: hint && (hint.from === cell || hint.to === cell),
-      from: !setupPhase && !covered && last?.from === cell && last.kind === 'go',
-      to: !setupPhase && !covered && last?.to === cell && !(last.kind === 'look' && last.player !== player)
+      from: !setupPhase && !covered && (asked ? asked.from === cell : last?.from === cell && last.kind === 'go'),
+      to: !setupPhase && !covered && (asked ? asked.to === cell : last?.to === cell && !(last.kind === 'look' && last.player !== player))
     };
     button.className = Object.keys(classes).filter(name => classes[name]).join(' ');
     button.tabIndex = cell === cursor ? 0 : -1;
@@ -135,9 +142,11 @@ function describeCell(cell, piece, letter) {
 function drawPlayer(id, player) {
   const { cell, owner, turn } = position, battle = game.phase === 'battle';
   const left = cell.filter((place, piece) => place >= 0 && owner[piece] === player).length;
-  const small = battle ? t('piecesLeft', { n: left }) : !twoPlayers() && player === 1 ? t(game.level) : player === game.player ? t('preparing') : '';
-  find(id).innerHTML = `${piecePicture(player, 'F')}<span>${playerName(player)}<small>${small}</small></span>`;
-  find(id).classList.toggle('on-turn', battle ? !game.finished && turn === player : player === game.player);
+  const isPreparing = game.place ? !game.finished && !onlineState.sealed[player] : player === game.player;
+  const small = battle ? t('piecesLeft', { n: left }) : game.level && player === 1 ? t(game.level) : isPreparing ? t('preparing') : '';
+  const isHere = game.place && player !== looker() && online.status.here;
+  find(id).innerHTML = `${piecePicture(player, 'F')}<span>${escapeText(playerName(player))}${isHere ? `<small>${t('onlineNow')}</small>` : ''}<small>${small}</small></span>`;
+  find(id).classList.toggle('on-turn', game.place ? !game.finished && game.turn === player + 1 : battle ? !game.finished && turn === player : isPreparing);
 }
 
 // The large button and the row of small ones below it
@@ -146,7 +155,7 @@ function drawControls() {
   let big = null;
   if (covered) big = t('showBoard', { name });
   else if (game.phase === 'draft') big = t('draftTitle');
-  else if (game.phase === 'setup') big = t(twoPlayers() && game.player === 0 ? 'setupDone' : 'startBattle');
+  else if (game.phase === 'setup') big = t(game.place || (twoPlayers() && game.player === 0) ? 'setupDone' : 'startBattle');
   else if (twoPlayers() && handover === 'moved' && !game.finished) big = t('coverBoard');
   else if (canHealNow()) big = t('bringBack');
   find('big-button').hidden = !big;
@@ -154,16 +163,18 @@ function drawControls() {
   find('setup-tools').hidden = covered || game.phase !== 'setup';
   find('army-button').hidden = game.phase !== 'setup' || !choosesArmy();
   find('save-button').hidden = game.phase !== 'setup' || Boolean(rules.problemWith(game.armies[game.player] ?? '', { ...rules.NORMAL, size: game.battle.size }));
-  find('battle-tools').hidden = !battle || Boolean(big);
-  find('hint-button').hidden = twoPlayers();                // no secret help against a friend
+  find('battle-tools').hidden = !(battle || game.phase === 'wait') || Boolean(big);
+  find('lost-button').hidden = !battle;
+  onlineScreen.drawButtons();
+  find('hint-button').hidden = !againstComputer();              // no secret help against a friend
   find('hint-button').disabled = !canPlay();
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
   find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
-  find('new-button').hidden = game.mode === 'daily';
+  find('new-button').hidden = game.mode === 'daily' || (Boolean(game.place) && !game.finished);      // online: first finish this one, or give up
 }
 
 // May this player pick an army? Not when both get the same or a random one.
-const choosesArmy = () => game.battle.armies === 'own' || (game.battle.armies === 'same' && game.player === 0);
+const choosesArmy = () => game.battle.armies === 'own' || (game.battle.armies === 'same' && game.player === (game.place ? game.host : 0));
 
 /* ---------- The message below the board ---------- */
 
@@ -174,9 +185,10 @@ function messageNow() {
   if (game.phase === 'setup') {
     if (!canStart()) return `<b>${t('setupBlocked')}</b>`;
     const adapted = game.names[game.player] && wasAdapted();
-    return `${adapted ? `<span>${t('setupAdapted')}</span>` : ''}<b>${t(chosen === null ? 'setupHint' : 'setupSecond')}</b>`;
+    const again = game.place?.round > 0 && game.isTheirs && !game.moves.length ? `<span>${escapeText(t('onlineAgain', { name: friendName(game) }))}</span>` : '';
+    return `${again}${adapted ? `<span>${t('setupAdapted')}</span>` : ''}<b>${t(chosen === null ? 'setupHint' : 'setupSecond')}</b>`;
   }
-  if (game.finished) return `<b>${endTitle()}</b>`;
+  if (game.finished) return `<b>${escapeText(endTitle())}</b>`;
   if (busy === 'hint') return `<b>${t('searchingHint')}</b>`;
   if (hint) return `<b>${t('hintReady')}: ${nameAndRank(position.type[position.at[hint.from]])}</b>`;
   if (healing) return `<b>${t('bringWhere')}</b>`;
@@ -187,11 +199,21 @@ function messageNow() {
   // What happened in the last two turns, if it was more than a step
   const lines = events.slice(-2).filter(({ kind, result, from, to }) => kind !== 'go' || result !== null || position.board.far[from][to] > 1)
     .map(event => `<span>${describeEvent(event)}</span>`);
-  if (busy === 'thinking') lines.push(`<b>${t('thinking')}</b>`);
+  if (game.place && !isHumanTurn()) lines.push(`<b>${escapeText(tellWaiting())}</b>`);
+  else if (busy === 'thinking') lines.push(`<b>${t('thinking')}</b>`);
   else if (twoPlayers() && handover === 'moved') lines.push(`<b>${t('passPhone', { name: colorName(position.turn) })}</b>`);
   else if (events.length < 2) lines.push(`<b>${t('firstTurn')}</b>`);
   else lines.push(`<b>${twoPlayers() ? colorName(position.turn) + ': ' : ''}${t('yourTurn')}</b>`);
   return lines.join('');
+}
+
+// Online: what you are waiting for
+function tellWaiting() {
+  const { stage, sealed, asked } = onlineState, problem = onlineMode.problem(), name = friendName(game);
+  if (problem) return problem;
+  if (stage === 'setup') return t(sealed[game.player] ? 'onlinePrepares' : 'onlineChooses', { name });
+  if (stage === 'end') return t('onlineShows', { name });
+  return asked ? t('onlineAsks', { name }) : onlineMode.turnText();
 }
 
 // Did this battle forbid pieces of the chosen army?
@@ -201,7 +223,7 @@ function wasAdapted() {
 }
 
 function describeEvent({ kind, player, letter, otherLetter, result, drum, hill }) {
-  const who = playerName(player), a = nameAndRank(letter), b = otherLetter && nameAndRank(otherLetter), own = player === looker();
+  const who = escapeText(playerName(player)), a = nameAndRank(letter), b = otherLetter && nameAndRank(otherLetter), own = player === looker();
   if (kind === 'look') return own ? t('didLook', { who, b }) : t('didLookSecret', { who });
   if (kind === 'heal') return own ? t('didHeal', { who, b }) : t('didHealSecret', { who });
   if (kind === 'shoot') return t(result > 0 ? 'didHit' : 'didMiss', { who, b }) + (hill ? t('withHill') : '');
@@ -216,6 +238,7 @@ function describeEvent({ kind, player, letter, otherLetter, result, drum, hill }
 function endTitle() {
   const { winner } = resultNow();
   if (winner === 'nobody') return t('draw');
+  if (game.place) return onlineMode.endTitle();
   if (twoPlayers()) return t('playerWins', { name: colorName(winner) });
   return t(winner === 0 ? 'youWin' : 'computerWins');
 }
@@ -229,7 +252,7 @@ function drawHome() {
   find('variants-text').textContent = isUnfinished(savedVariant) ? describeSaved(savedVariant) : t(MODES.variants.about);
   find('mode-list').innerHTML = Object.entries(MODES).filter(([, { variant }]) => !variant).map(([mode, { name, about }]) => {
     const saved = readSavedGame(mode), goesOn = isUnfinished(saved), label = { name: t(name) };
-    let line = t(about);
+    let line = mode === 'online' ? onlineScreen.describeAll() : t(about);
     if (goesOn) line = describeSaved(saved);
     else if (mode === 'daily' && saved) line = t(wonDaily(saved) ? 'dailyWon' : 'dailyLost');
     return `<li class="mode">
@@ -245,8 +268,9 @@ function drawHome() {
 const wonDaily = ({ counted }) => readStatistics().some(({ date, won }) => date === counted && won);
 
 // For example "Medium, turn 12" or, for a variant, "Medium, Quick, River, turn 12"
-function describeSaved({ level, battle, phase, moves }) {
-  const parts = [...(isClassic(battle) ? [] : [t(battle.size), t(battle.map)]), phase === 'battle' ? t('savedTurns', { n: Math.floor(moves.length / 2) + 1 }) : t('preparing')];
+function describeSaved({ level, battle, phase, moves, place }) {
+  const turn = place ? Math.max(1, turnsOf(moves)) : Math.floor(moves.length / 2) + 1;
+  const parts = [...(isClassic(battle) ? [] : [t(battle.size), t(battle.map)]), phase === 'battle' ? t('savedTurns', { n: turn }) : t('preparing')];
   return [...(level ? [t(level)] : []), ...parts].join(', ');
 }
 
@@ -270,6 +294,16 @@ function clearPlans() {
 }
 
 let lastMoveAt = -Infinity;
+let seenEvents = 0;      // how many events the screen shows now
+
+// Draws, and lets you see how the last move goes. Returns if there was one
+function drawMove() {
+  const seen = seenEvents;
+  draw();
+  if (events.length <= seen) return false;
+  animate(events.at(-1));
+  return true;
+}
 
 // Every move goes through here, of a person and of the computer.
 function play(text) {
@@ -277,8 +311,7 @@ function play(text) {
   if (!playMove(text)) return draw();
   lastMoveAt = performance.now();
   if (twoPlayers()) handover = 'moved';
-  draw();
-  animate(events.at(-1));
+  drawMove();
   // First show what happened, then the pop-up
   if (game.finished) endTimer = setTimeout(showEnd, 1600);
   else letComputerPlay();
@@ -310,7 +343,7 @@ async function ask(what, computerSettings, wait) {
 
 // Does nothing when it is a person's turn.
 async function letComputerPlay() {
-  if (twoPlayers() || game.finished || game.phase !== 'battle' || position.turn === 0) return;
+  if (!againstComputer() || game.finished || game.phase !== 'battle' || position.turn === 0) return;
   const last = events.at(-1);
   const answer = await ask('thinking', COMPUTER_LEVELS[game.level], last && (last.result !== null || last.kind !== 'go') ? 1700 : 600);
   if (answer) play(answer);
@@ -318,7 +351,7 @@ async function letComputerPlay() {
 
 // The first tap shows a good move, the second tap plays it. The hint knows no more than you do.
 async function askHint() {
-  if (!canPlay()) return;
+  if (!canPlay() || !againstComputer()) return;
   if (hint) return play(rules.moveToText(hint));
   chosen = healing = notice = null;
   const answer = await ask('hint', { ...COMPUTER_LEVELS.expert, seconds: 1 }, 300);
@@ -330,7 +363,7 @@ async function askHint() {
 }
 
 function tapCell(cell) {
-  if (view === 'home' || isCovered() || game.phase === 'draft') return;
+  if (view === 'home' || isCovered() || game.phase === 'draft' || game.phase === 'wait') return;
   cursor = cell;
   notice = null;
   if (game.phase === 'setup') return tapSetup(cell);
@@ -380,7 +413,7 @@ function openPick(title, choices, action, { wide = false, none = t('cancel'), no
 function askNote(piece) {
   const player = looker(), enemy = enemyOf(player);
   const letters = rules.LETTERS.filter(letter => (!position.moved[piece] || !PIECES[letter].fixed) && rules.isAllowed(letter, game.battle) &&
-    (game.battle.see === 'secret' || position.type.some((other, i) => position.owner[i] === enemy && other === letter)));
+    (game.battle.see === 'secret' || game.armies[enemy].includes(letter)));
   openPick(t('noteTitle'), letters.map(letter => ({ value: letter, text: nameOf(letter), letter, player: enemy })),
     letter => { writeNote(player, piece, letter); draw(); },
     { none: t('noNote'), noneAction: () => { writeNote(player, piece, null); draw(); }, now: game.notes[player][piece] });
@@ -445,12 +478,15 @@ function pickGroup(group) {
 let wanted = { mode: 'computer', friend: false, battle: CLASSIC };
 
 function wantBattle(mode) {
-  const variants = mode === 'variants';
-  wanted = { mode, friend: variants ? settings.opponent === 'friend' : mode === 'friend', battle: variants ? settings.battle : CLASSIC };
+  const friend = mode === 'variants' ? settings.opponent === 'friend' : mode !== 'computer';
+  wanted = { mode, friend, battle: { variants: settings.battle, online: settings.onlineBattle }[mode] ?? CLASSIC };
 }
 
-function openNewDialog(mode) {
+let dialogFriend = null; // the saved game with the friend that the pop-up is open for, only online
+
+function openNewDialog(mode, friend = null) {
   wantBattle(mode);
+  dialogFriend = friend;
   // A classic battle with a friend leaves nothing to choose
   if (mode === 'friend' && !losesBattle()) return startNew();
   find('variants').open = false;
@@ -474,8 +510,13 @@ function describeVariants({ no, see, armies }) {
 }
 
 function drawNewDialog() {
-  const { mode, friend, battle } = wanted, variants = mode === 'variants';
-  find('new-title').textContent = t(MODES[mode].name);
+  const { mode, friend, battle } = wanted, isOnline = mode === 'online', variants = mode === 'variants' || isOnline;
+  onlineMode.drawNew(mode, dialogFriend);
+  if (!isOnline) {
+    find('new-title').textContent = t(MODES[mode].name);
+    find('start-button').textContent = t('toSetup');
+  }
+  find('opponent-choice').hidden = isOnline;
   find('new-warning').hidden = !losesBattle();
   find('continue-button').hidden = !variants || view !== 'home' || !isUnfinished(readSavedGame(mode));
   find('variant-choices').hidden = !variants;
@@ -497,8 +538,8 @@ function drawNewDialog() {
 // Only the variants have something to change
 function changeWanted(name, value) {
   if (name === 'opponent') changeSetting('opponent', value);
-  else changeSetting('battle', { ...wanted.battle, [name]: value });
-  wantBattle('variants');
+  else changeSetting(wanted.mode === 'online' ? 'onlineBattle' : 'battle', { ...wanted.battle, [name]: value });
+  wantBattle(wanted.mode);
   drawNewDialog();
 }
 
@@ -506,6 +547,12 @@ function openMaps() {
   find('map-list').innerHTML = Object.keys(rules.MAPS).map(map =>
     `<button data-map="${map}" ${map === wanted.battle.map ? 'aria-current="true"' : ''}>${mapThumbnail(map, wanted.battle.size)}${t(map)}</button>`).join('');
   find('map-dialog').showModal();
+}
+
+// The other player begins every next time, and you both keep your colour
+function startOnline() {
+  const first = dialogFriend?.battle ? enemyOf(dialogFriend.first) : Math.random() < .5 ? 0 : 1;
+  onlineMode.startRound({ battle: wanted.battle, first, side: dialogFriend?.human ?? 1 });
 }
 
 function startNew(level = null) {
@@ -661,14 +708,15 @@ function saveCurrentSetup() {
 /* ---------- Other pop-ups ---------- */
 
 function openLost() {
-  const { type, owner, cell } = position, near = looker(), secret = game.battle.see === 'secret' && !game.finished;
+  const { type, owner, cell } = position, { armies } = game, near = looker(), secret = game.battle.see === 'secret' && !game.finished;
   const part = player => {
     const hidden = secret && player !== near;
     const letters = rules.LETTERS.map(letter => {
-      const all = type.map((other, piece) => piece).filter(piece => type[piece] === letter && owner[piece] === player);
-      return { letter, all: all.length, left: all.filter(piece => cell[piece] >= 0).length };
+      const lost = type.filter((other, piece) => other === letter && owner[piece] === player && cell[piece] < 0).length;
+      const all = armies[player] ? rules.count(armies[player], letter) : lost;                 // online, a secret army is not known
+      return { letter, all, left: all - lost };
     }).filter(({ all, left }) => all && (!hidden || left < all));
-    return `<h3>${playerName(player)}</h3>${hidden ? `<p class="promise">${t('lostSecret')}</p>` : ''}
+    return `<h3>${escapeText(playerName(player))}</h3>${hidden ? `<p class="promise">${t('lostSecret')}</p>` : ''}
       <div class="army-line">${letters.map(({ letter, all, left }) =>
         `<span class="${left || hidden ? '' : 'gone'}" title="${nameOf(letter)}">${piecePicture(player, letter)}${hidden ? '−' + (all - left) : `${left}/${all}`}</span>`).join('') || t('nothingLost')}</div>`;
   };
@@ -685,10 +733,11 @@ function openMenu() {
   find('menu-close').textContent = t(inBattle ? 'backToGame' : 'close');
   if (inBattle) {
     find('remember-option').checked = settings.remember;
-    find('give-up-button').hidden = game.phase !== 'battle' || game.finished || isCovered();
-    find('give-up-button').textContent = t('giveUp');
+    find('surrender-button').hidden = Boolean(game.place) || game.phase !== 'battle' || game.finished || isCovered();
+    find('surrender-button').textContent = t('giveUp');
+    onlineMode.drawMenu();
   }
-  const lines = ['ruleGoal', 'ruleSetup', board.hex ? 'ruleMoveHex' : 'ruleMove', 'ruleFight', 'ruleTerrain', ...(weakKegs ? ['ruleWeakKegs'] : []), 'ruleRepeat', 'ruleMarks'];
+  const lines = ['ruleGoal', 'ruleSetup', ...(inBattle && game.place && battle.see !== 'open' ? ['ruleOnline'] : []), board.hex ? 'ruleMoveHex' : 'ruleMove', 'ruleFight', 'ruleTerrain', ...(weakKegs ? ['ruleWeakKegs'] : []), 'ruleRepeat', 'ruleMarks'];
   find('rules').innerHTML = lines.map(key => `<p>${t(key)}</p>`).join('');
   find('piece-rules').innerHTML = rules.LETTERS.filter(letter => rules.isAllowed(letter, battle)).map(letter =>
     `<div>${piecePicture(0, letter)}<dt>${nameOf(letter)}</dt><dd>${TEXTS[PIECES[letter].name + 'About'] ? t(PIECES[letter].name + 'About') : ''}</dd></div>`).join('');
@@ -696,21 +745,35 @@ function openMenu() {
   find('menu-dialog').scrollTop = 0;
 }
 
+// Why a battle is over
+function tellEnd({ reason, turns, isDraw, isWon }) {
+  return {
+    flag: () => t('endFlag', { n: turns }),
+    stuck: () => t(isDraw ? 'endStuckBoth' : isWon ? 'endStuck' : 'cannotMoveAny'),
+    quiet: () => t('endQuiet'),
+    gaveUp: () => t(isWon ? 'endGaveUp' : 'endYouGaveUp'),
+    resign: () => onlineMode.gaveUpText(!isWon),
+    cheated: () => t('endCheated')
+  }[reason]();
+}
+
 function showEnd() {
   if (view === 'home' || !game.finished || document.querySelector('dialog[open]')) return;
   const { winner, reason } = resultNow(), turns = Math.ceil(position.plies / 2);
   find('end-title').textContent = endTitle();
-  const text = {
-    flag: () => t('endFlag', { n: turns }),
-    stuck: () => t(winner === 'nobody' ? 'endStuckBoth' : winner === 0 || twoPlayers() ? 'endStuck' : 'cannotMoveAny'),
-    quiet: () => t('endQuiet'),
-    gaveUp: () => t(twoPlayers() ? 'endGaveUp' : 'endYouGaveUp')
-  }[reason]();
+  const text = tellEnd({ reason, turns, isDraw: winner === 'nobody', isWon: twoPlayers() || winner === looker() });
   find('end-text').textContent = game.mode === 'daily' ? `${text} ${t('newBattleTomorrow')}` : text;
   find('end-picture').innerHTML = winner === 'nobody' ? piecePicture(0, 'F') + piecePicture(1, 'F') : piecePicture(winner, 'C');
   find('again-button').hidden = game.mode === 'daily';
+  find('end-online').hidden = !game.place;
   find('end-dialog').showModal();
+  if (game.place) {
+    onlineScreen.sawEnd();
+    drawScore();
+  }
 }
+
+const drawScore = () => { find('end-online').textContent = onlineScreen.score(game); };
 
 // For buttons that cannot be undone: they ask for a second tap.
 function connectTwoTaps(id, question, action) {
@@ -721,29 +784,7 @@ function connectTwoTaps(id, question, action) {
 }
 
 /* ---------- Going from screen to screen ----------
-   The part of the address after # holds the screen, for example index.html#friend.
-   That makes the Back button of the phone go to the start screen instead of
-   closing the game. */
-
-let openedFromHome = false; // is there a start screen behind us in the browser's history?
-
-function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
-  if (view !== name) {
-    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-    if (name === 'home') clearPlans();
-    const cameFromHome = view === 'home';
-    view = name;
-    scrollTo(0, 0);
-    if (location.hash !== hash) {
-      if (name === 'home' && openedFromHome) window.history.back();
-      else if (name === 'home') location.replace('#');
-      else location.hash = hash;
-      openedFromHome = name !== 'home' && cameFromHome;
-    }
-  }
-  draw();
-}
+   show() and openAddress() are in online-mode.js, because the address can also be that of an online game. */
 
 // Opens the saved game of a mode.
 function continueGame(mode) {
@@ -756,14 +797,6 @@ function continueGame(mode) {
   if (game.phase === 'draft' && !isCovered()) openDraft();
   letComputerPlay();
 }
-
-// The browser calls this after Back or Forward.
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
-  else show('home');
-});
 
 // Somebody puts the phone away during a game with a friend: cover the board
 document.addEventListener('visibilitychange', () => {
@@ -788,7 +821,7 @@ connectList('cells', 'cell', cell => tapCell(Number(cell)));
 find('big-button').addEventListener('click', pressBigButton);
 find('hint-button').addEventListener('click', askHint);
 find('lost-button').addEventListener('click', openLost);
-find('new-button').addEventListener('click', () => openNewDialog(game.mode));
+find('new-button').addEventListener('click', () => openNewDialog(game.mode, game.place ? game : null));
 find('army-button').addEventListener('click', () => openArmies('battle'));
 find('shuffle-button').addEventListener('click', () => { chosen = notice = null; shuffleSetup(); draw(); });
 find('save-button').addEventListener('click', saveCurrentSetup);
@@ -800,10 +833,11 @@ for (const button of document.querySelectorAll('[data-close]')) {
 
 // The start screen
 connectList('mode-list', 'play', mode => {
-  if (mode === 'daily' || isUnfinished(readSavedGame(mode))) continueGame(mode);
+  if (mode === 'online') onlineScreen.openList();
+  else if (mode === 'daily' || isUnfinished(readSavedGame(mode))) continueGame(mode);
   else openNewDialog(mode);
 });
-connectList('mode-list', 'new', openNewDialog);
+connectList('mode-list', 'new', mode => openNewDialog(mode));
 find('variants-button').addEventListener('click', () => openNewDialog('variants'));
 find('continue-button').addEventListener('click', () => { find('new-dialog').close(); continueGame('variants'); });
 find('home-rules-button').addEventListener('click', openMenu);
@@ -818,7 +852,11 @@ find('new-dialog').addEventListener('change', ({ target: { name, value, checked 
 find('map-button').addEventListener('click', openMaps);
 connectList('map-list', 'map', map => { find('map-dialog').close(); changeWanted('map', map); });
 connectList('level-list', 'level', level => { find('new-dialog').close(); startNew(level); });
-find('start-button').addEventListener('click', () => { find('new-dialog').close(); startNew(); });
+find('start-button').addEventListener('click', () => {
+  if (wanted.mode === 'online') return startOnline();
+  find('new-dialog').close();
+  startNew();
+});
 connectList('draft-list', 'group', pickGroup);
 connectList('pick-list', 'pick', value => { find('pick-dialog').close(); picked(value); });
 
@@ -835,7 +873,7 @@ find('copy-button').addEventListener('click', copyEdited);
 connectTwoTaps('delete-button', 'deleteSure', () => { deleteArmy(edited.id); find('editor-dialog').close(); drawArmies(); });
 
 find('remember-option').addEventListener('change', event => { changeSetting('remember', event.target.checked); draw(); });
-connectTwoTaps('give-up-button', 'giveUpSure', () => {
+connectTwoTaps('surrender-button', 'giveUpSure', () => {
   find('menu-dialog').close();
   if (game.finished) return;                               // the computer just finished the battle
   clearPlans();
@@ -845,6 +883,7 @@ connectTwoTaps('give-up-button', 'giveUpSure', () => {
 });
 find('again-button').addEventListener('click', () => {
   find('end-dialog').close();
+  if (game.place) return find('rematch-button').click();
   wantBattle(game.mode);
   if (game.mode === 'variants') Object.assign(wanted, { friend: twoPlayers(), battle: game.battle });
   startNew(game.level);
@@ -872,12 +911,24 @@ document.addEventListener('keydown', event => {
 {
   const place = (player, letter, x, y, size, turn) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size / 40})">${piecePicture(player, letter).replace(/<svg class="([^"]*)"[^>]*>/, '<g class="$1">').replace('</svg>', '</g>')}</g>`;
   find('picture').innerHTML = [[14, 8, -8], [50, 2, -3], [86, 0, 0], [122, 2, 4], [156, 8, 9]].map(([x, y, turn]) => place(1, null, x, y, 32, turn)).join('') +
-    place(0, 'T', 22, 46, 42, -9) + place(0, 'E', 134, 42, 42, 9) + place(0, 'C', 74, 34, 56, 0);
+    place(0, 'T', 22, 46, 42, -9) + place(0, 'E', 134, 42, 42, 9) + place(0, 'C', 74, 34, 56, 0) +
+    `<g class="owl" transform="translate(94 -24.4) scale(.1)">${owl()}</g>`;
 }
 
+const describeBattle = battle => (isClassic(battle) ? t('classic') : [t(battle.size), t(battle.map), describeVariants(battle)].filter(Boolean).join(', '));
+
+onlineMode.start({
+  drawMove: () => (drawMove() ? 1200 : 0),
+  showEnd(time) { endTimer = setTimeout(showEnd, time); },
+  drawEnd: drawScore,
+  openNew: friend => openNewDialog('online', friend),
+  nextSetup: ({ battle, first, human }) => ({ battle, first: enemyOf(first), side: human }),              // the other player begins
+  isFirst: ({ first, side }) => first === side - 1,
+  describeRules: ({ battle }) => describeBattle(battle),
+  describeSaved,
+  describeResult: ({ battle, reason, turns, result }) => `${describeBattle(battle)}. ${tellEnd({ reason, turns, isDraw: !result, isWon: result > 0 })}`
+});
 useLanguage(draw);
 
 // Normally the start screen, or straight into a game when the address says so
-const asked = location.hash.slice(1);
-if (isMode(asked)) continueGame(asked);
-else draw();
+openAddress();

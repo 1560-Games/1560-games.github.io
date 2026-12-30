@@ -34,6 +34,7 @@ const TEXTS = {
   tapTile: { en: 'Tap a tile that fits', nl: 'Tik op een steen die past', fr: 'Touchez un domino qui va', de: 'Tippe auf einen Stein, der passt' },
   startFree: { en: 'You start: tap any tile', nl: 'Jij begint: tik op een steen naar keuze', fr: 'Vous commencez : touchez le domino de votre choix', de: 'Du fängst an: Tippe auf einen beliebigen Stein' },
   opening: { en: 'You start with the highest double: {tile}', nl: 'Jij begint met de hoogste dubbele: {tile}', fr: 'Vous commencez avec le plus grand double : {tile}', de: 'Du beginnst mit dem höchsten Pasch: {tile}' },
+  highestStarts: { en: 'The highest double starts', nl: 'De hoogste dubbele begint', fr: 'Le plus grand double commence', de: 'Der höchste Pasch beginnt' },
   pickEnd: { en: 'It fits at both ends: tap where it goes', nl: 'Hij past aan beide kanten: tik waar hij komt', fr: 'Il va aux deux bouts : touchez où le poser', de: 'Er passt an beide Enden: Tippe, wohin er soll' },
   mustDraw: { en: 'Nothing fits: tap the pile to draw', nl: 'Er past niets: tik op de stapel', fr: 'Rien ne va : touchez la pioche', de: 'Nichts passt: Tippe auf den Stapel' },
   mustPass: { en: 'Nothing fits, so your turn is skipped', nl: 'Er past niets, dus je slaat een beurt over', fr: 'Rien ne va, votre tour est passé', de: 'Nichts passt, du setzt aus' },

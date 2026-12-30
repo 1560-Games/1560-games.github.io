@@ -175,7 +175,7 @@ const TEXTS = {
   turquoise: { en: 'Turquoise', nl: 'Turkoois', fr: 'Turquoise', de: 'Türkis' },
   piecesLeft: { en: ['{n} piece left', '{n} pieces left'], nl: ['nog {n} stuk', 'nog {n} stukken'], fr: ['{n} pièce restante', '{n} pièces restantes'], de: ['noch {n} Figur', 'noch {n} Figuren'] },
   yourTurn: { en: 'Your turn', nl: 'Jij bent aan de beurt', fr: 'À vous de jouer', de: 'Du bist dran' },
-  firstTurn: { en: 'Your turn. Tap a piece to see where it can go.', nl: 'Jij begint. Tik op een stuk om te zien waar het heen kan.', fr: 'À vous. Touchez une pièce pour voir où elle peut aller.', de: 'Du bist dran. Tippe auf eine Figur, um zu sehen, wohin sie kann.' },
+  firstTurn: { en: 'Your turn. Tap a piece to see where it can go.', nl: 'Jij bent aan zet. Tik op een stuk om te zien waar het heen kan.', fr: 'À vous. Touchez une pièce pour voir où elle peut aller.', de: 'Du bist dran. Tippe auf eine Figur, um zu sehen, wohin sie kann.' },
   thinking: { en: 'The computer is thinking', nl: 'De computer denkt na', fr: 'L’ordinateur réfléchit', de: 'Der Computer denkt nach' },
   searchingHint: { en: 'Looking for a good move', nl: 'Een goede zet zoeken', fr: 'Recherche d’un bon coup', de: 'Suche einen guten Zug' },
   hintReady: { en: 'Try this move', nl: 'Probeer deze zet', fr: 'Essayez ce coup', de: 'Versuch diesen Zug' },
@@ -213,6 +213,15 @@ const TEXTS = {
   didHealSecret: { en: '{who}: the surgeon brings back a piece', nl: '{who}: de chirurgijn brengt een stuk terug', fr: '{who} : le chirurgien ramène une pièce', de: '{who}: der Wundarzt holt eine Figur zurück' },
   withDrum: { en: ' (+1 drum)', nl: ' (+1 trommel)', fr: ' (+1 tambour)', de: ' (+1 Trommel)' },
   withHill: { en: ' (+1 hill)', nl: ' (+1 heuvel)', fr: ' (+1 colline)', de: ' (+1 Hügel)' },
+
+  // A friend on another phone
+  start: { en: 'Start', nl: 'Beginnen', fr: 'Commencer', de: 'Starten' },
+  onlinePrepares: { en: '{name} is still setting up', nl: '{name} is nog aan het opstellen', fr: '{name} place encore son armée', de: '{name} stellt noch auf' },
+  onlineChooses: { en: '{name} first chooses the army for both of you', nl: '{name} kiest eerst het leger voor jullie allebei', fr: '{name} choisit d’abord l’armée pour vous deux', de: '{name} wählt zuerst die Armee für euch beide' },
+  onlineAsks: { en: 'Which piece is that? You will see it when {name} opens the game', nl: 'Welk stuk is dat? Je ziet het zodra {name} het spel opent', fr: 'Quelle est cette pièce ? Vous le verrez quand {name} ouvrira la partie', de: 'Welche Figur ist das? Du siehst es, sobald {name} das Spiel öffnet' },
+  onlineShows: { en: 'The battle is over. You will see the result when {name} opens the game', nl: 'De slag is voorbij. Je ziet de uitslag zodra {name} het spel opent', fr: 'La bataille est finie. Vous verrez le résultat quand {name} ouvrira la partie', de: 'Die Schlacht ist vorbei. Du siehst das Ergebnis, sobald {name} das Spiel öffnet' },
+  endCheated: { en: 'The pieces were not what a phone had said during the battle.', nl: 'De stukken klopten niet met wat een toestel tijdens de slag zei.', fr: 'Les pièces ne correspondaient pas à ce qu’un appareil avait annoncé.', de: 'Die Figuren passten nicht zu dem, was ein Gerät in der Schlacht gemeldet hatte.' },
+  ruleOnline: { en: 'Your setup stays on your own phone. At the end both phones show their army and check the whole battle, so nobody can cheat.', nl: 'Je opstelling blijft op je eigen toestel. Op het einde tonen beide toestellen hun leger en controleren ze de hele slag, dus niemand kan vals spelen.', fr: 'Votre placement reste sur votre appareil. À la fin, les deux appareils montrent leur armée et vérifient toute la bataille : personne ne peut tricher.', de: 'Deine Aufstellung bleibt auf deinem Gerät. Am Ende zeigen beide Geräte ihre Armee und prüfen die ganze Schlacht, also kann niemand schummeln.' },
 
   // Lost pieces
   lostTitle: { en: 'Lost and remaining', nl: 'Verloren en over', fr: 'Perdues et restantes', de: 'Verloren und übrig' },
