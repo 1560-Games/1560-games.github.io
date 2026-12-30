@@ -9,8 +9,10 @@ Open `index.html` in a browser. It works offline and has no libraries.
 
 - **Pictures** (`js/scenes.js`): ten kinds of drawings that the game makes itself from building blocks (`js/blocks.js`). The number of
   a picture decides everything in it, so there are thousands, and number 12 is the same for everybody.
-- **Famous paintings** (`js/paintings.js`): twenty paintings from the open collection of the Metropolitan Museum of Art. They are in
-  the public domain. Each has a file in `js/paintings/`, made by `tools/make-paintings.js`, which is loaded when you open it.
+- **Famous paintings** (`js/paintings.js`): twenty paintings from the open collection of the Metropolitan Museum of Art, and
+  Children's Games by Pieter Bruegel, whole and in six details, from
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg)
+  (Public Domain Mark). All are in the public domain. Each has a file in `js/paintings/`, made by `tools/make-paintings.js`, which is loaded when you open it.
 - **Your own photo** (`js/photo.js`): divided into areas on the device itself. The photo is never sent anywhere.
 - **Picture of the day**: a drawing with large or medium areas.
 

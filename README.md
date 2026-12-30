@@ -13,7 +13,7 @@ Play at https://1560-games.github.io
 - Go is played by [GNU Go](https://www.gnu.org/software/gnugo/) 3.8 of the Free Software Foundation (GPL-3.0 or later). Its source is in `source/go-engine/`.
 - Land Ahoy uses the maps and city names of [Natural Earth](https://www.naturalearthdata.com) (public domain) and the flags of [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis (MIT licence). The script that prepares them is in `source/land-ahoy/`.
 - Letter wheel, Secret word and Word scramble use word lists made from several open word lists. The sources and their licences are in `source/word-lists/`.
-- Paint by numbers uses pictures of twenty paintings from the [Open Access collection](https://www.metmuseum.org/openaccess) of The Metropolitan Museum of Art (public domain, CC0). The script that divides them into areas is in `source/paint-by-numbers/`.
+- Paint by numbers uses pictures of twenty paintings from the [Open Access collection](https://www.metmuseum.org/openaccess) of The Metropolitan Museum of Art (public domain, CC0). Children's Games by Pieter Bruegel comes from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg) (Google Art Project, Public Domain Mark). The script that divides them into areas is in `source/paint-by-numbers/`.
 - The drawings of the chess pieces are by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) (GPL-2.0 or later).
 - Gable Cat, Loose Ends and Waffle Watch use the font Press Start 2P by CodeMan38 (SIL Open Font License 1.1). Its licence is next to it, in the `css/` folder of each game.
 - 2048 is our own code. The idea comes from [2048](https://github.com/gabrielecirulli/2048) by Gabriele Cirulli.

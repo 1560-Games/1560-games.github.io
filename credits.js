@@ -80,7 +80,10 @@ const MADE_FROM = [
   { kind: 'flags', games: 'land-ahoy',
     makers: [['flag-icons, Panayiotis Lipiridis', 'MIT', 'https://github.com/lipis/flag-icons']] },
   { kind: 'paintings', games: 'paint-by-numbers',
-    makers: [['The Metropolitan Museum of Art, Open Access', 'CC0', 'https://www.metmuseum.org/openaccess']] },
+    makers: [
+      ['The Metropolitan Museum of Art, Open Access', 'CC0', 'https://www.metmuseum.org/openaccess'],
+      ['Wikimedia Commons, Google Art Project', 'public domain', 'https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg']
+    ] },
   { kind: 'titleFont', games: 'gables waffles action-game',
     makers: [['Press Start 2P, CodeMan38', 'SIL OFL 1.1', 'https://fonts.google.com/specimen/Press+Start+2P']] }
 ];

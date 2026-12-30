@@ -8,6 +8,7 @@
   The pictures come from the open collection of the Metropolitan Museum of Art:
   https://storage.googleapis.com/gcs-public-data--met/45434/0.jpg
   Check on the page of the museum that it says "Public Domain" before you add one: https://www.metmuseum.org/art/collection/search/45434
+  A painting from somewhere else has a "file" instead of a number: the name of its jpg. "part" cuts a detail out of it.
 
   Making a painting again changes its areas, and players who are painting it start again. So only do that when needed.
 */
@@ -18,18 +19,20 @@ const read = file => fs.readFileSync(path.join(GAME, 'js', file), 'utf8');
 const EDGE = .025;               // so much is cut off on every side, because many pictures show a bit of the frame
 
 // Runs in the browser. Gives the map, the painting itself, and a small preview.
-async function convert(source) {
+async function convert(source, part) {
   const picture = new Image();
   picture.src = source;
   await picture.decode();
-  const { naturalWidth: wide, naturalHeight: high } = picture, cut = EDGE_PART, inside = 1 - 2 * cut;
+  const { naturalWidth, naturalHeight } = picture;
+  const [left, top, right, bottom] = part ?? [EDGE_PART, EDGE_PART, 1 - EDGE_PART, 1 - EDGE_PART];
+  const wide = (right - left) * naturalWidth, high = (bottom - top) * naturalHeight;
   const draw = size => {
-    const scale = size / Math.max(wide, high) / inside, canvas = document.createElement('canvas');
-    canvas.width = Math.round(wide * inside * scale);
-    canvas.height = Math.round(high * inside * scale);
+    const scale = size / Math.max(wide, high), canvas = document.createElement('canvas');
+    canvas.width = Math.round(wide * scale);
+    canvas.height = Math.round(high * scale);
     const paper = canvas.getContext('2d');
     paper.imageSmoothingQuality = 'high';
-    paper.drawImage(picture, wide * cut, high * cut, wide * inside, high * inside, 0, 0, canvas.width, canvas.height);
+    paper.drawImage(picture, left * naturalWidth, top * naturalHeight, wide, high, 0, 0, canvas.width, canvas.height);
     return canvas;
   };
   const small = draw(PHOTO_SIZE), { data } = small.getContext('2d').getImageData(0, 0, small.width, small.height);
@@ -43,14 +46,14 @@ async function convert(source) {
 (async () => {
   const PAINTINGS = new Function(read('paintings.js') + '; return PAINTINGS;')();
   const browser = await chromium.launch(), page = await browser.newPage();
-  await page.addScriptTag({ content: [read('areas.js'), read('photo.js'), convert.toString().replace('EDGE_PART', EDGE)].join('\n') });
+  await page.addScriptTag({ content: [read('areas.js'), read('photo.js'), convert.toString().replaceAll('EDGE_PART', EDGE)].join('\n') });
   fs.mkdirSync(path.join(GAME, 'js/paintings'), { recursive: true });
   const previewFile = path.join(GAME, 'js/paintings/previews.js');
   const previews = fs.existsSync(previewFile) ? JSON.parse(fs.readFileSync(previewFile, 'utf8').match(/\{[^]*\}/)[0]) : {};
-  for (const { id, museum } of PAINTINGS) {
+  for (const { id, museum, file = museum, part } of PAINTINGS) {
     if (only.length && !only.includes(id)) continue;
-    const source = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(folder, museum + '.jpg')).toString('base64');
-    const { map, photo, preview } = await page.evaluate(`convert(${JSON.stringify(source)})`);
+    const source = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(folder, file + '.jpg')).toString('base64');
+    const { map, photo, preview } = await page.evaluate(`convert(${JSON.stringify(source)}, ${JSON.stringify(part)})`);
     fs.writeFileSync(path.join(GAME, 'js/paintings', id + '.js'), `// Made by tools/make-paintings.js\npaintingData['${id}'] = ${JSON.stringify({ map, photo })};\n`);
     previews[id] = preview;
     console.log(id, Math.round((map.length + photo.length) / 1024), 'KB');
