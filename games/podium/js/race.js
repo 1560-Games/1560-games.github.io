@@ -11,6 +11,7 @@
     now         seconds since the start
     lap         the lap of the leader, from 0
     safety      until which lap of the leader the safety car drives, or 0
+    isCalm      no crashes, mistakes or hot engines, for the lesson
     seed, dice  for chance(): the same seed and the same choices give the same race
   A car goes forward by a part of a lap in each step: the length of the step divided by its lap time at that
   moment. All times are in seconds, and a lower lap time is a faster car.
@@ -194,7 +195,7 @@ function tryToPass(race, track, car, front, zone, events) {
   const odds = zone.ease * (.1 + faster * .42 + speed + (car.driver.fight - front.driver.fight) * .0035);
   // Two cars of the same team do not fight: the faster one may go past
   if (car.team === front.team ? faster > .15 : chance(race) < Math.min(.93, odds)) { car.passing = front.id; return; }
-  if (chance(race) < .0025) { retire(race, car, 'crash', events); if (chance(race) < .4) retire(race, front, 'crash', events); }
+  if (!race.isCalm && chance(race) < .0025) { retire(race, car, 'crash', events); if (chance(race) < .4) retire(race, front, 'crash', events); }
 }
 
 function retire(race, car, reason, events) {
@@ -255,7 +256,7 @@ function stand(race, car, events) {
 function badLuck(race, car, events) {
   const { risk } = TEMPOS[car.tempo], wet = race.wet[race.lap], isSlow = race.lap < race.safety, long = 24 / race.laps;
   car.luck = spread(race) * .45;
-  if (isSlow) return;
+  if (isSlow || race.isCalm) return;
   const slippery = 1 + (car.tyre === 'rain' ? 1.5 : 9) * wet * (1.3 - car.driver.rain / 125) + (car.wear > 1 ? 4 : 0);
   if (chance(race) < .0009 * risk * slippery * long) return retire(race, car, 'crash', events);
   if (chance(race) < .012 * risk * slippery) { car.luck += 1.5 + chance(race) * 2.5; events.push({ type: 'mistake', car: car.id }); }

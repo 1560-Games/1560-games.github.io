@@ -36,7 +36,8 @@ const MODES = {
      season, round, calendar                only in a season. In winter, round is the length of the calendar
      goals, goal, wing                      for the coming race: the sponsor's goals, which one you chose, your wing
      race                                   see race.js */
-function makeWorld(mode, level, seed) {
+function makeWorld(mode, level, anySeed) {
+  const seed = MODES[mode].seed ?? anySeed;
   const { races, isEqual } = MODES[mode], { strength, money, rivals } = MODES[mode].levels[level];
   const world = { seed, dice: 0, phase: 'base', money, rivals, workshop: 0, wing: 3, goal: null, goals: null, bill: null, race: null, totals: { wins: 0, podiums: 0, races: 0 } };
   makeTeams(world, { strength, isEqual });
@@ -48,6 +49,9 @@ function makeWorld(mode, level, seed) {
   prepare(world);
   return world;
 }
+
+// The first race with the owl, see lesson.js. Not enumerable: so it is not in the lists of ways to play and statistics
+Object.defineProperty(MODES, 'lesson', { value: { about: 'aboutLesson', levels: { easy: LEVELS.easy }, laps: 12, isLesson: true, seed: 30 } });
 
 const trackNow = world => world.calendar[Math.min(world.season ? world.round : 0, world.calendar.length - 1)];
 
@@ -63,9 +67,10 @@ function prepare(world) {
 }
 
 function qualify({ mode, world }) {
-  const { laps, showers, twoTyres } = MODES[mode], seed = trackNow(world);
-  world.race = makeRace({ seed: rollWhole(world, 1, 2 ** 30), track: seed, laps, showers, twoTyres, entries: makeEntries(world, trackOf(seed), world.wing) });
-  for (const car of world.race.cars) if (car.isMine) car.tyre = adviseStart(world.race, car);
+  const { laps, showers, twoTyres, isLesson } = MODES[mode], seed = trackNow(world);
+  world.race = makeRace({ seed: rollWhole(world, 1, 2 ** 30), track: seed, laps, showers, twoTyres, ...(isLesson && { rainChance: 0 }), entries: makeEntries(world, trackOf(seed), world.wing) });
+  if (isLesson) { world.race.isCalm = true; world.race.doubt.phantom = null; }      // no rain expected either
+  else for (const car of world.race.cars) if (car.isMine) car.tyre = adviseStart(world.race, car);
   world.phase = 'grid';
 }
 
@@ -75,12 +80,12 @@ function begin({ world }) {
 }
 
 // One step of the race. After the flag comes the result
-function playRace({ world }) {
+function playRace({ mode, world }) {
   const events = tick(world.race);
   if (!world.race.isOver) return events;
   world.phase = 'result';
   settle(world);
-  if (!world.season) events.push({ type: 'over' });      // one race: that was it
+  if (!world.season && !MODES[mode].isLesson) events.push({ type: 'over' });      // one race: that was it
   return events;
 }
 

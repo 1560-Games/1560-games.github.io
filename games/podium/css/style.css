@@ -114,6 +114,26 @@ h2.between { font-size: 20px; margin-top: 6px; }
 .tyre-choice .tyre { width: 28px; height: 28px; border-width: 4px; font-size: 14px; }
 .start-car .advice { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--own); font-weight: 600; }
 
+/* ---------- Holding a choice, see help.js ---------- */
+[data-help] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.panel button:disabled { pointer-events: none; }       /* so that holding it reaches the row around it */
+.hold-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 4px; font-size: 14px; line-height: 1.3; font-weight: 600; }
+.help-fact { padding: 10px 12px; border-radius: 10px; background: var(--peer); font-weight: 600; }
+.help-fact:empty { display: none; }
+
+/* ---------- The first race, see lesson.js ---------- */
+.lesson { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #ffd23f; color: #231744; }
+.lesson > div { flex: 1; display: grid; gap: 8px; }
+.lesson p { font-size: 15px; line-height: 1.35; font-weight: 600; }
+.lesson .main-button { min-height: 44px; background: #43307a; color: #ffffff; }
+svg.lesson-owl { flex: none; width: 58px; height: 58px; fill: none; stroke: none; }
+.lesson-button svg.lesson-owl { width: 46px; height: 46px; }
+:is(.race, .controls) { position: relative; }
+:is(.race, .controls) .lesson { position: absolute; z-index: 2; inset: auto 0 0; box-shadow: 0 4px 18px rgb(12 6 32 / .5); }
+.controls .lesson { inset: 0 0 auto; }
+.pointed { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.card .pointed { outline-color: light-dark(#e07a00, #ffd23f); }
+
 /* ---------- The race ---------- */
 .race { grid-area: stage; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; gap: 8px; min-height: 0; }
 .race .stage { grid-area: auto; }
@@ -137,6 +157,7 @@ h2.between { font-size: 20px; margin-top: 6px; }
 .who { flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .about small { font-variant-numeric: tabular-nums; }
 .tyres { min-height: 32px; }                     /* room for two lines of advice, so that nothing jumps */
+.wear-box { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 .wear { width: 64px; height: 9px; border-radius: 5px; background: var(--line); overflow: hidden; }
 .wear i { display: block; height: 100%; border-radius: 5px; background: #2fa36b; }
 .wear.worn i { background: #e4572e; }
@@ -168,7 +189,9 @@ h2.between { font-size: 20px; margin-top: 6px; }
   .cars { gap: 6px; } .car { padding: 5px 8px 7px; } .about { min-height: 24px; } .tyres { min-height: 31px; } .place { font-size: 21px; }
   .buttons { margin-top: 3px; } .buttons button { min-height: 40px; } .speeds { margin-top: 6px; } .speeds button { min-height: 40px; } .ranking { font-size: 11.5px; }
 }
-@media (max-height: 600px) and (orientation: portrait) { .ranking { font-size: 10px; line-height: 1; } .ranking small { font-size: 9.5px; } .ranking .tyre { width: 11px; height: 11px; border-width: 1px; font-size: 7px; } }
+@media (max-height: 600px) and (orientation: portrait) {
+  .lesson { padding: 10px; gap: 8px; } .lesson p { font-size: 13.5px; line-height: 1.25; } .lesson svg.lesson-owl { width: 40px; height: 40px; }
+  .ranking { font-size: 10px; line-height: 1; } .ranking small { font-size: 9.5px; } .ranking .tyre { width: 11px; height: 11px; border-width: 1px; font-size: 7px; } }
 @media (max-width: 340px) {
   .status { font-size: 12.5px; } .tabs button { font-size: 12.5px; } .ranking { width: 112px; }
   .track-row { grid-template-columns: 118px 1fr; gap: 10px; } .bars div { grid-template-columns: 104px 1fr; font-size: 13px; }

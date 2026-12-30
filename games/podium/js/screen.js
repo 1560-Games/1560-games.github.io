@@ -57,14 +57,14 @@ const onTap = () => { if (game.world.phase === 'race') goOn(); };
 
 let behind = 0;                                 // seconds of racing that still have to be played
 function playStep(seconds) {
-  if (game.world.phase !== 'race') return [];
+  if (game.world.phase !== 'race' || lessonNow) return [];           // the race waits while the owl explains
   behind += seconds * RATE * speedNow();
   const events = [];
   while (behind >= TICK && game.world.phase === 'race') {
     behind -= TICK;
     events.push(...playRace(game));
   }
-  if (game.world.phase === 'result') setTimeout(() => { saveGame(); draw(); if (game.world.season) isWaiting = true; });
+  if (game.world.phase === 'result') setTimeout(() => { saveGame(); draw(); if (game.world.season || MODES[game.mode].isLesson) isWaiting = true; });
   return events;
 }
 const speedNow = () => SPEEDS[settings.speed ?? 0];
@@ -109,6 +109,7 @@ function refresh(time) {
   if (game.world.phase !== 'race') return;
   drawRanking(game.world);
   drawCards(game.world);
+  checkLesson();
 }
 
 function setHtml(element, html) {
@@ -146,13 +147,13 @@ function drawCards(world) {
     const isDone = !isRacing(car), isUrgent = !isDone && !car.box && (car.hot && car.tempo !== 'save' || advice[seat].lap !== null && advice[seat].lap <= 1 && wise);
     if (isDone) choosing[seat] = false;
     const buttons = choosing[seat]
-      ? Object.keys(TYRES).map(tyre => `<button data-tyre="${tyre}" aria-label="${t('pitWith', { tyre: tyreName(tyre) })}">${badge(tyre)}<span>${tyreName(tyre)}</span></button>`).join('') + `<button data-tyre="" class="stop" aria-label="${t('noStop')}">✕</button>`
-      : Object.keys(TEMPOS).map(tempo => `<button data-tempo="${tempo}" aria-pressed="${car.tempo === tempo}" ${isDone ? 'disabled' : ''}>${t(tempo)}</button>`).join('') +
-        `<button data-pit class="pit" aria-pressed="${Boolean(car.box)}" ${isDone || car.pit ? 'disabled' : ''}>${car.box ? t('pitWith', { tyre: tyreName(car.box)[0] }) : t('toPit')}</button>`;
+      ? Object.keys(TYRES).map(tyre => `<button data-tyre="${tyre}" data-help="${TYRE_NAMES[tyre]}" data-car="${car.id}" aria-label="${t('pitWith', { tyre: tyreName(tyre) })}">${badge(tyre)}<span>${tyreName(tyre)}</span></button>`).join('') + `<button data-tyre="" data-help="noStop" class="stop" aria-label="${t('noStop')}">✕</button>`
+      : Object.keys(TEMPOS).map(tempo => `<button data-tempo="${tempo}" data-help="${tempo}" aria-pressed="${car.tempo === tempo}" ${isDone ? 'disabled' : ''}>${t(tempo)}</button>`).join('') +
+        `<button data-pit data-help="toPit" data-car="${car.id}" class="pit" aria-pressed="${Boolean(car.box)}" ${isDone || car.pit ? 'disabled' : ''}>${car.box ? t('pitWith', { tyre: tyreName(car.box)[0] }) : t('toPit')}</button>`;
     const card = find('car-' + seat), focused = card.contains(document.activeElement) ? [...card.querySelectorAll('button')].indexOf(document.activeElement) : -1;
     setHtml(card.querySelector('.about'), `<b class="place">${car.out ? '–' : placeOf(race, car)}</b><b class="who">${driver.last}</b><small>${state}</small>`);
-    setHtml(card.querySelector('.tyres'), `${badge(car.tyre)}<span class="wear${worn > WORN * 100 ? ' worn' : ''}" role="img" aria-label="${t('tyreAge', { n: worn })}"><i style="width:${worn}%"></i></span><small>${worn}%</small>
-      <span class="advice${isUrgent ? ' now' : ''}">${wise ? OWL + `<span>${wise}</span>` : ''}</span>`);
+    setHtml(card.querySelector('.tyres'), `<span class="wear-box" data-help="tyreWear">${badge(car.tyre)}<span class="wear${worn > WORN * 100 ? ' worn' : ''}" role="img" aria-label="${t('tyreAge', { n: worn })}"><i style="width:${worn}%"></i></span><small>${worn}%</small></span>
+      <span class="advice${isUrgent ? ' now' : ''}" data-help="showAdvice">${wise ? OWL + `<span>${wise}</span>` : ''}</span>`);
     setHtml(card.querySelector('.buttons'), buttons);
     card.querySelector('.buttons').classList.toggle('five', choosing[seat]);
     if (focused >= 0) (card.querySelectorAll('button')[focused] ?? card.querySelector('button'))?.focus({ preventScroll: true });
@@ -174,6 +175,7 @@ function order(seat, { tempo, tyre, pit }) {
   playSound('click');
   saveGame();
   drawCards(game.world);
+  checkLesson();
 }
 [0, 1].forEach(seat => find('car-' + seat).addEventListener('click', event => {
   const button = event.target.closest('button');
@@ -207,7 +209,7 @@ box.addEventListener('change', () => { changeSetting('advice', box.checked); dra
 function openRace() {
   behind = 0;
   message = { text: '', weight: 0, age: 0 };
-  setText('note', '');
+  setText('note', settings.knowsHold || game.mode === 'lesson' ? '' : t('holdHint'));
   hideBanner();
   playSound('start');
   showBanner(t('go'));
@@ -227,7 +229,7 @@ function onShow() {
 // arcade-screen.js draws the start screen and the bar at the top; this adds the panel
 const drawArcade = draw;
 draw = () => {
-  if (view !== 'home') drawPanel();
+  if (view === 'home') placeLesson(); else drawPanel();
   drawArcade();
 };
 

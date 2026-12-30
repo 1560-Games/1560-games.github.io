@@ -27,24 +27,24 @@ const OWL = '<svg class="owl-sign" viewBox="12 60 140 190" aria-hidden="true">' 
 
 function raceTab(world) {
   if (isWinter(world)) return winterTab(world);
-  const track = trackOf(trackNow(world)), { laps, showers } = MODES[game.mode], [car] = makeEntriesOfMine(world);
+  const track = trackOf(trackNow(world)), { laps, showers, isLesson } = MODES[game.mode], [car] = makeEntriesOfMine(world);
   const { engine, aero, grip } = track.weights, most = Math.max(engine, aero, grip);
   return `<section class="card">
       <div class="track-row">${smallMap(track)}<div>
         <h2>${track.name}</h2>
         <p>${t('trackFacts', { km: number(track.metres / 1000), n: laps })}</p>
-        <p>${t('rainOdds', { n: showers ? 100 : Math.round(track.rainChance * 100) })}</p></div></div>
+        <p>${t('rainOdds', { n: showers ? 100 : isLesson ? 0 : Math.round(track.rainChance * 100) })}</p></div></div>
       <h3>${t('asksFor')}</h3>
-      <dl class="bars">${[['engine', engine], ['aero', aero], ['grip', grip]].map(([part, value]) => `<div><dt>${t(part)}</dt><dd>${bar(value / most * 100)}</dd></div>`).join('')}</dl>
+      <dl class="bars">${[['engine', engine], ['aero', aero], ['grip', grip]].map(([part, value]) => `<div data-help="${part}"><dt>${t(part)}</dt><dd>${bar(value / most * 100)}</dd></div>`).join('')}</dl>
     </section>
-    <section class="card">
+    <section class="card" data-help="wing">
       <h3>${t('wing')}</h3>
       <div class="stepper"><button data-do="wing" data-by="-.5" aria-label="${t('smaller')}" ${world.wing <= 1 ? 'disabled' : ''}>−</button>${bar((world.wing - 1) * 25)}<button data-do="wing" data-by=".5" aria-label="${t('larger')}" ${world.wing >= 5 ? 'disabled' : ''}>+</button></div>
       <p class="pair" role="status"><span>${t('lapTime')} <b>${lapText(pureTime(track, car))}</b></span><span>${t('topSpeed')} <b>${Math.round(topSpeedOf(track, world.wing) * 3.6)} km/h</b></span></p>
       <p class="small">${t('wingAbout')}</p>
     </section>
     ${world.goals ? `<section class="card"><h3>${t('sponsor')}</h3><div class="choices" role="group">${world.goals.map((goal, i) =>
-      `<button data-do="goal" data-goal="${i}" aria-pressed="${i === world.goal}"><span>${goalText(goal)}</span><b>${money(goal.pays)}</b></button>`).join('')}</div></section>` : ''}`;
+      `<button data-do="goal" data-help="sponsor" data-title="${goalText(goal)}" data-goal="${i}" aria-pressed="${i === world.goal}"><span>${goalText(goal)}</span><b>${money(goal.pays)}</b></button>`).join('')}</div></section>` : ''}`;
 }
 const goalText = ({ kind, n }) => (kind === 'finish' ? t('goalFinish') : kind === 'fastest' ? t('goalFastest') : n === 1 ? t('goalWin') : t('goalPlace', { n }));
 const makeEntriesOfMine = world => myTeam(world).drivers.map(driver => ({ driver, parts: myTeam(world).parts, wing: world.wing }));
@@ -62,11 +62,11 @@ function winterTab(world) {
 function garageTab(world) {
   const team = myTeam(world), best = part => Math.max(...world.teams.slice(1).map(({ parts }) => parts[part]));
   const isFull = world.workshop >= WORKSHOP_STEPS;
-  return `<section class="card"><ul class="rows">${PARTS.map(part => { const cost = money(upgradeCost(world, part)), level = team.parts[part]; return `<li>
+  return `<section class="card"><ul class="rows">${PARTS.map(part => { const cost = money(upgradeCost(world, part)), level = team.parts[part]; return `<li data-help="${part}">
       <div><b>${t(part)}</b><small>${t(part + 'About')}</small>${bar(level, best(part))}</div>
       <button data-do="upgrade" data-part="${part}" ${canUpgrade(world, part) ? '' : 'disabled'} aria-label="${t('improve', { name: t(part), cost })}">${level >= 100 ? t('full') : cost}</button></li>`; }).join('')}</ul>
       <p class="small">${t('barAbout')}</p></section>
-    <section class="card"><ul class="rows"><li><div><b>${t('workshop')} ${world.workshop}/${WORKSHOP_STEPS}</b><small>${t('workshopAbout')}</small></div>
+    <section class="card"><ul class="rows"><li data-help="workshop"><div><b>${t('workshop')} ${world.workshop}/${WORKSHOP_STEPS}</b><small>${t('workshopAbout')}</small></div>
       <button data-do="workshop" ${isFull || world.money < workshopCost(world) ? 'disabled' : ''} aria-label="${t('improve', { name: t('workshop'), cost: money(workshopCost(world)) })}">${isFull ? t('full') : money(workshopCost(world))}</button></li></ul></section>
     <section class="card"><label class="name-field"><b>${t('teamName')}</b><input id="team-name" maxlength="18" autocomplete="off" placeholder="${t('myTeamName')}" value="${safe(team.name ?? '')}"></label></section>`;
 }
@@ -76,7 +76,7 @@ function garageTab(world) {
 // The word and the name in the driver of every skill
 const SKILLS = [['speed', 'speed'], ['care', 'care'], ['rainSkill', 'rain'], ['fight', 'fight']];
 const skills = driver => `<dl class="bars">${SKILLS.map(([word, skill]) =>
-  `<div><dt>${t(word)}</dt><dd>${bar(driver[skill])}<span class="value">${Math.round(driver[skill])}</span></dd></div>`).join('')}</dl>`;
+  `<div data-help="${word}"><dt>${t(word)}</dt><dd>${bar(driver[skill])}<span class="value">${Math.round(driver[skill])}</span></dd></div>`).join('')}</dl>`;
 
 // How much better or worse a candidate is than your own driver, from the rounded numbers that are on the screen
 function difference(candidate, mine) {
@@ -87,9 +87,9 @@ function difference(candidate, mine) {
 // The skills of a candidate, with a column for each of your drivers. The button below it hires in that place.
 const compareTable = (driver, mine, cost, canPay) => `<table class="compare">
   <thead><tr><td>${t('comparedWith')}</td>${mine.map(own => `<th scope="col" aria-label="${nameOf(own)}">${codeOf(own)}</th>`).join('')}</tr></thead>
-  <tbody>${SKILLS.map(([word, skill]) => `<tr><th scope="row"><span>${t(word)} <b>${Math.round(driver[skill])}</b></span>${bar(driver[skill])}</th>${
+  <tbody>${SKILLS.map(([word, skill]) => `<tr data-help="${word}"><th scope="row"><span>${t(word)} <b>${Math.round(driver[skill])}</b></span>${bar(driver[skill])}</th>${
     mine.map(own => difference(driver[skill], own[skill])).join('')}</tr>`).join('')}</tbody>
-  <tfoot><tr><td>${t('hireFor', { cost })}</td>${mine.map((own, seat) => `<td><button data-do="hire" data-id="${driver.id}" data-seat="${seat}" ${canPay ? '' : 'disabled'}
+  <tfoot><tr data-help="forHire" data-title="${nameOf(driver)}"><td>${t('hireFor', { cost })}</td>${mine.map((own, seat) => `<td><button data-do="hire" data-id="${driver.id}" data-seat="${seat}" ${canPay ? '' : 'disabled'}
     aria-label="${t('hireInstead', { name: nameOf(driver), other: nameOf(own), cost })}">${codeOf(own)}</button></td>`).join('')}</tr></tfoot></table>`;
 
 function driversTab(world) {
@@ -132,11 +132,11 @@ function gridPanel(world) {
   return `<section class="card"><h3>${t('startTyres')}</h3>${mine.map(car => {
       const plan = bestPlan(race, car, true).stints.map(({ tyre, laps }) => t('stint', { tyre: tyreName(tyre).toLowerCase(), n: laps })).join(', ');
       return `<div class="start-car"><p><b>${nameOf(myTeam(world).drivers.find(({ id }) => id === car.driver.id))}</b> ${t('startsAt', { n: car.grid })}</p>
-        <div class="tyre-choice" role="group">${Object.keys(TYRES).map(tyre => `<button data-do="tyre" data-car="${car.id}" data-tyre="${tyre}" aria-pressed="${car.tyre === tyre}">${badge(tyre)}<span>${tyreName(tyre)}</span></button>`).join('')}</div>
-        ${settings.advice === false ? '' : `<p class="advice">${OWL}<span>${t('owlPlan', { plan })}</span></p>`}</div>`;
+        <div class="tyre-choice" role="group">${Object.keys(TYRES).map(tyre => `<button data-do="tyre" data-help="${TYRE_NAMES[tyre]}" data-car="${car.id}" data-tyre="${tyre}" aria-pressed="${car.tyre === tyre}">${badge(tyre)}<span>${tyreName(tyre)}</span></button>`).join('')}</div>
+        ${settings.advice === false ? '' : `<p class="advice" data-help="showAdvice">${OWL}<span>${t('owlPlan', { plan })}</span></p>`}</div>`;
     }).join('')}</section>
-    <section class="card"><h3>${t('weather')}</h3>${weatherStrip(race)}<p class="small">${t('weatherStrip')}</p></section>
-    <section class="card"><h3>${t('grid')}</h3><ol class="grid-list">${race.order.map((id, i) => { const car = race.cars[id]; return `<li${car.isMine ? ' class="mine"' : ''}><span>${i + 1}</span>${stripe(world.teams[car.team])}<b>${car.code}</b><small>${lapText(car.qualified)}</small></li>`; }).join('')}</ol></section>`;
+    <section class="card" data-help="weather"><h3>${t('weather')}</h3>${weatherStrip(race)}<p class="small">${t('weatherStrip')}</p></section>
+    <section class="card" data-help="grid"><h3>${t('grid')}</h3><ol class="grid-list">${race.order.map((id, i) => { const car = race.cars[id]; return `<li${car.isMine ? ' class="mine"' : ''}><span>${i + 1}</span>${stripe(world.teams[car.team])}<b>${car.code}</b><small>${lapText(car.qualified)}</small></li>`; }).join('')}</ol></section>`;
 }
 
 /* ---------- The result ---------- */
@@ -159,10 +159,12 @@ function resultPanel(world) {
 
 const TABS = { race: ['tabRace', raceTab], garage: ['tabGarage', garageTab], drivers: ['tabDrivers', driversTab], table: ['tabTable', tableTab] };
 
+// The key of its words, which help.js needs too, and the words
 function mainButton(world) {
-  if (world.phase === 'grid') return t('startRace');
-  if (world.phase === 'result') return t('goFurther');
-  return isWinter(world) ? t('nextSeason', { n: world.season + 1 }) : t('toQualifying');
+  const say = (key, holes) => [key, t(key, holes)];
+  if (world.phase === 'grid') return say('startRace');
+  if (world.phase === 'result') return say('goFurther');
+  return isWinter(world) ? say('nextSeason', { n: world.season + 1 }) : say('toQualifying');
 }
 
 let shownPanel = '';                            // so that a new panel starts at the top, and the same one stays where it was
@@ -172,12 +174,15 @@ function drawPanel() {
   if (phase === 'race') return;
   const html = phase === 'grid' ? gridPanel(world) : phase === 'result' ? resultPanel(world) : TABS[hasTabs ? tab : 'race'][1](world);
   find('tabs').hidden = !hasTabs;
-  find('tabs').innerHTML = hasTabs ? Object.entries(TABS).map(([name, [word]]) => `<button data-do="tab" data-tab="${name}" aria-pressed="${name === tab}">${t(word)}</button>`).join('') : '';
-  find('panel').innerHTML = html;
-  setText('main-button', mainButton(world));
+  find('tabs').innerHTML = hasTabs ? Object.entries(TABS).map(([name, [word]]) => `<button data-do="tab" data-help="${word}" data-tab="${name}" aria-pressed="${name === tab}">${t(word)}</button>`).join('') : '';
+  find('panel').innerHTML = (settings.knowsHold || game.mode === 'lesson' ? '' : `<p class="hold-hint">${OWL}<span>${t('holdHint')}</span></p>`) + html;
+  const [word, title] = mainButton(world);
+  setText('main-button', title);
+  Object.assign(find('main-button').dataset, { help: word, title });
   const key = [phase, hasTabs && tab, world.round, world.season].join();
   if (key !== shownPanel) find('panel').scrollTop = 0;
   shownPanel = key;
+  checkLesson();
 }
 
 const DEEDS = {
@@ -219,6 +224,7 @@ find('main-button').addEventListener('click', () => {
   game.seconds = Math.max(1, game.seconds);
   if (world.phase === 'base') { if (isWinter(world)) { nextSeason(world); prepare(world); tab = 'race'; } else qualify(game); }
   else if (world.phase === 'grid') { begin(game); openRace(); }
+  else if (MODES[game.mode].isLesson) return endLesson();
   else if (world.phase === 'result' && !world.season) return showEnd();
   else if (world.phase === 'result') { prepare(world); tab = 'race'; if (isWinter(world)) countSeason(); }
   playSound('click');
