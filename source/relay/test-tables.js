@@ -42,12 +42,23 @@ const ask = async (address, { body, key, headers, ...rest } = {}) => {
 const makeKey = letter => letter.repeat(22);
 const setup = { color: 1 };
 
+// Every line has a random number. We check that, and then leave it out, because the tests cannot know it.
+const lucks = [];
+function withoutLuck(message) {
+  for (const line of message.lines ?? []) {
+    assert(Number.isInteger(line.luck) && line.luck >= 0 && line.luck < 2 ** 32);
+    lucks.push(line.luck);
+    delete line.luck;
+  }
+  return message;
+}
+
 // A connection that keeps what it hears. next() waits for the next message.
 function connect(table, first) {
   const socket = new WebSocket(`${PLAY.replace('http', 'ws')}/${table}`, { headers: { Origin: SITE } });
   const heard = [], waiting = [];
   const receive = message => (waiting.length ? waiting.shift()(message) : heard.push(message));
-  socket.onmessage = ({ data }) => receive(data === 'pong' ? data : JSON.parse(data));
+  socket.onmessage = ({ data }) => receive(data === 'pong' ? data : withoutLuck(JSON.parse(data)));
   socket.onclose = ({ code }) => receive({ closed: code });
   socket.onopen = () => first && socket.send(JSON.stringify(first));
   return {
@@ -91,7 +102,9 @@ async function test() {
   // Too late: the phone hears what it missed, and nothing is added
   one.say({ n: 1, text: 'd2d4' });
   assert.deepEqual(await one.next(), reply);
-  assert.deepEqual((await ask(`/${table}?from=1`, { key: white })).slice(0, 2), [200, { full: true, lines: reply.lines }]);
+  const [seen, news] = await ask(`/${table}?from=1`, { key: white });
+  assert.deepEqual([seen, withoutLuck(news)], [200, { full: true, lines: reply.lines }]);
+  assert.equal(new Set(lucks).size, 2, 'two lines, and everybody gets the same two numbers');
   assert.equal((await ask(`/${table}?from=0`, { key: makeKey('x') }))[0], 403);
   two.say('ping');
   assert.equal(await two.next(), 'pong');
@@ -150,8 +163,8 @@ async function test() {
 
   const friend = connect(other, { key: black, from: 0 });
   await friend.next(); await friend.next();
-  friend.say({ n: 0, text: 'x', note: 'check' });
-  assert.equal(open(await nextPush()).note, 'check');
+  friend.say({ n: 0, text: 'x', game: 'checkers', note: 'check' });   // another game at the same table
+  assert.deepEqual(open(await nextPush()), { game: 'checkers', table: other, note: 'check' });
   await friend.next();
   friend.say({ n: 1, text: 'x' });                  // no note, no notification
   await friend.next();
@@ -162,8 +175,8 @@ async function test() {
   looking.close();
   await friend.next();
   pushAnswer = 410;                                 // notifications were turned off
-  friend.say({ n: 3, text: 'x', note: 'over' });
-  assert.equal(open(await nextPush()).note, 'over');
+  friend.say({ n: 3, text: 'x', game: '../x', note: 'over' });
+  assert.deepEqual(open(await nextPush()), { game: 'chess', table: other, note: 'over' });
   await friend.next();
   friend.say({ n: 4, text: 'x', note: 'turn' });
   await friend.next();

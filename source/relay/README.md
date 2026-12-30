@@ -28,7 +28,8 @@ the `Doorman`. Without that key all notifications stop until players turn them o
 
 It keeps the moves, two random keys and the time of each move, no names or internet addresses. Who wants notifications also
 leaves the address that the browser made for them, at that one game. At most 1000 new games a day,
-100 from one internet address. A game disappears two months after its last move.
+100 from one internet address. A table disappears a year after its last move. Two friends can keep
+playing at the same table.
 
 ## Files
 

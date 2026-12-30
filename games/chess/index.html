@@ -7,11 +7,12 @@
 <head>
   <meta charset="utf-8">
   <title>Chess</title>
-  <meta name="claude:search" content="A playable chess game for phones and computers. Play against the computer at five levels, from beginner to expert, against a friend on the same screen, or against a friend on another phone with a link. Has a chess clock, statistics, undo, hints, possible moves, captured pieces and a move list, in English, Dutch, French and German. A soft violet chessboard on deep violet, with bright mint highlights.">
+  <meta name="claude:search" content="A playable chess game for phones and computers. Play against the computer at five levels, from beginner to expert, against a friend on the same screen, or against a friend on another phone: one link, and after that game after game with a score between the two of you. Has a chess clock, statistics, undo, hints, possible moves, captured pieces and a move list, in English, Dutch, French and German. A soft violet chessboard on deep violet, with bright mint highlights.">
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; style.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
   <link rel="manifest" href="../../manifests/chess-en.webmanifest">
@@ -82,18 +83,9 @@
       <p id="message" class="message" role="status"></p>
 
       <div class="tools">
-        <!-- Only online: send the link again, accept a draw, or play another game with the same friend -->
-        <button id="invite-button" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span data-text="onlineSend"></span>
-        </button>
-        <button id="notify-button" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21.500h4"/></svg><span data-text="pushMe"></span>
-        </button>
+        <!-- online-screen.js adds more buttons for online games. This one is only for online games too. -->
         <button id="accept-button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-text="acceptDraw"></span>
-        </button>
-        <button id="rematch-button" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg><span data-text="playAnother"></span>
         </button>
         <button id="undo-button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><span data-text="undo"></span>
@@ -113,50 +105,6 @@
   <dialog id="variants-dialog" aria-labelledby="variants-title">
     <h2 id="variants-title" data-text="variants"></h2>
     <ul id="variant-list" class="mode-list"></ul>
-    <button class="plain-button" data-close data-text="cancel"></button>
-  </dialog>
-
-  <!-- Your games against friends online. openOnlineList() in screen.js fills the list. -->
-  <dialog id="online-dialog" aria-labelledby="online-title">
-    <h2 id="online-title" data-text="onlineList"></h2>
-    <ul id="online-list" class="mode-list online-list"></ul>
-    <label id="push-option" class="option">
-      <input type="checkbox" id="push-on">
-      <span><span data-text="pushOption"></span><small data-text="pushOptionAbout"></small></span>
-    </label>
-    <p id="push-problem" role="status" hidden></p>
-    <button id="online-new-button" class="main-button" data-text="newGame"></button>
-    <button class="plain-button" data-close data-text="close"></button>
-  </dialog>
-
-  <dialog id="names-dialog" aria-labelledby="names-title">
-    <h2 id="names-title" data-text="onlineNames"></h2>
-    <form id="names-form" method="dialog">
-      <label class="name-option"><span data-text="onlineGameName"></span>
-        <input id="game-name" class="text-field" maxlength="24" autocomplete="off" enterkeyhint="done">
-      </label>
-      <label class="name-option"><span data-text="onlineFriendName"></span>
-        <input id="friend-name" class="text-field" maxlength="20" autocomplete="off" enterkeyhint="done">
-      </label>
-      <p class="promise" data-text="onlineFriendNameAbout"></p>
-      <button class="main-button" data-text="onlineSave"></button>
-    </form>
-    <button class="plain-button" data-close data-text="cancel"></button>
-  </dialog>
-
-  <dialog id="invite-dialog" aria-labelledby="invite-title">
-    <h2 id="invite-title" data-text="onlineInviteTitle"></h2>
-    <p data-text="onlineInviteAbout"></p>
-    <input id="invite-link" class="text-field" readonly data-label="onlineInviteTitle">
-    <button id="send-button" class="main-button" autofocus><span role="status" data-text="onlineSend"></span></button>
-    <button class="plain-button" data-close data-text="close"></button>
-  </dialog>
-
-  <!-- What you see after opening the link of a friend -->
-  <dialog id="join-dialog" aria-labelledby="join-title">
-    <h2 id="join-title" data-text="onlineInvited"></h2>
-    <p id="join-text" role="status"></p>
-    <button id="join-button" class="main-button"></button>
     <button class="plain-button" data-close data-text="cancel"></button>
   </dialog>
 
@@ -277,7 +225,9 @@
   <script src="js/texts.js"></script>
   <script src="js/online-texts.js"></script>
   <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
   <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
   <script src="js/owl.js"></script>
   <script src="js/pieces.js"></script>
   <script src="js/rules.js"></script>

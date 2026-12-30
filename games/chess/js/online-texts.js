@@ -15,18 +15,25 @@ Object.assign(TEXTS, {
   onlineGames: { en: ['{n} game going on', '{n} games going on'], nl: ['{n} spel bezig', '{n} spellen bezig'], fr: ['{n} partie en cours', '{n} parties en cours'], de: ['{n} laufendes Spiel', '{n} laufende Spiele'] },
   onlineYourTurns: { en: 'your turn in {n}', nl: 'jij bent aan de beurt in {n}', fr: 'à vous de jouer dans {n}', de: 'du bist dran in {n}' },
 
-  // The list of games, and making a new one
-  onlineList: { en: 'Your online games', nl: 'Je online spellen', fr: 'Vos parties en ligne', de: 'Deine Online-Spiele' },
+  onlineFriends: { en: ['Play with {n} friend', 'Play with {n} friends'], nl: ['Speel met {n} vriend', 'Speel met {n} vrienden'], fr: ['Jouer avec {n} ami', 'Jouer avec {n} amis'], de: ['Spiel mit {n} Freund', 'Spiel mit {n} Freunden'] },
+
+  // Your friends, with the game that you play together
+  onlineList: { en: 'Your friends online', nl: 'Je vrienden online', fr: 'Vos amis en ligne', de: 'Deine Freunde online' },
   onlineRemove: { en: 'Remove {name}', nl: '{name} weghalen', fr: 'Retirer {name}', de: '{name} entfernen' },
+  onlineRemoveSure: { en: 'Tap again: all games and results with this friend go away', nl: 'Tik nog eens: alle spellen en resultaten met deze vriend gaan weg', fr: 'Touchez encore : toutes les parties et tous les résultats avec cet ami disparaissent', de: 'Noch einmal tippen: Alle Spiele und Ergebnisse mit diesem Freund verschwinden' },
+  onlineOpen: { en: 'Play with {name}', nl: 'Speel met {name}', fr: 'Jouer avec {name}', de: 'Mit {name} spielen' },
+  onlineInvite: { en: 'Invite a friend', nl: 'Nodig een vriend uit', fr: 'Inviter un ami', de: 'Freund einladen' },
+  onlineNotYet: { en: 'You have not played this game together yet', nl: 'Dit spel speelden jullie nog niet samen', fr: 'Vous n’avez pas encore joué à ce jeu ensemble', de: 'Dieses Spiel habt ihr noch nicht zusammen gespielt' },
+  onlineClose: { en: 'Close', nl: 'Sluiten', fr: 'Fermer', de: 'Schließen' },
   onlineMaking: { en: 'Connecting', nl: 'Verbinding maken', fr: 'Connexion en cours', de: 'Verbindung wird hergestellt' },
 
   // Inviting
   onlineInviteTitle: { en: 'Invite your friend', nl: 'Nodig je vriend uit', fr: 'Invitez votre ami', de: 'Lade deinen Freund ein' },
   onlineInviteAbout: {
-    en: 'Send this link to one friend. Whoever opens it first plays against you. You don’t have to wait: you can both play whenever it suits you.',
-    nl: 'Stuur deze link naar één vriend. Wie hem als eerste opent, speelt tegen jou. Je hoeft niet te wachten: jullie spelen allebei wanneer het past.',
-    fr: 'Envoyez ce lien à un seul ami. La première personne qui l’ouvre joue contre vous. Inutile d’attendre : chacun joue quand il veut.',
-    de: 'Schicke diesen Link an einen Freund. Wer ihn zuerst öffnet, spielt gegen dich. Du musst nicht warten: Ihr spielt beide, wann es euch passt.'
+    en: 'Send this link to one friend. Whoever opens it first plays against you. You need it only once: after this game you can start the next one right here. And you don’t have to wait, you can both play whenever it suits you.',
+    nl: 'Stuur deze link naar één vriend. Wie hem als eerste opent, speelt tegen jou. Je hebt hem maar één keer nodig: na dit spel begin je hier gewoon aan het volgende. En je hoeft niet te wachten, jullie spelen allebei wanneer het past.',
+    fr: 'Envoyez ce lien à un seul ami. La première personne qui l’ouvre joue contre vous. Il ne sert qu’une fois : après cette partie, vous commencez la suivante ici même. Et inutile d’attendre, chacun joue quand il veut.',
+    de: 'Schicke diesen Link an einen Freund. Wer ihn zuerst öffnet, spielt gegen dich. Du brauchst ihn nur einmal: Nach diesem Spiel beginnst du das nächste gleich hier. Und du musst nicht warten, ihr spielt beide, wann es euch passt.'
   },
   onlineInviteText: { en: 'Play {game} against me:', nl: 'Speel {game} tegen mij:', fr: 'Jouez à {game} contre moi :', de: 'Spiel {game} gegen mich:' },
   onlineSend: { en: 'Send the link', nl: 'Stuur de link', fr: 'Envoyer le lien', de: 'Link senden' },
@@ -39,16 +46,31 @@ Object.assign(TEXTS, {
   onlineFriend: { en: 'Friend', nl: 'Vriend', fr: 'Ami', de: 'Freund' },
   onlineHere: { en: '{name}, online now', nl: '{name}, nu online', fr: '{name}, en ligne', de: '{name}, jetzt online' },
   onlineFriendName: { en: 'Your friend’s name', nl: 'Naam van je vriend', fr: 'Nom de votre ami', de: 'Name deines Freundes' },
-  onlineFriendNameAbout: { en: 'Only for you, it stays on this device', nl: 'Alleen voor jou, blijft op dit toestel', fr: 'Pour vous seul, reste sur cet appareil', de: 'Nur für dich, bleibt auf diesem Gerät' },
+  onlineFriendNameAbout: { en: 'Only for you, the names stay on this device', nl: 'Alleen voor jou, de namen blijven op dit toestel', fr: 'Pour vous seul, les noms restent sur cet appareil', de: 'Nur für dich, die Namen bleiben auf diesem Gerät' },
   onlineTurnFriend: { en: '{name} is to move', nl: '{name} is aan zet', fr: 'À {name} de jouer', de: '{name} ist am Zug' },
   onlineWaiting: { en: 'Your friend has not opened the link yet', nl: 'Je vriend heeft de link nog niet geopend', fr: 'Votre ami n’a pas encore ouvert le lien', de: 'Dein Freund hat den Link noch nicht geöffnet' },
-  onlineAgain: { en: '{name} wants to play again', nl: '{name} wil nog een keer spelen', fr: '{name} veut rejouer', de: '{name} möchte noch einmal spielen' },
+  onlineAgain: { en: '{name} started a new game', nl: '{name} begon een nieuw spel', fr: '{name} a commencé une nouvelle partie', de: '{name} hat ein neues Spiel begonnen' },
   onlineWins: { en: '{name} wins', nl: '{name} wint', fr: '{name} gagne', de: '{name} gewinnt' },
+
+  // The results between the two of you. "Drawn" also counts for games where nobody wins.
+  onlineScore: { en: 'Our score', nl: 'Onze stand', fr: 'Notre score', de: 'Unser Stand' },
+  onlineTogether: { en: 'You and {name}', nl: 'Jij en {name}', fr: 'Vous et {name}', de: 'Du und {name}' },
+  onlineCount: { en: '{won} won, {drawn} drawn, {lost} lost', nl: '{won} gewonnen, {drawn} gelijk, {lost} verloren', fr: '{won} gagnées, {drawn} nulles, {lost} perdues', de: '{won} gewonnen, {drawn} unentschieden, {lost} verloren' },
+  onlineAgainst: { en: 'You against {name}: {score}', nl: 'Jij tegen {name}: {score}', fr: 'Vous contre {name} : {score}', de: 'Du gegen {name}: {score}' },
+  onlineAllGames: { en: 'In all games together: {score}', nl: 'In alle spellen samen: {score}', fr: 'Tous les jeux ensemble : {score}', de: 'In allen Spielen zusammen: {score}' },
+  onlineYouWon: { en: 'You won', nl: 'Jij won', fr: 'Vous avez gagné', de: 'Du hast gewonnen' },
+  onlineFriendWon: { en: '{name} won', nl: '{name} won', fr: '{name} a gagné', de: '{name} hat gewonnen' },
+  onlineDrawn: { en: 'Drawn', nl: 'Gelijk', fr: 'Nulle', de: 'Unentschieden' },
+  onlinePlayed: { en: 'Games', nl: 'Gespeeld', fr: 'Parties', de: 'Gespielt' },
+  onlineStreak: { en: 'Your wins in a row now', nl: 'Jouw winst op rij nu', fr: 'Vos victoires de suite', de: 'Deine Siege in Folge' },
+  onlineBestStreak: { en: 'Your most in a row', nl: 'Jouw langste reeks', fr: 'Votre meilleure série', de: 'Deine längste Serie' },
+  onlineLast: { en: 'Last games', nl: 'Laatste spellen', fr: 'Dernières parties', de: 'Letzte Spiele' },
+  onlineResultsAbout: { en: 'Every finished game that you two played here counts. The results stay on this device.', nl: 'Elk afgemaakt spel dat jullie hier speelden, telt mee. De resultaten blijven op dit toestel.', fr: 'Chaque partie que vous avez terminée ici compte. Les résultats restent sur cet appareil.', de: 'Jedes Spiel, das ihr hier beendet habt, zählt. Die Ergebnisse bleiben auf diesem Gerät.' },
 
   // Names
   onlineNames: { en: 'Names', nl: 'Namen', fr: 'Noms', de: 'Namen' },
   onlineRename: { en: 'Rename {name}', nl: '{name} een andere naam geven', fr: 'Renommer {name}', de: '{name} umbenennen' },
-  onlineGameName: { en: 'Name of this game', nl: 'Naam van dit spel', fr: 'Nom de cette partie', de: 'Name dieses Spiels' },
+  onlineGameName: { en: 'Another title above your games', nl: 'Een andere titel boven jullie spellen', fr: 'Un autre titre pour vos parties', de: 'Ein anderer Titel über euren Spielen' },
   onlineSave: { en: 'Save', nl: 'Bewaren', fr: 'Enregistrer', de: 'Speichern' },
 
   // Notifications. The ones with {name} are the notification itself.
@@ -80,13 +102,13 @@ Object.assign(TEXTS, {
   },
   onlineBusy: { en: 'Too many games were started today. Try again tomorrow.', nl: 'Er zijn vandaag te veel spellen gestart. Probeer het morgen opnieuw.', fr: 'Trop de parties ont été lancées aujourd’hui. Réessayez demain.', de: 'Heute wurden zu viele Spiele gestartet. Versuche es morgen noch einmal.' },
   onlineFull: { en: 'Somebody else already opened this invitation. Ask your friend for a new link.', nl: 'Iemand anders heeft deze uitnodiging al geopend. Vraag je vriend om een nieuwe link.', fr: 'Quelqu’un a déjà ouvert cette invitation. Demandez un nouveau lien à votre ami.', de: 'Jemand anderes hat diese Einladung schon geöffnet. Bitte deinen Freund um einen neuen Link.' },
-  onlineGone: { en: 'This game no longer exists on the server.', nl: 'Dit spel bestaat niet meer op de server.', fr: 'Cette partie n’existe plus sur le serveur.', de: 'Dieses Spiel gibt es auf dem Server nicht mehr.' },
+  onlineGone: { en: 'This invitation no longer exists on the server. Send a new one.', nl: 'Deze uitnodiging bestaat niet meer op de server. Stuur een nieuwe.', fr: 'Cette invitation n’existe plus sur le serveur. Envoyez-en une nouvelle.', de: 'Diese Einladung gibt es auf dem Server nicht mehr. Schicke eine neue.' },
 
   // For the options, instead of the usual promise
   onlinePromise: {
-    en: 'Free and open source (GPL-3.0). No ads, no purchases, no tracking. An online game passes through our server at Cloudflare: only the moves, no names. With notifications on, also the address that your browser makes for them. It is deleted there two months after the last move.',
-    nl: 'Gratis en open source (GPL-3.0). Geen reclame, geen aankopen, geen tracking. Een online spel loopt via onze server bij Cloudflare: alleen de zetten, geen namen. Met meldingen aan ook het adres dat je browser daarvoor maakt. Twee maanden na de laatste zet wordt alles daar gewist.',
-    fr: 'Gratuit et open source (GPL-3.0). Sans publicité, sans achats, sans pistage. Une partie en ligne passe par notre serveur chez Cloudflare : seulement les coups, sans noms. Avec les notifications, aussi l’adresse que votre navigateur crée pour elles. Tout y est effacé deux mois après le dernier coup.',
-    de: 'Kostenlos und Open Source (GPL-3.0). Keine Werbung, keine Käufe, kein Tracking. Ein Online-Spiel läuft über unseren Server bei Cloudflare: nur die Züge, keine Namen. Mit Mitteilungen auch die Adresse, die dein Browser dafür anlegt. Zwei Monate nach dem letzten Zug wird dort alles gelöscht.'
+    en: 'Free and open source (GPL-3.0). No ads, no purchases, no tracking. An online game passes through our server at Cloudflare: only the moves, no names. With notifications on, also the address that your browser makes for them. It is deleted there a year after the last move.',
+    nl: 'Gratis en open source (GPL-3.0). Geen reclame, geen aankopen, geen tracking. Een online spel loopt via onze server bij Cloudflare: alleen de zetten, geen namen. Met meldingen aan ook het adres dat je browser daarvoor maakt. Een jaar na de laatste zet wordt alles daar gewist.',
+    fr: 'Gratuit et open source (GPL-3.0). Sans publicité, sans achats, sans pistage. Une partie en ligne passe par notre serveur chez Cloudflare : seulement les coups, sans noms. Avec les notifications, aussi l’adresse que votre navigateur crée pour elles. Tout y est effacé un an après le dernier coup.',
+    de: 'Kostenlos und Open Source (GPL-3.0). Keine Werbung, keine Käufe, kein Tracking. Ein Online-Spiel läuft über unseren Server bei Cloudflare: nur die Züge, keine Namen. Mit Mitteilungen auch die Adresse, die dein Browser dafür anlegt. Ein Jahr nach dem letzten Zug wird dort alles gelöscht.'
   }
 });

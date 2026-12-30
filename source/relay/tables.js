@@ -6,7 +6,8 @@
   It has nothing to do with the comments in worker.js. Only its address starts there, so it can move
   to a server of its own later.
 
-  Every game has its own "table": a small object at Cloudflare that keeps a list of lines, such as "e2e4".
+  Every pair of friends has its own "table": a small object at Cloudflare that keeps a list of lines, such as "e2e4".
+  They can play as many games at it as they like, one after another. See online.js for what the lines look like.
   This script does not know the rules of any game. It only checks who says something, and keeps the order.
   Both phones read the same lines and skip a line that is against the rules, so they always agree.
 
@@ -20,7 +21,7 @@
 
   The key is a long random text that the phone made up. Whoever has it, sits on that seat.
   We keep no names and no internet addresses. Only a player who wants notifications leaves the address that the
-  browser made for that, and it stands at that one table. A table disappears two months after its last line.
+  browser made for that, and it stands at that one table. A table disappears a year after its last line.
 */
 import { DurableObject } from 'cloudflare:workers';
 import { isSubscription, makeSigningKey, sendPush } from './push.js';
@@ -30,11 +31,12 @@ const TABLES_PER_SENDER = 100;      // a day from one internet address. A whole 
 const LARGEST_REQUEST = 1500;       // characters
 const LONGEST_SETUP = 300;
 const LONGEST_LINE = 200;
-const MOST_LINES = 2000;            // at one table
+const MOST_LINES = 60000;           // at one table, enough for about a thousand games of chess
 const MOST_VISITORS = 8;            // connections at one table: two players, and some that broke off
 const SILENCE = 70 * 1000;          // milliseconds. A phone says "ping" every 25 seconds, so after this it is gone.
-const KEEP = 60 * 24 * 3600 * 1000; // milliseconds after the last line
+const KEEP = 365 * 24 * 3600 * 1000; // milliseconds after the last line
 
+const isGame = game => typeof game === 'string' && /^[a-z0-9-]{1,30}$/.test(game);
 const isKey = key => typeof key === 'string' && /^[A-Za-z0-9_-]{22}$/.test(key);
 
 function randomName() {
@@ -83,7 +85,7 @@ export async function onlinePlay(request, env, sender) {
     if (table) return answer(...await table.join(sent.key));
 
     const { game, setup, key } = sent;
-    if (typeof game !== 'string' || !/^[a-z0-9-]{1,30}$/.test(game)) return answer(400);
+    if (!isGame(game)) return answer(400);
     if (!setup || typeof setup !== 'object' || JSON.stringify(setup).length > LONGEST_SETUP) return answer(400);
     if (!await env.DOORMAN.get(env.DOORMAN.idFromName('all')).enter(sender)) return answer(429);
     const newName = randomName();
@@ -152,13 +154,15 @@ export class Table extends DurableObject {
     return [200];
   }
 
-  // Sends a notification to a player who wants them and is not looking at the game now
-  async notify(seat, note) {
+  // Sends a notification to a player who wants them and is not looking at the game now.
+  // `game` is the one that the line was about. Without it, it is the game that the table was made for.
+  async notify(seat, note, game) {
     if (this.isHere(seat)) return;
     const name = 'push ' + seat, subscription = await this.ctx.storage.get(name);
     if (!subscription) return;
     try {
-      const { game } = await this.ctx.storage.get('table'), table = this.ctx.id.name;
+      game ??= (await this.ctx.storage.get('table')).game;
+      const table = this.ctx.id.name;
       if (!await sendPush(subscription, { game, table, note }, table, await signingKeyOf(this.env), this.env.SITE)) await this.ctx.storage.delete(name);
     } catch { /* then this one does not arrive */ }
   }
@@ -182,10 +186,12 @@ export class Table extends DurableObject {
 
   /* What a phone may say:
        { key, from }   first: who it is, and how many lines it has
-       { n, text, note }  a new line, which must be number n. If the phone missed a line, it gets that first.
-                          The note is one word that goes into the notification for the other player, such as "check".
+       { n, text, game, note }
+                       a new line, which must be number n. If the phone missed a line, it gets that first.
+                       The note is one word that goes into the notification for the other player, such as "check".
      What we say:
-       { from, lines }  the lines from that number on, each { seat, text }
+       { from, lines }  the lines from that number on, each { seat, text, luck }. Luck is a random number that we add to
+                        every line, for games with dice or cards. Nobody can know it before.
        { full, here }   is the second seat taken, and is the other player connected now? */
   async webSocketMessage(phone, message) {
     let sent;
@@ -203,15 +209,15 @@ export class Table extends DurableObject {
       return this.tellWhoIsHere();
     }
 
-    const { n, text, note } = sent;
+    const { n, text, game, note } = sent;
     if (!Number.isInteger(n) || n < 0 || typeof text !== 'string' || !text || text.length > LONGEST_LINE) return phone.close(4400, 'not a line');
     const count = await this.countLines();
     if (n !== count) return phone.send(JSON.stringify({ from: n, lines: await this.linesFrom(n) }));
     if (count >= MOST_LINES) return phone.close(4400, 'table is full');
-    const line = { seat, text };
+    const line = { seat, text, luck: crypto.getRandomValues(new Uint32Array(1))[0] };
     await this.ctx.storage.put(nameOfLine(n), { ...line, at: Date.now() });
     this.tell(() => ({ from: n, lines: [line] }));
-    if (typeof note === 'string' && /^[a-z]{1,12}$/.test(note)) this.ctx.waitUntil(this.notify(1 - seat, note));
+    if (typeof note === 'string' && /^[a-z]{1,12}$/.test(note)) this.ctx.waitUntil(this.notify(1 - seat, note, isGame(game) ? game : undefined));
   }
 
   webSocketClose(phone) { return this.leave(phone); }
@@ -248,10 +254,10 @@ export class Table extends DurableObject {
 
   async linesFrom(from) {
     const lines = await this.ctx.storage.list({ prefix: 'line ', start: nameOfLine(Math.min(from, 99999)) });
-    return [...lines.values()].map(({ seat, text }) => ({ seat, text }));
+    return [...lines.values()].map(({ seat, text, luck }) => ({ seat, text, luck }));
   }
 
-  // Two months after the start we look when the last line came. Setting the alarm again with every line
+  // A year after the start we look when the last line came. Setting the alarm again with every line
   // would cost a write each time, and the number of writes a day is limited.
   async alarm() {
     const table = await this.ctx.storage.get('table'), last = await this.lastLine();
