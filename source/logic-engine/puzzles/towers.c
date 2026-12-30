@@ -34,3 +34,21 @@ bool find_hint(const game_state *now, const game_state *solution, const game_dra
     hint->w = hint->h = TILESIZE;
     return true;
 }
+
+/* A number is ready when you see that many towers up to the highest one: what stands behind it does not count. */
+int edge_clues(const game_state *now, const game_drawstate *ds, edge_clue *list)
+{
+    int w = now->par.w, i, j, count = 0;
+    for (i = 0; i < 4*w; i++) {
+        int start, step, x, y, highest = 0, seen = 0;
+        if (!now->clues->clues[i]) continue;
+        STARTSTEP(start, step, i, w);
+        for (j = 0; j < w && now->grid[start + j*step]; j++)
+            if (now->grid[start + j*step] > highest) { highest = now->grid[start + j*step]; seen++; }
+        CLUEPOS(x, y, i, w);
+        list[count].x = COORD(x) + TILESIZE/2;
+        list[count].y = COORD(y) + TILESIZE/2;
+        list[count++].done = highest == w && seen == now->clues->clues[i];
+    }
+    return count;
+}

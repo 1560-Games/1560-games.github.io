@@ -9,13 +9,18 @@
 
 const STORAGE_NAME = 'tents';
 
-// the id is width x height, d = level e or t.
-const LEVELS = { easy: '7x8de', medium: '8x10de', hard: '8x10dt', expert: '10x13dt' };
+// The id is width x height, d = how hard the thinking is: e or t. The size does not change that:
+//   e: one number, or one tree and the squares around it, is enough
+//   t: also working out every way to place the tents of a row, and what all those ways have in common
+const DAILY = { easy: '7x8de', medium: '8x10dt', hard: '8x10dt', expert: '10x13dt' };
+const DIFFICULTIES = { easy: 'de', medium: 'dt' };
 
 const MODES = {
-  daily:   { daily: true, levels: LEVELS },
-  classic: { about: 'aboutClassic', levels: LEVELS },
-  giant:   { about: 'aboutGiantMode', variant: true, levels: { giant: '14x18dt' } }
+  daily:   { daily: true, levels: DAILY },
+  classic: { about: 'aboutClassic', sizes: { small: '7x8', medium: '8x10', large: '10x13' }, difficulties: DIFFICULTIES,
+    formerly: { easy: 'small-easy', medium: 'medium-easy', hard: 'medium-medium', expert: 'large-medium' } },
+  giant:   { about: 'aboutGiantMode', variant: true, sizes: { giant: '14x18' }, difficulties: DIFFICULTIES,
+    formerly: { giant: 'giant-medium' } }
 };
 
 const INPUT = { drag: true, edges: [.5, .5, 1.5, 1.5] };

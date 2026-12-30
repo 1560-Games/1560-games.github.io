@@ -34,7 +34,8 @@ body { overscroll-behavior: none; }           /* swiping down must not reload th
 .picture { display: block; width: 100%; height: clamp(110px, 25vh, 340px); overflow: visible; }
 .picture .shadow { fill: #0c0620; opacity: .3; }
 .picture .paper { fill: var(--paper); }
-.picture path { stroke-width: 2; stroke-linejoin: round; }
+.picture > g:first-child path { stroke-width: 2; stroke-linejoin: round; }
+.picture .owl { color: var(--on-ground); }          /* the owl looks at the tiles */
 .picture .slot { fill: var(--peer); stroke: var(--peer); }
 .picture .t2 { fill: var(--tile-2); stroke: var(--tile-2); }
 .picture .t4 { fill: var(--tile-4); stroke: var(--tile-4); }

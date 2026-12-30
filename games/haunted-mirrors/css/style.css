@@ -11,3 +11,6 @@
 @media (max-width: 380px) { .home h1 { font-size: 40px; } }   /* a long name */
 .numbers svg.sign { width: 40px; height: 40px; }
 .numbers.small svg.sign { width: 24px; height: 24px; }
+
+/* Start screen: the owl holds up a mirror of its own */
+.picture .owl { color: var(--on-ground); }

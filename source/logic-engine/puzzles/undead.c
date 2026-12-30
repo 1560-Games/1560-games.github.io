@@ -43,3 +43,26 @@ bool find_hint(const game_state *now, const game_state *solution, const game_dra
     hint->w = hint->h = TILESIZE;
     return true;
 }
+
+/* A number is ready when its whole line of sight is filled, and you see that many monsters from there. */
+int edge_clues(const game_state *now, const game_drawstate *ds, edge_clue *list)
+{
+    const struct game_common *common = now->common;
+    int i, j, end, count = 0;
+    for (i = 0; i < common->num_paths; i++) for (end = 0; end < 2; end++) {
+        const struct path *path = &common->paths[i];
+        bool mirror = false, full = true;
+        int seen = 0, x, y;
+        for (j = 0; j < path->length; j++) {
+            int cell = path->p[end ? path->length-1 - j : j], monster = cell < 0 ? 0 : now->guess[cell];
+            if (cell < 0) mirror = true;
+            else if (monster == 7) full = false;
+            else seen += monster == 4 || monster == (mirror ? 1 : 2);     /* a zombie, a ghost in a mirror or a vampire */
+        }
+        range2grid(end ? path->grid_end : path->grid_start, common->params.w, common->params.h, &x, &y);
+        list[count].x = BORDER + x*TILESIZE + TILESIZE/2;
+        list[count].y = BORDER + y*TILESIZE + TILESIZE + TILESIZE/2;
+        list[count++].done = full && seen == (end ? path->sightings_end : path->sightings_start);
+    }
+    return count;
+}

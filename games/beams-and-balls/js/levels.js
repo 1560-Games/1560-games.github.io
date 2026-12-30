@@ -9,17 +9,23 @@
 
 const STORAGE_NAME = 'beamsandballs';
 
-// the id is w = width, h = height, m and M = the smallest and largest number of balls
-const LEVELS = { easy: 'w5h5m3M3', medium: 'w7h7m4M4', hard: 'w8h8m5M5', expert: 'w9h10m6M6' };
+// The id is w = width, h = height, m and M = the smallest and largest number of balls. The balls make the thinking hard and
+// not the size: with more of them fewer beams go straight through, and more beams turn at several balls.
+const DAILY = { easy: 'w5h5m3M3', medium: 'w7h7m4M4', hard: 'w8h8m5M5', expert: 'w9h10m6M6' };
 const partOf = (id, letter) => Number(id.match(letter + '(\\d+)')[1]);
 const ballsOf = id => [...new Set([partOf(id, 'm'), partOf(id, 'M')])].join('–');
 const describe = (level, id) => `${t('sizeBy', { n: partOf(id, 'w'), m: partOf(id, 'h') })}, ${t('ballCount', { n: ballsOf(id) })}`;
 
 const MODES = {
-  daily:   { daily: true, levels: LEVELS },
-  classic: { about: 'aboutClassic', describe, levels: LEVELS },
-  unknown: { about: 'aboutUnknown', rule: 'aboutUnknown', describe, variant: true, levels: { easy: 'w6h6m2M4', medium: 'w8h8m3M6', hard: 'w9h9m3M8' } },
-  giant:   { about: 'aboutGiantMode', describe, variant: true, levels: { giant: 'w11h14m9M9' } }
+  daily:   { daily: true, levels: DAILY },
+  classic: { about: 'aboutClassic', describe, sizes: { small: 'w5h5', medium: 'w7h7', large: 'w9h10' },
+    difficulties: { easy: 'm3M3', medium: 'm4M4', hard: 'm5M5' },
+    formerly: { easy: 'small-easy', medium: 'medium-medium', hard: 'medium-hard', expert: 'large-hard' } },
+  unknown: { about: 'aboutUnknown', rule: 'aboutUnknown', describe, variant: true, sizes: { small: 'w6h6', medium: 'w8h8', large: 'w9h9' },
+    difficulties: { easy: 'm2M4', medium: 'm3M6', hard: 'm3M8' },
+    formerly: { easy: 'small-easy', medium: 'medium-medium', hard: 'large-hard' } },
+  giant:   { about: 'aboutGiantMode', describe, variant: true, sizes: { giant: 'w11h14' },
+    difficulties: { easy: 'm6M6', medium: 'm9M9', hard: 'm12M12' }, formerly: { giant: 'giant-medium' } }
 };
 
 const INPUT = { check: true, checkedWrong: 'notYet' };
@@ -30,6 +36,9 @@ const LOOK = {
   count: 'ballsPlaced',
   countInfo: id => ({ m: ballsOf(id) }),
   line: .05,
+  // The moving light, see js/beams.js
+  drawn: () => drawBeamLayer(),
+  finish: showResult => showBeams(showResult),
   // A ball gets a spot of light, and the button in the corner a tick
   circle(context, x, y, radius, fill) {
     if (fill !== 8 && fill !== 10) return false;

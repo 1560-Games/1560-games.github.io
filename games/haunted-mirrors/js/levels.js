@@ -9,13 +9,19 @@
 
 const STORAGE_NAME = 'hauntedmirrors';
 
-// the id is width x height, d = level e or n. Level t also exists, but then you must try things out.
-const LEVELS = { easy: '4x4de', medium: '5x5de', hard: '5x6dn', expert: '6x7dn' };
+// The id is width x height, d = how hard the thinking is. The size does not change that:
+//   e: one line of sight at a time is enough
+//   n: also what several lines of sight have in common
+// Level t also exists, but then you must try things out.
+const DAILY = { easy: '4x4de', medium: '5x5dn', hard: '5x6dn', expert: '6x7dn' };
+const DIFFICULTIES = { easy: 'de', medium: 'dn' };
 
 const MODES = {
-  daily:   { daily: true, levels: LEVELS },
-  classic: { about: 'aboutClassic', levels: LEVELS },
-  giant:   { about: 'aboutGiantMode', variant: true, levels: { giant: '7x7dn' } }
+  daily:   { daily: true, levels: DAILY },
+  classic: { about: 'aboutClassic', sizes: { small: '4x4', medium: '5x5', large: '6x7' }, difficulties: DIFFICULTIES,
+    formerly: { easy: 'small-easy', medium: 'medium-easy', hard: 'medium-medium', expert: 'large-medium' } },
+  giant:   { about: 'aboutGiantMode', variant: true, sizes: { giant: '7x7' }, difficulties: DIFFICULTIES,
+    formerly: { giant: 'giant-medium' } }
 };
 
 /* The monsters, drawn around the middle, from -20 to 20. Each is a list of shapes and their colours.

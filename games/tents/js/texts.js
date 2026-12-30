@@ -29,10 +29,10 @@ const TEXTS = {
     de: 'Zelte berühren sich nie, auch nicht an einer Ecke.'
   },
   rule3: {
-    en: 'The numbers at the edge say how many tents stand in that row or column.',
-    nl: 'De cijfers aan de rand zeggen hoeveel tenten er in die rij of kolom staan.',
-    fr: 'Les chiffres au bord disent combien de tentes il y a dans cette ligne ou colonne.',
-    de: 'Die Zahlen am Rand sagen, wie viele Zelte in dieser Zeile oder Spalte stehen.'
+    en: 'The numbers at the edge say how many tents stand in that row or column. A number gets a line through it when it has all its tents.',
+    nl: 'De cijfers aan de rand zeggen hoeveel tenten er in die rij of kolom staan. Een cijfer wordt doorstreept als al zijn tenten er staan.',
+    fr: 'Les chiffres au bord disent combien de tentes il y a dans cette ligne ou colonne. Un chiffre est barré quand toutes ses tentes sont là.',
+    de: 'Die Zahlen am Rand sagen, wie viele Zelte in dieser Zeile oder Spalte stehen. Eine Zahl wird durchgestrichen, wenn alle ihre Zelte stehen.'
   },
   touchRule: {
     en: 'Grass means: no tent here. Tap a third time to clear a square.',

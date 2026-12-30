@@ -163,14 +163,41 @@ int FOR_JS(fitPuzzle)(int w, int h)
     midend_size(me, &w, &h, true, 1);
     return (w << 16) + h;
 }
+
+/* ---------- Numbers at the edge that are ready ----------
+   logic-board.js asks for every text that it draws whether it is such a number, and then crosses it out. The puzzle itself does
+   not know that they change, so we have the whole picture drawn again when one does. */
+__attribute__((weak)) int edge_clues(const game_state *now, const game_drawstate *ds, edge_clue *list) { return 0; }
+static edge_clue clues[MOST_CLUES];
+static int clue_count;
+
+/* Looks at the board again. Returns true if a number became ready, or is no longer. */
+static bool read_clues(void)
+{
+    bool before[MOST_CLUES], changed;
+    int i, count = clue_count;
+    for (i = 0; i < count; i++) before[i] = clues[i].done;
+    clue_count = edge_clues(me->states[me->statepos - 1].state, me->drawstate, clues);
+    changed = clue_count != count;
+    for (i = 0; i < clue_count && !changed; i++) changed = clues[i].done != before[i];
+    return changed;
+}
+int FOR_JS(isClueDone)(int x, int y)
+{
+    int i;
+    for (i = 0; i < clue_count; i++) if (clues[i].x == x && clues[i].y == y) return clues[i].done;
+    return 0;
+}
+/* After everything that can change the board */
+__attribute__((weak)) bool draw_all(void) { return false; }
+static void draw_again(void) { if (read_clues() || draw_all()) midend_force_redraw(me); }
+
 int FOR_JS(squareSize)(void) { return midend_tilesize(me); }
-void FOR_JS(drawPuzzle)(void) { midend_force_redraw(me); }
+void FOR_JS(drawPuzzle)(void) { read_clues(); midend_force_redraw(me); }
 
 /* Most puzzles were made for a mouse and work as they are. The others can change what a tap or key does. */
 __attribute__((weak)) void before_press(const game_state *now, game_ui *ui, const game_drawstate *ds,
                                         int *x, int *y, int *button) {}
-
-__attribute__((weak)) bool draw_all(void) { return false; }
 
 /* button: a number from puzzles.h. Returns 1 if the puzzle did something with it. */
 int FOR_JS(press)(int x, int y, int button)
@@ -178,7 +205,7 @@ int FOR_JS(press)(int x, int y, int button)
     bool handled = false;
     before_press(me->states[me->statepos - 1].state, me->ui, me->drawstate, &x, &y, &button);
     midend_process_key(me, x, y, button, &handled);
-    if (draw_all()) midend_force_redraw(me);
+    draw_again();
     return handled;
 }
 void FOR_JS(passTime)(float seconds) 
@@ -186,7 +213,7 @@ void FOR_JS(passTime)(float seconds)
     midend_timer(me, seconds);
     if (draw_all()) midend_force_redraw(me);
 }
-void FOR_JS(restartPuzzle)(void) { midend_restart_game(me); }
+void FOR_JS(restartPuzzle)(void) { midend_restart_game(me); draw_again(); }
 int FOR_JS(isSolved)(void) { return midend_status(me) > 0; }
 int FOR_JS(canUndo)(void) { return midend_can_undo(me); }
 int FOR_JS(canRedo)(void) { return midend_can_redo(me); }
@@ -264,6 +291,7 @@ void FOR_JS(doHint)(void)
         me->anim_time = me->anim_pos = 0;
         midend_finish_move(me);
         midend_redraw(me);
+        draw_again();
         midend_set_timer(me);
         return;
     }
@@ -280,6 +308,7 @@ void FOR_JS(doHint)(void)
     if (me->ui) me->ourgame->changed_state(me->ui, old, next);
     me->anim_time = 0;
     midend_finish_move(me);
-    if (draw_all()) midend_force_redraw(me); else midend_redraw(me);
+    midend_redraw(me);
+    draw_again();
     midend_set_timer(me);
 }

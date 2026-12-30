@@ -2,8 +2,8 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  all-games.js: puts an "All games" link at the top of a game's start screen and the credits at the bottom, and
-  remembers for the home screen what you played last.
+  all-games.js: puts an "All games" link at the top of a game's start screen and the credits at the bottom, a way back to
+  the start screen in every pop-up at the end of a game, and remembers for the home screen what you played last.
   build.sh adds this file to every game, so the games themselves stay unchanged and
   still work on their own. It expects the start screen to have id="home".
 */
@@ -48,6 +48,33 @@
   new MutationObserver(() => { credits.innerHTML = creditRows(id); })
     .observe(document.documentElement, { attributeFilter: ['lang'] });
   translatePage();                     // from the game's language.js: fills in the words, also those of the credits
+
+  // The pop-up at the end of a game always has a way back to the start screen. Many games only offer another game there,
+  // or a look at the board. They make some of their pop-ups only when they need them, so we wait until one opens.
+  const END_DIALOGS = ['end-dialog', 'win-dialog', 'score-dialog', 'round-dialog', 'result-dialog', 'lost-dialog', 'mine-dialog', 'stuck-dialog'];
+  function addWayBack(dialog) {
+    if (!END_DIALOGS.includes(dialog.id) || dialog.querySelector('[data-text="backToGame"], [data-text="startRound"]')) return;
+    let button = dialog.querySelector('.way-back');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'plain-button way-back';
+      button.dataset.text = 'backToStart';
+      button.addEventListener('click', event => {
+        event.stopPropagation();         // some games listen to every tap in their pop-ups
+        dialog.close();
+        document.getElementById('home-button').click();
+      });
+      dialog.append(button);
+    }
+    button.textContent = t('backToStart');
+    // After a Daily puzzle, for example, the game's own large button already goes there
+    const others = [...dialog.querySelectorAll('button:not(.way-back)')].filter(other => other.getClientRects().length);
+    button.hidden = others.some(other => /home|leave/.test(other.id) || other.textContent.trim() === t('backToStart'));
+  }
+  new MutationObserver(changes => {
+    for (const { target } of changes) if (target.matches('dialog[open]')) addWayBack(target);
+  }).observe(document.body, { subtree: true, attributeFilter: ['open'] });
 
   // During a game the address ends in its mode, such as #daily. The home screen uses this
   // for "Continue playing", for the order of the daily puzzles and for sorting on most played.

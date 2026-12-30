@@ -62,6 +62,17 @@ function fillAndOutline(context, fill, outline) {
   context.stroke();
 }
 
+// A line through a number at the edge that is ready, see edge_clues() in engine.h. Tracks has the same line.
+function crossOut(context, x, y, size, colour) {
+  context.beginPath();
+  context.moveTo(x - size * .62, y + size * .42);
+  context.lineTo(x + size * .62, y - size * .42);
+  context.lineCap = 'round';
+  context.lineWidth = Math.max(1.5, size * .11);
+  context.strokeStyle = colour;
+  context.stroke();
+}
+
 const kept = [null];           // pieces of the picture that the puzzle wants to put back later
 // Those are copied in real pixels, which do not know that a part at the left or top may be hidden (LOOK.hideLeft, LOOK.crop)
 const shift = () => { const { e = 0, f = 0 } = paper.context?.getTransform?.() ?? {}; return [e, f]; };
@@ -96,15 +107,19 @@ const drawing = {
   }),
   // align: 1 is centred and 2 is right, and 0x100 more means that y is the middle instead of the foot of the letters
   js_text: draw2d((context, x, y, size, fixed, align, colour, place) => {
-    const text = readText(place);
-    if (paper.paintText?.(context, x, y, size, text, colour, ['left', 'center', 'right'][align & 3])) return;
+    const text = readText(place), side = ['left', 'center', 'right'][align & 3], isDone = Boolean(engine.isClueDone?.(x, y));
     context.font = `600 ${size * paper.textScale}px ${fixed ? 'monospace' : paper.font}`;
-    context.fillStyle = paper.colours[colour];
-    context.textAlign = ['left', 'center', 'right'][align & 3];
-    context.textBaseline = 'alphabetic';
     // The middle of a digit, not of the line: otherwise numbers stand a little too high or too low
-    const { actualBoundingBoxAscent: height } = context.measureText('0');
-    context.fillText(text, x, align & 0x100 ? y + height / 2 : y);
+    const { actualBoundingBoxAscent: height } = context.measureText('0'), { width } = context.measureText(text);
+    context.globalAlpha = isDone ? .65 : 1;
+    if (!paper.paintText?.(context, x, y, size, text, colour, side)) {
+      context.fillStyle = paper.colours[colour];
+      context.textAlign = side;
+      context.textBaseline = 'alphabetic';
+      context.fillText(text, x, align & 0x100 ? y + height / 2 : y);
+    }
+    context.globalAlpha = 1;
+    if (isDone) crossOut(context, x + [width / 2, 0, -width / 2][align & 3], align & 0x100 ? y : y - height / 2, size, paper.colours[colour]);
   }),
   js_clip: draw2d((context, x, y, width, height) => {
     context.save();

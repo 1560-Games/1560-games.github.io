@@ -9,14 +9,21 @@
 
 const STORAGE_NAME = 'magnets';
 
-// the id is width x height, d = level e or t, S = some of the numbers around the board are missing
-const LEVELS = { easy: '5x6de', medium: '6x7dt', hard: '7x8dt', expert: '8x9dt' };
+// The id is width x height, d = how hard the thinking is, S = some of the numbers around the board are missing.
+// The size does not change how hard the thinking is:
+//   e: the neighbours of a square, or one number that is ready, are enough
+//   t: also counting how many magnets still fit in a row, and what that leaves for the others
+const DAILY = { easy: '5x6de', medium: '6x7dt', hard: '7x8dt', expert: '8x9dt' };
+const DIFFICULTIES = { easy: 'de', medium: 'dt' };
+const SIZES = { small: '5x6', medium: '6x7', large: '7x8' };
+const FORMERLY = { easy: 'small-easy', medium: 'medium-medium', hard: 'large-medium', expert: 'large-medium' };
 
 const MODES = {
-  daily:   { daily: true, levels: LEVELS },
-  classic: { about: 'aboutClassic', levels: LEVELS },
-  fewer:   { about: 'aboutFewer', rule: 'ruleFewer', variant: true, levels: { easy: '5x6deS', medium: '6x7dtS', hard: '7x8dtS', expert: '8x9dtS' } },
-  giant:   { about: 'aboutGiantMode', variant: true, levels: { giant: '10x13dt' } }
+  daily:   { daily: true, levels: DAILY },
+  classic: { about: 'aboutClassic', sizes: SIZES, difficulties: DIFFICULTIES, formerly: FORMERLY },
+  fewer:   { about: 'aboutFewer', rule: 'ruleFewer', variant: true, sizes: SIZES, difficulties: { easy: 'deS', medium: 'dtS' }, formerly: FORMERLY },
+  giant:   { about: 'aboutGiantMode', variant: true, sizes: { large: '8x9', giant: '10x13' }, difficulties: DIFFICULTIES,
+    formerly: { giant: 'giant-medium' } }
 };
 
 const INPUT = {};

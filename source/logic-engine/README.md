@@ -77,6 +77,7 @@ A puzzle can also have these, see `engine.h` and the top of `logic-screen.js` an
 - sliding whole rows with a finger, one step for every square: `puzzles/slide-rows.h` (Row shift and Net slide). In Rolling
   cube `before_press()` turns a swipe into a tap beside the cube;
 - its own words with a hint: `hint->kind` in the C code and `LOOK.hintText` (Quarter turn: which way to turn);
+- a line through a number at the edge that is ready: `edge_clues()` (Tents, Towers, Magnets and Haunted mirrors). Tracks draws its own;
 - lines that go over the edge of their square: `draw_all()`. Then the whole picture is drawn again at every change (Slant
   and Net slide);
 - a colour of our own for some shapes: a number higher than the last `COL_...`, see the arrows in `puzzles/sixteen.c`.

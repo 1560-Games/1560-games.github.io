@@ -35,10 +35,10 @@ const TEXTS = {
     de: 'Die Zahlen oben und links sagen, wie viele Plus in der Spalte oder Zeile stehen. Unten und rechts zählen sie die Minus.'
   },
   touchRule: {
-    en: 'A question mark means: this is a magnet, but you do not know which way round yet. Tap a number to mark it as ready.',
-    nl: 'Een vraagteken betekent: dit is een magneet, maar je weet nog niet hoe hij ligt. Tik op een getal om het als klaar te markeren.',
-    fr: 'Un point d’interrogation signifie : c’est un aimant, mais vous ne savez pas encore dans quel sens. Touchez un nombre pour le marquer comme fini.',
-    de: 'Ein Fragezeichen heißt: Das ist ein Magnet, aber du weißt noch nicht, wie herum. Tippe auf eine Zahl, um sie als fertig zu markieren.'
+    en: 'A question mark means: this is a magnet, but you do not know which way round yet. Tap a number to mark it as ready. A number that is right gets a line through it by itself.',
+    nl: 'Een vraagteken betekent: dit is een magneet, maar je weet nog niet hoe hij ligt. Tik op een getal om het als klaar te markeren. Een cijfer dat klopt, wordt vanzelf doorstreept.',
+    fr: 'Un point d’interrogation signifie : c’est un aimant, mais vous ne savez pas encore dans quel sens. Touchez un nombre pour le marquer comme fini. Un chiffre atteint est barré tout seul.',
+    de: 'Ein Fragezeichen heißt: Das ist ein Magnet, aber du weißt noch nicht, wie herum. Tippe auf eine Zahl, um sie als fertig zu markieren. Eine Zahl, die stimmt, wird von selbst durchgestrichen.'
   },
   fewer: { en: 'Fewer numbers', nl: 'Minder getallen', fr: 'Moins de nombres', de: 'Weniger Zahlen' },
   aboutFewer: { en: 'Some of the numbers are missing', nl: 'Een deel van de getallen ontbreekt', fr: 'Une partie des nombres manque', de: 'Ein Teil der Zahlen fehlt' },

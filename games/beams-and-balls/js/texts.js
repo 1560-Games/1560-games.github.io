@@ -73,5 +73,47 @@ const TEXTS = {
     nl: 'Je weet niet precies hoeveel ballen er zijn',
     fr: 'Vous ne savez pas exactement combien il y a de billes',
     de: 'Du weißt nicht genau, wie viele Kugeln es sind'
+  },
+  // The moving light, see beams.js
+  howBeamsGo: { en: 'How a beam goes', nl: 'Hoe een straal loopt', fr: 'Le chemin d’un rayon', de: 'So läuft ein Strahl' },
+  showLessons: { en: 'See how a beam goes', nl: 'Bekijk hoe een straal loopt', fr: 'Voir le chemin d’un rayon', de: 'Ansehen, wie ein Strahl läuft' },
+  lessonNumber: { en: 'Example {n} of {m}', nl: 'Voorbeeld {n} van {m}', fr: 'Exemple {n} sur {m}', de: 'Beispiel {n} von {m}' },
+  next: { en: 'Next', nl: 'Volgende', fr: 'Suivant', de: 'Weiter' },
+  gotIt: { en: 'Got it', nl: 'Begrepen', fr: 'Compris', de: 'Verstanden' },
+  beamStraight: {
+    en: 'No ball nearby: the beam goes straight through. Both ends get the same number.',
+    nl: 'Geen bal in de buurt: de straal gaat rechtdoor. Beide uiteinden krijgen hetzelfde nummer.',
+    fr: 'Aucune bille à côté : le rayon va tout droit. Les deux bouts portent le même numéro.',
+    de: 'Keine Kugel in der Nähe: Der Strahl geht geradeaus. Beide Enden bekommen dieselbe Nummer.'
+  },
+  beamHit: {
+    en: 'A ball right in its way: the beam stops there. You see a dot.',
+    nl: 'Een bal recht op zijn weg: de straal stopt daar. Je ziet een stip.',
+    fr: 'Une bille droit devant : le rayon s’arrête là. Vous voyez un point.',
+    de: 'Eine Kugel genau im Weg: Der Strahl endet dort. Du siehst einen Punkt.'
+  },
+  beamTurn: {
+    en: 'A ball diagonally ahead: the beam turns away from it, one square before the ball.',
+    nl: 'Een bal schuin voor hem: de straal buigt ervan weg, één vakje voor de bal.',
+    fr: 'Une bille en diagonale devant : le rayon s’en écarte, une case avant la bille.',
+    de: 'Eine Kugel schräg voraus: Der Strahl biegt von ihr weg, ein Feld vor der Kugel.'
+  },
+  beamBack: {
+    en: 'A ball diagonally ahead on both sides: the beam turns around and comes back. You see an arrow.',
+    nl: 'Schuin voor hem aan beide kanten een bal: de straal keert om en komt terug. Je ziet een pijl.',
+    fr: 'Une bille en diagonale de chaque côté : le rayon fait demi-tour et revient. Vous voyez une flèche.',
+    de: 'Auf beiden Seiten eine Kugel schräg voraus: Der Strahl kehrt um und kommt zurück. Du siehst einen Pfeil.'
+  },
+  beamBlocked: {
+    en: 'A ball at the edge, right beside the way in: the beam cannot enter. You see the same arrow.',
+    nl: 'Een bal aan de rand, vlak naast de ingang: de straal raakt niet binnen. Je ziet dezelfde pijl.',
+    fr: 'Une bille au bord, juste à côté de l’entrée : le rayon ne peut pas entrer. Vous voyez la même flèche.',
+    de: 'Eine Kugel am Rand, direkt neben dem Eingang: Der Strahl kommt nicht hinein. Du siehst denselben Pfeil.'
+  },
+  seeBeams: {
+    en: 'Tap a square around the box to see the way of that beam.',
+    nl: 'Tik op een vakje rond de doos om de weg van die straal te zien.',
+    fr: 'Touchez une case autour de la boîte pour voir le chemin de ce rayon.',
+    de: 'Tippe auf ein Feld rund um die Kiste, um den Weg dieses Strahls zu sehen.'
   }
 };

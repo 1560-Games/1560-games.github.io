@@ -26,7 +26,7 @@
     <!-- The button to change the language, filled by language.js -->
     <div data-language-picker></div>
     <!-- A row of tiles that slide together into 2048. One square is 10 by 10 in this drawing. -->
-    <svg class="picture" viewBox="-3 -5 46 41" aria-hidden="true">
+    <svg class="picture" viewBox="-3 -5 69 41" aria-hidden="true">
       <g transform="rotate(-7 20 15)">
         <rect class="shadow" x="-.4" y=".8" width="41" height="31" rx="2"/>
         <rect class="paper" x="-1" y="-1" width="42" height="32" rx="2"/>
@@ -41,6 +41,7 @@
           <path class="goal big" d="M20 4H33V17H20Z"/><text class="large" x="26.5" y="12.2">2048</text>
         </g>
       </g>
+      <g data-owl class="owl" transform="translate(40 6) scale(.108)"></g>
     </svg>
 
     <div class="home-text">
@@ -150,6 +151,7 @@
 
   <script src="js/language.js"></script>
   <script src="js/basics.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
   <script src="js/game.js"></script>

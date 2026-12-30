@@ -19,6 +19,21 @@ for (const [key, versions] of Object.entries({
   aboutGiant: { en: 'take your time', nl: 'neem je tijd', fr: 'prenez votre temps', de: 'nimm dir Zeit' },
   aboutGiantMode: { en: 'One big board', nl: 'Eén groot bord', fr: 'Une grande grille', de: 'Ein großes Spielfeld' },
 
+  // For a mode where you choose a size and a difficulty
+  size: { en: 'Size', nl: 'Formaat', fr: 'Taille', de: 'Größe' },
+  difficulty: { en: 'Difficulty', nl: 'Moeilijkheid', fr: 'Difficulté', de: 'Schwierigkeit' },
+  'size-small': { en: 'Small', nl: 'Klein', fr: 'Petite', de: 'Klein' },
+  'size-medium': { en: 'Medium', nl: 'Middel', fr: 'Moyenne', de: 'Mittelgroß' },
+  'size-large': { en: 'Large', nl: 'Groot', fr: 'Grande', de: 'Groß' },
+  'size-giant': { en: 'Giant', nl: 'Reuzegroot', fr: 'Géante', de: 'Riesig' },
+  start: { en: 'Start', nl: 'Start', fr: 'Commencer', de: 'Start' },
+  pickSizeNewPuzzle: {
+    en: 'You get a brand new puzzle every time. A small one can be just as hard as a large one.',
+    nl: 'Je krijgt elke keer een nieuwe puzzel. Een kleine kan even moeilijk zijn als een grote.',
+    fr: 'La grille est nouvelle à chaque fois. Une petite peut être aussi difficile qu’une grande.',
+    de: 'Du bekommst jedes Mal ein neues Rätsel. Ein kleines kann so schwer sein wie ein großes.'
+  },
+
   // While playing
   doIt: { en: 'Do it', nl: 'Doe het', fr: 'Appliquer', de: 'Ausführen' },
   notes: { en: 'Notes', nl: 'Notities', fr: 'Notes', de: 'Notizen' },

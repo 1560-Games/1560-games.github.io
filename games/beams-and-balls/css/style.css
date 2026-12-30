@@ -2,11 +2,37 @@
   Beams and balls, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  style.css: only the colours of this puzzle. All the rest is in common.css and logic.css.
+  style.css: the colours of this puzzle and the owl. All the rest is in common.css and logic.css.
   js/levels.js says which part of the board gets which colour.
 */
 :root {
   --box: light-dark(#c9bce8, #64529c);       /* the box where the balls are */
   --no-ball: light-dark(#f7f4fd, #2c214d);   /* squares marked: no ball here */
   --ball: light-dark(#6a3fd0, #c9b4ff);
+  --beam: light-dark(#d97400, #ffd45e);      /* the moving light, see js/beams.js */
 }
+
+/* Start screen: the owl looks for the balls */
+.picture .owl { color: var(--on-ground); }
+
+/* ---------- The moving light, on the board and in the explanation ---------- */
+#beam-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.light { fill: none; stroke: var(--beam); stroke-width: .13; stroke-linecap: round; stroke-linejoin: round; }
+.spark { fill: var(--beam); stroke: var(--paper); stroke-width: .05; }
+.spark.burst { animation: burst .45s ease-out forwards; }        /* the beam hits a ball */
+@keyframes burst { to { r: .5; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .spark.burst { animation: none; } }
+
+/* The explanation: a small box in which you see the balls */
+#beams-dialog { text-align: center; }
+.lesson { display: block; width: min(100%, 300px, 42vh); margin: 0 auto 8px; }
+.lesson .squares { fill: var(--box); stroke: var(--line); stroke-width: .04; }
+.lesson .ball { fill: var(--ball); }
+.lesson .shine { fill: #fff; }
+.lesson .mark { fill: var(--ink); font-size: .5px; font-weight: 700; text-anchor: middle; }
+.lesson .turned { fill: none; stroke: var(--ink); stroke-width: .07; stroke-linecap: round; stroke-linejoin: round; }
+#lesson-text { min-height: 5.4em; }                               /* the pop-up keeps its size between the lessons */
+.lesson-list { display: flex; justify-content: center; }
+.lesson-list button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: none; }
+.lesson-list button::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--line-strong); opacity: .4; }
+.lesson-list [aria-current]::before { background: var(--own); opacity: 1; }

@@ -19,13 +19,18 @@ typedef struct {
    `solution` is NULL if Simon Tatham's code cannot solve the puzzle itself. */
 bool find_hint(const game_state *now, const game_state *solution, const game_drawstate *ds, hint_step *hint);
 
-/* Only puzzles that need them have these six. engine.c has an answer for the others. */
+/* Only puzzles that need them have these seven. engine.c has an answer for the others. */
 bool is_stuck(const game_state *now);       /* are there no moves left, although it is not solved? */
 int count_of(const game_state *now);        /* the number above the board, such as the score */
 const int *board_info(const game_state *now, const game_drawstate *ds);   /* numbers about the board, for our own drawings */
 bool needs_solution(void);                  /* false if find_hint() works without a solution, which saves time */
 bool draw_all(void);                        /* true if every change needs the whole picture again, because lines go over the
                                                edge of their square */
+/* The numbers at the edge, for a puzzle that crosses them out when their row or column is ready. x and y are exactly the place
+   that the puzzle gives to draw_text(). Fills in the list and returns how many there are, at most MOST_CLUES. */
+#define MOST_CLUES 128
+typedef struct { int x, y; bool done; } edge_clue;
+int edge_clues(const game_state *now, const game_drawstate *ds, edge_clue *list);
 /* Called before every tap, drag and key. It can change them, for example to give a colour button its meaning. */
 void before_press(const game_state *now, game_ui *ui, const game_drawstate *ds, int *x, int *y, int *button);
 

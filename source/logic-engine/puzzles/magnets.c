@@ -40,3 +40,20 @@ bool find_hint(const game_state *now, const game_state *solution, const game_dra
     }
     return true;
 }
+
+/* A number is ready when its row or column has that many plus or minus poles. A 0 waits until the whole row is filled. */
+int edge_clues(const game_state *now, const game_drawstate *ds, edge_clue *list)
+{
+    int w = now->w, h = now->h, i, j, count = 0;
+    for (i = 0; i < w+h; i++) for (j = 0; j < 2; j++) {
+        bool column = i < w;
+        int which = j ? NEGATIVE : POSITIVE, line = column ? i : i-w, side = j ? (column ? h : w) + 1 : 0;
+        int number = (column ? now->common->colcount : now->common->rowcount)[line*3 + which];
+        if (number < 0) continue;                       /* this number is missing */
+        list[count].x = BORDER + TILE_SIZE * (column ? line+1 : side) + TILE_SIZE/2;
+        list[count].y = BORDER + TILE_SIZE * (column ? side : line+1) + TILE_SIZE/2;
+        list[count++].done = count_rowcol(now, line, column ? COLUMN : ROW, which) == number &&
+            (number || !count_rowcol(now, line, column ? COLUMN : ROW, -1));
+    }
+    return count;
+}
