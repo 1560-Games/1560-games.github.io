@@ -11,6 +11,7 @@
 */
 
 const variantNow = () => rules.VARIANTS[game.mode];
+const nameHtml = player => asHtml(nameOf(player));
 
 /* ---------- What you have tapped ---------- */
 
@@ -18,6 +19,7 @@ let from = null;                     // the square of your soldiers
 let target = null;                   // the enemy they may hit
 let town = null;                     // the square of your town
 let looking = null;                  // a square you only want to read about
+let walkedTo = null;                 // where your soldiers just went, see drawTable()
 
 const forgetTaps = () => { from = target = town = looking = null; };
 const isAwake = (table, unit) => unit.owner === table.turn && !unit.done && (rules.targetsOf(table, unit).length > 0 || (!unit.walked && rules.walksOf(table, unit).length > 0));
@@ -39,6 +41,12 @@ function fill(id, html) {
 
 function drawTable() {
   const { table } = game, map = rules.mapOf(table), isTurn = canAct();
+  // After a walk the soldiers stay chosen when they can still hit something
+  if (walkedTo !== null && (isTurn || !isPersonsTurn())) {
+    const unit = isTurn && rules.unitAt(table, walkedTo);
+    if (unit && isAwake(table, unit)) from = walkedTo;
+    walkedTo = null;
+  }
   if (hint !== null) showHint();
   const board = find('board'), size = `0 0 ${map.wide * SQUARE} ${map.high * SQUARE}`;
   board.style.setProperty('--wide', map.wide * SQUARE);
@@ -50,7 +58,7 @@ function drawTable() {
   const open = isTurn ? openSquares(table) : new Map();
   fill('spots', [...open].map(([at, kind]) => {
     const [x, y] = placeOf(map, at);
-    return `<button class="spot ${kind} ${settings.showMoves || !['awake', 'walk'].includes(kind) ? '' : 'unseen'}" style="left:${x / map.wide / SQUARE * 100}%;top:${y / map.high / SQUARE * 100}%" data-square="${at}" aria-label="${squareLabel(table, at)}"></button>`;
+    return `<button class="spot ${kind} ${settings.showMoves || !['awake', 'walk'].includes(kind) ? '' : 'unseen'}" style="left:${x / map.wide / SQUARE * 100}%;top:${y / map.high / SQUARE * 100}%" data-square="${at}" aria-label="${asHtml(squareLabel(table, at))}"></button>`;
   }).join(''));
   drawPanel(table, isTurn);
 }
@@ -110,12 +118,9 @@ function tapSquare(at) {
   draw();
 }
 
-// After a walk the soldiers stay chosen when they can still hit something
-async function walk(one, two) {
-  const { table } = game;
-  await act(`go.${one}.${two}`);
-  const unit = canAct() && game.table === table && rules.unitAt(table, two);
-  if (unit && isAwake(table, unit)) { from = two; draw(); }
+function walk(one, two) {
+  walkedTo = two;
+  act(`go.${one}.${two}`);
 }
 
 function tapDo(what) {
@@ -173,7 +178,7 @@ async function showMove(move, before) {
   drawTable();
   drawPlayers();
   const news = tellEvent(last);
-  fill('news', news);
+  fill('news', asHtml(news));
   find('news').hidden = !news;
   const shown = at => pieces.querySelector(`[data-unit="${at}"] > g`);
   if (what === 'go') {
@@ -269,7 +274,7 @@ function describeEnd() {
 function endDetails() {
   const { table } = game, players = table.score.map((_, player) => player), { castle, soldiers } = variantNow();
   const row = (title, values) => `<tr><th scope="row">${title}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`;
-  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameOf(player)}</th>`).join('')}</tr></thead>
+  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameHtml(player)}</th>`).join('')}</tr></thead>
     <tbody>${castle ? row(t('dawnsInCastle'), table.score) : ''}${soldiers ? '' : row(t('towns'), players.map(player => rules.townsOf(table, player)))}${row(t('soldiers'), players.map(player => table.units.filter(({ owner }) => owner === player).length))}${row(t('beaten'), table.beaten)}</tbody></table>`;
 }
 
@@ -294,7 +299,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ rounds: game.table.round, beaten: game.table.beaten[0] });
+const extraDetails = () => ({ rounds: game.table.round, beaten: game.table.beaten[me()] });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends'), won = wonOf(alone).map(({ rounds }) => rounds ?? 0).filter(Boolean);

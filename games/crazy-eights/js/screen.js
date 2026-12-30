@@ -10,18 +10,17 @@ let asking = null;       // the wild card you tapped, while you choose a suit
 let remark = '';         // why a tap did nothing. It stays until the next tap or move.
 let stockPlace, handOf;  // where the draw pile and your cards lie now, see drawTable()
 
-const isMyTurn = () => isPersonsTurn() && !covered && game.table.turn === shownPlayer();
 const rankName = rank => { const name = t('rank' + rank); return name[0].toUpperCase() + name.slice(1); };
 
 /* ---------- The table ---------- */
 
 function drawTable() {
-  const { table } = game, me = shownPlayer(), layer = find('table'), moves = isMyTurn() ? rules.legalMoves(table) : [];
+  const { table } = game, me = shownPlayer(), layer = find('table'), moves = canAct() ? rules.legalMoves(table) : [];
   const width = layer.clientWidth, height = layer.clientHeight;
   if (!width || !height) return;
 
   drawSeats(find('seats'), opponents().map(player => ({
-    name: nameOf(player), cards: table.hands[player].length,
+    name: seatName(player), cards: table.hands[player].length,
     score: game.goal ? totals()[player] : undefined,
     text: noteOf(player), turn: !table.over && table.turn === player
   })));
@@ -42,8 +41,8 @@ function drawTable() {
 
   const { last } = table, places = [];
   if (table.stock) {
-    places.push({ key: 'stock', card: faceDown('A'), ...stockPlace, badge: table.stock.length, tap: isMyTurn(),
-      state: hint === '+' || (table.due && isMyTurn()) ? 'hinted' : '', label: t('stockName', { n: table.stock.length }) });
+    places.push({ key: 'stock', card: faceDown('A'), ...stockPlace, badge: table.stock.length, tap: canAct(),
+      state: hint === '+' || (table.due && canAct()) ? 'hinted' : '', label: t('stockName', { n: table.stock.length }) });
   } else if (moves.includes('+')) {
     places.push({ key: 'stock', card: faceDown('A'), ...stockPlace, tap: true, label: t('stockName', { n: table.pile.length - 1 }) });
   }
@@ -56,8 +55,8 @@ function drawTable() {
   [...cards].forEach((card, i) => {
     const { x, y: down } = hand.places[i], fit = moves.some(move => move[0] === card);
     places.push({
-      key: covered ? 'covered' + i : card, card: covered ? faceDown(card) : card, x, y: handTop + down, w: hand.w, tap: isMyTurn(),
-      state: hint?.[0] === card ? 'hinted' : asking === card ? 'picked' : settings.showFits && isMyTurn() && !fit ? 'dimmed' : '',
+      key: covered ? 'covered' + i : card, card: covered ? faceDown(card) : card, x, y: handTop + down, w: hand.w, tap: canAct(),
+      state: hint?.[0] === card ? 'hinted' : asking === card ? 'picked' : settings.showFits && canAct() && !fit ? 'dimmed' : '',
       from: isNewHand ? stockPlace : undefined, delay: dealing ? i * 60 : 0
     });
   });
@@ -94,7 +93,7 @@ function noteOf(player) {
 }
 
 // Cards that an opponent draws fly from the pile to their seat. Your own cards slide there in drawTable().
-function showMove(player) {
+function flyMove(player) {
   const { last } = game.table;
   if (last.drew && player !== shownPlayer()) flyCards(find('table'), faceDown('A').repeat(Math.min(last.drew, 6)), stockPlace, placeOf(player, stockPlace.w * .5));
 }
@@ -104,7 +103,7 @@ function showMove(player) {
 function messageNow() {
   const { table } = game;
   if (covered || table.over) return '';
-  if (!isMyTurn()) return t('hisTurn', { name: nameOf(table.turn) });
+  if (!canAct()) return t('hisTurn', { name: nameOf(table.turn) });
   if (asking) return t('pickSuit');
   if (remark) return remark;
   const moves = rules.legalMoves(table), canPlay = moves.length > 1;
@@ -142,7 +141,7 @@ function rulesText() {
     ...(choice.reverse ? [t('rulesReverse', { rank: names(choice.reverse) })] : []),
     ...(choice.again ? [t('rulesAgain', { rank: names(choice.again) })] : []),
     ...(choice.countdown ? [] : [t('rulesPoints')]),
-    t('rulesHint')
+    ...(game.place ? [] : [t('rulesHint')])
   ];
 }
 const rankOfJoker = () => { const name = t('joker'); return name[0].toUpperCase() + name.slice(1); };
@@ -155,7 +154,7 @@ function forgetTaps() {
 }
 
 function tapCard(key) {
-  if (!isMyTurn()) return;
+  if (!canAct()) return;
   const { table } = game, moves = rules.legalMoves(table);
   if (key === 'stock') {
     if (!act('+')) say(t('alreadyDrew'));

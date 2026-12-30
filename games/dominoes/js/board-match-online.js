@@ -2,7 +2,8 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  board-match-online.js: a board game against a friend on another phone. It joins board-match.js to online.js.
+  board-match-online.js: a board game against a friend on another phone. It joins board-match.js to online.js, and in the
+  card games ../crazy-eights and ../rummy it does the same for card-match.js.
   This file is the same in every game that loads it. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy".
 
@@ -13,6 +14,8 @@
   That is all for a game where both players see everything, if its screen.js asks me() which player you are, and
   does not think that you are always player 0. Every mode for two players can then be played online.
   screen.js can also have startText(setup): a sentence for the invitation, when "You start" does not say enough.
+  In a card game the files have other names: card-match.js, card-match-screen.js and card-match-texts.js. Shuffled hands
+  follow from the numbers that both phones have, so the screen must not show those of your friend.
 
   How it works: the lines that both phones share (see online.js) are the moves, just as rules.js knows them, and:
     resign   this player gives up
@@ -75,7 +78,7 @@ function hearLine({ seat, text, luck, isWaiting }) {
   } else if (secrets()) {
     if (!secrets().hear(table, seat, text)) return false;
   } else {
-    if (table.turn !== seat || !rules.allowedMoves(table).includes(text)) return false;
+    if (table.turn !== seat || !(rules.isAllowed ? rules.isAllowed(table, text) : rules.allowedMoves(table).includes(text))) return false;
     rules.play(table, text, dice);
   }
   if (before && game.throws) {                             // our own line is on its way, so there are no dice yet
@@ -151,7 +154,7 @@ onlineGames.start({
 /* ---------- The open game ---------- */
 
 // The tables that you did not see yet, with the one that is on the screen now in front
-const MOST_SHOWN_AGAIN = 8;                                // after a long time we only show the last moves
+const MOST_SHOWN_AGAIN = FEATURES.mostShown ?? 8;          // after a long time we only show the last moves
 function newTables() {
   const states = playLines(game, onlineLines(game.place).filter(({ setup }) => !setup));
   return states.filter(({ counts, now }) => counts && now.heard >= game.shown).slice(-1 - MOST_SHOWN_AGAIN).map(({ now, move }) => {
@@ -184,7 +187,7 @@ async function showNews() {
     game.table = after.table;
     forget();
     busy = 'moving';
-    if (typeof showMove === 'function') await showMove(after.move, before.table, isGone);
+    if (typeof showMove === 'function' && after.move !== 'resign') await showMove(after.move, before.table, isGone);
     if (isGone()) return;
     const latest = game.table === after.table ? newest : game.table;       // more may have come in
     game.table = after.table;

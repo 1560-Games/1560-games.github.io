@@ -9,7 +9,8 @@
 // The start of every name we save under. Do not change it after release: players would lose their saved games.
 const STORAGE_NAME = 'dunes';
 
-const FEATURES = {};
+// Building and trading takes many moves, so online you see more of them again
+const FEATURES = { mostShown: 14 };
 
 const LEVELS = { easy: {}, medium: {}, hard: {}, expert: {} };
 

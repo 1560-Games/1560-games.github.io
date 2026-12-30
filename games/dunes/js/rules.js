@@ -98,7 +98,8 @@ function makeRules() {
     });
     // Walk round the outside, from the highest corner. In a lagoon there is a second edge, which has no harbours
     const edge = sides.map((_, side) => side).filter(side => sides[side].fields.length === 1);
-    const first = edge.reduce((best, side) => (sides[side].y < sides[best].y ? side : best)), coast = [first], used = new Set(coast);
+    // Two sides can be equally high. Phones calculate the last digits differently, and online both must find the same one
+    const first = edge.reduce((best, side) => (sides[side].y < sides[best].y - .001 ? side : best)), coast = [first], used = new Set(coast);
     for (let corner = sides[first].ends[1]; ;) {
       const side = corners[corner].sides.find(one => !used.has(one) && sides[one].fields.length === 1);
       if (side === undefined) break;

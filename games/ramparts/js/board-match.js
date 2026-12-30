@@ -18,6 +18,7 @@
                   asksStart:  you can pick who starts. Otherwise the dice decide
                   hidden:     players have something that the others may not see, so the phone goes from hand to hand
                   noUndo:     no move can be taken back, because it shows you something
+                  mostShown:  online: how many moves of your friend you see again when you come back. Normally 8
     and if you can tick extra rules in the pop-up for a new game:
       EXTRA_RULES   a list of { name, fits }. fits({ mode, players }) tells if the rule is of any use there.
                     The texts are called name and nameInfo

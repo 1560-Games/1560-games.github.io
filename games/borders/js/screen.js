@@ -12,6 +12,7 @@
 
 const adviser = makeComputer(rules);                       // only for the chances
 const variantNow = () => rules.VARIANTS[game.mode];
+const nameHtml = player => asHtml(nameOf(player));
 const landName = land => t(game.table.map ? 'newLands' + land : 'land' + land);
 
 // "Ghent", or in a new land "Fox land 3"
@@ -26,10 +27,19 @@ let from = null, target = null;      // the regions for an attack or a march
 let isMarching = false;              // after a tap on March
 let looking = null;                  // a region you only want to read about
 let count = null;                    // how many soldiers move, from the slider
+let chooseNext = null;               // what stays chosen after your move, see goOnWith()
 
 const forgetTaps = () => { from = target = looking = count = null; isMarching = false; };
 const isEnemy = (table, region) => !rules.areTogether(table, table.turn, table.owner[region]);
 const linksOf = (table, region) => rules.mapOf(table).regions[region].links;
+
+// After a fight you often want to go on with the same soldiers. The move can take a while, because online the dice come from
+// the server. So we remember what to choose, and drawTable() does it as soon as you can play again.
+function goOnWith(move, choose) {
+  chooseNext = choose;
+  act(move);
+}
+
 // When the last person is out, the computers finish the game quickly
 const isOnlyWatching = () => !game.table.score.some((n, player) => n > 0 && isPerson(player));
 
@@ -47,6 +57,10 @@ function fill(id, html) {
 
 function drawTable() {
   const { table } = game, { regions, lands, frame: [left, top, right, bottom] } = rules.mapOf(table), isTurn = canAct(), { owner, army, capitals, walls, phase } = table;
+  if (chooseNext && (isTurn || !isPersonsTurn())) {
+    if (isTurn && phase === 'main') chooseNext(table);
+    chooseNext = null;
+  }
   if (hint !== null) showHint();
   const board = find('board'), size = `${left} ${top} ${right - left} ${bottom - top}`;
   board.style.setProperty('--wide', right - left);
@@ -63,7 +77,7 @@ function drawTable() {
 
   const at = region => `left:${((regions[region].x - left) / (right - left) * 100).toFixed(2)}%;top:${((regions[region].y - 5 - top) / (bottom - top) * 100).toFixed(2)}%`;
   const open = isTurn ? openRegions(table) : new Map();
-  fill('spots', [...open].map(([region, kind]) => `<button class="spot ${kind} ${settings.showMoves || kind !== 'can' ? '' : 'unseen'}" style="${at(region)}" data-region="${region}" aria-label="${regionLabel(table, region)}"></button>`).join(''));
+  fill('spots', [...open].map(([region, kind]) => `<button class="spot ${kind} ${settings.showMoves || kind !== 'can' ? '' : 'unseen'}" style="${at(region)}" data-region="${region}" aria-label="${asHtml(regionLabel(table, region))}"></button>`).join(''));
   drawDice(table);
   drawPanel(table, isTurn);
 }
@@ -156,23 +170,18 @@ function tapRegion(region) {
   draw();
 }
 
-async function tapDo(what) {
+function tapDo(what) {
   if (!canAct()) return;
   const { table } = game;
   if (what === 'back') { forget(); return draw(); }
   if (what === 'marching') { forget(); isMarching = true; return draw(); }
   if (what === 'hit' || what === 'storm') {
     const one = from, two = target;
-    await act(`${what}.${one}.${two}`);
-    // After one throw the same two regions stay chosen
-    if (canAct() && table === game.table && table.phase === 'main' && table.army[one] > 1 && isEnemy(table, two)) { from = one; target = two; draw(); }
-    return;
+    return goOnWith(`${what}.${one}.${two}`, now => { if (now.army[one] > 1 && isEnemy(now, two)) { from = one; target = two; } });
   }
   if (what === 'go') {
     const { to } = table.fallen;
-    await act('go.' + count);
-    if (canAct() && table === game.table && table.phase === 'main' && table.army[to] > 1 && linksOf(table, to).some(next => isEnemy(table, next))) { from = to; draw(); }
-    return;
+    return goOnWith('go.' + count, now => { if (now.army[to] > 1 && linksOf(now, to).some(next => isEnemy(now, next))) from = to; });
   }
   act(what === 'march' ? `march.${from}.${target}.${count}` : what);
 }
@@ -195,7 +204,7 @@ async function showMove(move, before, isGone) {
   drawTable();
   drawPlayers();
   const news = tellEvent(last, before);
-  fill('news', news);
+  fill('news', asHtml(news));
   find('news').hidden = !news;
   const { regions } = rules.mapOf(table), isStill = prefersStill();
   const pop = region => { if (!isStill) find('pieces').querySelector(`[data-badge="${region}"] .standing`)?.classList.add('new'); };
@@ -275,7 +284,7 @@ function describeEnd() {
 function endDetails() {
   const { table } = game, players = table.score.map((_, player) => player);
   const row = (title, values) => `<tr><th scope="row">${title}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`;
-  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameOf(player)}</th>`).join('')}</tr></thead>
+  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameHtml(player)}</th>`).join('')}</tr></thead>
     <tbody>${row(t('regions'), table.score)}${row(t('wholeLands'), players.map(player => rules.landsOf(table, player).length))}${row(t('soldiers'), players.map(player => rules.regionsOf(table, player).reduce((sum, region) => sum + table.army[region], 0)))}</tbody></table>`;
 }
 
@@ -283,7 +292,7 @@ function endDetails() {
 function openLands() {
   const { table } = game, { lands } = rules.mapOf(table), players = table.score.map((_, player) => player);
   const own = (land, player) => land.regions.filter(region => table.owner[region] === player).length;
-  find('lands-table').innerHTML = `<thead><tr><td></td>${players.map(player => `<th scope="col"><i class="mark m${player}"></i><span class="for-readers">${nameOf(player)}</span></th>`).join('')}<th scope="col">${t('bonus')}</th></tr></thead>
+  find('lands-table').innerHTML = `<thead><tr><td></td>${players.map(player => `<th scope="col"><i class="mark m${player}"></i><span class="for-readers">${nameHtml(player)}</span></th>`).join('')}<th scope="col">${t('bonus')}</th></tr></thead>
     <tbody>${lands.map((land, i) => `<tr><th scope="row">${landName(i)}<small>${t('regionCount', { n: land.regions.length })}</small></th>${players.map(player => { const n = own(land, player); return `<td class="${n === land.regions.length ? 'whole' : ''}">${n || '–'}</td>`; }).join('')}<td><b>+${land.bonus}</b></td></tr>`).join('')}</tbody>
     <tfoot><tr><th scope="row">${t('newSoldiers')}</th>${players.map(player => `<td>${rules.isIn(table, player) ? rules.incomeOf(table, player) : '–'}</td>`).join('')}<td></td></tr></tfoot>`;
   find('lands-dialog').showModal();
@@ -302,7 +311,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ rounds: game.table.round, regions: game.table.score[0] });
+const extraDetails = () => ({ rounds: game.table.round, regions: game.table.score[me()] });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends'), won = wonOf(alone).map(({ rounds }) => rounds ?? 0).filter(Boolean);

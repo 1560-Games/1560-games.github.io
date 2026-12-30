@@ -9,7 +9,8 @@
 // The start of every name we save under. Do not change it after release: players would lose their saved games.
 const STORAGE_NAME = 'drums';
 
-const FEATURES = {};
+// A turn has many moves here, so online you see more of them again
+const FEATURES = { mostShown: 20 };
 
 const LEVELS = { easy: {}, medium: {}, hard: {}, expert: {} };
 

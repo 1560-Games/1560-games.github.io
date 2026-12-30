@@ -13,8 +13,7 @@ let stockPlace, pilePlace;   // where the two piles lie now, see drawTable()
 const SORTS = { groups: 'sortGroups', suit: 'sortSuit', rank: 'sortRank' };
 const sorting = () => (Object.hasOwn(SORTS, settings.sort) ? settings.sort : 'groups');
 const choiceNow = () => rules.VARIANTS[game.table.variant];
-const isMyTurn = () => isPersonsTurn() && !covered && game.table.turn === shownPlayer();
-const allowed = move => isMyTurn() && rules.isAllowed(game.table, move);
+const allowed = move => canAct() && rules.isAllowed(game.table, move);
 
 /* ---------- The table ---------- */
 
@@ -44,12 +43,12 @@ function placeMelds(melds, area) {
 }
 
 function drawTable() {
-  const { table } = game, me = shownPlayer(), layer = find('table'), mine = isMyTurn();
+  const { table } = game, me = shownPlayer(), layer = find('table'), mine = canAct();
   const width = layer.clientWidth, height = layer.clientHeight, { last, melds } = table;
   if (!width || !height) return;
 
   drawSeats(find('seats'), opponents().map(player => ({
-    name: nameOf(player), cards: table.hands[player].length,
+    name: seatName(player), cards: table.hands[player].length,
     score: game.goal ? totals()[player] : undefined,
     text: noteOf(player), turn: !table.over && table.turn === player
   })));
@@ -114,7 +113,7 @@ function drawTable() {
 // The buttons above your hand. A button that cannot be used now says why when you tap it.
 function drawActions() {
   const { table } = game, choice = choiceNow(), buttons = [];
-  if (isMyTurn() && table.drew) {
+  if (canAct() && table.drew) {
     if (choice.knock) buttons.push(['knock', 'knock', Boolean(knockMove())]);
     else buttons.push(['meld', 'layDown', Boolean(meldMove())]);
     if (allowed('b')) buttons.push(['back', 'takeBack', true]);
@@ -148,7 +147,7 @@ function noteOf(player) {
 }
 
 // A card that an opponent takes flies to their seat. Your own cards slide there in drawTable().
-function showMove(player) {
+function flyMove(player) {
   const { move } = game.table.last, { taken } = game.table;
   if (player === shownPlayer() || !'+<'.includes(move)) return;
   const seat = seatPlace(find('table'), find('seats').children[opponents().indexOf(player)], stockPlace.w * .5);
@@ -160,7 +159,7 @@ function showMove(player) {
 function messageNow() {
   const { table } = game, { open, atOnce, knock } = choiceNow();
   if (covered || table.over) return '';
-  if (!isMyTurn()) return t('hisTurn', { name: nameOf(table.turn) });
+  if (!canAct()) return t('hisTurn', { name: nameOf(table.turn) });
   if (remark) return remark;
   if (!table.drew) return t('drawFirst');
   if (allowed('b')) return atOnce ? t('notEmpty') : t('notEnough', { n: table.laid, open });
@@ -190,8 +189,8 @@ function describeEnd() {
 
 // The rules of the variant you are playing, made from the list in rules.js
 function rulesText() {
-  const { knock, open, atOnce, bonus, highAce, ace, joker } = choiceNow();
-  if (knock) return [t('rulesGroups'), t('rulesAceLow'), t('rulesGinTurn'), t('rulesGinKnock', { n: knock }), t('rulesGinPoints'), t('rulesHint')];
+  const { knock, open, atOnce, bonus, highAce, ace, joker } = choiceNow(), hints = game.place ? [] : [t('rulesHint')];
+  if (knock) return [t('rulesGroups'), t('rulesAceLow'), t('rulesGinTurn'), t('rulesGinKnock', { n: knock }), t('rulesGinPoints'), ...hints];
   return [
     t('rulesGoal'), t('rulesGroups'), t(highAce ? 'rulesAceHigh' : 'rulesAceLow'), t('rulesTurn'), t('rulesTap'),
     ...(atOnce ? [t('rulesAtOnce')] : [t('rulesLayOff')]),
@@ -199,7 +198,7 @@ function rulesText() {
     t('rulesPoints', { ace }),
     ...(joker ? [t('rulesJokerPoints', { n: joker })] : []),
     ...(bonus ? [t('rulesBonus')] : []),
-    t('rulesHint')
+    ...hints
   ];
 }
 
@@ -210,7 +209,7 @@ function forgetTaps() {
 }
 
 function tapCard(key) {
-  if (!isMyTurn()) return;
+  if (!canAct()) return;
   const { table } = game;
   if (key === 'stock') return act('+');
   if (key === table.pile.at(-1)) return table.drew ? discard() : act('<');

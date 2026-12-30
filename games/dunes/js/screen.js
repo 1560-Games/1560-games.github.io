@@ -11,6 +11,7 @@
 
 const { GOODS, COSTS } = rules;
 const variantNow = () => rules.VARIANTS[game.mode];
+const nameHtml = player => asHtml(nameOf(player));
 const goodName = good => t(GOODS[good]);
 const goodsText = list => list.map((n, good) => (n ? t('someGoods', { n, good: goodName(good) }) : '')).filter(Boolean).join(', ');
 
@@ -27,7 +28,7 @@ const movesNow = () => (canAct() ? allowedMoves() : []);
 // The person whose goods are shown: whoever has to do something, otherwise the last person who had a turn
 function personNow() {
   const { turn, active } = game.table;
-  return isPerson(turn) ? turn : isPerson(active) ? active : 0;
+  return isPerson(turn) ? turn : isPerson(active) ? active : me();
 }
 
 /* ---------- Drawing ---------- */
@@ -108,7 +109,7 @@ function drawPanel(table, moves) {
   if (isTurn && phase === 'answer') {
     html = `<button class="choice-button ${hint === 'yes' ? 'wanted' : ''}" data-move="yes" ${moves.includes('yes') ? '' : 'disabled'}>${t('yes')}</button><button class="choice-button ${hint === 'no' ? 'wanted' : ''}" data-move="no">${t('no')}</button>`;
   } else if (isTurn && phase === 'storm' && stormAt !== null) {
-    html = moves.filter(move => move.startsWith(`storm.${stormAt}.`)).map(move => { const victim = Number(move.split('.')[2]); return `<button class="choice-button" data-move="${move}">${t('takeFrom', { name: nameOf(victim) })}</button>`; }).join('');
+    html = moves.filter(move => move.startsWith(`storm.${stormAt}.`)).map(move => { const victim = Number(move.split('.')[2]); return `<button class="choice-button" data-move="${move}">${t('takeFrom', { name: nameHtml(victim) })}</button>`; }).join('');
   } else {
     kind = 'builds';
     const isMain = isTurn && phase === 'main';
@@ -171,7 +172,7 @@ function drawTrade() {
   find('offers-left').textContent = t('offersLeft', { n: table.offers });
   // What everybody has is no secret
   fill('everyone', `<thead><tr><td></td>${GOODS.map((_, good) => `<th scope="col" aria-label="${goodName(good)}">${goodSvg(good)}</th>`).join('')}</tr></thead>
-    <tbody>${table.goods.map((goods, i) => `<tr><th scope="row">${nameOf(i)}</th>${goods.map(n => `<td>${n}</td>`).join('')}</tr>`).join('')}</tbody>`);
+    <tbody>${table.goods.map((goods, i) => `<tr><th scope="row">${nameHtml(i)}</th>${goods.map(n => `<td>${n}</td>`).join('')}</tr>`).join('')}</tbody>`);
 }
 
 function pickDeal(name, good) {
@@ -185,7 +186,7 @@ function pickDeal(name, good) {
 async function showMove(move, before, isGone) {
   drawTable();
   const { last } = game.table, news = tellEvent(last), isOwn = isPerson(last.player);
-  fill('news', news);
+  fill('news', asHtml(news));
   find('news').hidden = !news;
   drawPlayers();
   if (!prefersStill()) {
@@ -242,6 +243,12 @@ function messageNow() {
   return game.people > 1 ? t('someoneDoes', { name: nameOf(game.table.turn), what: text }) : text;
 }
 
+// Online, when your friend has something to do in your turn
+function messageWaiting() {
+  const { phase, turn, active } = game.table, name = nameOf(turn);
+  return t(turn === active ? 'hisTurn' : phase === 'answer' ? 'waitAnswer' : 'waitLose', { name });
+}
+
 function tellTurn() {
   const { table } = game, { phase, turn, offer, gain, free, losing } = table;
   if (phase === 'farm') return t(rules.countOf(table, turn, 'farm') ? 'secondFarm' : 'firstFarm');
@@ -282,7 +289,7 @@ const describeEnd = () => t(game.table.over.reason === 'points' ? 'endPoints' : 
 function endDetails() {
   const { table } = game, players = table.score.map((_, player) => player);
   const row = (title, values) => `<tr><th scope="row">${title}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`;
-  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameOf(player)}</th>`).join('')}</tr></thead>
+  return `<table class="results scores"><thead><tr><td></td>${players.map(player => `<th scope="col">${nameHtml(player)}</th>`).join('')}</tr></thead>
     <tbody>${row(t('endFarms'), players.map(player => rules.countOf(table, player, 'farm')))}${row(t('endTowns'), players.map(player => 2 * rules.countOf(table, player, 'town')))}
     ${row(t('feast'), table.feasts)}${row(t('longTitle'), players.map(player => (table.long === player ? rules.TITLE : 0)))}${table.wardens.some(Boolean) ? row(t('braveTitle'), players.map(player => (table.brave === player ? rules.TITLE : 0))) : ''}</tbody>
     <tfoot>${row(t('total'), table.score)}</tfoot></table>`;
@@ -301,7 +308,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ rounds: game.table.round, dike: game.table.longest[0] });
+const extraDetails = () => ({ rounds: game.table.round, dike: game.table.longest[me()] });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends'), won = wonOf(alone).map(({ rounds }) => rounds ?? 0).filter(Boolean);

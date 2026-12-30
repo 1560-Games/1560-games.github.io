@@ -114,6 +114,8 @@ const TEXTS = {
   didOffer: { en: '{name}: who wants {one} for {two}?', nl: '{name}: wie wil {one} voor {two}?', fr: '{name} : qui veut {one} contre {two} ?', de: '{name}: Wer will {one} für {two}?' },
   nobodyHas: { en: 'Nobody has that.', nl: 'Niemand heeft dat.', fr: 'Personne n’en a.', de: 'Das hat niemand.' },
   didYes: { en: '{name}: deal!', nl: '{name}: akkoord!', fr: '{name} : d’accord !', de: '{name}: Abgemacht!' },
+  waitAnswer: { en: '{name} is thinking about your offer', nl: '{name} denkt na over je aanbod', fr: '{name} réfléchit à votre offre', de: '{name} überlegt sich dein Angebot' },
+  waitLose: { en: '{name} has to give up goods', nl: '{name} moet goederen inleveren', fr: '{name} doit rendre des ressources', de: '{name} muss Waren abgeben' },
   didNo: { en: '{name}: no thanks', nl: '{name}: nee, bedankt', fr: '{name} : non merci', de: '{name}: Nein danke' },
 
   // Hints
