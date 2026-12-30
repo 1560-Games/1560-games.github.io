@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+      <!-- A corner of the board: a white man leaps over two others, into the shelter in the corner -->
+      <g transform="rotate(-6 80 60)">
+        <rect x="21" y="9" width="118" height="102" rx="8" fill="#f0e4c8"/>
+        <path d="M88 60H139V103Q139 111 131 111H88Z" fill="#dcc793"/>
+        <path d="M32 20H136M32 36H136M32 52H136M32 68H136M32 84H136M32 100H136M32 20V108M48 20V108M64 20V108M80 20V108M96 20V108M112 20V108M128 20V108" stroke="#a8946a" fill="none"/>
+        <g fill="#bdebd8" stroke="#1c6a50" stroke-width="1.6"><rect x="25.2" y="13.2" width="13.6" height="13.6" rx="4"/><rect x="41.2" y="13.2" width="13.6" height="13.6" rx="4"/><rect x="73.2" y="13.2" width="13.6" height="13.6" rx="4"/><rect x="105.2" y="13.2" width="13.6" height="13.6" rx="4"/><rect x="25.2" y="29.2" width="13.6" height="13.6" rx="4"/><rect x="25.2" y="61.2" width="13.6" height="13.6" rx="4"/><rect x="25.2" y="93.2" width="13.6" height="13.6" rx="4"/></g>
+        <g fill="#f6f1ff" stroke="#8d7cc0" stroke-width="1.6"><circle cx="80" cy="20" r="4.8"/><circle cx="32" cy="68" r="4.8"/><circle cx="96" cy="84" r="6.2"/><circle cx="128" cy="68" r="6.2"/><circle cx="112" cy="36" r="6.2"/></g>
+        <g fill="#1b1136" stroke="#6b58a6" stroke-width="1.6"><circle cx="32" cy="36" r="4.8"/><circle cx="48" cy="36" r="6.2"/><circle cx="80" cy="68" r="6.2"/><circle cx="112" cy="68" r="6.2"/><circle cx="128" cy="100" r="6.2"/><circle cx="64" cy="84" r="6.2"/></g>
+        <path d="M93 77Q87 50 64 52Q55 24 36 22" fill="none" stroke="#5b35c9" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 4.7"/>
+        <circle cx="96" cy="84" r="8.6" fill="none" stroke="#7ff0c4" stroke-width="2.6"/>
+      </g>
+</svg>

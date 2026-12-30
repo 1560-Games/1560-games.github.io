@@ -1,0 +1,32 @@
+{
+ "name": "Conspirateurs",
+ "short_name": "Conspirateurs",
+ "description": "Leap to a shelter, there is one too few",
+ "lang": "en",
+ "id": "../games/conspirateurs/",
+ "start_url": "../games/conspirateurs/?home-screen",
+ "scope": "../games/conspirateurs/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/conspirateurs-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/conspirateurs-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/conspirateurs-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

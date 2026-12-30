@@ -110,6 +110,7 @@ const RATINGS = {
   'borders': [3, 7, 'soldiers'],
   'drums': [3, 7, 'soldiers'],
   'caravels': [1, 7, 'cannons'],
+  'conspirateurs': [2, 3],
   'army': [3, 7, 'soldiers'],
   'action-game': [2, 12, 'fights'],
   'belfries': [2, 7, 'soldiers'],

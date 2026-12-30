@@ -1,0 +1,63 @@
+/*
+  Conspirateurs, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+
+  Only the board. Buttons, pop-ups and the start screen are in common.css and board-match.css,
+  which the page loads first, so a rule here wins from the same rule there.
+*/
+:root {
+  /* An old map in every theme, so that all four colours stay clear on it */
+  --map: #f0e4c8; --map-line: #a8946a; --map-middle: #dcc793;
+  --door: #bdebd8; --door-rim: #1c6a50;
+  --p2: #d8412f; --p2-rim: #7d160a;
+  --p3: #0f8f7f; --p3-rim: #06453d;
+}
+
+/* ---------- The men ----------
+   Red also has a triangle and green a square, for who sees colours differently. */
+.mark { position: relative; }
+.mark.p2 { background: var(--p2); box-shadow: inset 0 0 0 2px var(--p2-rim); }
+.mark.p3 { background: var(--p3); box-shadow: inset 0 0 0 2px var(--p3-rim); }
+.mark.p2::after, .mark.p3::after { content: ""; position: absolute; inset: 32%; background: #fff; }
+.mark.p2::after { inset: 26% 28% 34%; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* Room for the long name in Dutch */
+@media (max-width: 639px) { .home h1 { font-size: min(48px, 10.6vw); } }
+@media (min-width: 640px) and (max-width: 800px) and (max-height: 430px) { .home h1 { font-size: 27px; } }
+
+/* ---------- The board ----------
+   screen.js sets --cell (the size of a point, in pixels) and --count (the points next to each other). */
+.stage { place-items: safe center; }
+.board { position: relative; width: calc(var(--cell) * var(--count)); height: calc(var(--cell) * var(--count)); background: var(--map); border-radius: 6px; }
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--map-line); stroke-width: .035; }
+.meeting { fill: var(--map-middle); stroke: none; }
+.placing .meeting { stroke: var(--door-rim); stroke-width: .12; }
+.points { position: absolute; inset: 0; display: grid; grid-template: repeat(var(--count), 1fr) / repeat(var(--count), 1fr); }
+.point { position: relative; padding: 0; background: none; border-radius: 0; }
+.point:focus-visible { outline: 3px solid var(--door-rim); outline-offset: -2px; z-index: 3; }
+.shelter::before { content: ""; position: absolute; inset: 5%; border-radius: 30%; background: var(--door); box-shadow: inset 0 0 0 max(1.5px, calc(var(--cell) * .07)) var(--door-rim); }
+.man { position: absolute; inset: 11%; width: auto; height: auto; }
+.shelter .man { inset: 17%; }
+.moving-man { z-index: 4; }
+
+/* The last move: a dot on the man, and a pale ring where he came from */
+.last .man::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 max(2px, calc(var(--cell) * .08)) #e07b00; }
+.left::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; border: max(1.5px, calc(var(--cell) * .06)) solid #e07b00; }
+/* What you picked up, where it can go, and a hint */
+.picked .man { box-shadow: 0 0 0 2px var(--dark), 0 0 0 max(4px, calc(var(--cell) * .16)) #7ff0c4; z-index: 2; }
+.goal::after { content: ""; position: absolute; inset: 29%; border-radius: 50%; background: #5b35c9; box-shadow: 0 0 0 1.5px #fff; }
+.aim::after { inset: 10%; }
+.hinted { z-index: 2; }
+.hinted::after { content: ""; position: absolute; inset: -4%; border: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 3px #7ff0c4, 0 0 0 2px var(--dark); }
+
+/* ---------- The owl gives the alarm ---------- */
+.alarm { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; pointer-events: none; }
+.alarm[hidden] { display: none; }
+.alarm div { display: grid; justify-items: center; gap: 4px; padding: 14px 22px; border-radius: 18px; background: #231744; color: #7ff0c4; box-shadow: 0 6px 24px rgb(12 6 32 / .5); animation: pop .3s ease-out; }
+.alarm svg { width: 96px; height: 96px; }
+.alarm b { font-size: 22px; line-height: 1.1; }
+.alarm span { color: #f6f1ff; font-weight: 600; }
+@keyframes pop { from { scale: .5; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .alarm div { animation: none; } }
+/* A phone held sideways: every bit of height counts */
+@media (min-width: 640px) and (max-height: 430px) { .message { min-height: 40px; } }

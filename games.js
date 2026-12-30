@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain', 'star-curves'];
+const NEW_GAMES = ['conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -51,6 +51,7 @@ const ADDED = RELEASED.map(([, games]) => games.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
+  conspirateurs: 'conspirators halma race leap jump musical chairs samenzweerders springen stoelendans conjurés sauter chaises musicales verschwörer reise nach jerusalem',
   caravels: 'sea battle naval war ships fleet zeeslag schepen vloot bataille navale touché coulé navires flotte schiffe versenken seeschlacht',
   podium: 'racing manager team cars motorsport race circuit strategy tyres raceteam autosport racen banden strategie course automobile écurie pneus rennsport rennstall reifen',
   'land-ahoy': 'geography countries flags capitals cities monuments map world school aardrijkskunde landen vlaggen hoofdsteden steden monumenten wereldkaart géographie pays drapeaux capitales villes monde erdkunde geografie länder flaggen hauptstädte städte weltkarte',
@@ -384,6 +385,9 @@ const GAMES = [
   { id: 'caravels', group: 'boards', friend: true, quick: true,
     name: { en: 'Caravels and Cannons', nl: 'Karvelen en kanonnen', fr: 'Caravelles et canons', de: 'Karavellen und Kanonen' },
     about: { en: 'Sea battle: hide your fleet and sink the other', nl: 'Zeeslag: verstop je vloot, laat de andere zinken', fr: 'Bataille navale : cachez votre flotte, coulez l’autre', de: 'Schiffe versenken: Versteck deine Flotte, versenke die andere' } },
+  { id: 'conspirateurs', group: 'boards', friend: true,
+    name: { en: 'Conspirateurs', nl: 'Samenzweerders', fr: 'Conspirateurs', de: 'Verschwörer' },
+    about: { en: 'Leap to a shelter, there is one too few', nl: 'Spring naar een schuilplaats, er is er één te weinig', fr: 'Sautez vers un refuge, il en manque un', de: 'Spring in ein Versteck, eins fehlt' } },
   { id: 'army', group: 'boards', friend: true, daily: 'army.game.daily',
     name: { en: 'Pike and Powder', nl: 'Piek en kruit', fr: 'Piques et poudre', de: 'Pike und Pulver' },
     about: { en: 'Build an army, capture the flag', nl: 'Bouw een leger, verover de vlag', fr: 'Formez une armée, prenez le drapeau', de: 'Baue eine Armee, erobere die Fahne' } },
