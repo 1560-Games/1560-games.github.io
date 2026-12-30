@@ -21,7 +21,7 @@ const TEXTS = {
   capture: { en: 'First capture', nl: 'Eerste vangst', fr: 'Première prise', de: 'Erster Fang' },
   captureAbout: { en: 'Whoever takes a stone first, wins', nl: 'Wie als eerste een steen pakt, wint', fr: 'Le premier qui prend une pierre gagne', de: 'Wer zuerst einen Stein fängt, gewinnt' },
   headStart: { en: 'Head start', nl: 'Voorsprong', fr: 'Avance', de: 'Vorsprung' },
-  headStartAbout: { en: 'You begin with three stones on the board', nl: 'Jij begint met drie stenen op het bord', fr: 'Vous partez avec trois pierres posées', de: 'Du beginnst mit drei Steinen auf dem Brett' },
+  headStartAbout: { en: 'Start with three stones on the board', nl: 'Begin met drie stenen op het bord', fr: 'Commencer avec trois pierres posées', de: 'Beginne mit drei Steinen auf dem Brett' },
   surprise: { en: 'Surprise', nl: 'Verrassing', fr: 'Surprise', de: 'Überraschung' },
   surpriseAbout: { en: 'Six stones lie ready, different every time', nl: 'Er liggen zes stenen klaar, elke keer anders', fr: 'Six pierres déjà posées, jamais les mêmes', de: 'Sechs Steine liegen bereit, jedes Mal anders' },
   oneColour: { en: 'One colour', nl: 'Eén kleur', fr: 'Une seule couleur', de: 'Eine Farbe' },
@@ -51,9 +51,15 @@ const TEXTS = {
   takenShort: { en: '+{n}', nl: '+{n}', fr: '+{n}', de: '+{n}' },
   takenCount: { en: 'Stones taken: {n}', nl: 'Stenen gepakt: {n}', fr: 'Pierres prises : {n}', de: 'Steine gefangen: {n}' },
 
+  // An invitation with a head start
+  youAhead: { en: 'You get the three stones', nl: 'Jij krijgt de drie stenen', fr: 'Les trois pierres sont à vous', de: 'Du bekommst die drei Steine' },
+  friendAhead: { en: 'Your friend gets the three stones', nl: 'Je vriend krijgt de drie stenen', fr: 'Votre ami reçoit les trois pierres', de: 'Dein Freund bekommt die drei Steine' },
+
   // Counting
   checkCount: { en: '{score}. Is a pale stone not dead? Then play on.', nl: '{score}. Is een bleke steen niet dood? Speel dan verder.', fr: '{score}. Une pierre pâle n’est pas morte ? Continuez.', de: '{score}. Ist ein blasser Stein nicht tot? Dann spiel weiter.' },
   checkTogether: { en: '{score}. Tap stones that are dead, or alive after all.', nl: '{score}. Tik op stenen die dood zijn, of toch nog leven.', fr: '{score}. Touchez les pierres mortes, ou vivantes finalement.', de: '{score}. Tippe auf Steine, die tot sind oder doch leben.' },
+  friendAgrees: { en: '{score}. {name} agrees. Do you?', nl: '{score}. {name} gaat akkoord. Jij ook?', fr: '{score}. {name} est d’accord. Et vous ?', de: '{score}. {name} ist einverstanden. Du auch?' },
+  friendChecks: { en: '{score}. Now {name} checks the count.', nl: '{score}. Nu kijkt {name} de telling na.', fr: '{score}. {name} vérifie maintenant le compte.', de: '{score}. Jetzt prüft {name} die Zählung.' },
   playOn: { en: 'Play on', nl: 'Verder spelen', fr: 'Continuer', de: 'Weiterspielen' },
   agree: { en: 'That is right', nl: 'Klopt', fr: 'C’est juste', de: 'Stimmt' },
 
@@ -130,6 +136,12 @@ const TEXTS = {
     nl: 'Jij (of speler 1) speelt met zwart en hebt al drie stenen op het bord. Wit begint. Een goede manier om tegen een sterkere speler te spelen.',
     fr: 'Vous (ou le joueur 1) jouez les noirs et avez déjà trois pierres posées. Blanc commence. Idéal contre un joueur plus fort.',
     de: 'Du (oder Spieler 1) spielst Schwarz und hast schon drei Steine auf dem Brett. Weiß beginnt. Gut, um gegen Stärkere zu spielen.'
+  },
+  ruleAheadOnline: {
+    en: 'Black already has three stones on the board, and White starts. In the next game the other player gets them.',
+    nl: 'Zwart heeft al drie stenen op het bord, en wit begint. In het volgende spel krijgt de ander ze.',
+    fr: 'Noir a déjà trois pierres posées, et Blanc commence. À la partie suivante, elles sont pour l’autre joueur.',
+    de: 'Schwarz hat schon drei Steine auf dem Brett, und Weiß beginnt. Im nächsten Spiel bekommt sie der andere.'
   },
   ruleSurprise: {
     en: 'Here three stones of each colour already lie on the board, always across from each other.',

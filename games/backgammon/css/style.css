@@ -44,7 +44,7 @@
 .dice, .choices { position: absolute; top: 50%; translate: 0 -50%; height: calc(var(--unit) * 2.2); display: flex; align-items: center; justify-content: center; gap: calc(var(--unit) * .3); }
 /* Your dice lie in the right half, those of the other player in the left half */
 .dice { left: 50%; width: 42%; }
-.dice.of1 { left: 0; }
+.dice.theirs { left: 0; }
 .die { width: calc(var(--unit) * 1.5); height: calc(var(--unit) * 1.5); max-width: 22%; padding: calc(var(--unit) * .16); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 1px; border-radius: calc(var(--unit) * .3); background: #ffffff; box-shadow: 0 0 0 1.5px var(--dark), 0 2px 4px rgb(12 6 32 / .4); }
 .dice:has(:nth-child(4 of .die)) .die { height: auto; aspect-ratio: 1; }
 .of1 .die { background: var(--p1); box-shadow: 0 0 0 1.5px var(--p1-rim); }
@@ -59,6 +59,6 @@
 
 .cube { position: absolute; left: calc(6.5 / 14.2 * 100%); top: 50%; translate: -50% -50%; width: calc(var(--unit) * 1.15); height: calc(var(--unit) * 1.15); display: grid; place-items: center; border-radius: 5px; background: #ffd76e; color: var(--dark); box-shadow: 0 0 0 1.5px var(--dark); font: 800 calc(var(--unit) * .58)/1 system-ui, sans-serif; transition: top .3s, left .3s; }
 /* The cube lies with the player who may double next */
-.cube.owner0 { left: calc(13.6 / 14.2 * 100%); top: 56%; }
-.cube.owner1 { left: calc(13.6 / 14.2 * 100%); top: 44%; }
-.choices:not([hidden]) ~ .cube.owner-1 { top: calc(50% - var(--unit) * 1.9); }
+.cube.mine { left: calc(13.6 / 14.2 * 100%); top: 56%; }
+.cube.theirs { left: calc(13.6 / 14.2 * 100%); top: 44%; }
+.choices:not([hidden]) ~ .cube.shared { top: calc(50% - var(--unit) * 1.9); }

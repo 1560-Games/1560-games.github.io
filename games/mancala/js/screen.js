@@ -9,20 +9,24 @@
 /* ---------- Building the board ---------- */
 
 let pits = [];           // one button per pit, in the order of rules.js
-let builtFor = '';       // the variant the board was made for
+let builtFor = '';       // the variant and the player at the bottom that the board was made for
 
 const sideNow = () => rules.VARIANTS[game.mode].side;
 
+// You sit at the bottom, also when you are player 1 online. Your store is on the right.
+const storeOf = player => find(player === me() ? 'store0' : 'store1');
+
 function buildBoard() {
-  if (builtFor === game.mode) return;
-  builtFor = game.mode;
+  const wanted = game.mode + me();
+  if (builtFor === wanted) return;
+  builtFor = wanted;
   const side = sideNow();
   pits = Array.from({ length: side * 2 }, (_, pit) => {
-    const button = document.createElement('button'), player = pit < side ? 0 : 1;
-    button.className = `pit of${player}`;
+    const button = document.createElement('button'), isTop = (pit < side ? 0 : 1) !== me();
+    button.className = `pit of${isTop ? 1 : 0}`;
     button.innerHTML = '<span class="seeds"></span><b></b>';
-    // Player 1 sits at the top, so there the pits go from right to left
-    button.style.gridArea = `${2 - player} / ${player ? side * 2 - pit + 1 : pit + 2}`;
+    // At the top the pits go from right to left
+    button.style.gridArea = isTop ? `1 / ${side - pit % side + 1}` : `2 / ${pit % side + 2}`;
     return button;
   });
   find('board').style.setProperty('--side', side);
@@ -64,8 +68,8 @@ function drawTable() {
     button.setAttribute('aria-label', t('pitLabel', { name: nameOf(player), pit: pit % side + 1, seeds: t('seeds', { n: table.pits[pit] }) }));
   });
   for (const player of [0, 1]) {
-    fill(find('store' + player), table.store[player]);
-    find('store' + player).setAttribute('aria-label', t('storeLabel', { name: nameOf(player), seeds: t('seeds', { n: table.store[player] }) }));
+    fill(storeOf(player), table.store[player]);
+    storeOf(player).setAttribute('aria-label', t('storeLabel', { name: nameOf(player), seeds: t('seeds', { n: table.store[player] }) }));
   }
 }
 
@@ -88,9 +92,9 @@ async function showMove(move, before, isGone) {
       if (isGone()) return;
       for (const each of taken) { shown.store[before.turn] += shown.pits[each]; shown.pits[each] = 0; }
     }
-    const target = type === 'take' ? find('store' + before.turn) : store === undefined ? pits[pit] : find('store' + store);
+    const target = type === 'take' ? storeOf(before.turn) : store === undefined ? pits[pit] : storeOf(store);
     pits.forEach((button, i) => fill(button, shown.pits[i]));
-    for (const player of [0, 1]) fill(find('store' + player), shown.store[player]);
+    for (const player of [0, 1]) fill(storeOf(player), shown.store[player]);
     if (type !== 'lift') target.animate([{ scale: 1.1 }, { scale: 1 }], { duration: 180 });
     await wait(type === 'lift' ? time * 1.6 : time);
     if (isGone()) return;
@@ -111,8 +115,8 @@ function messageNow() {
 const describeHint = () => t('tryPit');
 
 function describeEnd() {
-  const { store, over } = game.table;
-  const text = t('endScore', { one: nameOf(0), a: store[0], two: nameOf(1), b: store[1] });
+  const { store, over } = game.table, one = me(), two = 1 - one;
+  const text = t('endScore', { one: nameOf(one), a: store[one], two: nameOf(two), b: store[two] });
   return [over.reason === 'repeated' ? t('endRepeated') : '', text, game.mode === 'fewest' ? t('endFewest') : ''].filter(Boolean).join(' ');
 }
 
@@ -127,7 +131,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ seeds: game.table.store[0], best: game.table.best[0] });
+const extraDetails = () => ({ seeds: game.table.store[me()], best: game.table.best[me()] });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends'), most = name => (alone.length ? Math.max(...alone.map(played => played[name])) : '-');

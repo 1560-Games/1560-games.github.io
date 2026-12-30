@@ -8,7 +8,7 @@
   A move is a short text:
     "40"        a stone on point 40
     "pass"      no stone. After two passes the players count
-    "agree"     while counting: this is right, the game is over
+    "agree"     while counting: this is right, the game is over. Online both players have to agree
     "resume"    while counting: play on
     "turn-40"   while counting: the stones around point 40 are taken for dead, or alive again
 
@@ -70,9 +70,11 @@ function makeRules() {
      placed:  the number of stones that were put down
      dead:    while counting: the points of stones that are taken for dead
      owners:  while counting: who has each point, as text like cells
-     score:   while counting: the points of each player */
+     score:   while counting: the points of each player
+     online:  the players are not together, so they check the count one after the other
+     agreed:  while counting online: did the other player agree with this count? */
 
-  function newRound({ mode, starter }, random) {
+  function newRound({ mode, starter, online = false }, random) {
     const { size, ahead, pairs } = VARIANTS[mode], cells = Array(size * size).fill(EMPTY);
     for (const point of ahead ?? []) cells[point] = BLACK;
     // Never close together, and never on the edge. The stone across the middle gets the other colour
@@ -84,9 +86,10 @@ function makeRules() {
       cells[across] = WHITE;
       left--;
     }
+    const black = ahead && !online ? 0 : starter;          // the head start is for you, but friends online take turns
     return {
-      mode, cells: cells.join(''), black: ahead ? 0 : starter, turn: ahead ? 1 : starter, phase: 'play', taken: [0, 0], passes: 0,
-      seen: [], ko: -1, placed: 0, last: null, dead: [], owners: null, score: null, over: null
+      mode, cells: cells.join(''), black, turn: ahead ? 1 - black : black, phase: 'play', taken: [0, 0], passes: 0,
+      seen: [], ko: -1, placed: 0, last: null, dead: [], owners: null, score: null, online, agreed: false, over: null
     };
   }
 
@@ -185,11 +188,11 @@ function makeRules() {
 
   /* ---------- Counting ---------- */
 
-  // The first player checks the count: that is you when you play against the computer.
+  // The first player checks the count: that is you when you play against the computer. Online it goes on in turns.
   function startCount(table) {
     table.next = table.turn;                               // for when the players want to go on
     table.phase = 'count';
-    table.turn = 0;
+    if (!table.online) table.turn = 0;
     table.dead = findDead(table);
     count(table);
   }
@@ -219,10 +222,18 @@ function makeRules() {
   }
 
   function playCount(table, move) {
+    if (move === 'agree' && table.online && !table.agreed) {
+      table.agreed = true;
+      table.turn = 1 - table.turn;
+      return;
+    }
     if (move === 'agree') {
       const [one, two] = table.score;
       table.over = { winner: one > two ? 0 : one < two ? 1 : -1, reason: 'counted' };
-    } else if (move === 'resume') {
+      return;
+    }
+    table.agreed = false;
+    if (move === 'resume') {
       Object.assign(table, { phase: 'play', turn: table.next, passes: 0, dead: [], owners: null, score: null });
     } else {
       // Whole areas change together: stones with only empty points between them share their fate

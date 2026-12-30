@@ -188,8 +188,8 @@ function rulesText() {
 /* ---------- Statistics ---------- */
 
 function extraDetails() {
-  const { table } = game, { pieces } = boardNow();
-  return { turns: table.turns, taken: pieces - table.hand[1] - rules.countOf(table, 1) };
+  const { table } = game, { pieces } = boardNow(), other = 1 - me();
+  return { turns: table.turns, taken: pieces - table.hand[other] - rules.countOf(table, other) };
 }
 
 function extraFacts(games) {

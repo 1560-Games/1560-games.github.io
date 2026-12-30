@@ -236,7 +236,7 @@ function ownColour() {
     const colour = (table.colour + step) % colours;
     if (isPerson(rules.ownerOf(table, colour)) && !table.out[colour]) return colour;
   }
-  return rules.coloursOf(table, 0)[0];
+  return rules.coloursOf(table, me())[0];
 }
 
 // For screen readers: the rows of a piece, such as "3, 1" for an L
@@ -300,7 +300,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ squares: game.table.score[0], full: colourList(0).filter(colour => rules.hasAll(game.table, colour)).length });
+const extraDetails = () => ({ squares: game.table.score[me()], full: colourList(me()).filter(colour => rules.hasAll(game.table, colour)).length });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends');

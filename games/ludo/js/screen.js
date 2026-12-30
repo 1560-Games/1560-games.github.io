@@ -30,9 +30,10 @@ const LAYOUTS = {
 const variantNow = () => rules.VARIANTS[game.mode];
 const layoutNow = () => LAYOUTS[variantNow().european ? 'european' : 'wide'];
 
-// Turns a place around the middle of the board, a quarter to the right per seat
+// Turns a place around the middle of the board, a quarter to the right per seat. Your own seat is always at the bottom left.
 function turnPlace([x, y], seat, size) {
-  for (let i = 0; i < seat; i++) [x, y] = [size - 1 - y, x];
+  const quarters = (seat + 4 - game.table.seats[me()]) % 4;
+  for (let i = 0; i < quarters; i++) [x, y] = [size - 1 - y, x];
   return [x, y];
 }
 
@@ -51,11 +52,11 @@ function placeOf(seat, piece, far) {
 const SHAPES = ['M12 4a8 8 0 1 0 .01 0z', 'M12 3L21 19H3z', 'M5 5H19V19H5z', 'M12 2L21 12L12 22L3 12z'];   // a shape for every colour
 const shapeOf = seat => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPES[seat]}"/></svg>`;
 
-let builtFor = null;     // the game the board was made for
+let builtFor = null;     // the variant, the players and your seat that the board was made for
 let pieces = [];         // pieces[player][piece] is a button
 
 function buildBoard() {
-  const wanted = [game.seed, game.mode].join();
+  const wanted = [game.mode, me(), ...game.table.seats].join();
   if (builtFor === wanted) return;
   builtFor = wanted;
   const { size, quarter, lane, yard } = layoutNow(), { round, european } = variantNow();
@@ -245,7 +246,7 @@ function rulesText() {
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ hits: game.table.hits[0], throws: game.table.throws[0], sixes: game.table.sixCount[0] });
+const extraDetails = () => ({ hits: game.table.hits[me()], throws: game.table.throws[me()], sixes: game.table.sixCount[me()] });
 
 const extraFacts = games => [[t('statHits'), sumOf(games, 'hits')], [t('statSixes'), percent(sumOf(games, 'sixes'), sumOf(games, 'throws'))]];
 

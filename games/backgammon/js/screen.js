@@ -9,7 +9,7 @@
 /* ---------- Where everything lies ----------
    One unit is the width of a point, which is also the size of a checker. The board is 14.2 wide and 15.6 high:
    six points, the bar, six points, and a tray for the checkers that are borne off. All points here are counted
-   by player 0, who sits at the bottom and goes home at the bottom right. */
+   by the player at the bottom, who goes home at the bottom right. That is player 0, or online always you: me(). */
 
 const WIDE = 14.2, HIGH = 15.6, HALF = 6.6;               // HALF is the height of a row of points
 const TRAY = 0, BAR = rules.BAR;
@@ -18,11 +18,14 @@ const TRAY = 0, BAR = rules.BAR;
 const columnOf = point => (point === TRAY ? 13.1 : point === BAR ? 6 : point <= 6 ? 13 - point : point <= 12 ? 12 - point : point <= 18 ? point - 13 : point - 12);
 const isTop = point => point > 12;
 
-// The middle of checker number i of a pile of n, for player 0. The board is the same upside down for player 1.
+// The same point, counted by this player instead of the one at the bottom, or the other way round.
+const turnPoint = (point, player) => (point === TRAY || point === BAR || player === me() ? point : BAR - point);
+
+// The middle of checker number i of a pile of n. The board is the same upside down for the other player.
 function placeOf(player, point, i, n) {
-  const x = columnOf(point === TRAY || point === BAR || !player ? point : BAR - point) + .5;
-  // The bar and the tray have a part for each player: 0 at the bottom, 1 at the top
-  const atTop = point === TRAY || point === BAR ? player === 1 : isTop(player ? BAR - point : point);
+  const x = columnOf(turnPoint(point, player)) + .5;
+  // The bar and the tray have a part for each player
+  const atTop = point === TRAY || point === BAR ? player !== me() : isTop(turnPoint(point, player));
   const room = point === TRAY ? .4 : Math.min(.96, (HALF - 1.1) / Math.max(1, n - 1));
   const away = (point === TRAY ? .35 : .55) + i * room;
   return { x: x / WIDE * 100, y: (atTop ? away : HIGH - away) / HIGH * 100 };
@@ -30,14 +33,14 @@ function placeOf(player, point, i, n) {
 
 /* ---------- Building the board ---------- */
 
-let points = null;       // points[p] is the button of point p. 0 and 25 are lists with one button per player
+let points = null;       // points[p] is the button of point p. 0 and 25 are lists: the button at the bottom, and the one at the top
 let checkers = null;     // checkers[player] is a list of { element, point }
 
 function buildBoard() {
   if (points) return;
   const shapes = [];
   points = Array.from({ length: 26 }, (_, point) => {
-    if (point === TRAY || point === BAR) return [0, 1].map(player => makeButton(columnOf(point), player === 1, point === TRAY ? 'tray' : 'bar'));
+    if (point === TRAY || point === BAR) return [false, true].map(top => makeButton(columnOf(point), top, point === TRAY ? 'tray' : 'bar'));
     const x = columnOf(point), top = isTop(point), tip = top ? 5.9 : HIGH - 5.9;
     shapes.push(`<path class="${point % 2 ? 'odd' : 'even'}" d="M${x + .04} ${top ? 0 : HIGH}L${x + .96} ${top ? 0 : HIGH}L${x + .5} ${tip}z"/>`);
     const button = makeButton(x, top, 'point');
@@ -98,9 +101,6 @@ let picked = null;       // the point of the checker you want to move, counted b
 
 const forgetTaps = () => { picked = null; };
 
-// Turns a point as player 0 counts it into one of the player whose turn it is, and back
-const turnPoint = point => (point === TRAY || point === BAR || game.table.turn === 0 ? point : BAR - point);
-
 const stepsNow = () => (canAct() && game.table.phase === 'move' ? allowedMoves().filter(move => move !== 'pass').map(move => move.split('-').map(Number)) : []);
 
 // Where can this checker go, with one die or with more? Gives a Map: the point to the moves that lead there.
@@ -128,7 +128,7 @@ function pickedNow(steps) {
 }
 
 function tapPoint(place) {
-  const point = turnPoint(place), steps = stepsNow(), from = pickedNow(steps), path = targetsOf(from).get(point);
+  const point = turnPoint(place, game.table.turn), steps = stepsNow(), from = pickedNow(steps), path = targetsOf(from).get(point);
   if (path) return playPath(path);
   if (!steps.some(([start]) => start === point)) return;
   const targets = targetsOf(point);
@@ -139,6 +139,10 @@ function tapPoint(place) {
 }
 
 async function playPath(path) {
+  if (game.place) {                                        // online all steps go at once, and then you see them one by one
+    for (const move of path) onlineScreen.say(move);
+    return showNews();
+  }
   for (const move of path) await act(move);
 }
 
@@ -158,7 +162,9 @@ function drawDice(values = game.table.dice) {
   }).join('');
   if (find('dice').dataset.shown !== html) find('dice').innerHTML = find('dice').dataset.shown = html;
   // Before the throw you still see the dice of the other player
-  find('dice').classList.toggle('of1', (table.phase === 'move' ? table.turn : 1 - table.turn) === 1);
+  const thrower = table.phase === 'move' ? table.turn : 1 - table.turn;
+  find('dice').classList.toggle('of1', thrower === 1);
+  find('dice').classList.toggle('theirs', thrower !== me());
   find('dice').setAttribute('aria-label', t('diceShow', { a: values[0], b: values[1] }));
 }
 
@@ -168,9 +174,9 @@ function drawTable() {
   const [hintFrom, hintDie] = hint?.includes('-') ? hint.split('-').map(Number) : [];
   placeCheckers(table.count);
   drawDice();
-  points.forEach((buttons, place) => [buttons].flat().forEach((button, player) => {
-    const isShared = place === TRAY || place === BAR;
-    const isMine = !isShared || player === table.turn, point = turnPoint(place);
+  points.forEach((buttons, place) => [buttons].flat().forEach((button, i) => {
+    const isShared = place === TRAY || place === BAR, player = i ? 1 - me() : me();
+    const isMine = !isShared || player === table.turn, point = turnPoint(place, table.turn);
     const canStart = isMine && steps.some(([start]) => start === point), canEnd = isMine && targets.has(point);
     button.disabled = !canStart && !canEnd;
     button.classList.toggle('movable', canStart && from === null && settings.showMoves);
@@ -179,8 +185,8 @@ function drawTable() {
     button.classList.toggle('hinted', isMine && hintFrom !== undefined && (point === hintFrom || point === Math.max(0, hintFrom - hintDie)));
     const mine = isShared ? table.count[player][place] : 0;
     const where = place === BAR ? t('theBar') : place === TRAY ? t('theTray') : t('pointNumber', { n: point });
-    const who = isShared ? `${nameOf(player)} ${mine}` : [0, 1].filter(one => table.count[one][one ? BAR - place : place])
-      .map(one => `${nameOf(one)} ${table.count[one][one ? BAR - place : place]}`).join(', ') || t('empty');
+    const who = isShared ? `${nameOf(player)} ${mine}` : [0, 1].filter(one => table.count[one][turnPoint(place, one)])
+      .map(one => `${nameOf(one)} ${table.count[one][turnPoint(place, one)]}`).join(', ') || t('empty');
     button.setAttribute('aria-label', `${where}: ${who}`);
   }));
   drawCube();
@@ -191,7 +197,7 @@ function drawCube() {
   const { cube } = game.table;
   find('cube').hidden = !cube.on;
   find('cube').textContent = cube.value === 1 ? 64 : cube.value;      // a cube has no side with 1
-  find('cube').className = `cube owner${cube.owner}`;
+  find('cube').className = `cube ${cube.owner < 0 ? 'shared' : cube.owner === me() ? 'mine' : 'theirs'}`;
   find('cube').setAttribute('aria-label', t('cubeLabel', { n: cube.value }));
 }
 
@@ -262,6 +268,9 @@ function describeEnd() {
   return game.goal ? `${text} ${t('endPoints', { points: t('points', { n: won[winner] }) })}` : text;
 }
 
+// For an invitation: here nobody chooses who starts
+const startText = () => t('diceDecide');
+
 function rulesText() {
   const { enters, pins, cube, start } = rules.VARIANTS[game.mode], hasLongWay = start[24] === 15 || enters;
   return [
@@ -275,8 +284,8 @@ function rulesText() {
 
 // In rounds, so that a long match counts for more than one short game
 function extraDetails() {
-  const { rounds } = game;
-  return { rounds: rounds.filter(([mine]) => mine > 0).length, best: Math.max(0, ...rounds.map(([mine]) => mine)) };
+  const won = game.rounds.map(points => points[me()]);
+  return { rounds: won.filter(points => points > 0).length, best: Math.max(0, ...won) };
 }
 
 function extraFacts(games) {

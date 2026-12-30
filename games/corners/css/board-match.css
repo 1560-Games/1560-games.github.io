@@ -19,6 +19,7 @@
 .picture { display: block; width: 100%; height: clamp(120px, 32vh, 320px); overflow: visible; }
 /* Below the language button. In the app the "All games" link already keeps that place free. */
 .language:first-child + .picture { margin-top: 44px; }
+.picture .owl { color: var(--on-ground); }
 .home h1 { font-size: min(48px, 12.5vw); }
 
 /* ---------- Around the board ----------

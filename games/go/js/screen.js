@@ -21,6 +21,7 @@ let builtFor = '';           // the variant the board was made for
 
 const variantNow = () => rules.VARIANTS[game.mode];
 const isCounting = () => game.table.phase === 'count';
+const canMark = () => game.people > 1 || Boolean(game.place);      // may you say which stones are dead? Not against the computer
 
 function buildBoard() {
   if (builtFor === game.mode) return;
@@ -72,7 +73,7 @@ const needsAim = () => settings.askFirst && cellSize < EASY_CELL;
 function tapPoint(point) {
   if (!canAct()) return;
   if (isCounting()) {
-    if (game.people > 1 && game.table.cells[point] !== '0') act('turn-' + point);
+    if (canMark() && game.table.cells[point] !== '0') act('turn-' + point);
     return;
   }
   if (!allowedMoves().includes(String(point))) {
@@ -113,7 +114,7 @@ function drawTable() {
     if (button.dataset.words !== words) button.setAttribute('aria-label', button.dataset.words = words);
   });
   for (const { element, point } of ghosts) element.className = 'point far ' + looks[point];
-  find('board').classList.toggle('can-tap', isTurn && (phase === 'play' || game.people > 1));
+  find('board').classList.toggle('can-tap', isTurn && (phase === 'play' || canMark()));
   const cross = aim === null ? 'none' : 'block', { size, endless } = variantNow(), wide = size + (endless ? 2 : 0), margin = endless ? 1 : 0;
   find('cross').style.display = cross;
   if (aim !== null) {
@@ -175,10 +176,15 @@ function playerText(player) {
 
 function messageNow() {
   const { table, people } = game;
-  if (isCounting()) return t(people > 1 ? 'checkTogether' : 'checkCount', { score: scoreText() });
+  if (isCounting()) return t(table.agreed ? 'friendAgrees' : canMark() ? 'checkTogether' : 'checkCount', { score: scoreText(), name: nameOf(1 - table.turn) });
   let text = t(aim !== null ? 'tapAgain' : table.passes ? 'otherPassed' : variantNow().first ? 'tapFirst' : 'tapPoint');
   return people > 1 ? t('someoneDoes', { name: nameOf(table.turn), what: text }) : text;
 }
+
+const messageWaiting = () => t(isCounting() ? 'friendChecks' : 'hisTurn', { name: nameOf(1 - me()), score: isCounting() ? scoreText() : '' });
+
+// For an invitation. With a head start, whoever starts has the three stones
+const startText = ({ mode, starter }) => t((rules.VARIANTS[mode].ahead ? ['friendAhead', 'youAhead'] : ['onlineFriendStarts', 'onlineYouStart'])[starter]);
 
 const describeHint = move => t(move === 'pass' ? 'tryPass' : 'tryPoint');
 
@@ -193,14 +199,14 @@ function describeEnd() {
 
 function rulesText() {
   const { first, ahead, pairs, hidden, endless, komi } = variantNow();
-  const special = [ahead && 'ruleAhead', pairs && 'ruleSurprise', hidden && 'ruleOneColour', endless && 'ruleEndless'].filter(Boolean).map(key => t(key));
+  const special = [ahead && (game.place ? 'ruleAheadOnline' : 'ruleAhead'), pairs && 'ruleSurprise', hidden && 'ruleOneColour', endless && 'ruleEndless'].filter(Boolean).map(key => t(key));
   if (first) return [t('ruleFirst'), t('ruleAir'), t('ruleSuicide'), t('ruleTipFirst')];
   return [t('ruleStart'), ...special, t('ruleAir'), t('ruleSuicide'), t('ruleKo'), t('ruleEnd'), t(ahead ? 'ruleKomiAhead' : 'ruleKomi', { n: asNumber(komi) }), t('ruleTip'), ...(endless ? [] : [t('ruleComputer')])];
 }
 
 /* ---------- Statistics ---------- */
 
-const extraDetails = () => ({ taken: game.table.taken[0], ahead: game.table.score ? game.table.score[0] - game.table.score[1] : 0 });
+const extraDetails = () => ({ taken: game.table.taken[me()], ahead: game.table.score ? game.table.score[me()] - game.table.score[1 - me()] : 0 });
 
 function extraFacts(games) {
   const alone = games.filter(({ level }) => level !== 'friends');

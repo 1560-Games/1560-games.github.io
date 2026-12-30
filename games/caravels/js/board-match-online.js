@@ -12,12 +12,13 @@
     board-match-online.js                                           after board-match-screen.js, before screen.js
   That is all for a game where both players see everything, if its screen.js asks me() which player you are, and
   does not think that you are always player 0. Every mode for two players can then be played online.
+  screen.js can also have startText(setup): a sentence for the invitation, when "You start" does not say enough.
 
   How it works: the lines that both phones share (see online.js) are the moves, just as rules.js knows them, and:
     resign   this player gives up
     next     deal the next round of a game in rounds
-  Your player number is your seat. Both phones play all the lines again from the first one and skip what is not allowed,
-  so they always have the same table. The dice come from the number that the server gave to every line. So a move with
+  Your player number is your seat. Both phones play all the lines from the first one and skip what is not allowed, so they
+  always have the same table. The dice come from the number that the server gave to every line. So a move with
   dice only counts when the server has it. Until then game.isRolling is true.
 
   A game where players hide something (../caravels is the example) also has an object onlineSecrets, loaded before
@@ -86,23 +87,44 @@ function hearLine({ seat, text, luck, isWaiting }) {
   return true;
 }
 
-// Plays all lines from the first one. Returns the number of the line that ended the game, or -1.
-// tell(line) is called for every line that counts, and once before the first one.
-function replay(saved, lines, tell = () => {}) {
-  return withGame(saved, () => {
-    Object.assign(game, { rounds: [], finished: false, winner: null, isRolling: false, heard: 0 });
-    useLuck(game.luck);
-    dealOnline();
-    tell(null);
-    const last = lines.findIndex(line => {
-      if (game.isRolling || !hearLine(line)) return false;
-      game.heard++;
-      tell(line);
-      return game.finished;
-    });
-    secrets()?.look(game.table, me());
-    return last;
+// The game after every line that the server has: { now, move, counts }. `now` is what the game is at that moment, and
+// counts is false for a line that was skipped. The first one is from before the first line. We remember this for the round
+// that was played last, so that a long game doesn't start all over with every move.
+let history = { name: '', states: [] };
+
+// Gives such a list for these lines, also with our own lines that are still waiting
+function playLines(saved, lines) {
+  const { place: { table, round }, luck } = saved, name = `${table}/${round}`, sure = lines.filter(({ isWaiting }) => !isWaiting).length;
+  if (history.name !== name) history = { name, states: [] };
+  const states = history.states.slice(0, sure + 1);
+  withGame({ ...saved }, () => {
+    const add = (counts, line) => {
+      const { table, rounds, finished, winner, isRolling, heard } = game;
+      states.push({ now: { table, rounds, finished, winner, isRolling, heard }, move: line?.text, counts });
+      if (!line?.isWaiting) history.states[states.length - 1] = states.at(-1);
+    };
+    if (!states.length) {
+      Object.assign(game, { rounds: [], finished: false, winner: null, isRolling: false, heard: 0 });
+      useLuck(luck);
+      dealOnline();
+      add(true);
+    }
+    for (const line of lines.slice(states.length - 1)) {
+      Object.assign(game, structuredClone(states.at(-1).now));
+      const counts = !game.finished && !game.isRolling && hearLine(line);
+      if (counts) game.heard++;
+      add(counts, line);
+    }
   });
+  return states;
+}
+
+// Brings a saved game up to date with its lines. Returns the number of the line that ended the game, or -1.
+function replay(saved, lines) {
+  const states = playLines(saved, lines), end = states.findIndex(({ now }) => now.finished);
+  Object.assign(saved, structuredClone(states.at(-1).now));
+  withGame(saved, () => secrets()?.look(game.table, me()));
+  return end < 0 ? -1 : end - 1;
 }
 
 const makeSetup = ({ mode, starter, goal, extra }) => ({ mode, starter, goal, extra: Object.keys(extra) });
@@ -131,14 +153,12 @@ onlineGames.start({
 // The tables that you did not see yet, with the one that is on the screen now in front
 const MOST_SHOWN_AGAIN = 8;                                // after a long time we only show the last moves
 function newTables() {
-  const copy = { ...game }, tables = [];
-  replay(copy, onlineLines(game.place).filter(({ setup }) => !setup), line => {
-    if (copy.heard < game.shown) return;
-    const table = structuredClone(copy.table);
+  const states = playLines(game, onlineLines(game.place).filter(({ setup }) => !setup));
+  return states.filter(({ counts, now }) => counts && now.heard >= game.shown).slice(-1 - MOST_SHOWN_AGAIN).map(({ now, move }) => {
+    const table = structuredClone(now.table);
     secrets()?.look(table, me());
-    tables.push({ table, heard: copy.heard, move: line?.text });
+    return { table, heard: now.heard, move };
   });
-  return tables.slice(-1 - MOST_SHOWN_AGAIN);
 }
 
 // What this phone has to say by itself, such as whether a shot was a hit
@@ -201,6 +221,7 @@ function showOnline(saved) {
 // After the end of a round
 function nextOnline() {
   if (game.finished) return find('rematch-button').click();
+  if (game.isRolling) return;                              // you asked already
   onlineScreen.say('next');
   showNews();
 }
@@ -215,7 +236,7 @@ function onlineMessage() {
   const trouble = onlineScreen.trouble();
   if (trouble) return trouble;
   if (table.over) return endTitle();
-  if (game.isRolling) return t('onlineMaking');
+  if (game.isRolling) return find('message').textContent || t('onlineMaking');
   if (!isTurn && !place.full) return t('onlineWaiting');
   const now = isTurn ? messageNow() : typeof messageWaiting === 'function' ? messageWaiting() : t('hisTurn', { name });
   return !shown && isTheirs && place.round > 0 ? `${t('onlineAgain', { name })}. ${now}` : now;
@@ -321,7 +342,7 @@ function startOnlineScreen() {
       const what = saved.finished ? withGame(saved, endTitle) : this.isMyTurn(saved) ? t('onlineYourTurn') : t('hisTurn', { name: friendName(saved) });
       return `${t(saved.mode)}: ${what}`;
     },
-    describeSetup: setup => `${describeRules(setup)}. ${t(setup.starter === 1 ? 'onlineYouStart' : 'onlineFriendStarts')}.`,
+    describeSetup: setup => `${describeRules(setup)}. ${typeof startText === 'function' ? startText(setup) : t(setup.starter === 1 ? 'onlineYouStart' : 'onlineFriendStarts')}.`,
     describeResult: ({ result, mode, resigned }) => t(mode) + (resigned ? `. ${t(result < 0 ? 'onlineYouGaveUp' : 'onlineFriendGaveUp')}` : ''),
     noteOf(saved) {
       if (saved.isOver) return saved.isAsking ? 'again' : 'over';

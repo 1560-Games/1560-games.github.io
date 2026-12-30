@@ -31,6 +31,9 @@ const TEXTS = {
   expertInfo: { en: 'Also counts all your next throws', nl: 'Rekent ook al jouw volgende worpen door', fr: 'Calcule aussi tous vos prochains lancers', de: 'Rechnet auch alle deine nächsten Würfe durch' },
   fairPlay: { en: 'The dice are fair. The computer does not know what comes.', nl: 'De dobbelstenen zijn eerlijk. De computer weet niet wat er komt.', fr: 'Les dés sont honnêtes. L’ordinateur ne sait pas ce qui vient.', de: 'Die Würfel sind ehrlich. Der Computer weiß nicht, was kommt.' },
 
+  // An invitation
+  diceDecide: { en: 'The dice decide who starts', nl: 'De dobbelstenen beslissen wie begint', fr: 'Les dés décident qui commence', de: 'Die Würfel entscheiden, wer beginnt' },
+
   // During the game
   someoneDoes: { en: '{name}: {what}', nl: '{name}: {what}', fr: '{name} : {what}', de: '{name}: {what}' },
   tapChecker: { en: 'Tap the checker you want to move', nl: 'Tik op de steen die je wilt verzetten', fr: 'Touchez le pion à déplacer', de: 'Tippe auf den Stein, den du ziehen willst' },

@@ -22,9 +22,10 @@
       EXTRA_RULES   a list of { name, fits }. fits({ mode, players }) tells if the rule is of any use there.
                     The texts are called name and nameInfo
   - rules.js has a function makeRules(), which gives an object with:
-      newRound({ mode, players, round, starter, extra, goal, rounds }, random)   the table of a new round.
+      newRound({ mode, players, round, starter, extra, goal, rounds, online }, random)   the table of a new round.
                                    extra holds the ticked extra rules, such as { playOn: true },
-                                   goal is 0 or the points that win, rounds has the points so far, see below
+                                   goal is 0 or the points that win, rounds has the points so far, see below,
+                                   online is true against a friend on another phone
       allowedMoves(table)          the moves of the player whose turn it is. A move is a short text
       play(table, move, random)    does a move. It changes the table
       areTogether(table, a, b)     only for games with partners: are players a and b on the same side?
@@ -133,8 +134,8 @@ function startRound() {
 
 // The players take turns to start a round.
 function dealRound() {
-  const { mode, players, starter, rounds, extra } = game;
-  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra, goal: game.goal, rounds }, dice);
+  const { mode, players, starter, rounds, extra, goal, place } = game;
+  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra, goal, rounds, online: Boolean(place) }, dice);
   game.past = [];
 }
 
