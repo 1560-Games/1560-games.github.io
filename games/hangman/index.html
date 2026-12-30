@@ -12,6 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
+  <link rel="stylesheet" href="css/online-turns.css">
   <link rel="stylesheet" href="css/word-game.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
@@ -29,7 +31,9 @@
     <!-- The same picture as in the game, see js/balloons.js -->
     <svg class="picture" viewBox="0 -16 240 206" aria-hidden="true">
       <path class="hill" d="M-400 190V166Q-200 176 -60 168Q60 146 120 154T240 160Q420 172 640 158V190Z"/>
-      <path class="grass" d="M36 161l-3 -8m3 8l1 -10m-1 10l5 -7M196 160l-3 -8m3 8l1 -10m-1 10l5 -7"/>
+      <!-- The owl of the logo. owl.js draws it. -->
+      <g data-owl class="owl" transform="translate(176 91) scale(.28)"></g>
+      <path class="grass" d="M36 161l-3 -8m3 8l1 -10m-1 10l5 -7M160 160l-3 -8m3 8l1 -10m-1 10l5 -7"/>
       <g class="floating" transform="translate(120 124.4)">
       <g class="swaying"><g class="balloon balloon4"><path class="string" d="M-68 -61Q-34 -43 -12 -19"/>
       <path class="skin" d="M-68 -61c-9 -4 -14 -11 -14 -19a14 15 0 0 1 28 0c0 8 -5 15 -14 19zm-3 4l3 -4l3 4z"/><path class="shine" d="M-76 -81q1 -7 6 -9"/></g><g class="balloon balloon3"><path class="string" d="M16 -101Q8 -63 12 -19"/>
@@ -83,6 +87,8 @@
     <div class="controls">
       <!-- Short messages and hints, also read aloud by screen readers -->
       <p id="message" class="message" role="status"></p>
+      <!-- Online: think of a word for your friend -->
+      <button id="give-button" class="main-button" data-text="giveWord" hidden></button>
       <!-- The letter keys, made by drawKeys() in word-screen.js -->
       <div id="keys" class="keys" role="group" data-label="keyboard"></div>
 
@@ -117,14 +123,14 @@
   <dialog id="friend-dialog" aria-labelledby="friend-title">
     <form id="friend-form">
       <h2 id="friend-title" data-text="friendTitle"></h2>
-      <p data-text="friendAbout"></p>
+      <p id="friend-about"></p>
       <p id="friend-warning" data-text="replacesGame"></p>
       <label class="field"><span data-text="friendWord"></span>
         <input id="friend-word" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></label>
       <label class="field"><span data-text="friendClue"></span>
         <input id="friend-clue" maxlength="40" autocomplete="off"></label>
       <p id="friend-problem" role="alert"></p>
-      <button class="main-button" data-text="friendStart"></button>
+      <button id="friend-start" class="main-button"></button>
       <button type="button" class="plain-button" data-close data-text="cancel"></button>
     </form>
   </dialog>
@@ -153,12 +159,21 @@
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
   <script src="js/word-texts.js"></script>
+  <script src="js/online-texts.js"></script>
+  <script src="js/online-turns-texts.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
+  <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
   <script src="js/word-tools.js"></script>
   <script src="js/word-themes.js"></script>
   <script src="js/game.js"></script>
   <script src="js/balloons.js"></script>
   <script src="js/word-game.js"></script>
+  <script src="js/online-turns.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/word-screen.js"></script>
+  <script src="js/word-online.js"></script>
   <script src="js/screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

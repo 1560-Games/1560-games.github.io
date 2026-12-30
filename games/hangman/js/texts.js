@@ -44,8 +44,20 @@ const TEXTS = {
   friendWord: { en: 'Your word', nl: 'Je woord', fr: 'Votre mot', de: 'Dein Wort' },
   friendClue: { en: 'A clue (you can leave this out)', nl: 'Een tip (hoeft niet)', fr: 'Une piste (facultatif)', de: 'Ein Hinweis (muss nicht sein)' },
   friendStart: { en: 'Hide it and start', nl: 'Verberg het en begin', fr: 'Cacher et commencer', de: 'Verstecken und starten' },
+  friendAboutOnline: { en: '{name} has to guess it. The other way round you get a word too.', nl: '{name} moet het raden. Omgekeerd krijg jij ook een woord.', fr: '{name} doit le deviner. Vous recevrez aussi un mot en échange.', de: '{name} muss es erraten. Umgekehrt bekommst du auch ein Wort.' },
+  friendSend: { en: 'Send the word', nl: 'Stuur het woord', fr: 'Envoyer le mot', de: 'Wort senden' },
   onlyLetters: { en: 'Use only letters, spaces and hyphens.', nl: 'Gebruik alleen letters, spaties en streepjes.', fr: 'Utilisez seulement des lettres, des espaces et des tirets.', de: 'Verwende nur Buchstaben, Leerzeichen und Bindestriche.' },
   tooShort: { en: 'Use at least two different letters.', nl: 'Gebruik minstens twee verschillende letters.', fr: 'Utilisez au moins deux lettres différentes.', de: 'Verwende mindestens zwei verschiedene Buchstaben.' },
+
+  // Online, against a friend on another phone
+  wordOf: { en: 'Word {n} of {all}', nl: 'Woord {n} van {all}', fr: 'Mot {n} sur {all}', de: 'Wort {n} von {all}' },
+  giveWord: { en: 'Think of a word', nl: 'Bedenk een woord', fr: 'Penser à un mot', de: 'Denk dir ein Wort aus' },
+  giveFirst: { en: 'Think of a word for {name}.', nl: 'Bedenk een woord voor {name}.', fr: 'Pensez à un mot pour {name}.', de: 'Denk dir ein Wort für {name} aus.' },
+  waitForWord: { en: '{name} still has to think of a word for you.', nl: '{name} moet nog een woord voor jou bedenken.', fr: '{name} doit encore penser à un mot pour vous.', de: '{name} muss sich noch ein Wort für dich ausdenken.' },
+  onlineHow: { en: 'You both get the same {n} words, and play whenever you like. Every balloon that is left after a word is a point.', nl: 'Jullie krijgen allebei dezelfde {n} woorden en spelen wanneer het past. Elke ballon die na een woord over is, is een punt.', fr: 'Vous avez tous les deux les mêmes {n} mots et jouez quand vous voulez. Chaque ballon qui reste après un mot vaut un point.', de: 'Ihr bekommt beide die gleichen {n} Wörter und spielt, wann ihr wollt. Jeder Ballon, der nach einem Wort übrig ist, ist ein Punkt.' },
+  onlineHowFlight: { en: 'You both get the same words, and play whenever you like. The most words win.', nl: 'Jullie krijgen allebei dezelfde woorden en spelen wanneer het past. De meeste woorden winnen.', fr: 'Vous avez tous les deux les mêmes mots et jouez quand vous voulez. Le plus de mots gagne.', de: 'Ihr bekommt beide die gleichen Wörter und spielt, wann ihr wollt. Die meisten Wörter gewinnen.' },
+  onlineHowFriend: { en: 'You each think of a word for the other. Every balloon that is left is a point.', nl: 'Jullie bedenken elk een woord voor de ander. Elke ballon die over is, is een punt.', fr: 'Chacun pense à un mot pour l’autre. Chaque ballon qui reste vaut un point.', de: 'Jeder denkt sich ein Wort für den anderen aus. Jeder Ballon, der übrig ist, ist ein Punkt.' },
+  onlineWordsIn: { en: 'The words are in this language: {name}.', nl: 'De woorden zijn in deze taal: {name}.', fr: 'Les mots sont dans cette langue : {name}.', de: 'Die Wörter sind in dieser Sprache: {name}.' },
 
   // At the end
   won: { en: 'You guessed it!', nl: 'Geraden!', fr: 'Bien deviné !', de: 'Erraten!' },

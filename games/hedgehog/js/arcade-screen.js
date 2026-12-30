@@ -26,6 +26,7 @@
   - onTap()                a tap on the board that is not a swipe
   - onEvent(event)         something to show, for example a splash
   - onShow()               a game is opened
+  A friend on another phone: see arcade-online.js. The view is then 'online', and game.mode says what you play.
 */
 
 const find = id => document.getElementById(id);
@@ -33,7 +34,8 @@ const find = id => document.getElementById(id);
 const STEP = 1 / 120;       // seconds. Small, so that nothing jumps through anything else
 const ARROW_KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
-let view = 'home';          // 'home' or the name of a mode, see MODES in game.js
+let view = 'home';          // 'home', 'online' or the name of a mode, see MODES in game.js
+const hasOnline = typeof onlineTurns !== 'undefined';
 let isWaiting = true;       // the game stands still until the first touch
 let isEnding = false;       // the game is over, and the pop-up comes in a moment
 
@@ -45,7 +47,8 @@ function draw() {
   find('home').hidden = view !== 'home';
   find('game').hidden = view === 'home';
   if (view === 'home') return drawHome();
-  find('mode-title').textContent = t(game.mode);
+  find('mode-title').textContent = (game.place && titleOf(game)) || t(game.mode);
+  if (hasOnline) onlineScreen.drawButtons();
   if (find('arrows')) find('arrows').hidden = !settings.showArrows;
   fitBoard();
   drawAround();
@@ -72,7 +75,7 @@ function drawHome() {
   }).join('');
 
   const variants = Object.keys(MODES).filter(mode => MODES[mode].variant);
-  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant));
+  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant)) + (hasOnline ? onlineTurns.homeRow() : '');
   find('variant-list').innerHTML = rows(variants);
   find('variants-text').textContent = variants.map(mode => t(mode)).join(', ');
 }
@@ -134,6 +137,9 @@ function drawAround() {
   setText('wait-text', showsWait ? t(startText()) : '');
   find('wait-text').hidden = !showsWait;
   find('pause-button').disabled = isWaiting || isEnding || game.finished;
+  if (!hasOnline) return;
+  find('online-message').hidden = !game.place;
+  if (game.place) setText('online-message', arcadeOnline.messageText());
 }
 
 /* ---------- The clock ---------- */
@@ -155,6 +161,7 @@ function frame(now) {
       game.seconds += STEP;
       for (const event of playStep(STEP)) react(event);
     }
+    if (game.place) arcadeOnline.goOn(now);
     drawAround();
     if (now - lastSaved > 5000 && !game.finished) { lastSaved = now; saveGame(); }
   } else if (!isEnding) return;                             // nothing moves, so there is nothing to draw
@@ -164,7 +171,7 @@ function frame(now) {
 function react(event) {
   playSound(event.type);
   onEvent(event);
-  if (event.type !== 'over') return;
+  if (event.type !== 'over' || game.place) return;          // arcade-online.js ends an online game
   isEnding = true;
   finishGame();
   const ended = game;
@@ -177,7 +184,7 @@ function react(event) {
 
 // Stands still until the next touch. Also when a pop-up opens or the phone is put away.
 function pause() {
-  if (view === 'home' || isEnding) return;
+  if (view === 'home' || isEnding || game.place) return;    // your friend may play on
   isWaiting = true;
   if (!game.finished) saveGame();
   drawAround();
@@ -191,7 +198,7 @@ function goOn() {
   drawAround();
 }
 
-const canPlay = () => isOpen() && !isEnding && !game.finished;
+const canPlay = () => isOpen() && !isEnding && !game.finished && (!game.place || arcadeOnline.canAct());
 
 /* ---------- Swiping ----------
    "Pointer" events cover a finger, a pen and a mouse in one go. A swipe counts as soon as you have gone
@@ -257,8 +264,11 @@ document.addEventListener('keydown', event => {
 
 let openedFromHome = false;        // is there a start screen behind us in the browser's history?
 
+const addressOf = name => (name === 'home' ? '' : name === 'online' ? onlineTurns.address() : '#' + name);
+
 function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
+  const hash = addressOf(name);
+  if (hasOnline) onlineTurns.beforeShow(name);
   if (view !== name) {
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     const cameFromHome = view === 'home';
@@ -273,12 +283,14 @@ function show(name) {
     }
   }
   draw();
+  if (hasOnline && name === 'home') onlineScreen.refresh();
 }
 
 function enter(mode) {
   isWaiting = true;
   isEnding = false;
   swipe = null;
+  find('pause-button').hidden = false;
   onShow();
   show(mode);
 }
@@ -296,12 +308,17 @@ function continueGame(mode) {
   enter(mode);
 }
 
-// The browser calls this after Back or Forward.
-window.addEventListener('hashchange', () => {
+// Opens the screen that the address asks for. Normally that is the start screen.
+function openAddress() {
   const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
+  if (hasOnline && onlineTurns.openAddress()) return;
   if (isMode(name)) continueGame(name);
   else show('home');
+}
+
+// The browser calls this after Back or Forward.
+window.addEventListener('hashchange', () => {
+  if (location.hash !== addressOf(view)) openAddress();    // otherwise we did this ourselves
 });
 
 /* ---------- Taps ---------- */
@@ -314,6 +331,7 @@ function tapHome(event) {
   if (button.id === 'statistics-button') return openStatistics(draw);     // in statistics-page.js
   if (button.id === 'variants-button') return find('variants-dialog').showModal();
   const mode = button.dataset.play || button.dataset.new;
+  if (mode === 'online') return onlineScreen.openList();
   if (button.dataset.play && canContinue(readSavedGame(mode))) continueGame(mode);
   else askLevel(mode);
 }
@@ -353,6 +371,7 @@ find('pause-button').addEventListener('click', pause);
 find('menu-button').addEventListener('click', () => {
   pause();
   find('restart-button').textContent = t('startAgain');
+  find('restart-button').hidden = Boolean(game.place);
   // Rules that only count in some modes have data-mode="wrap calm"
   for (const rule of document.querySelectorAll('#menu-dialog [data-mode]')) {
     rule.hidden = !rule.dataset.mode.split(' ').includes(game.mode);
@@ -382,11 +401,12 @@ for (const [id, name] of [['sound', 'sound'], ['show-arrows', 'showArrows']]) {
 /* ---------- The pop-up at the end ---------- */
 
 function showEnd() {
-  const { title, big, text } = endTexts();
+  const { title, big, text } = game.place ? arcadeOnline.endTexts() : endTexts();
   find('end-title').textContent = title;
   find('end-score').textContent = big;
   find('end-text').textContent = text ?? describeResult();
   const { picksRules, asksPlayers, numbered } = MODES[game.mode];
+  find('again-button').textContent = t(game.place ? 'playAnother' : 'playAgain');
   find('other-button').hidden = !numbered && Object.keys(MODES[game.mode].levels).length === 1;
   find('other-button').textContent = t(numbered ? game.mode + 'Other' : picksRules ? 'otherRules' : asksPlayers ? 'otherPlayers' : 'otherLevel');
   find('end-dialog').showModal();
@@ -401,10 +421,12 @@ function describeResult() {
 
 find('again-button').addEventListener('click', () => {
   find('end-dialog').close();
+  if (game.place) return find('rematch-button').click();
   newGame(game.mode, game.level, game.number);
 });
 find('other-button').addEventListener('click', () => {
   find('end-dialog').close();
+  if (game.place) return onlineTurns.openChoice(game);
   askLevel(game.mode);
 });
 find('end-home-button').addEventListener('click', () => show('home'));
@@ -417,11 +439,9 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', pause);
 
-// Normally the start screen, or straight into a game when the address says so
 function startArcade() {
+  if (hasOnline) arcadeOnline.start();
   useLanguage(draw);                               // see language.js; every text is ready after this
-  const wanted = location.hash.slice(1);
-  if (isMode(wanted)) continueGame(wanted);
-  else draw();
+  openAddress();
   requestAnimationFrame(frame);
 }

@@ -14,7 +14,7 @@
     rows       lists of places, the top row first. A place is null, a colour (0, 1, 2...) or STONE.
     shift      0 or 1: is the top row one of those that lie half a bubble to the right?
     now, next  the colours of the bubble you shoot and the one after it
-    ball       the flying bubble: { x, y, right, down, colour }, or null
+    ball       the flying bubble: { x, y, right, down, colour }, or null. Online also `place`: where it has to end
     misses     shots without popping since the last new row. In 'endless' every shot counts.
     shotsLeft  in 'few': how many shots you still have
     timeLeft   in 'rush': seconds
@@ -122,10 +122,11 @@ function pickColour(world) {
 // Straight up is 0. Returns the angle you may really shoot at: never flat or down.
 const allowAngle = angle => Math.max(LOWEST - Math.PI / 2, Math.min(Math.PI / 2 - LOWEST, angle));
 
-function shootBubble(world, angle) {
+// `place` is only for a shot that was already made on another phone, see onlineMoves in game.js
+function shootBubble(world, angle, place = null) {
   if (world.ball || world.over || world.shotsLeft === 0) return [];
   angle = allowAngle(angle);
-  world.ball = { ...SHOOTER, right: Math.sin(angle), down: -Math.cos(angle), colour: world.now };
+  world.ball = { ...SHOOTER, right: Math.sin(angle), down: -Math.cos(angle), colour: world.now, ...(place && { place }) };
   world.now = world.next;
   world.next = pickColour(world);
   world.shots++;
@@ -188,6 +189,14 @@ function lookAhead(world, angle) {
   return { points, place: landingPlace(world, ball) };
 }
 
+// The place where a shot at this angle really ends: it takes the same steps as playBubbles() does
+const STEPS_PER_SECOND = 120;
+function endOfShot(world, angle) {
+  const ball = { ...SHOOTER, right: Math.sin(angle), down: -Math.cos(angle) };
+  while (!moveBall(world, ball, SPEED * (1 / STEPS_PER_SECOND)));
+  return landingPlace(world, ball);
+}
+
 /* ---------- When it lands ---------- */
 
 // What would go if a bubble of this colour came here: { popping, falling }, as lists of places
@@ -212,7 +221,7 @@ function put(world, row, column, colour) {
 }
 
 function landBall(world) {
-  const { ball } = world, place = landingPlace(world, ball), events = [];
+  const { ball } = world, place = ball.place ?? landingPlace(world, ball), events = [];
   world.ball = null;
   put(world, ...place, ball.colour);
   const { popping, falling } = whatPops(world, ...place);

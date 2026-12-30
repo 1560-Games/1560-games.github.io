@@ -137,8 +137,11 @@ function drawGame() {
   find('next-button').disabled = isPinning && !pin;
   find('next-button').toggleAttribute('data-away', game.finished || (!isPinning && (Boolean(timed) || !isDone)));
   find('tools').toggleAttribute('data-away', !game.finished && isDone && !timed);
-  find('last').classList.toggle('both', isMap && !noHints && (!isDone || Boolean(timed)));
-  find('tools').hidden = Boolean(friends) && isPinning;
+  find('last').classList.toggle('both', isMap && !noHints && !game.place && (!isDone || Boolean(timed)));
+  // Online, the button to send the invitation again has to stay in sight
+  const isInviting = Boolean(game.place) && !game.place.full;
+  find('last').classList.toggle('stacked', isPinning && isInviting);
+  find('tools').hidden = (Boolean(friends) || Boolean(game.place)) && isPinning && !isInviting;
   if (!noHints && !timed) find('hint-button').disabled = !canHint();
   if (!game.finished && !isDone && !find('message').textContent) sayTurn();
 }
@@ -151,6 +154,7 @@ function answer(code) {
   if (!canPlay() || waiting) return;
   const good = pickOption(code);
   if (good === null) return;
+  if (game.place) wordOnline.say(code);
   const { country } = askedNow();
   say(good ? t('right') : t('wrong', { answer: countryName(country) }), true);
   draw();
@@ -162,7 +166,8 @@ function confirmPin() {
   if (!canPlay() || !pin) return;
   const good = pinPlace(pin);
   if (good === null) return;
-  const { km, points, country } = askedNow(), far = t('distance', { km: showNumber(km) });
+  const { picked, km, points, country } = askedNow(), far = t('distance', { km: showNumber(km) });
+  if (game.place) wordOnline.say(`pin ${picked.join(' ')} ${km} ${points}`);
   say(km <= 100 ? t('pinPerfect', { km: far, n: points }) : t(isInCountry(pin, country) ? 'pinCountry' : good ? 'pinGood' : 'pinFar', { km: far, n: points }), true);
   draw();
   // Against the clock, there is just enough time to see where it was
@@ -236,9 +241,9 @@ function aboutLevel(mode, level) {
 }
 
 function rulesNow() {
-  const { steps, daily, friends, timed, rounds, lives, noHints } = MODES[view];
+  const { steps, daily, friends, timed, rounds, lives, noHints } = MODES[game.mode];
   return [steps.includes('shape') && 'ruleShape', steps.includes('flag') && 'ruleFlag', steps.includes('place') && 'rulePlace', steps.includes('place') && 'ruleMap',
-    daily && 'ruleDaily', friends && 'ruleFriends', timed && (rounds ? 'ruleRounds' : 'ruleTimed'), lives && 'ruleLives', !noHints && !timed && 'ruleHint',
+    daily && 'ruleDaily', friends && 'ruleFriends', timed && (rounds ? 'ruleRounds' : 'ruleTimed'), lives && 'ruleLives', !noHints && !timed && !game.place && 'ruleHint',
     steps.includes('flag') && 'ruleKeys', 'ruleCountries'].filter(Boolean);
 }
 

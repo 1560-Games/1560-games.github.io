@@ -90,6 +90,12 @@ const TEXTS = {
   ruleHint: { en: 'A hint takes two wrong answers away. You have two hints per game.', nl: 'Een hint haalt twee foute antwoorden weg. Je hebt twee hints per spel.', fr: 'Un indice enlève deux mauvaises réponses. Vous avez deux indices par partie.', de: 'Ein Tipp nimmt zwei falsche Antworten weg. Du hast zwei Tipps pro Spiel.' },
   ruleDaily: { en: 'Everybody gets the same questions today, in every language. So you can compare.', nl: 'Iedereen krijgt vandaag dezelfde vragen, in elke taal. Zo kunnen jullie vergelijken.', fr: 'Tout le monde a les mêmes questions aujourd’hui, dans toutes les langues. Vous pouvez donc comparer.', de: 'Alle bekommen heute die gleichen Fragen, in jeder Sprache. So könnt ihr vergleichen.' },
   ruleFriends: { en: 'Answer in turns and pass the phone on. The player with the most right answers wins.', nl: 'Antwoord om de beurt en geef de telefoon door. Wie de meeste juiste antwoorden heeft, wint.', fr: 'Répondez chacun votre tour et passez le téléphone. Le joueur qui a le plus de bonnes réponses gagne.', de: 'Antwortet abwechselnd und gebt das Handy weiter. Wer die meisten richtigen Antworten hat, gewinnt.' },
+  onlineHow: {
+    en: 'You both get the same questions, and play whenever you like. The most right answers win.',
+    nl: 'Jullie krijgen allebei dezelfde vragen en spelen wanneer het past. De meeste juiste antwoorden winnen.',
+    fr: 'Vous avez tous les deux les mêmes questions et jouez quand vous voulez. Le plus de bonnes réponses gagne.',
+    de: 'Ihr bekommt beide die gleichen Fragen und spielt, wann ihr wollt. Die meisten richtigen Antworten gewinnen.'
+  },
   ruleClaims: { en: 'Under the question is one answer. Say if it is right or wrong.', nl: 'Onder de vraag staat één antwoord. Zeg of het juist of fout is.', fr: 'Sous la question se trouve une réponse. Dites si elle est vraie ou fausse.', de: 'Unter der Frage steht eine Antwort. Sag, ob sie richtig oder falsch ist.' },
   ruleTimed: { en: 'You have two minutes. A mistake costs no points, only a moment.', nl: 'Je hebt twee minuten. Een fout kost geen punten, alleen wat tijd.', fr: 'Vous avez deux minutes. Une erreur ne coûte pas de points, juste un peu de temps.', de: 'Du hast zwei Minuten. Ein Fehler kostet keine Punkte, nur etwas Zeit.' },
   ruleLives: { en: 'The game goes on until your third mistake.', nl: 'Het spel gaat door tot je derde fout.', fr: 'La partie continue jusqu’à votre troisième erreur.', de: 'Das Spiel geht weiter bis zu deinem dritten Fehler.' },

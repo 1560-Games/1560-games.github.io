@@ -4,6 +4,8 @@
 */
 /* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
 
+.picture .owl { color: var(--on-ground); }
+
 /* The bubbles to shoot are at the bottom, so the first words stand well above them */
 .wait-text { margin-bottom: 42%; }
 

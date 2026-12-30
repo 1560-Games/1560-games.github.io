@@ -35,7 +35,7 @@ function statusTexts() {
   const { world } = game, { scores, swapsLeft, stage } = world;
   if (scores) {
     const isOn = player => world.player === player && !world.over;
-    return [0, null, 1].map(player => (player === null ? t('swapsEach', { n: Math.ceil(swapsLeft / 2) }) : `${isOn(player) ? '▸ ' : ''}${t('player', { n: player + 1 })}: ${scores[player]}`));
+    return [0, null, 1].map(player => (player === null ? t('swapsEach', { n: Math.ceil(swapsLeft / 2) }) : `${isOn(player) ? '▸ ' : ''}${shortName(player)}: ${scores[player]}`));
   }
   const left = 'timeLeft' in world ? formatTime(Math.ceil(world.timeLeft)) : swapsLeft === undefined ? t('swapsDone', { n: world.swaps }) : t('swapsLeft', { n: swapsLeft });
   return [left, world.score, stage ? t('stage', { n: stage }) : t('best', { n: Math.max(bestScore(game.mode, game.level), world.score) })];
@@ -56,6 +56,7 @@ function endTexts() {
 
 // Only the game against the clock waits for a tap. In the others nothing happens until you do something.
 function onShow() {
+  find('status-middle').classList.toggle('words', Boolean(game.world.scores));
   picked = hinted = finger = null;
   labels = [];
   bits = [];
@@ -90,6 +91,7 @@ function cellAt(event) {
 
 function trySwap(a, b) {
   picked = hinted = null;
+  if (game.place && canSwap(game.world.board, a, b)) return arcadeOnline.say(`${a}-${b}`);
   swapButtons(game.world, a, b).forEach(react);
   drawBoard(pen, 0);
 }

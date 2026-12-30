@@ -19,13 +19,14 @@ const ORDER_LEVELS = { easy: level('fiveColours', 5, 14), medium: level('sixColo
 const PATCH_LEVELS = { easy: level('fiveColours', 5, 22), medium: level('sixColours', 6, 28), hard: level('sevenColours', 7, 34) };
 const FRIEND_LEVELS = { easy: level('fiveColours', 5, 12), medium: level('sixColours', 6, 12), hard: level('sevenColours', 7, 12) };
 
-// All ways to play, in the order of the start screen. See arcade-game.js for daily, variant and noScore.
+// All ways to play, in the order of the start screen. See arcade-game.js for daily, variant and noScore,
+// and online-turns.js for online.
 // rule: see rules.js
 const MODES = {
   daily:   { about: 'aboutDaily', levels: { medium: LEVELS.medium }, daily: true, rule: 'score' },
   classic: { about: 'aboutClassic', levels: LEVELS, rule: 'score' },
   orders:  { about: 'aboutOrders', levels: ORDER_LEVELS, rule: 'orders' },
-  friend:  { about: 'aboutFriend', levels: FRIEND_LEVELS, noScore: true, rule: 'friend' },
+  friend:  { about: 'aboutFriend', levels: FRIEND_LEVELS, noScore: true, rule: 'friend', online: true },
   patches: { about: 'aboutPatches', levels: PATCH_LEVELS, variant: true, rule: 'patches' },
   rush:    { about: 'aboutRush', levels: LEVELS, variant: true, rule: 'rush' },
   endless: { about: 'aboutEndless', levels: { medium: LEVELS.medium, hard: LEVELS.hard }, variant: true, rule: 'endless' },
@@ -40,16 +41,32 @@ const detailsOf = ({ world }) => ({
 
 // What the statistics page shows, see statistics-page.js
 function makeStatistics() {
-  const games = readStatistics();
+  const games = onlineTurns.otherGames();
   return {
     facts: games.length ? [
       [t('statCleared'), sumOf(games, 'cleared')],
       [t('statChain'), Math.max(...games.map(({ chain }) => chain))],
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
-    tables: modeTables({
+    tables: [...modeTables({
       columnsOf: mode => (mode === 'friend' ? ['played'] : ['played', 'bestScore', 'averageScore']),
       bestOf: bestScore
-    })
+    }), onlineTurns.table()]
   };
 }
+
+/* ---------- Online ----------
+   What arcade-online.js has to know. A line is a swap: the numbers of the two squares, such as "27-28". Everything on the board
+   is counted in whole numbers, so both phones always get the same buttons. */
+
+const onlineMoves = {
+  game: 'button-box',
+  play(world, text) {
+    const cells = text.match(/^(\d{1,2})-(\d{1,2})$/)?.slice(1).map(Number);
+    if (!cells || cells.some(cell => cell >= SIZE * SIZE) || !canSwap(world.board, ...cells)) return null;
+    const events = swapButtons(world, ...cells);
+    return events.length ? events : null;
+  },
+  step: playButtons,
+  isResting: ({ phase, over }) => phase === 'still' || Boolean(over)
+};

@@ -26,6 +26,7 @@
   - makeStatistics(): what the statistics page shows
   - nextRound(): optional, for a timed game with several rounds. When the time is up it starts the next round and
     returns true, or returns false if this was the last one
+  A friend on another phone: see word-online.js.
 */
 
 const BEST_KEY = STORAGE_NAME + '.best';
@@ -43,7 +44,8 @@ let game = null;
 // save() and load() are in basics.js. The language in the name is that of the game, which can differ from the
 // language of the page for a moment, just after somebody changed it.
 function saveGame() {
-  if (!game) return;
+  if (!game || game.isCopy) return;                        // a copy: see word-online.js
+  if (game.place) return onlineGames.keep(game);
   const line = game.finished && countAs(game);
   if (line) countGame(game, line);
   save(`${STORAGE_NAME}.game.${game.mode}.${game.language}`, game);
@@ -79,15 +81,20 @@ function startGame(mode, level = onlyLevel(mode), extra = {}) {
   saveGame();
 }
 
+// The dice for what comes while you play. Against a friend online both get the same, whoever is there first. So `step` is a
+// number of its own for everything that is chosen.
+const diceNow = step => (game.seed === undefined ? Math.random : makeDice(game.seed + step));
+
 /* ---------- Choosing words, for games that load word-themes.js ---------- */
 
 // All words of a language: { word: 'Pâtes', plain: 'PATES', theme: 'food' }
 const wordsOf = language => Object.entries(THEMES).flatMap(([theme, words]) =>
   words[language].split(' ').map(word => ({ word, plain: plainWord(word, language), theme })));
 
-// Takes `count` words out of a list. Outside the Daily puzzle, words you had not long ago wait until later.
+// Takes `count` words out of a list. Words you had not long ago wait until later. That is not possible when others have to
+// get the same words: in the Daily puzzle, and against a friend online.
 function takeWords(list, count, mode, dice, language) {
-  if (MODES[mode].daily) return shuffle(list, dice).slice(0, count);
+  if (dice !== Math.random) return shuffle(list, dice).slice(0, count);
   const key = `${STORAGE_NAME}.recent.${language}`, recent = load(key) ?? [];
   const fresh = list.filter(({ plain }) => !recent.includes(plain));
   const taken = shuffle(fresh.length >= count ? fresh : list, dice).slice(0, count);
@@ -102,11 +109,15 @@ function tick() {
   const { timed } = MODES[game.mode];
   game.seconds++;
   if (timed && game.seconds >= timed) {
-    if (typeof nextRound !== 'function' || !nextRound()) endGame(true);
+    if (game.place) wordOnline.sayTime(); else timeUp();
     return true;
   }
   if (game.seconds % 10 === 0) saveGame();
   return false;
+}
+
+function timeUp() {
+  if (typeof nextRound !== 'function' || !nextRound()) endGame(true);
 }
 
 function endGame(won) {

@@ -7,17 +7,21 @@
 */
 
 let popped = false;      // did a balloon pop just now?
-let landing = null;      // Long flight: the timer that brings the next word
+let landing = null;      // the timer that brings the next word
 
 /* ---------- Drawing ---------- */
 
 function drawGame() {
-  const { flight } = MODES[game.mode];
-  // Closed the app just after guessing a word: go on with the next one
-  if (flight && !game.finished && !landing && isComplete()) nextWord();
+  const { flight, online: count } = MODES[game.mode];
+  find('give-button').hidden = game.given !== null;
+  find('keys').hidden = game.plain === null;
+  if (game.plain === null) return drawWaiting();
+  // Closed the app just after a word: go on with the next one
+  if (!game.finished && !landing && isWordOver() && hasNextWord()) nextWord();
 
-  const { plain, word, guessed, balloons, theme, clue, finished, won, score } = game, left = balloonsLeft();
-  find('level-text').textContent = flight ? t('wordsDone', { n: score }) : MODES[game.mode].friend ? '' : t(game.level);
+  const { plain, word, guessed, balloons, theme, clue, won, score, past } = game, left = balloonsLeft();
+  const isEnd = game.finished || isWordOver();
+  find('level-text').textContent = past && count > 1 && !flight ? t('wordOf', { n: game.at + 1, all: count }) : flight ? t('wordsDone', { n: score }) : MODES[game.mode].friend ? '' : t(game.level);
   find('middle-text').textContent = t('balloons', { n: left });
   find('scene').innerHTML = drawBalloons(left, balloons, popped);
   // A clue is typed by somebody, so it goes in as text and never as HTML
@@ -27,10 +31,10 @@ function drawGame() {
   find('word').innerHTML = plain.split(' ').filter(Boolean).map(part => `<span class="part">${[...part].map(sign =>
     !lettersOf(game.language).includes(sign) ? `<span class="sign">${sign}</span>`
       : isShown(sign) ? `<span class="letter ${isGiven(sign) ? 'given' : ''}">${sign}</span>`
-        : `<span class="letter ${finished ? 'missed' : ''}">${finished ? sign : ''}</span>`).join('')}</span>`).join('');
+        : `<span class="letter ${isEnd ? 'missed' : ''}">${isEnd ? sign : ''}</span>`).join('')}</span>`).join('');
   const longest = Math.max(...plain.split(' ').map(part => part.length));
   find('word').style.setProperty('--longest', longest);
-  find('word').setAttribute('aria-label', `${t('theWord')}: ${finished ? word : [...plain].map(sign => (isShown(sign) ? sign : t('hidden'))).join(' ')}`);
+  find('word').setAttribute('aria-label', `${t('theWord')}: ${isEnd ? word : [...plain].map(sign => (isShown(sign) ? sign : t('hidden'))).join(' ')}`);
   find('word').classList.toggle('done', won || isComplete());
 
   drawKeys(letter => {
@@ -42,21 +46,32 @@ function drawGame() {
   });
 }
 
+// Online with a friend: the word for you is not there yet
+function drawWaiting() {
+  const { balloons, given } = game;
+  find('level-text').textContent = find('middle-text').textContent = '';
+  find('scene').innerHTML = drawBalloons(balloons, balloons, false);
+  find('clue').textContent = t(given ? 'waitForWord' : 'giveFirst', { name: friendName(game) });
+  find('word').innerHTML = '';
+  find('word').removeAttribute('aria-label');
+}
+
 /* ---------- Actions ---------- */
 
 function typeKey(letter) {
-  if (landing || letter.length > 1) return;
+  if (landing || letter.length > 1 || game.plain === null) return;
   const outcome = guessLetter(letter);
   if (!outcome) return;
+  if (game.place) wordOnline.say(letter);
   popped = outcome === 'wrong';
   say(!popped ? '' : balloonsLeft() === 1 ? t('lastBalloon') : t('popped', { letter }));
   afterLetter();
 }
 
 function afterLetter() {
-  if (MODES[game.mode].flight && isComplete()) {
-    if (!wrongLetters().length && balloonsLeft() < MOST_BALLOONS) say(t('extraBalloon'));
-    landing = setTimeout(() => { landing = null; nextWord(); draw(); }, 1300);
+  if (isWordOver() && hasNextWord()) {
+    if (MODES[game.mode].flight && !wrongLetters().length && balloonsLeft() < MOST_BALLOONS) say(t('extraBalloon'));
+    landing = setTimeout(() => { landing = null; nextWord(); popped = false; say(''); draw(); }, isComplete() ? 1300 : 2600);
   }
   draw();
   if (game.finished) showResult(game.won ? 900 : 1600);
@@ -75,19 +90,31 @@ find('hint-button').addEventListener('click', () => {
 function askFirst(mode) {
   if (!MODES[mode].friend) return false;
   const old = readSavedGame(mode);
-  find('friend-warning').hidden = !old || old.finished || !hasProgress(old);
-  find('friend-word').value = find('friend-clue').value = find('friend-problem').textContent = '';
-  find('friend-dialog').showModal();
+  openFriendDialog(Boolean(old) && !old.finished && hasProgress(old));
   return true;
 }
 
+function openFriendDialog(losesGame) {
+  const isOnline = view === 'online';
+  find('friend-warning').hidden = !losesGame;
+  find('friend-about').textContent = isOnline ? t('friendAboutOnline', { name: friendName(game) }) : t('friendAbout');
+  find('friend-start').textContent = t(isOnline ? 'friendSend' : 'friendStart');
+  find('friend-word').value = find('friend-clue').value = find('friend-problem').textContent = '';
+  find('friend-dialog').showModal();
+}
+find('give-button').addEventListener('click', () => openFriendDialog(false));
+
 find('friend-form').addEventListener('submit', event => {
   event.preventDefault();
-  const word = find('friend-word').value.trim().replace(/\s+/g, ' '), problem = whyNotThisWord(word);
+  const word = find('friend-word').value.trim().replace(/\s+/g, ' '), problem = whyNotThisWord(word, language);
   find('friend-problem').textContent = problem ? t(problem) : '';
   if (problem) return find('friend-word').focus();
   find('friend-dialog').close();
-  startNew('friend', 'friend', { word, clue: find('friend-clue').value.trim() });
+  const clue = find('friend-clue').value.trim();
+  if (view === 'online') {
+    wordOnline.say('word ' + JSON.stringify({ language, word, clue }));
+    draw();
+  } else startNew('friend', 'friend', { word, clue });
   find('friend-word').value = '';                 // nobody can look it up in the pop-up later
 });
 
@@ -112,8 +139,8 @@ function aboutLevel(mode, level) {
 }
 
 function rulesNow() {
-  const { vowels, flight, noHints } = MODES[view];
-  return ['ruleAllPlaces', vowels && 'ruleVowels', flight && 'ruleFlight', !noHints && 'hintRule', 'accentRule', 'languageRule'].filter(Boolean);
+  const { vowels, flight, noHints } = MODES[game.mode];
+  return ['ruleAllPlaces', vowels && 'ruleVowels', flight && 'ruleFlight', !noHints && !game.place && 'hintRule', 'accentRule', 'languageRule'].filter(Boolean);
 }
 
 function resultNow(best) {

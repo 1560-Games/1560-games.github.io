@@ -94,6 +94,7 @@
 .last .main-button:disabled { opacity: .5; }
 .tools { margin-top: 0; }
 .last.both { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.last.stacked .tools { grid-area: 2 / 1; margin-top: 8px; }
 .last.both .tools { grid-area: 1 / 1; }
 .last.both .main-button { grid-area: 1 / 2; padding: 0 8px; }
 
@@ -114,9 +115,9 @@
 .review .bad svg { color: light-dark(#c0392b, #ff9d8c); }
 
 /* The pop-up with six parts of the world */
-#level-list:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr; }
-#level-list:has(> :nth-child(6)) button { min-height: 52px; }
-#level-list:has(> :nth-child(6)) b { font-size: 16px; line-height: 1.2; }
+.level-list:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr; }
+.level-list:has(> :nth-child(6)) button { min-height: 52px; }
+.level-list:has(> :nth-child(6)) b { font-size: 16px; line-height: 1.2; }
 
 @media (max-width: 340px) {
   .top h1 { font-size: 25px; }

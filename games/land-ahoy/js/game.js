@@ -56,20 +56,21 @@ const PARTS = ['europe', 'africa', 'asia', 'northAmerica', 'southAmerica', 'ocea
 //   lives:   the game is over after this many mistakes
 //   rounds:  the steps come one after the other, each in a round of its own that lasts `timed` seconds
 //   friends: play in turns; the level says how many players there are, and `count` is for each player
+//   online:  two friends can also play this online, see onlineWords below
 // And in a level:
 //   known:   the levels in countries.js that join in. Without it, easy ones come first
 //   part:    only this part of the world
 const MODES = {
   daily:   { about: 'aboutDaily', levels: { mixed: {} }, daily: true, steps: JOURNEY, count: 5 },
-  journey: { about: 'aboutJourney', levels: BY_DIFFICULTY, steps: JOURNEY, count: 5 },
-  part:    { about: 'aboutPart', levels: Object.fromEntries(PARTS.map(part => [part, { part }])), steps: JOURNEY, count: 5 },
+  journey: { about: 'aboutJourney', levels: BY_DIFFICULTY, steps: JOURNEY, count: 5, online: true },
+  part:    { about: 'aboutPart', levels: Object.fromEntries(PARTS.map(part => [part, { part }])), steps: JOURNEY, count: 5, online: true },
   friends: { about: 'aboutFriends', levels: { two: { players: 2 }, three: { players: 3 }, four: { players: 4 } }, friends: true, friend: true, steps: JOURNEY, count: 3, noHints: true },
-  shapes:  { about: 'aboutShapes', levels: BY_DIFFICULTY, steps: ['shape'], count: 10, variant: true },
-  flags:   { about: 'aboutFlags', levels: BY_DIFFICULTY, steps: ['flag'], count: 10, variant: true },
-  places:  { about: 'aboutPlaces', levels: BY_DIFFICULTY, steps: ['place'], count: 10, variant: true },
-  rounds:  { about: 'aboutRounds', levels: { mixed: {} }, steps: JOURNEY, rounds: true, timed: 120, variant: true },
-  timed:   { about: 'aboutTimed', levels: { mixed: {} }, steps: ['flag'], timed: 120, variant: true },
-  lives:   { about: 'aboutLives', levels: { mixed: {} }, steps: JOURNEY, lives: 3, variant: true }
+  shapes:  { about: 'aboutShapes', levels: BY_DIFFICULTY, steps: ['shape'], count: 10, variant: true, online: true },
+  flags:   { about: 'aboutFlags', levels: BY_DIFFICULTY, steps: ['flag'], count: 10, variant: true, online: true },
+  places:  { about: 'aboutPlaces', levels: BY_DIFFICULTY, steps: ['place'], count: 10, variant: true, online: true },
+  rounds:  { about: 'aboutRounds', levels: { mixed: {} }, steps: JOURNEY, rounds: true, timed: 120, variant: true, online: true },
+  timed:   { about: 'aboutTimed', levels: { mixed: {} }, steps: ['flag'], timed: 120, variant: true, online: true },
+  lives:   { about: 'aboutLives', levels: { mixed: {} }, steps: JOURNEY, lives: 3, variant: true, online: true }
 };
 
 const RECENT_KEY = STORAGE_NAME + '.recent';
@@ -93,10 +94,11 @@ function risingLevel(place, count) {
 
 const canAsk = (code, steps) => !(steps.includes('shape') && NO_SHAPE.includes(code));
 
-// Takes one country that is not in `taken` yet. Outside the daily game, the one you did not have for the longest time.
+// Takes one country that is not in `taken` yet: the one you did not have for the longest time. When others get the same
+// countries, in the daily game or online, that does not count.
 function takeCountry(mode, level, steps, place, taken, dice) {
   const { daily } = MODES[mode], { known, part, players = 1 } = MODES[mode].levels[level];
-  const recent = daily ? [] : load(RECENT_KEY) ?? [], free = CODES.filter(code => !taken.includes(code) && canAsk(code, steps) && (!part || partOf(code) === part));
+  const isShared = dice !== Math.random, recent = isShared ? [] : load(RECENT_KEY) ?? [], free = CODES.filter(code => !taken.includes(code) && canAsk(code, steps) && (!part || partOf(code) === part));
   if (!free.length) return null;
   // With friends, everybody gets a country of the same level in one round
   const rising = risingLevel(Math.floor(place / players), MODES[mode].count);
@@ -107,7 +109,7 @@ function takeCountry(mode, level, steps, place, taken, dice) {
   const cost = code => (older.includes(levelOf(code)) ? older.indexOf(levelOf(code)) * 40 : 1000 * (1 + Math.abs(levelOf(code) - wanted))) +
     recent.lastIndexOf(code) + 1 + (!part && last && partOf(code) === partOf(last) ? 25 : 0);
   const chosen = shuffle(free, dice).reduce((best, code) => (cost(code) < cost(best) ? code : best));
-  if (!daily) save(RECENT_KEY, [...recent.filter(old => old !== chosen), chosen]);
+  if (!isShared) save(RECENT_KEY, [...recent.filter(old => old !== chosen), chosen]);
   return chosen;
 }
 
@@ -219,11 +221,12 @@ function pickOption(code) {
   return isRight(question);
 }
 
-// `pin` is [latitude, longitude]. Returns true for a good place, and null if there is nothing to point at now.
-function pinPlace(pin) {
+// `pin` is [latitude, longitude], and `result` is { km, points }. Returns true for a good place, and null if there is nothing to
+// point at now.
+function pinPlace(pin, result = pointsForPin(pin, askedNow().country, askedNow().place)) {
   const question = askedNow();
   if (game.finished || question.step !== 'place' || question.picked !== null) return null;
-  giveAnswer(pin.map(value => Math.round(value * 1000) / 1000), pointsForPin(pin, question.country, question.place));
+  giveAnswer(pin.map(value => Math.round(value * 1000) / 1000), result);
   return isRight(question);
 }
 
@@ -233,7 +236,7 @@ function goOn() {
   if (isLast()) return endGame(!MODES[game.mode].friends);
   if (game.at + 1 === game.asked.length) {
     const taken = countriesNow();
-    game.asked.push(...makeStop(game.mode, game.level, taken.length, taken, Math.random, roundOf(game)));
+    game.asked.push(...makeStop(game.mode, game.level, taken.length, taken, diceNow(roundOf(game) * 1000 + taken.length), roundOf(game)));
   }
   game.at++;
   saveGame();
@@ -244,7 +247,7 @@ function nextRound() {
   const { rounds, steps } = MODES[game.mode], round = roundOf(game) + 1;
   if (!rounds || round === steps.length) return false;
   if (askedNow().picked === null) game.asked.pop();
-  game.asked.push(...makeStop(game.mode, game.level, 0, [], Math.random, round));
+  game.asked.push(...makeStop(game.mode, game.level, 0, [], diceNow(round * 1000), round));
   game.at = game.asked.length - 1;
   game.seconds = 0;
   saveGame();
@@ -276,7 +279,7 @@ function countAs({ mode, won, seconds, hints, score }) {
 }
 
 function makeStatistics() {
-  const games = readStatistics(), seen = new Set(games.flatMap(({ seen }) => (seen ? seen.split(' ') : []))), pins = sumOf(games, 'pins');
+  const games = onlineTurns.otherGames(), seen = new Set(games.flatMap(({ seen }) => (seen ? seen.split(' ') : []))), pins = sumOf(games, 'pins');
   return {
     facts: games.length ? [
       [t('statShapes'), percent(sumOf(games, 'shapesRight'), sumOf(games, 'shapes'))],
@@ -285,9 +288,34 @@ function makeStatistics() {
       [t('statSeen', { all: CODES.length }), seen.size],
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
-    tables: modeTables({ columnsOf: () => ['played', 'bestScore', 'averageScore'], bestOf: bestTimeOf })
+    tables: [...modeTables({ columnsOf: () => ['played', 'bestScore', 'averageScore'], bestOf: bestTimeOf }), onlineTurns.table()]
   };
 }
 
 // 1234 -> "1,234", or as the language writes it
 const showNumber = number => new Intl.NumberFormat(language).format(number);
+
+/* ---------- Online ----------
+   What word-online.js has to know. A line is the code of a country, such as "be", or a pin on the map:
+     pin 51.053 3.722 12 100    the latitude and longitude, how many kilometres it was away, and the points
+   Each phone can work out the last two by itself, but in rare cases one of them rounds up and the other one down. So the
+   numbers of the line count, as long as they are nearly the same. */
+
+const onlineWords = {
+  game: 'land-ahoy',
+  play(text) {
+    const pin = text.match(/^pin (-?\d{1,2}(?:\.\d{1,3})?) (-?\d{1,3}(?:\.\d{1,3})?) (\d{1,5}) (\d{1,3})$/)?.slice(1).map(Number);
+    if (!pin && !CODES.includes(text)) return false;
+    if (askedNow().picked !== null) goOn();
+    if (!pin) return pickOption(text) !== null;
+    if (askedNow().step !== 'place') return false;
+    const [lat, lon, km, points] = pin, own = pointsForPin([lat, lon], askedNow().country, askedNow().place);
+    const isNear = Math.abs(own.km - km) <= 2 && Math.abs(own.points - points) <= 1;
+    return pinPlace([lat, lon], isNear ? { km, points } : own) !== null;
+  },
+  isDone: () => game.finished || (askedNow().picked !== null && isLast()),
+  goOn,
+  countDone: () => answered().length,
+  pointsAfter: n => answered().slice(0, n).reduce((sum, { points }) => sum + points, 0),
+  howTo: () => t('onlineHow')
+};

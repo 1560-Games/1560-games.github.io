@@ -41,14 +41,15 @@ const BY_DIFFICULTY = { easy: { difficulty: 1 }, medium: { difficulty: 2 }, hard
 //   claims:  you see one answer, and say if it is right
 //   lives:   the game is over after this many mistakes
 //   friends: play in turns; the level says how many players there are, and `count` is for each player
+//   online:  two friends can also play this online, see onlineWords below
 const MODES = {
   daily:   { about: 'aboutDaily', levels: MIXED, daily: true, count: 10 },
-  classic: { about: 'aboutClassic', levels: { ...BY_DIFFICULTY, ...MIXED }, count: 10 },
-  theme:   { about: 'aboutTheme', levels: Object.fromEntries(THEMES_IN_ORDER.map(theme => [theme, { theme }])), count: 10 },
+  classic: { about: 'aboutClassic', levels: { ...BY_DIFFICULTY, ...MIXED }, count: 10, online: true },
+  theme:   { about: 'aboutTheme', levels: Object.fromEntries(THEMES_IN_ORDER.map(theme => [theme, { theme }])), count: 10, online: true },
   friends: { about: 'aboutFriends', levels: { two: { players: 2 }, three: { players: 3 }, four: { players: 4 } }, friends: true, friend: true, count: 5, noHints: true },
-  claims:  { about: 'aboutClaims', levels: BY_DIFFICULTY, claims: true, count: 15, noHints: true, variant: true },
-  timed:   { about: 'aboutTimed', levels: MIXED, timed: 120, variant: true },
-  lives:   { about: 'aboutLives', levels: MIXED, lives: 3, variant: true }
+  claims:  { about: 'aboutClaims', levels: BY_DIFFICULTY, claims: true, count: 15, noHints: true, variant: true, online: true },
+  timed:   { about: 'aboutTimed', levels: MIXED, timed: 120, variant: true, online: true },
+  lives:   { about: 'aboutLives', levels: MIXED, lives: 3, variant: true, online: true }
 };
 
 const HINTS = 2;                   // a hint takes two wrong answers away; this many per game
@@ -65,10 +66,11 @@ function risingLevel(place, count) {
   return part < 1 / 3 ? 1 : part < 2 / 3 ? 2 : 3;
 }
 
-// Takes one question that is not in `taken` yet. Outside the daily game, the one you did not have for the longest time.
+// Takes one question that is not in `taken` yet: the one you did not have for the longest time. When others get the same
+// questions, in the daily game or online, that does not count.
 function takeQuestion(mode, level, place, taken, dice) {
-  const { difficulty, theme, players } = MODES[mode].levels[level];
-  const count = countOf({ mode, level }), recent = MODES[mode].daily ? [] : load(RECENT_KEY) ?? [];
+  const { difficulty, theme, players } = MODES[mode].levels[level], isShared = dice !== Math.random;
+  const count = countOf({ mode, level }), recent = isShared ? [] : load(RECENT_KEY) ?? [];
   // With friends, everybody gets a question of the same level in one round
   const rising = risingLevel(players ? Math.floor(place / players) : place, players ? count / players : count);
   const wanted = difficulty ?? (MODES[mode].daily ? Math.min(rising, 2) : rising);         // the daily game has no hard questions
@@ -78,7 +80,7 @@ function takeQuestion(mode, level, place, taken, dice) {
   const last = taken.at(-1)?.replace(/\d+/, '');
   const cost = ({ id, theme: own }) => recent.lastIndexOf(id) + (!theme && own === last ? 1000 : 0);
   const id = shuffle(fitting.length ? fitting : free, dice).reduce((best, question) => (cost(question) < cost(best) ? question : best)).id;
-  if (!MODES[mode].daily) save(RECENT_KEY, [...recent.filter(old => old !== id), id]);
+  if (!isShared) save(RECENT_KEY, [...recent.filter(old => old !== id), id]);
   return id;
 }
 
@@ -142,7 +144,7 @@ function goOn() {
   if (game.finished || askedNow().picked === null) return;
   if (isLast()) return endGame(!MODES[game.mode].friends);
   if (game.at + 1 === game.asked.length) {
-    game.asked.push(makeQuestion(game.mode, game.level, game.asked.length, game.asked.map(({ id }) => id), Math.random));
+    game.asked.push(makeQuestion(game.mode, game.level, game.asked.length, game.asked.map(({ id }) => id), diceNow(game.asked.length)));
   }
   game.at++;
   saveGame();
@@ -164,13 +166,31 @@ const countAs = ({ mode, won, seconds, hints, score }) =>
   (MODES[mode].friends ? null : { won, seconds, help: hints > 0, score, questions: answered().length });
 
 function makeStatistics() {
-  const games = readStatistics();
+  const games = onlineTurns.otherGames();
   return {
     facts: games.length ? [
       [t('statRight'), sumOf(games, 'score')],
       [t('statPart'), percent(sumOf(games, 'score'), sumOf(games, 'questions'))],
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
-    tables: modeTables({ columnsOf: () => ['played', 'bestScore', 'averageScore'], bestOf: bestTimeOf })
+    tables: [...modeTables({ columnsOf: () => ['played', 'bestScore', 'averageScore'], bestOf: bestTimeOf }), onlineTurns.table()]
   };
 }
+
+/* ---------- Online ----------
+   What word-online.js has to know. A line is the place of the answer that a player chose, such as "2". */
+
+const onlineWords = {
+  game: 'trivia',
+  play(text) {
+    if (!/^[0-3]$/.test(text)) return false;
+    if (askedNow().picked !== null) goOn();
+    if ('claim' in askedNow() && Number(text) > 1) return false;
+    return pickAnswer(Number(text)) !== null;
+  },
+  isDone: () => game.finished || (askedNow().picked !== null && isLast()),
+  goOn,
+  countDone: () => answered().length,
+  pointsAfter: n => answered().slice(0, n).filter(isRight).length,
+  howTo: () => t('onlineHow')
+};

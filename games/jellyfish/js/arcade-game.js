@@ -68,7 +68,8 @@ function startGame(mode, level, number) {
 }
 
 function saveGame() {
-  if (game) save(saveKey(game.mode), game);
+  if (game?.place) onlineGames.keep(game);                 // a friend on another phone, see arcade-online.js
+  else if (game) save(saveKey(game.mode), game);
 }
 
 // Call this once, when the game is over

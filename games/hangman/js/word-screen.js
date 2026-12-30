@@ -19,28 +19,33 @@
     typeKey(key)             somebody typed 'A', 'Enter' or 'Backspace', on the screen or on a real keyboard
     askFirst(mode)           optional: true if this mode needs its own pop-up before it starts
     showRound()              only for a game with nextRound(), see word-game.js: a pop-up before the next round
+  A friend on another phone: see word-online.js. The view is then 'online', and game.mode says what you play.
 */
 
 const find = id => document.getElementById(id);
 
-let view = 'home';       // 'home' or the name of a mode, see MODES in game.js
+let view = 'home';       // 'home', 'online' or the name of a mode, see MODES in game.js
+const hasOnline = typeof onlineTurns !== 'undefined';
 
 const canPlay = () => view !== 'home' && Boolean(game) && !game.finished;
 
 /* ---------- Drawing ---------- */
 
 function draw() {
+  if (view === 'online') wordOnline.useLanguageNow();
   // Somebody changed the language in another tab: this game has words in the old one
-  if (view !== 'home' && game?.language !== language) return show('home');
+  else if (view !== 'home' && game?.language !== language) return show('home');
   find('home').hidden = view !== 'home';
   find('game').hidden = view === 'home';
   if (view === 'home') return drawHome();
-  find('mode-title').textContent = t(view);
-  find('new-button').hidden = Boolean(MODES[view].daily);
-  find('hint-button').hidden = Boolean(MODES[view].timed || MODES[view].noHints);
+  const { daily, timed, noHints } = MODES[game.mode];
+  find('mode-title').textContent = (game.place && titleOf(game)) || t(game.mode);
+  find('new-button').hidden = Boolean(daily);
+  find('hint-button').hidden = Boolean(timed || noHints);
   find('hint-button').disabled = game.finished;
   drawTime();
   drawGame();
+  if (hasOnline) wordOnline.drawPlayers();
 }
 
 function drawTime() {
@@ -68,7 +73,7 @@ function drawHome() {
   }).join('');
 
   const variants = Object.keys(MODES).filter(mode => MODES[mode].variant);
-  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant));
+  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant)) + (hasOnline ? onlineTurns.homeRow() : '');
   find('variant-list').innerHTML = rows(variants);
   find('variants-text').textContent = variants.map(mode => t(mode)).join(', ');
 }
@@ -179,17 +184,22 @@ const describeScore = best => (!game.score ? '' : best === game.score ? t('bestS
 
 // Call this when a game is over. It waits a moment, so you can first look at the end.
 function showResult(wait = 900) {
-  const ended = game, best = updateBest();
+  const ended = game, best = game.place ? undefined : updateBest();
   setTimeout(() => {
-    if (view === 'home' || game !== ended || document.querySelector('dialog[open]')) return;
-    const { title, word = '', text } = resultNow(best);
-    find('win-title').textContent = title;
-    find('win-word').textContent = word;
-    find('win-word').hidden = !word;
-    find('win-text').textContent = text;
-    find('again-button').textContent = t(MODES[game.mode].daily ? 'backToStart' : 'playAnother');
+    if (view === 'home' || game !== ended || !game.finished || document.querySelector('dialog[open]')) return;
+    fillResult(best);
     find('win-dialog').showModal();
   }, wait);
+}
+
+function fillResult(best) {
+  const { title, word = '', text } = game.place ? wordOnline.resultNow() : resultNow(best);
+  find('win-title').textContent = title;
+  find('win-word').textContent = word;
+  find('win-word').hidden = !word;
+  find('win-text').textContent = text;
+  find('again-button').hidden = Boolean(game.place) && !game.isOver;       // your friend is still playing
+  find('again-button').textContent = t(MODES[game.mode].daily ? 'backToStart' : 'playAnother');
 }
 
 /* ---------- Going from screen to screen ----------
@@ -198,8 +208,11 @@ function showResult(wait = 900) {
 
 let openedFromHome = false; // is there a start screen behind us in the browser's history?
 
+const addressOf = name => (name === 'home' ? '' : name === 'online' ? onlineTurns.address() : '#' + name);
+
 function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
+  const hash = addressOf(name);
+  if (hasOnline) onlineTurns.beforeShow(name);
   if (view !== name) {
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     clearTaps();
@@ -216,6 +229,15 @@ function show(name) {
     }
   }
   draw();
+  if (hasOnline && name === 'home') onlineScreen.refresh();
+}
+
+// Opens the screen that the address asks for. Normally that is the start screen.
+function openAddress() {
+  const name = location.hash.slice(1);
+  if (hasOnline && onlineTurns.openAddress()) return;
+  if (isMode(name)) continueGame(name);
+  else show('home');
 }
 
 // Opens the saved game of a mode.
@@ -236,6 +258,7 @@ function tapHome(event) {
   if (button.id === 'variants-button') return find('variants-dialog').showModal();
   const mode = button.dataset.play || button.dataset.new;
   if (!mode) return;
+  if (mode === 'online') return onlineScreen.openList();
   const saved = readSavedGame(mode);
   if (button.dataset.play && saved && (MODES[mode].daily || !saved.finished)) continueGame(mode);
   else askNew(mode);
@@ -246,7 +269,7 @@ function startScreen() {
   find('home').addEventListener('click', tapHome);
   find('variant-list').addEventListener('click', tapHome);
   find('home-button').addEventListener('click', () => show('home'));
-  find('new-button').addEventListener('click', () => askNew(game.mode));
+  find('new-button').addEventListener('click', () => (game.place ? onlineTurns.openChoice(game) : askNew(game.mode)));
   find('menu-button').addEventListener('click', () => {
     find('rules').innerHTML = rulesNow().map(rule => `<li>${t(rule)}</li>`).join('');
     if (find('keyboard-choice')) drawKeyboardChoice();
@@ -260,7 +283,8 @@ function startScreen() {
   });
   find('again-button').addEventListener('click', () => {
     find('win-dialog').close();
-    if (MODES[game.mode].daily) show('home');
+    if (game.place) find('rematch-button').click();
+    else if (MODES[game.mode].daily) show('home');
     else askNew(game.mode);
   });
   for (const button of document.querySelectorAll('[data-close]')) {
@@ -284,10 +308,7 @@ function startScreen() {
 
   // The browser calls this after Back or Forward.
   window.addEventListener('hashchange', () => {
-    const name = location.hash.slice(1);
-    if (name === view || (!name && view === 'home')) return; // we did this ourselves
-    if (isMode(name)) continueGame(name);
-    else show('home');
+    if (location.hash !== addressOf(view)) openAddress();   // otherwise we did this ourselves
   });
 
   // The clock. It counts only while you can really play: no pop-up open and the page visible.
@@ -308,9 +329,7 @@ function startScreen() {
     if (!document.hidden && view === 'home') draw();   // there may be a new Daily puzzle
   });
 
-  // Normally the start screen, or straight into a game when the address says so
+  if (hasOnline) wordOnline.start();
   useLanguage(draw);      // see language.js; every text is ready after this
-  const wanted = location.hash.slice(1);
-  if (isMode(wanted)) continueGame(wanted);
-  else draw();
+  openAddress();
 }

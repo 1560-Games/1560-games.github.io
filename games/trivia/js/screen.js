@@ -103,6 +103,7 @@ function answer(place) {
   if (!canPlay() || waiting) return;
   const good = pickAnswer(place);
   if (good === null) return;
+  if (game.place) wordOnline.say(String(place));
   const { answers } = questionOf(askedNow().id, game.language);
   say(good ? t('right') : t('wrong', { answer: tidy(answers[0]) }), true);
   draw();
@@ -160,9 +161,10 @@ function aboutLevel(mode, level) {
 }
 
 function rulesNow() {
-  const { daily, friends, claims, timed, lives, noHints } = MODES[view];
+  const { daily, friends, claims, timed, lives, noHints } = MODES[game.mode];
+  const hasHints = !noHints && !timed && !game.place;
   return [daily && 'ruleDaily', friends && 'ruleFriends', claims && 'ruleClaims', timed && 'ruleTimed', lives && 'ruleLives',
-    !noHints && !timed && 'ruleHint', !claims && 'ruleKeys', 'ruleMistake'].filter(Boolean);
+    hasHints && 'ruleHint', !claims && 'ruleKeys', 'ruleMistake'].filter(Boolean);
 }
 
 function resultNow(best) {

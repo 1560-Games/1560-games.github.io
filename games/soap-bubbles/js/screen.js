@@ -24,7 +24,7 @@ const startText = () => (game.seconds ? 'tapToGoOn' : 'tapToStart');
 
 function statusTexts() {
   const { world } = game, { rule, scores, player } = world;
-  if (scores) return [`${t('player', { n: 1 })}: ${scores[0]}`, '', `${t('player', { n: 2 })}: ${scores[1]}`];
+  if (scores) return [`${shortName(0)}: ${scores[0]}`, '', `${shortName(1)}: ${scores[1]}`];
   const left = rule === 'rush' ? formatTime(Math.ceil(world.timeLeft)) : rule === 'few' ? t('shotsLeft', { n: world.shotsLeft })
     : hasStages(rule) ? t('stage', { n: world.stage }) : t(game.level);
   return [left, world.score, t('best', { n: Math.max(bestScore(game.mode, game.level), world.score) })];
@@ -78,20 +78,31 @@ window.addEventListener('pointerup', event => {
   const { isStart, hasAimed } = finger, angle = aim;
   finger = aim = null;
   if (isStart || !canPlay() || isWaiting) return;
-  if (angle !== null) doNow(shootBubble(game.world, angle));
-  else if (!hasAimed) doNow(swapBubbles(game.world));
+  if (angle !== null) shoot(angle);
+  else if (!hasAimed) swap();
 });
 window.addEventListener('pointercancel', () => { finger = aim = null; });
 
 // Shooting and swapping happen between two steps, so their sounds are played here
 const doNow = events => events.forEach(react);
 
+function shoot(angle) {
+  if (!game.place) return doNow(shootBubble(game.world, angle));
+  aim = null;
+  arcadeOnline.say(shotLine(game.world, angle));
+}
+
+function swap() {
+  if (!game.place) doNow(swapBubbles(game.world));
+  else if (game.world.now !== game.world.next) arcadeOnline.say('swap');
+}
+
 window.addEventListener('keydown', event => {
   if (!Object.hasOwn(ARROW_KEYS, event.key) || event.ctrlKey || event.metaKey || event.altKey || view === 'home' || !canPlay()) return;
   if (isWaiting) { goOn(); aim = keyAim; return; }
   aim = keyAim;
-  if (event.key === 'ArrowUp' && !event.repeat) doNow(shootBubble(game.world, keyAim));
-  else if (event.key === 'ArrowDown' && !event.repeat) doNow(swapBubbles(game.world));
+  if (event.key === 'ArrowUp' && !event.repeat) shoot(keyAim);
+  else if (event.key === 'ArrowDown' && !event.repeat) swap();
   else keys.add(event.key);
 });
 window.addEventListener('keyup', event => keys.delete(event.key));
@@ -221,7 +232,7 @@ function drawAim(pen) {
 function drawShooter(pen) {
   const { world } = game, { x, y } = SHOOTER;
   if (world.over) return;
-  if (world.scores) write(pen, t('player', { n: world.player + 1 }), 9.1, y, .62);
+  if (world.scores) write(pen, shortName(world.player), 9.1, y, .62);
   if (world.shotsLeft !== 1 || world.ball) drawBubble(pen, x - 1.5, y + .35, world.next, .33);
   if (!world.ball && world.shotsLeft !== 0) drawBubble(pen, x, y, world.now, .56);
   if (world.rule === 'few') return;
