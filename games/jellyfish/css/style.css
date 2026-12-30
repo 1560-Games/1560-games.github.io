@@ -8,7 +8,10 @@
 #board { outline: 1px solid rgb(255 255 255 / .18); outline-offset: -1px; }
 
 /* The rocket is at the bottom, so the first words stand above it */
-.wait-text { margin-bottom: 52%; }
+.wait-text { grid-area: 1 / 1; margin-bottom: 52%; }
+
+/* For two: the same words for the player at the top. screen.js sets the distance to the edge. */
+.turned { align-self: start; margin-bottom: 0; rotate: 180deg; }
 
 /* Room for the long German name on a small phone */
 @media (max-width: 400px) { .home h1 { font-size: 34px; } }

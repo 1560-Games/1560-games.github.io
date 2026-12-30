@@ -19,9 +19,8 @@ const SOUNDS = {
 
 /* ---------- What arcade-screen.js asks ---------- */
 
-const boardSize = () => FIELD;
+const boardSize = () => fieldOf(game.world);
 const isSharp = () => game.world.rule === 'sharp';
-const isTogether = () => game.world.ships.length > 1;
 const startText = () => (game.seconds ? 'tapToGoOn' : 'tapToStart');
 const statusTexts = () => [t('swarm', { n: game.world.wave }), game.world.score, t('best', { n: Math.max(bestScore(game.mode, game.level), game.world.score) })];
 const describeSaved = ({ mode, level, world }) =>
@@ -29,22 +28,22 @@ const describeSaved = ({ mode, level, world }) =>
 const endTexts = () => ({ title: t('over_' + game.world.over), big: t('points', { n: game.world.score }) });
 
 /* ---------- Fingers and keys ----------
-   A rocket goes to where the finger is. With two players, a finger that comes down on the left half is for the
-   left rocket. After that it may go anywhere. */
+   A rocket goes to where the finger is. With two players, a finger that comes down on the top half is for the
+   top rocket. After that it may go anywhere. */
 
 const fingers = new Map();         // the number of the finger -> the player it belongs to
 const keys = new Set();
-const KEYS = { ArrowLeft: [1, -1], ArrowRight: [1, 1], a: [0, -1], d: [0, 1] };     // the player, and which way
+const KEYS = { ArrowLeft: [0, -1], ArrowRight: [0, 1], a: [1, -1], d: [1, 1] };     // the player, and which way
 const KEY_SPEED = 85;
 
 function placeOf(event) {
   const place = canvas.getBoundingClientRect();
-  return (event.clientX - place.left) / place.width * FIELD.width;
+  return { x: (event.clientX - place.left) / place.width * FIELD.width, isTop: event.clientY < place.top + place.height / 2 };
 }
 
 find('game').addEventListener('pointerdown', event => {
   if (event.button !== 0 || event.target.closest('button') || !canPlay()) return;
-  const x = placeOf(event), player = isTogether() && x > FIELD.width / 2 ? 1 : 0;
+  const { x, isTop } = placeOf(event), player = isDuo(game.world) && isTop ? 1 : 0;
   // The touch that starts the game does not shoot in Sharp aim
   fingers.set(event.pointerId, { player, isStart: isWaiting });
   game.world.ships[player].wanted = x;
@@ -52,7 +51,7 @@ find('game').addEventListener('pointerdown', event => {
 });
 window.addEventListener('pointermove', event => {
   const finger = fingers.get(event.pointerId);
-  if (finger && canPlay()) game.world.ships[finger.player].wanted = placeOf(event);
+  if (finger && canPlay()) game.world.ships[finger.player].wanted = placeOf(event).x;
 });
 window.addEventListener('pointerup', event => {
   const finger = fingers.get(event.pointerId);
@@ -78,7 +77,7 @@ const onTap = () => {};
 
 function playStep(seconds) {
   for (const key of keys) {
-    const [player, way] = KEYS[key], ship = game.world.ships[isTogether() ? player : 0];
+    const [player, way] = KEYS[key], ship = game.world.ships[isDuo(game.world) ? player : 0];
     ship.wanted = Math.max(4, Math.min(FIELD.width - 4, ship.x + way * KEY_SPEED * seconds));
   }
   return playJelly(game.world, seconds);
@@ -104,24 +103,50 @@ function onEvent({ type, x, y, kind, points }) {
 }
 
 /* ---------- Drawing ----------
-   The board is 100 wide and 140 high. */
+   The board is 100 wide and 140 high, or 176 for two. Then everything on the side of the top player is upside down. */
 
 const JELLIES = ['#ff9ecb', '#8fb8ff', '#b7f27c'];           // one colour per kind, and each kind has its own shape
 const CLOUD = '#8d7fc4', STING = '#ffe08a';
 
+// Draws something at the bottom, and for two also at the top, for the player who sits there. space.js knows only the
+// board of 140 high, so for two the drawing first moves down.
+function drawForAll(pen, world, drawIt) {
+  const { width, height } = fieldOf(world);
+  for (const { up } of world.ships) {
+    pen.save();
+    if (up) { pen.translate(width, height); pen.rotate(Math.PI); }
+    pen.translate(0, height - FIELD.height);
+    drawIt();
+    pen.restore();
+  }
+}
+
+// The words for the player at the top, upside down. Both texts stand between the clouds and the swarm.
+function placeWaitTexts(world) {
+  const turned = find('turned-text'), shows = isDuo(world) && isWaiting && !game.finished;
+  turned.hidden = !shows;
+  setText('turned-text', shows ? t(startText()) : '');
+  const margin = shows ? canvas.offsetTop + 44 * canvas.clientHeight / DUO.height + 'px' : '';
+  find('wait-text').style.marginBottom = turned.style.marginTop = margin;
+}
+
 function drawBoard(pen, time) {
-  const { world } = game;
+  const { world } = game, { height } = fieldOf(world);
   clock += time;
+  placeWaitTexts(world);
+  pen.save();
+  pen.scale(1, height / FIELD.height);
   drawSky(pen);
+  pen.restore();
 
   pen.fillStyle = CLOUD;
   for (const { x, y } of world.clouds) disc(pen, x, y, 1.75);
   for (const jelly of world.swarm) {
     const { x, y } = middleOf(world, jelly);
-    if (y > -6) drawJelly(pen, x, y, jelly.kind, 1, jelly.column);
+    if (y > -6) drawJelly(pen, x, y, jelly.kind, wayOf(jelly), jelly.column);
   }
-  for (const jelly of world.loose) drawJelly(pen, jelly.x, jelly.y, jelly.kind, jelly.isYoung ? .6 : 1, jelly.x / 30);
-  if (world.comet) drawComet(pen, world.comet.x, COMET_Y, Math.sign(world.comet.right));
+  for (const jelly of world.loose) drawJelly(pen, jelly.x, jelly.y, jelly.kind, jelly.isYoung ? .6 : wayOf(jelly), jelly.x / 30);
+  if (world.comet) drawComet(pen, world.comet.x, cometY(world), Math.sign(world.comet.right));
 
   for (const { x, y, player } of world.shots) {
     pen.fillStyle = PLAYERS[player];
@@ -131,30 +156,32 @@ function drawBoard(pen, time) {
   pen.lineWidth = .9;
   pen.lineJoin = 'round';
   pen.beginPath();
-  for (const { x, y } of world.stings) {                      // a small zigzag
-    pen.moveTo(x - .8, y - 3);
-    pen.lineTo(x + .8, y - 1.5);
+  for (const { x, y, up } of world.stings) {                  // a small zigzag
+    const way = wayOf({ up });
+    pen.moveTo(x - .8, y - 3 * way);
+    pen.lineTo(x + .8, y - 1.5 * way);
     pen.lineTo(x - .8, y);
-    pen.lineTo(x, y + 1.6);
+    pen.lineTo(x, y + 1.6 * way);
   }
   pen.stroke();
 
   for (const [player, ship] of world.ships.entries()) {
     if (world.over === 'lives' && ship.safe) continue;
-    drawRocket(pen, { x: ship.x, y: SHIP_Y, colour: PLAYERS[player], flame: isWaiting ? .3 : .45 + .15 * Math.sin(clock * 30) });
-    if (ship.safe) drawShield(pen, ship.x, SHIP_Y, PLAYERS[player], Math.min(1, ship.safe));
+    const y = shipY(world, ship.up);
+    drawRocket(pen, { x: ship.x, y, angle: ship.up ? Math.PI : 0, colour: PLAYERS[player], flame: isWaiting ? .3 : .45 + .15 * Math.sin(clock * 30) });
+    if (ship.safe) drawShield(pen, ship.x, y, PLAYERS[player], Math.min(1, ship.safe));
     if (ship.triple) {                                        // how long you still shoot three at a time
       pen.fillStyle = GOLD;
-      pen.fillRect(ship.x - 4 * ship.triple / TRIPLE, SHIP_Y + 5, 8 * ship.triple / TRIPLE, .9);
+      pen.fillRect(ship.x - 4 * ship.triple / TRIPLE, y + wayOf(ship) * 5.45 - .45, 8 * ship.triple / TRIPLE, .9);
     }
   }
-  drawLives(pen, world.lives);
+  drawForAll(pen, world, () => drawLives(pen, world.lives));
   if (world.combo > 1) writeInSpace(pen, '×' + world.combo, FIELD.width - 9, FIELD.height - 5, 6);
   drawBits(pen, time);
-  if (world.rest > 0 && !isWaiting) writeInSpace(pen, t('swarm', { n: world.wave }), FIELD.width / 2, 84, 9);
+  if (world.rest > 0 && !isWaiting) drawForAll(pen, world, () => writeInSpace(pen, t('swarm', { n: world.wave }), FIELD.width / 2, 84, 9));
 }
 
-// A bell with arms. Kind 0 is high and pointed, kind 1 is round, kind 2 is flat and wide.
+// A bell with arms. A size below 0 turns it upside down. Kind 0 is high and pointed, kind 1 is round, kind 2 is flat and wide.
 function drawJelly(pen, x, y, kind, size, start) {
   const swim = isCalm.matches ? 0 : Math.sin(clock * 5 + start * 1.3);
   pen.save();
@@ -196,4 +223,5 @@ function drawComet(pen, x, y, way) {
   pen.globalAlpha = 1;
 }
 
+renewTogether();                                             // see game.js
 startArcade();

@@ -3,20 +3,23 @@
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
   rules.js: the rules. A swarm of space jellyfish comes down, and you shoot them before they land.
-  Nothing here touches the page. The board is 100 wide and 140 high, times are in seconds. The world is:
-    rule        'plain' or one of the variants: 'divers', 'split', 'sharp' or 'open'
+  With two players ('duo') the swarm floats in the middle. One rocket is at the bottom and one at the top, upside down.
+  Half of the swarm goes to each. Everything that goes to the top player, or stands there, has up: true.
+  Nothing here touches the page. The board is 100 wide and 140 high (176 for two), times are in seconds. The world is:
+    rule        'plain', 'duo' or one of the variants: 'divers', 'split', 'sharp' or 'open'
     level       the line of LEVELS in game.js
     seed        the dice for the shape of every swarm; the same seed gives the same swarms
-    ships       one per player: { x, wanted, safe, reload, triple, trigger }
+    ships       one per player, the second one is at the top: { x, wanted, safe, reload, triple, trigger }
                   wanted: where the finger is. safe: how long it cannot be hit. triple: how long it shoots three
                   at a time. trigger: only in 'sharp', the player let go and wants one shot.
     lives       rockets left, for both players together
-    swarm       [{ column, row, kind, arrive }]. kind 0 is worth most. arrive: how far it still is from its place
+    swarm       [{ column, row, kind, arrive, up }]. Row 0 is the furthest from the rocket. kind 0 is worth most. arrive: how far it still is from its place
     total       how many jellyfish this swarm started with
-    drift       { x, y, way }: how far the swarm has moved from its first place, and which way it goes
-    loose       jellyfish that left the swarm: { kind, x, y, right, down, isYoung, column, row }
+    drift       { x, y, way }: how far the swarm has moved from its first place, and which way it goes.
+                  The half that goes up is a mirror image: it moves the other way
+    loose       jellyfish that left the swarm: { kind, x, y, right, down, isYoung, column, row, up }
     shots       yours: { x, y, right, player }
-    stings      theirs: { x, y }
+    stings      theirs: { x, y, up }
     clouds      small blocks that stop stings: { x, y }
     comet       null or { x, right }
     stingIn, cometIn, diveIn, rest   seconds until the next one. rest: the break between two swarms
@@ -35,18 +38,33 @@ const COMET_Y = 9, COMET_SPEED = 26, TRIPLE = 8;
 const FASTER = .07, FASTEST = 20;                           // per swarm, and after how many it stops
 const REST = 1.6, SAFE = 2.2, MOST_LIVES = 5, MOST_COMBO = 10;
 
+// For two: a higher board, with room for a finger behind each rocket. first: from the middle to the first row.
+// diveFrom, diveEvery: from which swarm on jellyfish dive, and seconds in between. stings: how many times as many as for one.
+const DUO = { height: 176, edge: 22, first: 8.5, stepDown: 1.5, diveFrom: 2, diveEvery: 7, stings: 1.4 };
+
+const isDuo = world => world.rule === 'duo';
+const fieldOf = world => (isDuo(world) ? { width: FIELD.width, height: DUO.height } : FIELD);
+const wayOf = ({ up }) => (up ? -1 : 1);                    // 1: down to the first player, -1: up to the second
+const shipY = (world, up) => (!isDuo(world) ? SHIP_Y : up ? DUO.edge : DUO.height - DUO.edge);
+const cometY = world => (isDuo(world) ? DUO.height / 2 : COMET_Y);
+// How far something still has to go to the rocket on its side
+const distanceToShip = (world, { y, up }) => (shipY(world, up) - y) * wayOf({ up });
+
 const near = (a, b, x, y = x) => Math.abs(a.x - b.x) < x && Math.abs(a.y - b.y) < y;
-const middleOf = (world, { column, row, arrive }) => ({
-  x: FIELD.width / 2 + (column - (world.level.columns - 1) / 2) * GAP_X + world.drift.x,
-  y: TOP + row * GAP_Y + world.drift.y - arrive * 75
-});
+
+function middleOf(world, { column, row, arrive, up }) {
+  const { drift, level } = world, way = wayOf({ up }), side = (column - (level.columns - 1) / 2) * GAP_X + drift.x;
+  // For two, each half comes in from its own side of the board
+  if (isDuo(world)) return { x: FIELD.width / 2 + way * (side - arrive * 100), y: DUO.height / 2 + way * (DUO.first + row * GAP_Y + drift.y) };
+  return { x: FIELD.width / 2 + side, y: TOP + row * GAP_Y + drift.y - arrive * 75 };
+}
 
 function makeJellyWorld({ level, rule, seed, players = 1 }) {
   const world = {
     rule, level, seed, thrown: 0, lives: level.lives,
     ships: Array.from({ length: players }, (_, i) => {
-      const x = FIELD.width * (i + 1) / (players + 1);
-      return { x, wanted: x, safe: 0, reload: 0, triple: 0, trigger: false };
+      const x = FIELD.width / 2;
+      return { x, up: i > 0, wanted: x, safe: 0, reload: 0, triple: 0, trigger: false };
     }),
     swarm: [], total: 0, drift: { x: 0, y: 0, way: 1 }, loose: [], shots: [], stings: [], clouds: [],
     comet: null, stingIn: 1, cometIn: 14, diveIn: 3, rest: 0, wave: 0, score: 0, beaten: 0, combo: 0, over: null
@@ -75,24 +93,24 @@ function nextSwarm(world) {
   // The first swarm is always a full one. Later ones depend only on the seed and the number of the swarm.
   const shape = SHAPES[world.wave === 1 ? 0 : Math.floor(seededRandom(world.seed, world.wave) * SHAPES.length)];
   world.swarm = [];
-  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+  for (const up of isDuo(world) ? [false, true] : [false]) for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
     const side = Math.abs(column - (columns - 1) / 2);
-    if (shape({ column, row, side, rows })) world.swarm.push({ column, row, kind: row === 0 ? 0 : row <= rows / 2 ? 1 : 2, arrive: 1 });
+    if (shape({ column, row, side, rows })) world.swarm.push({ column, row, kind: row === 0 ? 0 : row <= rows / 2 ? 1 : 2, arrive: 1, up });
   }
   world.total = world.swarm.length;
-  world.drift = { x: 0, y: Math.min(5, world.wave - 1) * 3, way: 1 };
+  world.drift = { x: 0, y: Math.min(5, world.wave - 1) * (isDuo(world) ? 1 : 3), way: 1 };
   world.stings = [];
   world.rest = REST;
   world.diveIn = 3;
-  world.clouds = world.rule === 'open' ? [] : makeClouds();
+  world.clouds = world.rule === 'open' ? [] : world.ships.flatMap(({ up }) => makeClouds(world, up));
 }
 
-// Three puffy clouds of small blocks, 2 by 2. Each number is where a row starts and ends.
+// Three puffy clouds of small blocks, 2 by 2, or two for each player. Each number is where a row starts and ends.
 const CLOUD_ROWS = [[3, 4], [1, 5], [0, 7], [0, 7], [1, 6]];
-function makeClouds() {
+function makeClouds(world, up) {
   const blocks = [];
-  for (const left of [14, 42, 70]) for (const [y, [from, to]] of CLOUD_ROWS.entries()) {
-    for (let x = from; x <= to; x++) blocks.push({ x: left + x * 2 + 1, y: 106 + y * 2 + 1 });
+  for (const left of isDuo(world) ? [20, 64] : [14, 42, 70]) for (const [y, [from, to]] of CLOUD_ROWS.entries()) {
+    for (let x = from; x <= to; x++) blocks.push({ x: left + x * 2 + 1, y: shipY(world, up) + wayOf({ up }) * (y * 2 - 19) });
   }
   return blocks;
 }
@@ -109,28 +127,37 @@ function swarmSpeed(world) {
 function moveSwarm(world, seconds) {
   const { drift, swarm } = world;
   drift.x += drift.way * swarmSpeed(world) * seconds;
-  const places = swarm.map(jelly => middleOf(world, jelly));
-  if (places.some(({ x }) => (drift.way > 0 ? x > FIELD.width - EDGE : x < EDGE))) {
+  const places = swarm.map(jelly => ({ ...middleOf(world, jelly), up: jelly.up }));
+  if (places.some(({ x, up }) => (drift.way * wayOf({ up }) > 0 ? x > FIELD.width - EDGE : x < EDGE))) {
     drift.way = -drift.way;
-    drift.y += STEP_DOWN;
+    drift.y += isDuo(world) ? DUO.stepDown : STEP_DOWN;
   }
-  if (places.some(({ y }) => y > 100)) {                    // they float right through the clouds
+  if (places.some(place => distanceToShip(world, place) < 26)) {               // they float right through the clouds
     world.clouds = world.clouds.filter(block => !places.some(place => near(block, place, JELLY)));
   }
-  if (places.some(({ y }) => y > SHIP_Y - 7)) world.over = 'landed';
+  if (places.some(place => distanceToShip(world, place) < 7)) world.over = 'landed';
 }
 
-// Somebody at the bottom of the swarm lets go of a sting. Often it is the one closest to a rocket.
+// Somebody on the outside of the swarm lets go of a sting. Often it is the one closest to a rocket.
 function dropSting(world) {
-  const lowest = new Map();
-  for (const jelly of world.swarm) if (!jelly.arrive && (lowest.get(jelly.column)?.row ?? -1) < jelly.row) lowest.set(jelly.column, jelly);
-  if (!lowest.size) return;
-  const places = [...lowest.values()].map(jelly => middleOf(world, jelly));
-  const ship = world.ships[Math.floor(throwDice(world) * world.ships.length)];
+  const ready = world.swarm.filter(({ arrive }) => !arrive);
+  if (!ready.length) return;
+  const ship = world.ships[Math.floor(throwDice(world) * world.ships.length)], { up } = ship, way = wayOf(ship);
+  if (world.stings.filter(sting => wayOf(sting) === way).length >= mostStings(world)) return;
+  // The outermost one of every column. For two that can be one of the other half: nobody is ever safe.
+  const outer = new Map();
+  for (const jelly of ready) {
+    const place = middleOf(world, jelly), column = isDuo(world) ? Math.round(place.x / GAP_X) : jelly.column;
+    if (!outer.has(column) || (place.y - outer.get(column).y) * way > 0) outer.set(column, place);
+  }
+  const places = [...outer.values()];
   if (throwDice(world) < .4) places.sort((a, b) => Math.abs(a.x - ship.x) - Math.abs(b.x - ship.x));
   else places.unshift(places[Math.floor(throwDice(world) * places.length)]);
-  world.stings.push({ x: places[0].x, y: places[0].y + JELLY });
+  world.stings.push({ x: places[0].x, y: places[0].y + way * JELLY, up });
 }
+
+// How many stings may fall towards one rocket at the same time
+const mostStings = ({ level, wave }) => level.stings + Math.floor(wave / 3);
 
 /* ---------- Jellyfish on their own ---------- */
 
@@ -147,18 +174,18 @@ function moveLoose(world, seconds) {
   for (const jelly of world.loose) {
     if (jelly.isYoung) {
       if (jelly.x < 3 || jelly.x > FIELD.width - 3) jelly.right = Math.abs(jelly.right) * (jelly.x < 3 ? 1 : -1);
-    } else {                                                // a diver turns towards the nearest rocket, but not quickly
-      const ship = world.ships.toSorted((a, b) => Math.abs(a.x - jelly.x) - Math.abs(b.x - jelly.x))[0];
+    } else {                                                // a diver turns towards the rocket on its side, but not quickly
+      const ship = world.ships[jelly.up ? 1 : 0];
       jelly.right = Math.max(-24, Math.min(24, jelly.right + Math.sign(ship.x - jelly.x) * 45 * seconds));
       jelly.down = Math.min(42 * world.level.pace, jelly.down + 40 * seconds);
     }
     jelly.x += jelly.right * seconds;
-    jelly.y += jelly.down * seconds;
+    jelly.y += wayOf(jelly) * jelly.down * seconds;
   }
   world.loose = world.loose.filter(jelly => {
-    if (jelly.y < FIELD.height + 5) return true;
-    // A diver that missed comes back from above, to its own place in the swarm
-    if (!jelly.isYoung) world.swarm.push({ column: jelly.column, row: jelly.row, kind: jelly.kind, arrive: 1 });
+    if (jelly.y > -5 && jelly.y < fieldOf(world).height + 5) return true;
+    // A diver that missed comes back to its own place in the swarm, the way the swarm came
+    if (!jelly.isYoung) world.swarm.push({ column: jelly.column, row: jelly.row, kind: jelly.kind, arrive: 1, up: jelly.up });
     return false;
   });
 }
@@ -167,7 +194,7 @@ function moveLoose(world, seconds) {
 
 function shoot(world, player) {
   const ship = world.ships[player];
-  for (const right of ship.triple > 0 ? [-22, 0, 22] : [0]) world.shots.push({ x: ship.x, y: SHIP_Y - 5, right, player });
+  for (const right of ship.triple > 0 ? [-22, 0, 22] : [0]) world.shots.push({ x: ship.x, y: shipY(world, ship.up) - wayOf(ship) * 5, right, player });
   ship.reload = RELOAD;
   return [{ type: 'shoot' }];
 }
@@ -180,11 +207,11 @@ function addPoints(world, points, place) {
 
 // What a shot hits: returns the events, or null if it goes on
 function hitBy(world, shot) {
-  const { swarm, loose, comet } = world;
-  if (comet && near(shot, { x: comet.x, y: COMET_Y }, 5, 3.5)) {
+  const { swarm, loose, comet } = world, high = cometY(world);
+  if (comet && near(shot, { x: comet.x, y: high }, 5, 3.5)) {
     world.comet = null;
-    if (world.rule !== 'sharp') for (const ship of world.ships) ship.triple = TRIPLE;     // there a miss would cost you
-    return [{ type: 'comet', ...addPoints(world, COMET_POINTS, { x: comet.x, y: COMET_Y }) }];
+    if (world.rule !== 'sharp') world.ships[shot.player].triple = TRIPLE;     // there a miss would cost you
+    return [{ type: 'comet', ...addPoints(world, COMET_POINTS, { x: comet.x, y: high }) }];
   }
   const flying = loose.find(jelly => near(shot, jelly, jelly.isYoung ? 3 : JELLY + .4));
   if (flying) {
@@ -206,11 +233,11 @@ function hitBy(world, shot) {
 function moveShots(world, seconds) {
   const events = [];
   world.shots = world.shots.filter(shot => {
-    shot.y -= SHOT_SPEED * seconds;
+    shot.y -= wayOf(world.ships[shot.player]) * SHOT_SPEED * seconds;
     shot.x += shot.right * seconds;
     const hit = hitBy(world, shot);
     if (hit) { events.push(...hit); return false; }
-    if (shot.y > -2) return true;
+    if (shot.y > -2 && shot.y < fieldOf(world).height + 2) return true;
     world.combo = 0;                                        // a miss
     return false;
   });
@@ -245,7 +272,7 @@ function moveShips(world, seconds) {
 function hitShips(world) {
   const events = [];
   for (const ship of world.ships) {
-    const place = { x: ship.x, y: SHIP_Y };
+    const place = { x: ship.x, y: shipY(world, ship.up) };
     if (ship.safe > 0 || world.over) continue;
     const sting = world.stings.find(sting => near(sting, place, SHIP_REACH, 3.5));
     const jelly = world.loose.find(jelly => near(jelly, place, SHIP_REACH + (jelly.isYoung ? .8 : 3)));
@@ -255,7 +282,7 @@ function hitShips(world) {
       world.beaten++;
     }
     world.lives--;
-    world.stings = [];
+    world.stings = world.stings.filter(sting => wayOf(sting) !== wayOf(ship));
     ship.safe = SAFE;
     ship.triple = 0;
     events.push({ type: 'lost', ...place });
@@ -278,22 +305,21 @@ function playJelly(world, seconds) {
 
   const stingSpeed = world.level.stingSpeed * paceOf(world) / world.level.pace;
   world.stings = world.stings.filter(sting => {
-    sting.y += stingSpeed * seconds;
+    sting.y += wayOf(sting) * stingSpeed * seconds;
     if (world.clouds.some(block => near(sting, block, 1.4))) {
       world.clouds = world.clouds.filter(block => Math.hypot(sting.x - block.x, sting.y - block.y) > 2.5);
       return false;
     }
-    return sting.y < FIELD.height;
+    return sting.y > 0 && sting.y < fieldOf(world).height;
   });
 
   if (world.rest === 0) {
     if ((world.stingIn -= seconds) <= 0) {
-      const most = world.level.stings + Math.floor(world.wave / 3);
-      world.stingIn = (.35 + throwDice(world) * 1.1) / paceOf(world);
-      if (world.stings.length < most) dropSting(world);
+      world.stingIn = (.35 + throwDice(world) * 1.1) / paceOf(world) / (isDuo(world) ? DUO.stings : 1);
+      if (world.stings.length < mostStings(world) * world.ships.length) dropSting(world);
     }
-    if (world.rule === 'divers' && (world.diveIn -= seconds) <= 0) {
-      world.diveIn = 3 / paceOf(world);
+    if ((world.rule === 'divers' || (isDuo(world) && world.wave >= DUO.diveFrom)) && (world.diveIn -= seconds) <= 0) {
+      world.diveIn = (isDuo(world) ? DUO.diveEvery : 3) / paceOf(world);
       events.push(...startDive(world));
     }
     if (!world.comet && (world.cometIn -= seconds) <= 0) {

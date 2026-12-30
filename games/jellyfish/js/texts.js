@@ -15,7 +15,7 @@ const TEXTS = {
   aboutDaily: { en: 'The same swarms for everyone', nl: 'Voor iedereen dezelfde zwermen', fr: 'Les mêmes essaims pour tous', de: 'Für alle die gleichen Schwärme' },
   aboutClassic: { en: 'Shoot the swarm before it lands', nl: 'Schiet de zwerm weg voor hij landt', fr: 'Abattez l’essaim avant qu’il se pose', de: 'Schieß den Schwarm ab, bevor er landet' },
   together: { en: 'Together', nl: 'Samen', fr: 'Ensemble', de: 'Zusammen' },
-  aboutTogether: { en: 'Two rockets, two people, one phone', nl: 'Twee raketten, twee mensen, één telefoon', fr: 'Deux fusées, deux personnes, un téléphone', de: 'Zwei Raketen, zwei Leute, ein Handy' },
+  aboutTogether: { en: 'Two people, each at one end of the phone', nl: 'Twee mensen, elk aan een kant van de telefoon', fr: 'À deux, chacun d’un côté du téléphone', de: 'Zu zweit, jeder an einer Seite des Handys' },
   divers: { en: 'Divers', nl: 'Duikers', fr: 'Plongeuses', de: 'Taucher' },
   aboutDivers: { en: 'Jellyfish leave the swarm and dive at you', nl: 'Kwallen verlaten de zwerm en duiken op je af', fr: 'Des méduses quittent l’essaim et foncent sur vous', de: 'Quallen verlassen den Schwarm und stürzen auf dich zu' },
   split: { en: 'Young ones', nl: 'Jonkies', fr: 'Petites méduses', de: 'Junge Quallen' },
@@ -46,10 +46,22 @@ const TEXTS = {
     de: 'Schiebe den Finger zum Zielen und lass los, um zu schießen. Mit Tasten: Pfeil nach oben. Jeder Treffer in Folge zählt mehr, bis zu zehnmal. Nach einem Fehlschuss geht es wieder bei eins los.'
   },
   ruleTogether: {
-    en: 'Each of you has a finger on the screen, one on the left half and one on the right half. With keys: the arrows, and A and D. The rockets left are for both of you.',
-    nl: 'Jullie hebben elk een vinger op het scherm, één op de linkerhelft en één op de rechterhelft. Met toetsen: de pijltjes, en A en D. De raketten die over zijn, delen jullie.',
-    fr: 'Chacun pose un doigt sur l’écran, l’un sur la moitié gauche, l’autre sur la droite. Au clavier : les flèches, et A et D. Vous partagez les fusées restantes.',
-    de: 'Jeder hat einen Finger auf dem Bildschirm, einer auf der linken und einer auf der rechten Hälfte. Mit Tasten: die Pfeile sowie A und D. Die übrigen Raketen teilt ihr euch.'
+    en: 'Lay the phone between you and each take one end. Slide a finger on your own half of the screen: your rocket follows, and shoots by itself. With keys: the arrows for the bottom rocket, A and D for the top one. The rockets left are for both of you.',
+    nl: 'Leg de telefoon tussen jullie in en neem elk een kant. Schuif met een vinger op je eigen helft van het scherm: je raket volgt en schiet vanzelf. Met toetsen: de pijltjes voor de onderste raket, A en D voor de bovenste. De raketten die over zijn, delen jullie.',
+    fr: 'Posez le téléphone entre vous et prenez chacun un côté. Glissez un doigt sur votre moitié de l’écran : votre fusée suit et tire toute seule. Au clavier : les flèches pour la fusée du bas, A et D pour celle du haut. Vous partagez les fusées restantes.',
+    de: 'Legt das Handy zwischen euch, jeder nimmt eine Seite. Schiebe einen Finger auf deiner Hälfte des Bildschirms: Deine Rakete folgt und schießt von selbst. Mit Tasten: die Pfeile für die untere Rakete, A und D für die obere. Die übrigen Raketen teilt ihr euch.'
+  },
+  ruleTogetherSwarm: {
+    en: 'The swarm floats between you. One half comes your way, the other half goes to your partner, a bit closer at every edge and faster when fewer are left. Neither half may land. Is your own half gone? Then your shots reach the other one, so help out.',
+    nl: 'De zwerm zweeft tussen jullie in. De ene helft komt naar jou, de andere naar je partner, bij elke rand een stukje dichterbij en sneller als er minder over zijn. Geen van beide mag landen. Is jouw helft weg? Dan raken je schoten de andere, dus help mee.',
+    fr: 'L’essaim flotte entre vous. Une moitié vient vers vous, l’autre va vers votre partenaire, un peu plus près à chaque bord et plus vite quand il en reste moins. Aucune ne doit se poser. Votre moitié a disparu ? Vos tirs atteignent alors l’autre : aidez votre partenaire.',
+    de: 'Der Schwarm schwebt zwischen euch. Eine Hälfte kommt zu dir, die andere zu deinem Partner, an jedem Rand ein Stück näher und schneller, je weniger übrig sind. Keine darf landen. Ist deine Hälfte weg? Dann treffen deine Schüsse die andere, also hilf mit.'
+  },
+  ruleTogetherDivers: {
+    en: 'From the second swarm on, jellyfish also dive at you. A hit then counts double. A comet is worth 100 points, and whoever hits it shoots three at a time for a while.',
+    nl: 'Vanaf de tweede zwerm duiken er ook kwallen op je af. Een treffer telt dan dubbel. Een komeet is 100 punten waard, en wie hem raakt, schiet een tijdje drie schoten tegelijk.',
+    fr: 'Dès le deuxième essaim, des méduses plongent aussi vers vous. Les toucher compte alors double. Une comète vaut 100 points, et qui la touche tire trois coups à la fois pendant un moment.',
+    de: 'Ab dem zweiten Schwarm stürzen auch Quallen auf dich zu. Ein Treffer zählt dann doppelt. Ein Komet bringt 100 Punkte, und wer ihn trifft, schießt eine Weile drei Schüsse auf einmal.'
   },
   ruleSwarm: {
     en: 'The swarm goes faster when fewer jellyfish are left, and it sinks a bit at every edge. Do not let it land. Watch out for the stings.',
