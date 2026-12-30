@@ -23,7 +23,7 @@ const RAIL = .95;                  // the wooden edge around the cloth
 const boardSize = () => ({ width: WIDE + 2 * RAIL, height: HIGH + 2 * RAIL });
 const startText = () => (game.seconds ? 'tapToGoOn' : 'dragToAim');
 
-const nameOf = player => (game.world.computer ? t(player ? 'computerName' : 'you') : t('player', { n: player + 1 }));
+const nameOf = player => (game.place ? shortName(player) : game.world.computer ? t(player ? 'computerName' : 'you') : t('player', { n: player + 1 }));
 
 // In eight-ball: what this player still has to pot, for example "full 5"
 function taskOf(player) {
@@ -130,7 +130,10 @@ function letGo() { touch = pulling = null; power = 0; }
 window.addEventListener('pointercancel', letGo);
 window.addEventListener('blur', letGo);
 
-const doShot = () => shoot(game.world, angle, power, spin).forEach(react);
+function doShot() {
+  if (game.place) arcadeOnline.say(shotLine(game.world, angle, power, spin));
+  else shoot(game.world, angle, power, spin).forEach(react);
+}
 
 function pickSpin(wanted) {
   spin = wanted;
@@ -230,7 +233,7 @@ function drawBoard(pen, time) {
   pen.save();
   pen.translate(RAIL, RAIL);
   drawTable(pen, world, look);
-  const cue = cueBall(world), isReady = canShoot(world) && cue && !isWaiting, isShown = isReady && (!isComputerTurn(world) || showing);
+  const cue = cueBall(world), isReady = canShoot(world) && cue && !isWaiting, isShown = isReady && (game.place ? arcadeOnline.canAct() : !isComputerTurn(world) || showing);
   const aim = showing?.angle ?? angle;
   if (isReady) markTargets(pen, world);
   if (isShown) drawAim(pen, world, aim);

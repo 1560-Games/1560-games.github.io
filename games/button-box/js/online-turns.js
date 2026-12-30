@@ -14,7 +14,8 @@
     online-turns.js                                                 before word-screen.js or arcade-screen.js
     word-online.js or arcade-online.js                              after that file, before screen.js
   In game.js the ways to play that two friends can play online get `online: true` in MODES, and makeStatistics() adds
-  onlineTurns.table(). The top of word-online.js and arcade-online.js says what else a game needs.
+  onlineTurns.table(). The top of word-online.js and arcade-online.js says what else a game needs. With `online: ['two']`
+  only those levels can be played online.
 
   A setup is { mode, level, ... }. A saved online game has besides what online-games.js needs:
     ended   null, or { winner, reason }. The winner is a seat, or -1 when nobody wins. The reason is 'resign' when
@@ -27,11 +28,12 @@ const onlineTurns = (() => {
   let mode = null;         // the way to play that is chosen there
 
   const modes = () => Object.keys(MODES).filter(name => MODES[name].online);
-  const levelsOf = name => Object.keys(MODES[name].levels);
+  const levelsOf = name => (Array.isArray(MODES[name].online) ? MODES[name].online : Object.keys(MODES[name].levels));
 
   /* ---------- Words ---------- */
 
-  const describeRules = ({ mode, level }) => t(mode) + (levelsOf(mode).length > 1 ? ', ' + t(level) : '');
+  // Where the levels are different rules, the name of the rules says enough
+  const describeRules = ({ mode, level }) => (levelsOf(mode).length === 1 ? t(mode) : MODES[mode].picksRules ? t(level) : `${t(mode)}, ${t(level)}`);
 
   function endTitle(saved) {
     const { winner } = saved.ended;
@@ -43,7 +45,7 @@ const onlineTurns = (() => {
   const whyText = ({ ended: { winner, reason }, place }) => (reason === 'resign' ? gaveUpText(winner === place.seat) : '');
 
   // Your points and those of your friend
-  const pointsText = points => points.join(' \u2013 ');
+  const pointsText = points => points.map(kind.showPoints ?? String).join(' \u2013 ');
 
   /* ---------- The start screen and the address ---------- */
 
@@ -119,6 +121,8 @@ const onlineTurns = (() => {
     find('online-how').hidden = !place;
     find('online-how').textContent = place ? kind.howTo(game) : '';
     document.querySelector('#menu-dialog .promise').textContent = t(place ? 'onlinePromise' : 'promise');
+    // Some rules are only for two people with one phone (data-phone="one"), others for each their own ("two")
+    for (const rule of document.querySelectorAll('#menu-dialog [data-phone]')) if (rule.dataset.phone !== (place ? 'two' : 'one')) rule.hidden = true;
   }
 
   function addToPage() {
@@ -185,6 +189,7 @@ const onlineTurns = (() => {
        deal(setup, { seat, mySeat, luck })     as in online-games.js. The mode and the level are already right
        follow(saved, lines)   as in online-games.js. It also sets `ended`
        pointsOf(saved)        [yours, those of your friend]
+       showPoints(points)     may be left out: how to write a number of points
        show(saved)            opens this game, and shows it
        news({ isNewRound })   something changed in the open game
        clear()                stops everything that would still move or happen

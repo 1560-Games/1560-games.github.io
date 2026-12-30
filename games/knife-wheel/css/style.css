@@ -3,6 +3,7 @@
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 */
 /* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+.picture .owl { color: var(--on-ground); }
 
 /* In a match the score is in the field, so there is nothing in the middle above it */
 #status-middle:empty { min-height: 0; }

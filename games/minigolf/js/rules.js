@@ -14,6 +14,7 @@
     pace     how fast the machines move, 1 is normal
     cards    for every player the strokes of each hole: [[2, 3], [2, 4]]
     player, number   whose turn it is, and which hole this is. Both count from 0.
+    first    who begins at every hole. Not there means 0.
     strokes  on this hole
     ball     { x, y, right, down }
     from     { x, y }: where the last stroke began. The ball comes back here from the water.
@@ -21,6 +22,7 @@
     still    { x, y, time }: to notice that a ball does not really go anywhere any more
     wait     seconds before the game goes on, after the cup or the water. next: what happens then.
     time     the clock of the machines
+    since    seconds since the last stroke
     over     null or 'finished'
 */
 
@@ -32,6 +34,7 @@ const DRAG = .35;
 const SLOPE = 5.2;
 const CUP_SPEED = 7;                         // faster than this, the ball rolls over the cup
 const BOUNCE = .78;
+const LONGEST = 30;                          // seconds. Then a ball lies still, whatever pushes it
 const MOST_STROKES = 6;                      // after this many you write down one more, and go on
 
 /* ---------- From a map to walls ----------
@@ -82,14 +85,14 @@ function holeOf(world, number = world.number) {
 // The bars of a mover as they are now: walls, plus how fast they go. `speedAt` gives the speed at a place on the bar.
 function barsNow({ kind, x, y, length, travel, time, upright, inner, outer, arms }, clock) {
   if (kind === 'gate') {
-    const turn = clock / time * 2 * Math.PI, away = Math.sin(turn) * travel, speed = Math.cos(turn) * travel * 2 * Math.PI / time;
+    const turn = clock / time * 2 * Math.PI, away = exact.sin(turn) * travel, speed = exact.cos(turn) * travel * 2 * Math.PI / time;
     return [upright
       ? { x1: x, y1: y + away - length / 2, x2: x, y2: y + away + length / 2, speedAt: () => [0, speed] }
       : { x1: x + away - length / 2, y1: y, x2: x + away + length / 2, y2: y, speedAt: () => [speed, 0] }];
   }
   const turning = 2 * Math.PI / time;
   return Array.from({ length: arms }, (_, i) => {
-    const angle = clock * turning + i / arms * 2 * Math.PI, right = Math.cos(angle), down = Math.sin(angle);
+    const angle = clock * turning + i / arms * 2 * Math.PI, right = exact.cos(angle), down = exact.sin(angle);
     return {
       x1: x + right * inner, y1: y + down * inner, x2: x + right * outer, y2: y + down * outer,
       speedAt: (atX, atY) => [-(atY - y) * turning, (atX - x) * turning]
@@ -126,14 +129,19 @@ function placeBall(world, { x, y }) {
 const canShoot = world => !world.isRolling && !world.wait && !world.over;
 
 // power: from 0 to 1
-const speedOf = power => TOP_SPEED * Math.max(.06, power) ** 1.25;
+// Harder goes up a bit faster than you pull: to the power 1.25
+function speedOf(power) {
+  const part = Math.max(.06, power);
+  return TOP_SPEED * part * Math.sqrt(Math.sqrt(part));
+}
 
 function shoot(world, angle, power) {
   if (!canShoot(world)) return [];
   const speed = speedOf(Math.min(1, power)), { ball } = world;
   world.from = { x: ball.x, y: ball.y };
-  Object.assign(ball, { right: Math.cos(angle) * speed, down: Math.sin(angle) * speed });
+  Object.assign(ball, { right: exact.cos(angle) * speed, down: exact.sin(angle) * speed });
   world.strokes++;
+  world.since = 0;
   startRolling(world);
   return [{ type: 'hit', power }];
 }
@@ -148,6 +156,7 @@ function playGolf(world, seconds) {
   if (world.over) return [];
   const events = [];
   world.time += seconds * world.pace;
+  world.since = (world.since ?? 0) + seconds;      // older saved games do not have it
   if (world.wait > 0) {
     world.wait -= seconds;
     if (world.wait <= 0) { world.wait = 0; goNext(world, events); }
@@ -169,11 +178,20 @@ function pushStillBall(world, hole, events) {
   }
 }
 
+// Can a machine touch the ball where it lies now, sooner or later?
+const canBeTouched = world => holeOf(world).movers.some(({ kind, x, y, length, travel, upright, inner, outer }) => {
+  const { ball } = world;
+  if (kind === 'blades') { const far = exact.hypot(ball.x - x, ball.y - y); return far < outer + REACH && far > inner - REACH; }
+  const half = travel + length / 2, way = upright ? { x1: x, y1: y - half, x2: x, y2: y + half } : { x1: x - half, y1: y, x2: x + half, y2: y };
+  const place = closestOnWall(way, ball.x, ball.y);
+  return exact.hypot(ball.x - place.x, ball.y - place.y) < REACH;
+});
+
 // One small step of a rolling ball
 function roll(world, hole, seconds, events) {
   const { ball, rule } = world, ground = squareAt(hole.map, ball.x, ball.y), push = PUSHES[ground];
   if (push) { ball.right += push[0] * SLOPE * seconds; ball.down += push[1] * SLOPE * seconds; }
-  const speed = Math.hypot(ball.right, ball.down), friction = ground === 's' ? SAND : rule === 'ice' ? ICE : FRICTION;
+  const speed = exact.hypot(ball.right, ball.down), friction = ground === 's' ? SAND : rule === 'ice' ? ICE : FRICTION;
   const slower = Math.max(0, speed - (friction + (rule === 'ice' ? .12 : DRAG) * speed) * seconds);
   if (speed > 0) { ball.right *= slower / speed; ball.down *= slower / speed; }
   ball.x += ball.right * seconds;
@@ -190,15 +208,15 @@ function roll(world, hole, seconds, events) {
   const under = squareAt(hole.map, ball.x, ball.y);
   // Outside should not be possible, but between a machine and a wall there is little room
   if (under === 'w' || under === ' ') return splash(world, events);
-  if (hole.entrance && Math.hypot(ball.x - hole.entrance.x, ball.y - hole.entrance.y) < .34) goThroughTunnel(world, hole, events);
+  if (hole.entrance && exact.hypot(ball.x - hole.entrance.x, ball.y - hole.entrance.y) < .34) goThroughTunnel(world, hole, events);
   if (hasStopped(world, slower, push, seconds)) stopBall(world, hole, events);
 }
 
 const isInCup = ({ ball, rule, hasTouched }, { cup }) => (rule !== 'bank' || hasTouched) &&
-  Math.hypot(ball.x - cup.x, ball.y - cup.y) < CUP * .85 && Math.hypot(ball.right, ball.down) < CUP_SPEED;
+  exact.hypot(ball.x - cup.x, ball.y - cup.y) < CUP * .85 && exact.hypot(ball.right, ball.down) < CUP_SPEED;
 
 function goThroughTunnel(world, { exit, out }, events) {
-  const { ball } = world, speed = Math.min(6, Math.max(3.4, Math.hypot(ball.right, ball.down) * .8));
+  const { ball } = world, speed = Math.min(6, Math.max(3.4, exact.hypot(ball.right, ball.down) * .8));
   Object.assign(ball, { x: exit.x, y: exit.y, right: out[0] * speed, down: out[1] * speed });
   world.still = { x: ball.x, y: ball.y, time: 0 };
   events.push({ type: 'tunnel', x: exit.x, y: exit.y });
@@ -207,10 +225,10 @@ function goThroughTunnel(world, { exit, out }, events) {
 // A ball at the bottom of a slope keeps trembling a bit. If it gets nowhere for half a second, it lies still.
 function hasStopped(world, speed, isPushed, seconds) {
   const { ball, still } = world;
-  if (speed < .05 && !isPushed) return true;
+  if ((speed < .05 && !isPushed) || world.since > LONGEST) return true;
   still.time += seconds;
   if (still.time < .5) return false;
-  const far = Math.hypot(ball.x - still.x, ball.y - still.y);
+  const far = exact.hypot(ball.x - still.x, ball.y - still.y);
   world.still = { x: ball.x, y: ball.y, time: 0 };
   return far < .05;
 }
@@ -248,7 +266,7 @@ function goNext(world, events) {
   }
   // First the next player on the same hole, then the next hole
   world.player = (world.player + 1) % world.cards.length;
-  if (world.player === 0) world.number++;
+  if (world.player === (world.first ?? 0)) world.number++;
   world.strokes = 0;
   if (world.number === holesIn(world)) {
     world.number--;                                      // the last hole stays on the screen
@@ -276,13 +294,13 @@ function lookAhead(world, angle, power, distance) {
   const hole = { ...holeOf(world), movers: [], entrance: null }, places = [];
   const copy = { ...world, ball: { ...world.ball }, cards: [[]], player: 0, strokes: 0 };
   const speed = speedOf(Math.min(1, power));
-  Object.assign(copy.ball, { right: Math.cos(angle) * speed, down: Math.sin(angle) * speed });
+  Object.assign(copy.ball, { right: exact.cos(angle) * speed, down: exact.sin(angle) * speed });
   startRolling(copy);
   let far = 0, last = 0;
   while (copy.isRolling && far < distance) {
     const { x, y } = copy.ball;
     roll(copy, hole, 1 / 120, []);
-    far += Math.hypot(copy.ball.x - x, copy.ball.y - y);
+    far += exact.hypot(copy.ball.x - x, copy.ball.y - y);
     if (far - last > .32) { last = far; places.push({ x: copy.ball.x, y: copy.ball.y }); }
   }
   return places;

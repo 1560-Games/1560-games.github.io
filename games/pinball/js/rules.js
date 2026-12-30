@@ -228,7 +228,7 @@ function playParts(world, seconds, events) {
 function flipperAt(world, side) {
   const { long } = PHYSICS[world.level], { lift, turn = 0 } = world.flippers[side], way = side ? -1 : 1;
   const angle = FLIPPER.rest + (FLIPPER.up - FLIPPER.rest) * lift, x = MIDDLE - way * FLIPPER.out;
-  return { x1: x, y1: FLIPPER.y, x2: x + way * long * Math.cos(angle), y2: FLIPPER.y + long * Math.sin(angle), turn: turn * way };
+  return { x1: x, y1: FLIPPER.y, x2: x + way * long * exact.cos(angle), y2: FLIPPER.y + long * exact.sin(angle), turn: turn * way };
 }
 
 function moveFlippers(world, seconds) {
@@ -244,8 +244,8 @@ function bounceOffFlipper(world, ball, side) {
   const flipper = flipperAt(world, side), { x1, y1, x2, y2, turn } = flipper;
   if (ball.y < y1 - 25) return;
   const { x, y } = closestOnWall(flipper, ball.x, ball.y);
-  const part = Math.hypot(x - x1, y - y1) / Math.hypot(x2 - x1, y2 - y1), reach = BALL + FLIPPER.thick + (FLIPPER.tip - FLIPPER.thick) * part;
-  if (Math.hypot(ball.x - x, ball.y - y) >= reach) return;
+  const part = exact.hypot(x - x1, y - y1) / exact.hypot(x2 - x1, y2 - y1), reach = BALL + FLIPPER.thick + (FLIPPER.tip - FLIPPER.thick) * part;
+  if (exact.hypot(ball.x - x, ball.y - y) >= reach) return;
   // How fast the flipper itself moves at that place. We look at the ball from the flipper, so it bounces off
   // something that stands still, and add the speed again afterwards.
   const right = -turn * (y - y1), down = turn * (x - x1);
@@ -265,7 +265,7 @@ function moveBall(world, ball, seconds, events) {
   if (ball.deaf) ball.deaf = Math.max(0, ball.deaf - seconds);
 
   ball.down += slope * seconds;
-  const speed = Math.hypot(ball.right, ball.down), kept = Math.min(1, FASTEST / speed) * (1 - .06 * seconds);
+  const speed = exact.hypot(ball.right, ball.down), kept = Math.min(1, FASTEST / speed) * (1 - .06 * seconds);
   ball.right *= kept;
   ball.down *= kept;
   const oldY = ball.y;
@@ -290,8 +290,8 @@ function moveBall(world, ball, seconds, events) {
     if (!bounceOffPoint(ball, bumper.x, bumper.y, bumper.radius + BALL, .5) || world.isTilted) continue;
     const right = (ball.x - bumper.x) / (bumper.radius + BALL), down = (ball.y - bumper.y) / (bumper.radius + BALL);
     // Never twice in exactly the same direction, or a ball can go up and down between two things for ever
-    const turn = .25 * Math.sin(playerOf(world).score * 1.7);
-    pushAway(ball, right * Math.cos(turn) - down * Math.sin(turn), down * Math.cos(turn) + right * Math.sin(turn), 150);
+    const turn = .25 * exact.sin(playerOf(world).score * 1.7);
+    pushAway(ball, right * exact.cos(turn) - down * exact.sin(turn), down * exact.cos(turn) + right * exact.sin(turn), 150);
     events.push({ type: 'bumper', x: bumper.x, y: bumper.y, part: bumper.part, spot: bumper.spot, points: addPoints(world, POINTS.bumper) });
     countPart(world, bumper.part, events, bumper.x, bumper.y);
   }
@@ -308,7 +308,7 @@ function moveBall(world, ball, seconds, events) {
     }
   }
   for (const nest of table.nests) {
-    if (ball.deaf || Math.hypot(ball.x - nest.x, ball.y - nest.y) > nest.reach) continue;
+    if (ball.deaf || exact.hypot(ball.x - nest.x, ball.y - nest.y) > nest.reach) continue;
     Object.assign(ball, { x: nest.x, y: nest.y, right: 0, down: 0, nest: { part: nest.part, left: 1.1 } });
     events.push({ type: 'nest', x: nest.x, y: nest.y, points: addPoints(world, POINTS.nest) });
     countPart(world, nest.part, events, nest.x, nest.y);
@@ -327,7 +327,7 @@ function pushAway(ball, right, down, speed) {
 
 function kickOff(world, ball, wall, events) {
   if (world.isTilted) return;
-  const { x, y } = closestOnWall(wall, ball.x, ball.y), far = Math.hypot(ball.x - x, ball.y - y);
+  const { x, y } = closestOnWall(wall, ball.x, ball.y), far = exact.hypot(ball.x - x, ball.y - y);
   pushAway(ball, (ball.x - x) / far, (ball.y - y) / far, wall.kick);
   events.push({ type: 'sling', side: wall.sling, x, y, points: addPoints(world, POINTS.sling) });
 }
@@ -336,7 +336,7 @@ function kickOff(world, ball, wall, events) {
 function stayUnderCorners(ball) {
   if (ball.y > 32) return;
   for (const { x, y, radius, side } of CORNERS) {
-    const right = ball.x - x, down = ball.y - y, far = Math.hypot(right, down), most = radius - EDGE - BALL;
+    const right = ball.x - x, down = ball.y - y, far = exact.hypot(right, down), most = radius - EDGE - BALL;
     if (right * side < 0 || far <= most) continue;
     ball.x = x + right / far * most;
     ball.y = y + down / far * most;
@@ -376,7 +376,7 @@ function waitInNest(world, ball, seconds, events) {
   const nest = tableOf(world).nests.find(({ part }) => part === ball.nest.part);
   delete ball.nest;
   // Not always with exactly the same speed, as in a real one
-  ball.right = nest.right * (1 + .12 * Math.sin(playerOf(world).score));
+  ball.right = nest.right * (1 + .12 * exact.sin(playerOf(world).score));
   ball.down = nest.down;
   ball.deaf = .7;
   events.push({ type: 'throw' });
@@ -391,7 +391,7 @@ function freeStuck(world, ball, seconds) {
     stuck.high -= 1.5;
     ball.right += ball.x < MIDDLE ? 55 : -55;
   }
-  if (ball.inLane || Math.hypot(ball.x - stuck.x, ball.y - stuck.y) > 5) { Object.assign(stuck, { x: ball.x, y: ball.y, time: 0 }); return; }
+  if (ball.inLane || exact.hypot(ball.x - stuck.x, ball.y - stuck.y) > 5) { Object.assign(stuck, { x: ball.x, y: ball.y, time: 0 }); return; }
   if (ball.y > 140 && world.pressed.some(Boolean)) return;
   stuck.time += seconds;
   if (stuck.time < 3.5) return;

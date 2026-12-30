@@ -118,12 +118,12 @@ function makeRail(part, x, out, turn, way) {
   const points = [[x, 91]], radius = Math.abs(out - x) / 2, high = Math.min(radius, 22), middle = (x + out) / 2;
   for (let i = 0; i <= 24; i++) {
     const angle = Math.PI * i / 24;
-    points.push([middle + (x - middle) * Math.cos(angle), turn - high * Math.sin(angle)]);
+    points.push([middle + (x - middle) * exact.cos(angle), turn - high * exact.sin(angle)]);
   }
   points.push([out, 126]);
   let far = 0;
   const path = points.map(([px, py], i) => {
-    if (i) far += Math.hypot(px - points[i - 1][0], py - points[i - 1][1]);
+    if (i) far += exact.hypot(px - points[i - 1][0], py - points[i - 1][1]);
     return { x: px, y: py, far };
   });
   return { part, x, way, path, length: far };

@@ -23,11 +23,12 @@ const VIEW = { width: 10, height: 14.5 };
 const boardSize = () => VIEW;
 const isBuilding = () => game.world.rule === 'build';
 const startText = () => (isBuilding() ? 'dragAndDrop' : game.seconds ? 'tapToGoOn' : 'tapToDrop');
+const nameOf = player => (game.place ? shortName(player) : t('player', { n: player + 1 }));
 const heightText = height => t('height', { n: centimetres(height) });
 
 function statusTexts() {
   const { lives, score, height, players, player } = game.world, best = bestScore(game.mode, game.level);
-  if (players) return [`${t('player', { n: 1 })}: ${players[0]}`, player ? '▶' : '◀', `${t('player', { n: 2 })}: ${players[1]}`];
+  if (players) return [`${nameOf(0)}: ${players[0]}`, player ? '▶' : '◀', `${nameOf(1)}: ${players[1]}`];
   return ['♥ ' + lives, isBuilding() ? heightText(height) : score, t('best', { n: Math.max(best, isBuilding() ? centimetres(height) : score) })];
 }
 
@@ -52,11 +53,16 @@ const onTap = () => {};
 let drag = null;                   // { pointer, from, x, hasMoved, isStart }
 const doNow = events => events.forEach(react);
 
+function drop() {
+  if (game.place) arcadeOnline.say(`drop ${game.world.time.toFixed(3)}`);
+  else doNow(dropBlock(game.world));
+}
+
 find('game').addEventListener('pointerdown', event => {
   if (event.button !== 0 || !event.isPrimary || event.target.closest('button') || !canPlay()) return;
   const isStart = isWaiting;
   goOn();
-  if (!isBuilding()) { if (!isStart) doNow(dropBlock(game.world)); return; }
+  if (!isBuilding()) { if (!isStart) drop(); return; }
   drag = { pointer: event.pointerId, from: event.clientX, x: game.world.held?.x ?? 0, hasMoved: false, isStart };
 });
 window.addEventListener('pointermove', event => {
@@ -70,7 +76,7 @@ window.addEventListener('pointerup', event => {
   const { hasMoved, isStart } = drag;
   drag = null;
   if (!canPlay() || isWaiting) return;
-  if (hasMoved) doNow(dropBlock(game.world));
+  if (hasMoved) drop();
   else if (!isStart) doNow(turnHeld(game.world));
 });
 window.addEventListener('pointercancel', () => { drag = null; });
@@ -80,7 +86,7 @@ const keys = new Set();
 window.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey || view === 'home' || !canPlay() || !Object.hasOwn(ARROW_KEYS, event.key)) return;
   if (isWaiting) { goOn(); return; }
-  if (event.key === 'ArrowDown' && !event.repeat) doNow(dropBlock(game.world));
+  if (event.key === 'ArrowDown' && !event.repeat) drop();
   else if (event.key === 'ArrowUp' && !event.repeat) doNow(turnHeld(game.world));
   else keys.add(event.key);
 });
@@ -90,7 +96,7 @@ window.addEventListener('blur', () => keys.clear());
 function playStep(seconds) {
   const way = keys.has('ArrowRight') - keys.has('ArrowLeft');
   if (way && game.world.held) placeHeld(game.world, game.world.held.x + way * seconds * 3);
-  return playTower(game.world, seconds);
+  return (game.place ? onlineMoves.step : playTower)(game.world, seconds);
 }
 
 /* ---------- Small effects ---------- */
@@ -108,7 +114,7 @@ function onShow() {
 function onEvent({ type, x, y, inRow, winner }) {
   if (type === 'exact') labels.push({ x, y: y - 1.2, text: inRow > 1 ? `${t('exact')} ×${inRow}` : t('exact'), age: 0 });
   if (type === 'gift') labels.push({ x: 0, y: camera + 4.2, text: '♥ +1', age: -.25 });
-  if (type === 'round') labels.push({ x: 0, y: camera + 5, text: t('point', { n: winner + 1 }), age: -.8 });
+  if (type === 'round') labels.push({ x: 0, y: camera + 5, text: game.place ? `${nameOf(winner)} +1` : t('point', { n: winner + 1 }), age: -.8 });
   if (type === 'fresh') camera = null;
   if (isCalm.matches || !['land', 'exact', 'lost'].includes(type)) return;
   const look = type === 'exact' ? '#ffe27a' : 'rgb(255 255 255 / .8)';

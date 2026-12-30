@@ -26,13 +26,16 @@ const boardSize = () => {
 };
 const startText = () => 'dragToShoot';
 const isWithFriends = () => game.world.cards.length > 1;
+// Against a friend on another phone: your total and that of your friend
+const totalsText = () => { const [one, two] = game.world.cards.map(totalOf); return (game.place.seat ? [two, one] : [one, two]).join(' \u2013 '); };
+const nameOf = player => (game.place ? shortName(player) : t('player', { n: player + 1 }));
 
 function statusTexts() {
   const { world } = game, { number, strokes, player } = world;
   return [
-    isWithFriends() ? t('player', { n: player + 1 }) : t('holeOf', { n: number + 1, all: holesIn(world) }),
+    isWithFriends() ? nameOf(player) : t('holeOf', { n: number + 1, all: holesIn(world) }),
     strokes,
-    isWithFriends() ? t('holeOf', { n: number + 1, all: holesIn(world) }) : t('par', { n: holeOf(world).par })
+    isWithFriends() ? (game.place ? totalsText() + ' \u00b7 ' : '') + t('holeOf', { n: number + 1, all: holesIn(world) }) : t('par', { n: holeOf(world).par })
   ];
 }
 
@@ -88,7 +91,8 @@ window.addEventListener('pointercancel', letGoOfAim);
 window.addEventListener('blur', letGoOfAim);
 
 function doShot({ angle, power }) {
-  shoot(game.world, angle, power).forEach(react);
+  if (game.place) arcadeOnline.say(shotLine(game.world, angle, power));
+  else shoot(game.world, angle, power).forEach(react);
 }
 
 // With the keyboard: left and right turn, up and down change the power, Enter shoots
@@ -110,7 +114,7 @@ function playStep(seconds) {
     keyAim.angle += (keys.has('ArrowRight') - keys.has('ArrowLeft')) * seconds * 1.3;
     keyAim.power = Math.max(0, Math.min(1, keyAim.power + (keys.has('ArrowUp') - keys.has('ArrowDown')) * seconds * .6));
   }
-  return playGolf(game.world, seconds);
+  return (game.place ? onlineMoves.step : playGolf)(game.world, seconds);
 }
 
 /* ---------- Small effects ---------- */
@@ -123,7 +127,7 @@ function onShow() {
   banner = keyAim = null;
   keys.clear();
   letGoOfAim();
-  if (isWithFriends() && !game.seconds) banner = { big: t('player', { n: 1 }), small: '', age: 0 };
+  if (isWithFriends() && !game.seconds) banner = { big: nameOf(game.world.player), small: '', age: 0 };
 }
 
 function onEvent({ type, x, y, strokes, par }) {
@@ -140,7 +144,7 @@ function onEvent({ type, x, y, strokes, par }) {
   if (type === 'turn') {
     trail = [];
     fitBoard();                                      // the next hole can have another size
-    banner = isWithFriends() ? { big: t('player', { n: game.world.player + 1 }), small: '', age: .5 } : null;
+    banner = isWithFriends() ? { big: nameOf(game.world.player), small: '', age: .5 } : null;
   }
 }
 
@@ -182,7 +186,7 @@ function drawBoard(pen, time) {
   pen.translate(left, top);
   drawSlopes(pen, hole, world.time);
   drawCup(pen, hole.cup, world);
-  if (canShoot(world) && !isWaiting) drawAim(pen, world);
+  if (canShoot(world) && !isWaiting && (!game.place || arcadeOnline.canAct())) drawAim(pen, world);
   drawBall(pen, world, time);
   for (const mover of hole.movers) drawMover(pen, mover, world.time);
   drawFlag(pen, hole.cup, world);

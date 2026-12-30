@@ -24,11 +24,12 @@ const PLAYER_LEVELS = {
 
 // All ways to play, in the order of the start screen. See arcade-game.js for daily, variant, lowest, noScore and asksPlayers.
 // amount and rule: see rules.js. isEndless: new stands until your balls are gone.
+// online: see online-turns.js.
 const MODES = {
   daily:   { about: 'aboutDaily', levels: { medium: LEVELS.medium }, daily: true, lowest: true, amount: 5 },
   fair:    { about: 'aboutFair', levels: LEVELS, lowest: true, isDrawn: true },
   endless: { about: 'aboutEndless', levels: LEVELS, isEndless: true },
-  friends: { about: 'aboutFriends', levels: PLAYER_LEVELS, noScore: true, asksPlayers: true, amount: 4 },
+  friends: { about: 'aboutFriends', levels: PLAYER_LEVELS, noScore: true, asksPlayers: true, online: ['two'], amount: 4 },
   single:  { about: 'aboutSingle', levels: LEVELS, variant: true, amount: 10, rule: { single: true } },
   windy:   { about: 'aboutWindy', levels: LEVELS, variant: true, lowest: true, isDrawn: true, rule: { wind: 6 } },
   moon:    { about: 'aboutMoon', levels: LEVELS, variant: true, lowest: true, isDrawn: true, rule: { pull: 5 } },
@@ -51,16 +52,37 @@ COLUMNS.fewest = { text: 'statBest', show: ({ best }) => best };
 
 // What the statistics page shows
 function makeStatistics() {
-  const games = readStatistics();
+  const games = onlineTurns.otherGames();
   return {
     facts: games.length ? [
       [t('statCans'), sumOf(games, 'cans')],
       [t('statAces'), sumOf(games, 'aces')],
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
-    tables: modeTables({
+    tables: [...modeTables({
       columnsOf: mode => (MODES[mode].noScore ? ['played'] : ['played', MODES[mode].lowest ? 'fewest' : 'bestScore', 'averageScore']),
       bestOf: bestScore
-    })
+    }), onlineTurns.table()]
   };
 }
+
+/* ---------- Online ----------
+   What arcade-online.js has to know. A line is a shot: the angle and how hard, such as "shot -0.70000 0.600". */
+
+const onlineMoves = {
+  game: 'cans',
+  about: 'aboutPlayers',
+  lowest: true,
+  begin: (world, starter) => { world.player = world.first = starter; },
+  play(world, text) {
+    const [angle, power] = text.match(/^shot (-?\d\.\d{5}) ([01]\.\d{3})$/)?.slice(1).map(Number) ?? [];
+    return angle === undefined || power > 1 || !canShoot(world) ? null : shoot(world, angle, power);
+  },
+  step: playCans,
+  isResting: world => Boolean(world.over) || canShoot(world),
+  scoresOf: ({ cards }) => cards.map(totalOf),
+  endText: () => t('fewestOnline'),
+  aside: asideSolids
+};
+
+const shotLine = (angle, power) => `shot ${allowedAngle(angle).toFixed(5)} ${power.toFixed(3)}`;

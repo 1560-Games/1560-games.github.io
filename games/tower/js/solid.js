@@ -5,6 +5,7 @@
   solid.js: solid things that fall, stack, roll and topple. For Stacking tower, Tumbling Cans and Knock-On.
   This file is the same in every game that loads it. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy" to copy it to all games.
+  Load exact.js first: with it two phones see exactly the same. So no Math.sin(), Math.cos(), Math.hypot() or ** in here.
 
   A body is a plain object, so it can be saved with the game:
     id             a number that no other body has
@@ -50,8 +51,8 @@ function makeBody(id, shape, x, y, { angle = 0, density = 1, fixed = false } = {
 
 // A real circle, that rolls smoothly
 function makeRound(id, radius, x, y, { density = 1 } = {}) {
-  const mass = Math.PI * radius ** 2 * density;
-  return { id, round: radius, shape: [], x, y, angle: 0, right: 0, down: 0, spin: 0, mass, inertia: mass * radius ** 2 / 2, fixed: false };
+  const mass = Math.PI * radius * radius * density;
+  return { id, round: radius, shape: [], x, y, angle: 0, right: 0, down: 0, spin: 0, mass, inertia: mass * radius * radius / 2, fixed: false };
 }
 
 // Moves the corners so that the balance point of a shape is at 0, 0. makeBody() counts on that.
@@ -70,7 +71,7 @@ const boxShape = (width, height) => [[-width / 2, -height / 2], [width / 2, -hei
 
 // Where the corners of a body are now
 function cornersOf({ shape, x, y, angle }) {
-  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const cos = exact.cos(angle), sin = exact.sin(angle);
   return shape.map(([right, down]) => [x + right * cos - down * sin, y + right * sin + down * cos]);
 }
 
@@ -80,7 +81,7 @@ function cornersOf({ shape, x, y, angle }) {
 function bestSide(one, two) {
   let best = { apart: -Infinity };
   for (let i = 0; i < one.length; i++) {
-    const [x1, y1] = one[i], [x2, y2] = one[(i + 1) % one.length], length = Math.hypot(x2 - x1, y2 - y1);
+    const [x1, y1] = one[i], [x2, y2] = one[(i + 1) % one.length], length = exact.hypot(x2 - x1, y2 - y1);
     const right = (y2 - y1) / length, down = (x1 - x2) / length;       // points out of the body
     let apart = Infinity;
     for (const [x, y] of two) apart = Math.min(apart, (x - x1) * right + (y - y1) * down);
@@ -105,7 +106,7 @@ function touchPoints(first, second, corners1, corners2) {
   let facing = 0, least = Infinity;
   for (let i = 0; i < other.length; i++) {
     const [x1, y1] = other[i], [x2, y2] = other[(i + 1) % other.length];
-    const same = ((y2 - y1) * floor.right + (x1 - x2) * floor.down) / Math.hypot(x2 - x1, y2 - y1);
+    const same = ((y2 - y1) * floor.right + (x1 - x2) * floor.down) / exact.hypot(x2 - x1, y2 - y1);
     if (same < least) { least = same; facing = i; }
   }
   // Cut off what sticks out past the ends of the floor
@@ -135,7 +136,7 @@ function touchPoints(first, second, corners1, corners2) {
 function roundTouch(first, second, corners1, corners2) {
   const key = `${first.id} ${second.id} round`;
   if (first.round && second.round) {
-    const far = Math.hypot(second.x - first.x, second.y - first.y) || 1e-9, deep = first.round + second.round - far;
+    const far = exact.hypot(second.x - first.x, second.y - first.y) || 1e-9, deep = first.round + second.round - far;
     if (deep < 0) return [];
     const right = (second.x - first.x) / far, down = (second.y - first.y) / far;
     return [{ key, x: first.x + right * first.round, y: first.y + down * first.round, right, down, deep, side: 0 }];
@@ -143,9 +144,9 @@ function roundTouch(first, second, corners1, corners2) {
   const [ball, corners, turn] = first.round ? [first, corners2, -1] : [second, corners1, 1];
   let best = { far: Infinity }, isInside = true;
   corners.forEach(([x1, y1], side) => {
-    const [x2, y2] = corners[(side + 1) % corners.length], long = Math.hypot(x2 - x1, y2 - y1);
-    const part = Math.max(0, Math.min(1, ((ball.x - x1) * (x2 - x1) + (ball.y - y1) * (y2 - y1)) / long ** 2));
-    const x = x1 + part * (x2 - x1), y = y1 + part * (y2 - y1), far = Math.hypot(ball.x - x, ball.y - y);
+    const [x2, y2] = corners[(side + 1) % corners.length], long = exact.hypot(x2 - x1, y2 - y1);
+    const part = Math.max(0, Math.min(1, ((ball.x - x1) * (x2 - x1) + (ball.y - y1) * (y2 - y1)) / (long * long)));
+    const x = x1 + part * (x2 - x1), y = y1 + part * (y2 - y1), far = exact.hypot(ball.x - x, ball.y - y);
     const out = [(y2 - y1) / long, (x1 - x2) / long];                  // points out of the shape
     if ((ball.x - x1) * out[0] + (ball.y - y1) * out[1] > 0) isInside = false;
     if (far < best.far) best = { far, x, y, side, out };
@@ -192,6 +193,12 @@ function findTouches(bodies) {
 
 let lastPushes = new Map();        // the pushes of the step before, by the key of the point
 
+// Does work() with other bodies, without forgetting the pushes between the ones on the screen
+function asideSolids(work) {
+  const mine = lastPushes;
+  try { return work(); } finally { lastPushes = mine; }
+}
+
 // pull: { right, down }, gravity and maybe wind. friction: 0 is ice, 1 is rubber.
 // Gives the points where bodies touch: [{ one, two, x, y, ... }]
 function stepSolids(bodies, seconds, { pull, friction = .6 }) {
@@ -213,8 +220,10 @@ function stepSolids(bodies, seconds, { pull, friction = .6 }) {
     touch.light2 = two.fixed || two.pinned ? 0 : 1 / two.mass; touch.turn2 = two.fixed ? 0 : 1 / two.inertia;
     touch.x1 = x - one.x; touch.y1 = y - one.y; touch.x2 = x - two.x; touch.y2 = y - two.y;
     // How much the speed in this point changes for a push of 1: straight, and sideways
-    const change = (toRight, toDown) => touch.light1 + touch.light2 +
-      touch.turn1 * (touch.x1 * toDown - touch.y1 * toRight) ** 2 + touch.turn2 * (touch.x2 * toDown - touch.y2 * toRight) ** 2;
+    const change = (toRight, toDown) => {
+      const arm1 = touch.x1 * toDown - touch.y1 * toRight, arm2 = touch.x2 * toDown - touch.y2 * toRight;
+      return touch.light1 + touch.light2 + touch.turn1 * (arm1 * arm1) + touch.turn2 * (arm2 * arm2);
+    };
     touch.straight = 1 / change(right, down);
     touch.sideways = 1 / change(-down, right);
     touch.solve = CORRECTION / seconds * Math.max(0, deep - SLACK);
@@ -246,7 +255,7 @@ function stepSolids(bodies, seconds, { pull, friction = .6 }) {
   for (const body of bodies) {
     if (body.fixed) continue;
     // What hardly moves gets slower. Without this a high tower would slowly bend by rounding errors alone.
-    if (Math.abs(body.spin) < CREEP && Math.hypot(body.right, body.down) < CREEP) { body.right *= .85; body.down *= .85; body.spin *= .85; }
+    if (Math.abs(body.spin) < CREEP && exact.hypot(body.right, body.down) < CREEP) { body.right *= .85; body.down *= .85; body.spin *= .85; }
     body.x += body.right * seconds;
     body.y += body.down * seconds;
     body.angle += body.spin * seconds;
@@ -260,7 +269,7 @@ function bounceBack(touch) {
   if (hit > 1.2) touch.solve = Math.max(touch.solve, hit * Math.max(one.bounce ?? 0, two.bounce ?? 0));
   for (const [body, way] of [[one, 1], [two, -1]]) {
     if (!body.spring) continue;
-    const isTop = side !== undefined ? side === 0 : (Math.sin(body.angle) * right - Math.cos(body.angle) * down) * way > .7;
+    const isTop = side !== undefined ? side === 0 : (exact.sin(body.angle) * right - exact.cos(body.angle) * down) * way > .7;
     if (isTop) touch.solve = Math.max(touch.solve, body.spring, Math.min(hit, body.spring * 1.4));
   }
 }

@@ -35,6 +35,7 @@ const SOUNDS = {
 
 const boardSize = () => TABLE;
 const isWithFriends = () => game.world.players.length > 1;
+const nameOf = player => (game.place ? shortName(player) : t('player', { n: player + 1 }));
 const waitsInLane = world => world.balls.length === 1 && world.balls[0].inLane && !world.balls[0].isAuto;
 const startText = () => (waitsInLane(game.world) ? 'holdToLaunch' : 'tapToGoOn');
 const ballText = world => (playerOf(world).ball > world.allBalls ? '' : t('ballOf', { n: playerOf(world).ball, all: world.allBalls }));
@@ -42,7 +43,7 @@ const ballText = world => (playerOf(world).ball > world.allBalls ? '' : t('ballO
 function statusTexts() {
   const { world, mode, level, number } = game, { score } = playerOf(world);
   const left = world.seconds !== null ? formatTime(Math.ceil(world.seconds)) : ballText(world);
-  if (isWithFriends()) return [t('player', { n: world.turn + 1 }), writePoints(score), left];
+  if (isWithFriends()) return [nameOf(world.turn), writePoints(score), left];
   // On a numbered table: the stars you have, and what the next one takes
   if (number) {
     const next = goalsOf(number)[starsFor(number, score)];
@@ -122,15 +123,33 @@ for (const kind of ['pointerdown', 'click']) {
   find('nudge-button').addEventListener(kind, event => { if (kind === 'pointerdown' || event.detail === 0) giveNudge(); });
 }
 function giveNudge() {
-  if (canPlay() && !isWaiting) nudge(game.world).forEach(react);
+  if (canPlay() && !isWaiting) (game.place ? recorder.nudge(game.world) : nudge(game.world)).forEach(react);
 }
 
 function playStep(seconds) {
-  const { world } = game, held = [0, 1].map(side => [...fingers.values()].includes(side) || FLIPPER_KEYS[side].some(code => keys.has(code)));
-  world.pressed = MODES[game.mode].isMirrored ? held.reverse() : held;
-  world.pulls = PULL_KEYS.some(code => keys.has(code));
+  const { world } = game; let held = [0, 1].map(side => [...fingers.values()].includes(side) || FLIPPER_KEYS[side].some(code => keys.has(code)));
+  if (MODES[game.mode].isMirrored) held = held.reverse();
+  const pulls = PULL_KEYS.some(code => keys.has(code));
+  if (game.place) return playOnline(world, heldNow({ pressed: held, pulls }), seconds);
+  Object.assign(world, { pressed: held, pulls });
   return playPinball(world, seconds);
 }
+
+// Against a friend on another phone. Nothing moves while a ball waits in the lane and you do nothing. When you were away in the
+// middle of a ball, it waits for your finger.
+let lastTouched = 0, isOnHold = false;
+
+function playOnline(world, held, seconds) {
+  if (!arcadeOnline.canAct()) return onlineMoves.step(world, seconds);
+  const now = performance.now(), isInLane = waitsInLane(world) && isAtRest(world.balls[0]);
+  isOnHold = !held && !isInLane && (isOnHold || now - lastTouched > 500);
+  lastTouched = now;
+  if (isOnHold) return [];
+  if (isInLane && !held && world.isReady && !world.pullTime) { recorder.send(); return []; }
+  return recorder.step(world, held, seconds);
+}
+
+const turnText = () => t(isOnHold ? 'tapToGoOn' : waitsInLane(game.world) ? 'holdToLaunch' : 'onlineYourMove');
 
 /* ---------- Small effects ---------- */
 
@@ -142,6 +161,8 @@ function onShow() {
   shake = 0;
   letGo();
   hideBanner();
+  recorder.clear();
+  lastTouched = 0;
 }
 
 const BIG_POINTS = ['bank', 'lanes', 'rail', 'nest', 'light', 'skill', 'feast'];
@@ -163,7 +184,7 @@ function onEvent(event) {
   if (type === 'drain' && world.seconds !== null && bonus) showBanner(bonus);
   if (type === 'again') showBanner(t('extraBall'), bonus);
   if (type === 'next') {
-    showBanner(event.isOther ? t('player', { n: world.turn + 1 }) : playerOf(world).ball === world.allBalls ? t('lastBall') : t('ballOf', { n: playerOf(world).ball, all: world.allBalls }), bonus);
+    showBanner(event.isOther ? nameOf(world.turn) : playerOf(world).ball === world.allBalls ? t('lastBall') : t('ballOf', { n: playerOf(world).ball, all: world.allBalls }), bonus);
   }
 }
 

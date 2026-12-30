@@ -12,6 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
+  <link rel="stylesheet" href="css/online-turns.css">
   <link rel="stylesheet" href="css/arcade.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
@@ -34,6 +36,8 @@
           <rect x="-5" y="17" width="10" height="3" rx="1.5" fill="#231744"/>
         </g>
       </defs>
+      <!-- The owl of the logo. owl.js draws it. -->
+      <g data-owl class="owl" transform="translate(4 84) scale(.13)"></g>
       <g transform="translate(80 60)">
         <g transform="rotate(20) translate(0 26)"><use href="#knife"/><rect x="-3.5" y="20" width="7" height="16" rx="3.5" fill="#0f9a69"/></g>
         <g transform="rotate(75) translate(0 26)"><use href="#knife"/><rect x="-3.5" y="20" width="7" height="16" rx="3.5" fill="#0f9a69"/></g>
@@ -88,7 +92,10 @@
       <p id="wait-text" class="wait-text" role="status"></p>
     </div>
 
-    <div class="controls"></div>
+    <div class="controls">
+      <!-- The buttons for a game with a friend online, filled by online-screen.js -->
+      <div class="tools"></div>
+    </div>
   </main>
   <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
   <i id="colour-probe"></i>
@@ -118,11 +125,12 @@
     <h2 data-text="howToPlay"></h2>
     <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
     <p data-text="ruleThrow"></p>
-    <p data-text="ruleFriend" data-mode="friend"></p>
-    <p data-text="ruleTurns" data-mode="friend computer apples gentle wild"></p>
+    <p data-text="ruleFriend" data-mode="friend" data-phone="one"></p>
+    <p data-text="ruleTurns" data-mode="friend computer apples gentle wild" data-phone="one"></p>
+    <p data-text="ruleOnline" data-mode="friend" data-phone="two"></p>
     <p data-text="ruleApples" data-mode="apples friend"></p>
     <p data-text="ruleGentle" data-mode="gentle friend"></p>
-    <p data-text="ruleRace" data-mode="race friend"></p>
+    <p data-text="ruleRace" data-mode="race friend" data-phone="one"></p>
     <p data-text="ruleToys" data-mode="friend computer alone daily apples gentle wild"></p>
     <p data-text="ruleGoal" data-mode="friend computer apples gentle wild race"></p>
     <p data-text="ruleAlone" data-mode="alone daily"></p>
@@ -145,11 +153,20 @@
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
   <script src="js/arcade-texts.js"></script>
+  <script src="js/online-texts.js"></script>
+  <script src="js/online-turns-texts.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
+  <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/game.js"></script>
   <script src="js/arcade-game.js"></script>
   <script src="js/arcade-sound.js"></script>
+  <script src="js/online-turns.js"></script>
+  <script src="js/owl.js"></script>
   <script src="js/arcade-screen.js"></script>
+  <script src="js/arcade-online.js"></script>
   <script src="js/screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

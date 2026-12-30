@@ -12,6 +12,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
   <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/online.css">
+  <link rel="stylesheet" href="css/online-turns.css">
   <link rel="stylesheet" href="css/arcade.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
@@ -86,6 +88,8 @@
       <button id="nudge-button" class="nudge">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V7M7 11l5-5 5 5M4 20h16"/></svg><span data-text="nudge"></span>
       </button>
+      <!-- The buttons for a game with a friend online, filled by online-screen.js -->
+      <div class="tools"></div>
     </div>
   </main>
   <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
@@ -115,6 +119,7 @@
     <button id="restart-button" class="plain-button"></button>
     <h2 data-text="howToPlay"></h2>
     <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
+    <p data-text="ruleOnline" data-mode="friends" data-phone="two"></p>
     <p data-text="ruleFlip"></p>
     <p data-text="ruleLaunch"></p>
     <p data-text="ruleTables" data-mode="tables"></p>
@@ -143,7 +148,14 @@
   <script src="js/statistics-page.js"></script>
   <script src="js/texts.js"></script>
   <script src="js/arcade-texts.js"></script>
+  <script src="js/online-texts.js"></script>
+  <script src="js/online-turns-texts.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/online-games.js"></script>
+  <script src="js/online-push.js"></script>
+  <script src="js/online-screen.js"></script>
   <script src="js/owl.js"></script>
+  <script src="js/exact.js"></script>
   <script src="js/rolling.js"></script>
   <script src="js/table.js"></script>
   <script src="js/makers.js"></script>
@@ -153,7 +165,9 @@
   <script src="js/arcade-game.js"></script>
   <script src="js/arcade-numbers.js"></script>
   <script src="js/arcade-sound.js"></script>
+  <script src="js/online-turns.js"></script>
   <script src="js/arcade-screen.js"></script>
+  <script src="js/arcade-online.js"></script>
   <script src="js/arcade-numbers-screen.js"></script>
   <script src="js/arcade-banner.js"></script>
   <script src="js/draw-screen.js"></script>

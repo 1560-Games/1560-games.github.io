@@ -81,12 +81,19 @@ const TEXTS = {
     fr: 'Chaque joueur termine le trou, puis passe le téléphone. Le moins de coups au total gagne.',
     de: 'Jeder spielt die Bahn zu Ende und gibt dann das Handy weiter. Wer insgesamt die wenigsten Schläge hat, gewinnt.'
   },
+  ruleOnline: {
+    en: 'You take turns: one finishes the hole, then the other. The fewest strokes in all wins.',
+    nl: 'Jullie spelen om de beurt: de ene maakt de hole af, dan de andere. Wie in totaal de minste slagen heeft, wint.',
+    fr: 'Chacun son tour : l’un termine le trou, puis l’autre. Le moins de coups au total gagne.',
+    de: 'Ihr spielt abwechselnd: Erst beendet einer die Bahn, dann der andere. Wer insgesamt die wenigsten Schläge hat, gewinnt.'
+  },
 
   // The pop-up at the end
   roundDone: { en: 'Round finished', nl: 'Ronde klaar', fr: 'Parcours terminé', de: 'Runde beendet' },
   againstPar: { en: 'Par is {par}, so that is {difference}.', nl: 'Par is {par}, dus dat is {difference}.', fr: 'Le par est de {par}, donc {difference}.', de: 'Par ist {par}, also {difference}.' },
   playerWins: { en: 'Player {n} wins!', nl: 'Speler {n} wint!', fr: 'Le joueur {n} gagne !', de: 'Spieler {n} gewinnt!' },
   shared: { en: 'Shared by players {names}', nl: 'Gedeeld door spelers {names}', fr: 'Égalité entre {names}', de: 'Gleichstand: Spieler {names}' },
+  fewestOnline: { en: 'The fewest strokes wins', nl: 'De minste slagen winnen', fr: 'Le moins de coups gagne', de: 'Die wenigsten Schläge gewinnen' },
   fewestWins: { en: 'From player 1 on. The fewest strokes wins.', nl: 'Vanaf speler 1. De minste slagen winnen.', fr: 'À partir du joueur 1. Le moins de coups gagne.', de: 'Ab Spieler 1. Die wenigsten Schläge gewinnen.' },
 
   // The statistics page

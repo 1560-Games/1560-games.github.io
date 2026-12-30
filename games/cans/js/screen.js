@@ -23,6 +23,9 @@ const VIEW = { width: 12.4, height: 15.5, ground: 1.5 };      // ground: how muc
 const boardSize = () => VIEW;
 const startText = () => 'dragToShoot';
 const isWithFriends = () => game.world.cards.length > 1;
+// Against a friend on another phone: your total and that of your friend
+const totalsText = () => { const [one, two] = game.world.cards.map(totalOf); return (game.place.seat ? [two, one] : [one, two]).join(' \u2013 '); };
+const nameOf = player => (game.place ? shortName(player) : t('player', { n: player + 1 }));
 
 function numberText({ number, course, amount }) {
   const all = standsIn({ course, amount });
@@ -33,7 +36,7 @@ function numberText({ number, course, amount }) {
 function statusTexts() {
   const { world } = game, { balls, stock, rule, player } = world, par = standOf(world, world.number).par;
   const middle = stock !== null ? '● ' + stock : rule.single ? world.tumbled : balls;
-  return [isWithFriends() ? t('player', { n: player + 1 }) : numberText(world), middle, isWithFriends() ? numberText(world) : par && !rule.wind && rule.pull === GRAVITY && rule.radius === RADIUS ? t('par', { n: par }) : t('cansLeft', { n: cansLeft(world) })];
+  return [isWithFriends() ? nameOf(player) : numberText(world), middle, isWithFriends() ? (game.place ? totalsText() + ' \u00b7 ' : '') + numberText(world) : par && !rule.wind && rule.pull === GRAVITY && rule.radius === RADIUS ? t('par', { n: par }) : t('cansLeft', { n: cansLeft(world) })];
 }
 
 const describeSaved = ({ mode, level, world }) => (MODES[mode].daily ? '' : t(level) + ', ') + numberText(world);
@@ -97,8 +100,8 @@ window.addEventListener('blur', letGoOfAim);
 const turnedRight = angle => (angle > Math.PI / 2 ? .25 : allowedAngle(angle));
 
 function doShot({ angle, power }) {
-  if (canShoot(game.world)) barrel = allowedAngle(angle);
-  shoot(game.world, angle, power).forEach(react);
+  if (game.place) arcadeOnline.say(shotLine(angle, power));
+  else shoot(game.world, angle, power).forEach(react);
 }
 
 // With the keyboard: left and right turn, up and down change the power, Enter shoots
@@ -135,13 +138,14 @@ function onShow() {
   letGoOfAim();
   hideBanner();
   lastPushes = new Map();
-  if (isWithFriends() && !game.seconds) showBanner(t('player', { n: 1 }));
+  if (isWithFriends() && !game.seconds) showBanner(nameOf(game.world.player));
 }
 
 function onEvent({ type, x, y, angle, balls, par }) {
   const { world } = game;
   if (type === 'shoot') {
     const { x: fromX, y: fromY } = CANNON;
+    barrel = angle;
     lastDots = [];
     if (!isCalm.matches) for (let i = 0; i < 7; i++) smoke.push({ x, y, right: Math.cos(angle + (Math.random() - .5)) * 2, down: Math.sin(angle + (Math.random() - .5)) * 2, size: .2 + Math.random() * .25, age: 0 });
     lastDots.push({ x: fromX, y: fromY });
@@ -155,7 +159,7 @@ function onEvent({ type, x, y, angle, balls, par }) {
   if (type === 'enough' && !world.rule.single) showBanner(t('nextOne'), t('balls', { n: balls }));
   if (type === 'turn') {
     lastDots = null;
-    if (isWithFriends()) showBanner(t('player', { n: world.player + 1 }));
+    if (isWithFriends()) showBanner(nameOf(world.player));
     saveGame();
   }
 }
@@ -187,7 +191,7 @@ function drawBoard(pen, time) {
   pen.drawImage(sheet, 0, 0, width, height);
   pen.save();
   pen.translate(0, height - ground);
-  const now = canShoot(world) && !isWaiting ? aim ?? keyAim : null;
+  const now = canShoot(world) && !isWaiting && (!game.place || arcadeOnline.canAct()) ? aim ?? keyAim : null;
   if (now) { barrel = allowedAngle(now.angle); drawDots(pen, world, now); }
   trackBall(world, time);
   drawTrail(pen);

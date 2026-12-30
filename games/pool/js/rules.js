@@ -56,11 +56,11 @@ function makeParts({ pockets, middle }, size) {
   const centre = { x: WIDE / 2, y: HIGH / 2 }, cushions = [];
   // The hole of a pocket lies a bit outside the corner
   const holes = pockets.map(([x, y], i) => {
-    const far = Math.hypot(x - centre.x, y - centre.y), out = middle.includes(i) ? .3 : .2;
+    const far = exact.hypot(x - centre.x, y - centre.y), out = middle.includes(i) ? .3 : .2;
     return { x: x + (x - centre.x) / far * out, y: y + (y - centre.y) / far * out, radius: (middle.includes(i) ? .56 : .62) * size };
   });
   pockets.forEach(([x1, y1], i) => {
-    const next = (i + 1) % pockets.length, [x2, y2] = pockets[next], length = Math.hypot(x2 - x1, y2 - y1);
+    const next = (i + 1) % pockets.length, [x2, y2] = pockets[next], length = exact.hypot(x2 - x1, y2 - y1);
     const alongX = (x2 - x1) / length, alongY = (y2 - y1) / length, outX = alongY, outY = -alongX;
     const gap = i => (middle.includes(i) ? .62 : .84) * size;
     const slant = i => (middle.includes(i) ? .18 : .5);
@@ -79,7 +79,7 @@ function isOnTable(world, x, y, room = BALL) {
   const { corners } = partsOf(world);
   return corners.every(([x1, y1], i) => {
     const [x2, y2] = corners[(i + 1) % corners.length];
-    return ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / Math.hypot(x2 - x1, y2 - y1) >= room;
+    return ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / exact.hypot(x2 - x1, y2 - y1) >= room;
   });
 }
 
@@ -131,8 +131,8 @@ function scatter(world, amount, seed) {
   const balls = [makeBall(0, START.x, START.y)], { pockets } = partsOf(world);
   for (let step = 1; balls.length <= amount && step < 4000; step++) {
     const x = seededRandom(seed, step * 2) * WIDE, y = seededRandom(seed, step * 2 + 1) * HIGH;
-    const isFree = isOnTable(world, x, y, 1) && balls.every(ball => Math.hypot(ball.x - x, ball.y - y) > 1.5) &&
-      pockets.every(pocket => Math.hypot(pocket.x - x, pocket.y - y) > 1.8);
+    const isFree = isOnTable(world, x, y, 1) && balls.every(ball => exact.hypot(ball.x - x, ball.y - y) > 1.5) &&
+      pockets.every(pocket => exact.hypot(pocket.x - x, pocket.y - y) > 1.8);
     if (isFree) balls.push(makeBall(balls.length, x, y));
   }
   return balls;
@@ -172,12 +172,16 @@ function isTarget(world, number) {
 
 /* ---------- Shooting ---------- */
 
-const speedOf = power => TOP_SPEED * Math.max(.04, Math.min(1, power)) ** 1.5;
+// Harder goes up faster than the bar: to the power 1.5
+function speedOf(power) {
+  const part = Math.max(.04, Math.min(1, power));
+  return TOP_SPEED * part * Math.sqrt(part);
+}
 
 // angle: where to. power: from 0 to 1. spin: 1 makes the cue ball follow, -1 makes it come back, 0 is in between.
 function shoot(world, angle, power, spin = 0) {
   if (!canShoot(world)) return [];
-  const speed = speedOf(power), ball = cueBall(world), right = Math.cos(angle), down = Math.sin(angle);
+  const speed = speedOf(power), ball = cueBall(world), right = exact.cos(angle), down = exact.sin(angle);
   if (spin < 0) spin *= BACK;
   Object.assign(ball, { right: right * speed, down: down * speed, rollX: right * speed * spin, rollY: down * speed * spin });
   world.shots++;
@@ -188,13 +192,15 @@ function shoot(world, angle, power, spin = 0) {
 }
 
 // Puts the cue ball somewhere else, if that is allowed there
-function placeCue(world, x, y) {
+// Rounded, because against a friend on another phone the place goes along in the line, see game.js.
+function placeCue(world, wantedX, wantedY) {
+  const [x, y] = [wantedX, wantedY].map(place => Math.round(place * 1000) / 1000);
   if (!world.inHand || !canShoot(world) || !isFreePlace(world, x, y)) return false;
   Object.assign(cueBall(world), { x, y });
   return true;
 }
 const isFreePlace = (world, x, y) => isOnTable(world, x, y, BALL + .02) &&
-  world.balls.every(ball => !ball.number || Math.hypot(ball.x - x, ball.y - y) > 2 * BALL + .01);
+  world.balls.every(ball => !ball.number || exact.hypot(ball.x - x, ball.y - y) > 2 * BALL + .01);
 
 function playPool(world, seconds) {
   if (world.over !== null) return [];
@@ -213,7 +219,7 @@ const isStill = ({ right, down, rollX, rollY }) => !right && !down && !rollX && 
 
 // A fast ball gets several small steps, or it would jump through another one
 function moveBalls(world, seconds, events) {
-  const fastest = Math.max(...world.balls.map(({ right, down }) => Math.hypot(right, down)));
+  const fastest = Math.max(...world.balls.map(({ right, down }) => exact.hypot(right, down)));
   const steps = Math.max(1, Math.ceil(fastest * seconds / .12)), { cushions, pockets } = partsOf(world), { shot } = world;
   for (let step = 0; step < steps; step++) {
     const { balls } = world;
@@ -242,7 +248,7 @@ function moveBalls(world, seconds, events) {
       if (hit > 1) events.push({ type: 'cushion', strength: hit });
     }
     world.balls = balls.filter(ball => {
-      const pocket = pockets.find(({ x, y, radius }) => Math.hypot(ball.x - x, ball.y - y) < radius) ??
+      const pocket = pockets.find(({ x, y, radius }) => exact.hypot(ball.x - x, ball.y - y) < radius) ??
         // Never lost: a ball that somehow got outside is potted too
         (isOnTable(world, ball.x, ball.y, -1.3) ? null : pockets[0]);
       if (!pocket) return true;
@@ -259,8 +265,8 @@ function loosen(balls, hit) {
   const dice = Math.floor(balls[0].x * 1e5 + balls[0].y * 1e4);
   for (const ball of balls) if (ball.number) {
     const way = seededRandom(dice, ball.number * 2) * 2 * Math.PI, push = hit * (.08 + seededRandom(dice, ball.number * 2 + 1) * .2);
-    ball.right += Math.cos(way) * push;
-    ball.down += Math.sin(way) * push - push * .3;
+    ball.right += exact.cos(way) * push;
+    ball.down += exact.sin(way) * push - push * .3;
   }
 }
 
@@ -269,13 +275,13 @@ function loosen(balls, hit) {
 // one with backspin comes back. (A full ball of radius r and mass m has inertia 2/5 m r², so the turning changes
 // 5/2 times as fast as the speed.)
 function roll(ball, seconds) {
-  const slipX = ball.right - ball.rollX, slipY = ball.down - ball.rollY, slip = Math.hypot(slipX, slipY);
+  const slipX = ball.right - ball.rollX, slipY = ball.down - ball.rollY, slip = exact.hypot(slipX, slipY);
   if (slip > .02) {
     const change = Math.min(SLIDING * seconds, slip * 2 / 7), x = slipX / slip * change, y = slipY / slip * change;
     ball.right -= x; ball.down -= y;
     ball.rollX += x * 2.5; ball.rollY += y * 2.5;
   } else {
-    const speed = Math.hypot(ball.right, ball.down), slower = speed > .09 ? Math.max(0, 1 - ROLLING * seconds / speed) : 0;
+    const speed = exact.hypot(ball.right, ball.down), slower = speed > .09 ? Math.max(0, 1 - ROLLING * seconds / speed) : 0;
     ball.rollX = ball.right *= slower;
     ball.rollY = ball.down *= slower;
   }
@@ -290,7 +296,7 @@ function putBack(world, number) {
   const from = number ? FOOT : START;
   for (let i = 0; i < 400; i++) {
     const far = i * .05, x = from.x + (i % 3 - 1) * far * .4, y = from.y + (number ? -1 : 1) * (far % 4);
-    if (!isOnTable(world, x, y, BALL + .1) || !world.balls.every(ball => Math.hypot(ball.x - x, ball.y - y) > 2 * BALL + .02)) continue;
+    if (!isOnTable(world, x, y, BALL + .1) || !world.balls.every(ball => exact.hypot(ball.x - x, ball.y - y) > 2 * BALL + .02)) continue;
     world.balls.push(makeBall(number, x, y));
     return;
   }
@@ -365,7 +371,7 @@ function judgeNine(world, isFoul) {
 
 // Where the cue ball goes: up to the first ball or cushion. Gives { x, y, ball, wall }: the place of the cue ball then.
 function firstTouch(world, from, angle, skip = []) {
-  const right = Math.cos(angle), down = Math.sin(angle);
+  const right = exact.cos(angle), down = exact.sin(angle);
   let far = Infinity, ball = null;
   for (const other of world.balls) {
     if (other.number === 0 || skip.includes(other.number)) continue;
@@ -385,7 +391,7 @@ function firstTouch(world, from, angle, skip = []) {
 
 // How far until a ball touches this wall, if it rolls straight on
 function distanceToWall(from, right, down, { x1, y1, x2, y2 }) {
-  const length = Math.hypot(x2 - x1, y2 - y1), inX = -(y2 - y1) / length, inY = (x2 - x1) / length;
+  const length = exact.hypot(x2 - x1, y2 - y1), inX = -(y2 - y1) / length, inY = (x2 - x1) / length;
   const towards = -(right * inX + down * inY);
   if (towards <= 1e-6) return Infinity;
   const far = ((from.x - x1) * inX + (from.y - y1) * inY - BALL) / towards;
@@ -399,12 +405,12 @@ function distanceToWall(from, right, down, { x1, y1, x2, y2 }) {
 function lookAhead(world, angle) {
   const cue = cueBall(world), hit = firstTouch(world, cue, angle), look = { x: hit.x, y: hit.y, number: hit.ball?.number ?? null };
   if (hit.ball && world.line) {
-    const right = hit.ball.x - hit.x, down = hit.ball.y - hit.y, far = Math.hypot(right, down);
-    const awayX = right / far, awayY = down / far, part = Math.cos(angle) * awayX + Math.sin(angle) * awayY;
+    const right = hit.ball.x - hit.x, down = hit.ball.y - hit.y, far = exact.hypot(right, down);
+    const awayX = right / far, awayY = down / far, part = exact.cos(angle) * awayX + exact.sin(angle) * awayY;
     const ahead = firstTouch(world, hit.ball, Math.atan2(awayY, awayX), [hit.ball.number]).far;
     const length = Math.min(world.line * part, ahead);
     look.ball = { x: hit.ball.x, y: hit.ball.y, toX: hit.ball.x + awayX * length, toY: hit.ball.y + awayY * length };
-    const leftX = Math.cos(angle) - part * awayX, leftY = Math.sin(angle) - part * awayY;
+    const leftX = exact.cos(angle) - part * awayX, leftY = exact.sin(angle) - part * awayY;
     look.cue = { toX: hit.x + leftX * world.line * .5, toY: hit.y + leftY * world.line * .5 };
   }
   return look;

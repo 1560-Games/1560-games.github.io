@@ -14,6 +14,7 @@
     stock    how many balls you have left, or null when you only count them
     cards    for every player the balls used at each stand: [[2, 3], [2, 4]]
     player, number   whose turn it is, and which stand this is. Both count from 0.
+    first    who begins at every stand. Not there means 0.
     balls    used at this stand
     cleared, tumbled   stands without a can left, and cans that fell, in the whole game
     bodies   everything solid, see solid.js. Also: kind, wide, high, and start and from (how high and where a can began), damage (of wood, 1 is broken) and gone (seconds since it fell)
@@ -81,20 +82,21 @@ function windNow({ rule, seed, number, balls, player }) {
 }
 
 function startOfBall(angle, power) {
-  const speed = speedOf(power), right = Math.cos(angle), down = Math.sin(angle);
+  const speed = speedOf(power), right = exact.cos(angle), down = exact.sin(angle);
   return { x: CANNON.x + right * CANNON.length, y: CANNON.y + down * CANNON.length, right: right * speed, down: down * speed };
 }
 
 function shoot(world, wanted, power) {
   if (!canShoot(world)) return [];
   const angle = allowedAngle(wanted), { x, y, right, down } = startOfBall(angle, power), { radius } = world.rule;
-  const round = Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6) * radius, Math.sin(i * Math.PI / 6) * radius]);
+  const round = Array.from({ length: 12 }, (_, i) => [exact.cos(i * Math.PI / 6) * radius, exact.sin(i * Math.PI / 6) * radius]);
   const ball = { ...makeBody(500 + world.balls, round, x, y, { density: WEIGHTS.ball }), right, down, kind: 'ball', radius };
   world.bodies.push(ball);
   world.wind = windNow(world);
   world.balls++;
   if (world.stock !== null) world.stock--;
   Object.assign(world, { flight: 0, calm: 0 });
+  lastPushes = new Map();                  // everything stood still, so this shot depends on nothing from before
   return [{ type: 'shoot', x, y, angle }];
 }
 
@@ -139,7 +141,7 @@ function fly(world, seconds, events) {
   for (const body of world.bodies) if (body.kind === 'can') watchCan(world, body, seconds, events);
   world.bodies = world.bodies.filter(({ broken, gone, x, y, kind }) => !broken && !(gone > .55) && !(kind !== 'ground' && (Math.abs(x - 6) > 11 || y > 3)));
 
-  const isCalm = world.bodies.every(({ fixed, right, down, spin }) => fixed || (Math.hypot(right, down) < .12 && Math.abs(spin) < .15));
+  const isCalm = world.bodies.every(({ fixed, right, down, spin }) => fixed || (exact.hypot(right, down) < .12 && Math.abs(spin) < .15));
   world.calm = isCalm ? world.calm + seconds : 0;
   if (world.wait) return;                                // the end of this stand is coming already
   if (!cansLeft(world)) return finishStand(world, events);
@@ -185,7 +187,7 @@ function finishStand(world, events) {
 
 function goNext(world, events) {
   world.player = world.next === 'over' ? world.player : (world.player + 1) % world.cards.length;
-  if (world.next !== 'over' && world.player === 0) world.number++;
+  if (world.next !== 'over' && world.player === (world.first ?? 0)) world.number++;
   if (world.next === 'over' || (standsIn(world) && world.number === standsIn(world))) {
     if (world.next !== 'over') world.number--;           // the last stand stays on the screen
     world.over = 'finished';
@@ -216,7 +218,7 @@ function lookAhead(world, wanted, power, length) {
     place.down += world.rule.pull * step;
     place.x += place.right * step;
     place.y += place.down * step;
-    far += Math.hypot(place.right, place.down) * step;
+    far += exact.hypot(place.right, place.down) * step;
     if (far - last > .45) { last = far; places.push({ x: place.x, y: place.y }); }
   }
   return places;

@@ -32,9 +32,9 @@ const ALONE_LEVELS = {
 };
 
 // All ways to play, in the order of the start screen. See arcade-game.js for daily, variant and noScore.
-// rule: see rules.js. friend: for two people.
+// rule: see rules.js. friend: for two people. online: which rules also work on two phones, see online-turns.js.
 const MODES = {
-  friend:   { about: 'aboutFriend', levels: FRIEND_RULES, noScore: true, picksRules: true, friend: true },
+  friend:   { about: 'aboutFriend', levels: FRIEND_RULES, noScore: true, picksRules: true, online: ['turns', 'apples', 'gentle', 'wild'], friend: true },
   computer: { about: 'aboutComputer', levels: LEVELS, noScore: true, rule: 'turns' },
   alone:    { about: 'aboutAlone', levels: ALONE_LEVELS, rule: 'alone' },
   daily:    { about: 'aboutDaily', levels: { medium: { about: 'aboutAloneMedium' } }, daily: true, rule: 'alone' },
@@ -81,13 +81,14 @@ COLUMNS.bottom = { text: 'statBottom', show: ({ games }) => wonOf(games).length 
 COLUMNS.top = { text: 'statTop', show: ({ games }) => games.length - wonOf(games).length };
 
 function makeStatistics() {
-  const games = readStatistics(), isAlone = mode => MODES[mode]?.rule === 'alone';
+  const games = onlineTurns.otherGames(), isAlone = mode => MODES[mode]?.rule === 'alone';
   const computer = games.filter(({ mode }) => !isAlone(mode) && mode !== 'friend');
   const columnsOf = mode => (isAlone(mode) ? ['played', 'bestScore', 'averageScore'] :
     mode === 'friend' ? ['played', 'bottom', 'top'] : ['played', 'won', 'lostGames']);
   const tables = modeTables({ columnsOf, bestOf: (mode, level) => (mode === 'alone' ? bestScore(mode, level) : 0) });
   // Daily has one level, so modeTables() put it in the table for the variants. Here it gets its own name.
   tables.at(-1).title = t('daily');
+  tables.push(onlineTurns.table());
   return {
     facts: games.length ? [
       [t('statPlayed'), games.length],
@@ -96,4 +97,45 @@ function makeStatistics() {
     ] : [],
     tables
   };
+}
+
+/* ---------- Online ----------
+   What arcade-online.js has to know. A line is a throw: how many steps the wheel turned before it, since the turn began: "throw 260".
+   There is no clock: your friend can throw tomorrow. Two more things in the world:
+     waited    how many steps the wheel turned in this turn
+     goal      while a line is played: after how many steps the knife goes */
+
+const MOST_WAITING = 72000;        // steps, ten minutes. Then the wheel stands still until you throw
+const SEEN_WAITING = 240;          // steps. Of the waiting of your friend you only see the last two seconds
+
+const onlineMoves = {
+  game: 'knife-wheel',
+  about: '',
+  begin: (world, starter) => Object.assign(world, { shift: world.turn === starter ? 0 : 1, turn: starter, isUntimed: true, waited: 0, goal: null }),
+  play(world, text) {
+    const goal = Number(text.match(/^throw (\d{1,5})$/)?.[1] ?? NaN);
+    if (!(goal >= world.waited && goal <= MOST_WAITING) || !onlineMoves.isResting(world) || world.over !== null) return null;
+    while (world.waited < goal - SEEN_WAITING) waitForThrow(world, 1 / 120);
+    world.goal = goal;
+    return [];
+  },
+  step(world, seconds) {
+    if (onlineMoves.isResting(world)) return [];
+    if (world.goal === null) return playKnives(world, seconds);
+    if (world.waited < world.goal) { waitForThrow(world, seconds); return []; }
+    Object.assign(world, { waited: 0, goal: null });
+    throwKnife(world, world.turn);
+    return [{ type: 'throw', player: world.turn }];
+  },
+  isResting: world => world.over !== null || (world.goal === null && canThrow(world, world.turn)),
+  playerOf: ({ turn }) => turn,
+  scoresOf: ({ score }) => score,
+  endText: () => endTexts().text
+};
+
+// One step in which only the wheel turns
+function waitForThrow(world, seconds) {
+  if (world.waited === MOST_WAITING) return;
+  turnWheel(world, seconds);
+  world.waited++;
 }

@@ -6,6 +6,7 @@
   This file is the same in every game that loads it. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy" to copy it to all games.
   A change here also changes how the Daily games play.
+  Load exact.js first: with it two phones see exactly the same. So no Math.sin(), Math.cos(), Math.hypot() or ** in here.
 
   A ball is { x, y, right, down }: its middle, and its speed to the right and down.
   `reach` is how close the middle can come: the radius of the ball, plus half the thickness of the wall.
@@ -15,7 +16,7 @@
 
 // A round thing, such as a post or the end of a wall
 function bounceOffPoint(ball, x, y, reach, bounce) {
-  const right = ball.x - x, down = ball.y - y, far = Math.hypot(right, down);
+  const right = ball.x - x, down = ball.y - y, far = exact.hypot(right, down);
   if (far >= reach || far === 0) return 0;
   // The direction away from the wall, with length 1
   const awayX = right / far, awayY = down / far;
@@ -43,7 +44,7 @@ function bounceOffWall(ball, wall, reach, bounce) {
 
 // Two balls of the same weight: they swap the part of their speed that goes towards each other
 function bounceBalls(one, two, reach, bounce) {
-  const right = two.x - one.x, down = two.y - one.y, far = Math.hypot(right, down);
+  const right = two.x - one.x, down = two.y - one.y, far = exact.hypot(right, down);
   if (far >= reach || far === 0) return 0;
   const awayX = right / far, awayY = down / far, overlap = (reach - far) / 2;
   one.x -= awayX * overlap; one.y -= awayY * overlap;

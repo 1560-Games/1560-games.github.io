@@ -69,6 +69,12 @@ const TEXTS = {
   feastExtra: { en: 'Double points, and an extra ball', nl: 'Dubbele punten en een extra bal', fr: 'Points doublés et une bille gratuite', de: 'Doppelte Punkte und eine Extrakugel' },
 
   // How to play
+  ruleOnline: {
+    en: 'You take turns, a ball at a time, and you can watch each other’s balls. The most points wins.',
+    nl: 'Jullie spelen om de beurt één bal, en kunnen naar elkaars ballen kijken. De meeste punten wint.',
+    fr: 'Vous jouez une bille chacun à votre tour, et vous pouvez regarder les billes de l’autre. Le plus de points gagne.',
+    de: 'Ihr spielt abwechselnd eine Kugel und könnt einander zusehen. Die meisten Punkte gewinnen.'
+  },
   ruleFlip: {
     en: 'Tap the left half of the screen for the left flipper and the right half for the right one. Hold to keep a flipper up. On a keyboard, use the left and right arrow, or A and D.',
     nl: 'Tik op de linkerhelft van het scherm voor de linkerflipper en op de rechterhelft voor de rechterflipper. Houd vast om een flipper omhoog te houden. Op een toetsenbord gebruik je pijltje links en rechts, of A en D.',

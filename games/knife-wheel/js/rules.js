@@ -20,7 +20,8 @@
     toys       the toys on the rim, which you must not hit: { angle, kind }, see TOYS
     players    [bottom, top], each with left (knives, only in 'race' and 'alone'), flying (how far the tip still is from the middle of the
                wheel, or null) and wait (seconds until the next throw). With 'alone' there is only one
-    turn       in turns: who may throw. throws: how many knives in this turn. owed: how many extra ones the other
+    turn       in turns: who may throw. shift: 1 when the other player begins. isUntimed: without a clock.
+               waited, goal: only online, see game.js. throws: how many knives in this turn. owed: how many extra ones the other
                player gets in the next turn. clock: how many seconds are left to throw
     chances    only with 'gentle': [bottom, top], how many clashes are still forgiven in this round
     rest       after a round: seconds until the next one. winner: who won it, or null
@@ -99,7 +100,7 @@ function newRound(world) {
   world.players = (isAlone ? [0] : [0, 1]).map(() => ({ left, flying: null, wait: 0 }));
   if (rule === 'gentle') world.chances = [1, 1];
   // The first throw is the easiest, so the players take turns with that as well
-  if (inTurns(world)) Object.assign(world, { turn: (world.seed + round) % 2, throws: 1, owed: 0, clock: TURN });
+  if (inTurns(world)) Object.assign(world, { turn: (world.seed + round + (world.shift ?? 0)) % 2, throws: 1, owed: 0, clock: TURN });
 }
 
 // Somewhere on the rim, not too close to a knife or an apple
@@ -151,7 +152,7 @@ function playKnives(world, seconds) {
     return events;
   }
   if (world.level && world.rule !== 'alone') moveComputer(world, seconds, events);
-  if (inTurns(world) && world.players[world.turn].flying === null) {
+  if (inTurns(world) && !world.isUntimed && world.players[world.turn].flying === null) {
     world.clock -= seconds;
     if (world.clock <= 0 && throwKnife(world, world.turn)) events.push({ type: 'throw', player: world.turn });   // too late: it goes by itself
   }

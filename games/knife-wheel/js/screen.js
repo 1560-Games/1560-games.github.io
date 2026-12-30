@@ -27,6 +27,7 @@ const startText = () => (game.seconds ? 'tapToGoOn' : 'tapToStart');
 
 function statusTexts() {
   const { score, round } = game.world;
+  if (game.place) return [`${shortName(0)}: ${score[0]}`, '', `${shortName(1)}: ${score[1]}`];
   return isAlone() ? [t('wheelNumber', { n: round }), score[0], t('best', { n: Math.max(score[0], bestScore(game.mode, game.level)) })]
     : [t(game.level), '', t('firstTo', { n: GOAL })];
 }
@@ -49,6 +50,7 @@ function endTexts() {
 
 function throwFor(player) {
   if (!canPlay()) return;
+  if (game.place) return arcadeOnline.say(`throw ${game.world.waited}`);
   if (isWaiting) goOn();
   else if (throwKnife(game.world, player)) playSound('throw');
 }
@@ -67,7 +69,18 @@ window.addEventListener('keydown', event => {
 
 const onSwipe = () => {};          // fingers and keys are handled above
 const onTap = () => {};
-const playStep = seconds => playKnives(game.world, seconds);
+
+// Online the wheel turns while you wait for your throw. For your friend that is only something to look at.
+let drift = 0;                     // how far the wheel turned while you look at the turn of your friend
+
+function playStep(seconds) {
+  const { world } = game;
+  if (!game.place) return playKnives(world, seconds);
+  const isIdle = onlineMoves.isResting(world) && world.over === null, isMine = arcadeOnline.canAct();
+  drift = isIdle && !isMine ? drift + world.wheel.speed * seconds : 0;
+  if (isIdle && isMine) waitForThrow(world, seconds);
+  return onlineMoves.step(world, seconds);
+}
 
 /* ---------- Small effects ---------- */
 
@@ -78,7 +91,7 @@ let push = 0;                      // the wheel moves a little when a knife land
 function onShow() {
   squeezed = null;
   bits = [];
-  push = 0;
+  push = drift = 0;
 }
 
 function onEvent({ type, player, kind }) {
@@ -202,7 +215,7 @@ function drawHeart(pen, colour) {
 
 function drawWheel(pen) {
   const { wheel, stuck, apples, toys = [] } = game.world, players = handleColours(), { light, dark, rim, hub } = WHEEL_COLOURS;
-  at(pen, FIELD.width / 2, FIELD.height / 2 + push, wheel.angle, () => {
+  at(pen, FIELD.width / 2, FIELD.height / 2 + push, wheel.angle + drift, () => {
     // The knives and apples first: then the wheel covers their tips, and they are really in it
     for (const { angle, player } of stuck) {
       at(pen, Math.cos(angle) * (WHEEL - DEPTH), Math.sin(angle) * (WHEEL - DEPTH), angle - Math.PI / 2,
@@ -278,7 +291,7 @@ function drawSide(pen, player) {
     at(pen, middle, bottom / 2 + START + late, 0, () => drawKnife(pen, colour));
     pen.globalAlpha = 1;
   }
-  if (takesTurns && isMyTurn) {                        // the time you have left
+  if (takesTurns && isMyTurn && !game.world.isUntimed) {                        // the time you have left
     pen.fillStyle = colour;
     pen.beginPath();
     pen.roundRect(5, bottom - 6, 30 * Math.max(0, clock / TURN), 2.4, 1.2);
@@ -296,6 +309,9 @@ function drawBoard(pen, time) {
   const { width, height } = FIELD, players = handleColours();
   pen.fillStyle = colours.paper;
   pen.fillRect(0, 0, width, height);
+  pen.save();
+  // On your own phone you are always at the bottom
+  if (game.place?.seat === 1) { pen.translate(width, height); pen.rotate(Math.PI); }
   drawSide(pen, 0);
   if (!isAlone()) at(pen, width, height, Math.PI, () => drawSide(pen, 1));
 
@@ -313,6 +329,7 @@ function drawBoard(pen, time) {
     });
   }
   pen.globalAlpha = 1;
+  pen.restore();
   bits = bits.filter(({ age }) => age < .9);
 }
 

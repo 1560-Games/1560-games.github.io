@@ -3,6 +3,7 @@
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 */
 /* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+.picture .owl { color: var(--on-ground); }
 
 /* The cans stand low on the board, so the first words stand above them */
 .wait-text { margin-bottom: 75%; }

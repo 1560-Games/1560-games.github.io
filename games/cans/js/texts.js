@@ -95,6 +95,12 @@ const TEXTS = {
     fr: 'Chaque joueur vide le stand, puis passe le téléphone. Le moins de balles au total gagne.',
     de: 'Jeder räumt die Bude ab und gibt dann das Handy weiter. Wer insgesamt die wenigsten Kugeln braucht, gewinnt.'
   },
+  ruleOnline: {
+    en: 'You take turns: one clears the stand, then the other. The fewest balls in all wins.',
+    nl: 'Jullie spelen om de beurt: de ene maakt de kraam leeg, dan de andere. Wie in totaal de minste ballen gebruikt, wint.',
+    fr: 'Chacun son tour : l’un vide le stand, puis l’autre. Le moins de balles au total gagne.',
+    de: 'Ihr spielt abwechselnd: Erst räumt einer die Bude ab, dann der andere. Wer insgesamt die wenigsten Kugeln braucht, gewinnt.'
+  },
 
   // The pop-up at the end
   fairDone: { en: 'That was the fair', nl: 'Dat was de kermis', fr: 'La fête est finie', de: 'Das war der Jahrmarkt' },
@@ -102,6 +108,7 @@ const TEXTS = {
   standsDone: { en: ['{n} stand', '{n} stands'], nl: ['{n} kraam', '{n} kramen'], fr: ['{n} stand', '{n} stands'], de: ['{n} Bude', '{n} Buden'] },
   playerWins: { en: 'Player {n} wins!', nl: 'Speler {n} wint!', fr: 'Le joueur {n} gagne !', de: 'Spieler {n} gewinnt!' },
   shared: { en: 'Shared by players {names}', nl: 'Gedeeld door spelers {names}', fr: 'Égalité entre {names}', de: 'Gleichstand: Spieler {names}' },
+  fewestOnline: { en: 'The fewest balls wins', nl: 'De minste ballen winnen', fr: 'Le moins de balles gagne', de: 'Die wenigsten Kugeln gewinnen' },
   fewestWins: { en: 'From player 1 on. The fewest balls wins.', nl: 'Vanaf speler 1. De minste ballen winnen.', fr: 'À partir du joueur 1. Le moins de balles gagne.', de: 'Ab Spieler 1. Die wenigsten Kugeln gewinnen.' },
 
   // The statistics page

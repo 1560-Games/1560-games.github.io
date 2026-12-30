@@ -49,7 +49,7 @@ const SHAPES = {
   plank: () => boxShape(3.4, .5),
   pillar: () => boxShape(.8, 1.7),
   roof: () => balanced([[-.85, -.45], [.85, -.45], [1.4, .45], [-1.4, .45]]),
-  barrel: () => Array.from({ length: 6 }, (_, i) => [Math.cos((i - 2) * Math.PI / 3) * .85, Math.sin((i - 2) * Math.PI / 3) * .85]),
+  barrel: () => Array.from({ length: 6 }, (_, i) => [exact.cos((i - 2) * Math.PI / 3) * .85, exact.sin((i - 2) * Math.PI / 3) * .85]),
   wedge: () => balanced([[-1, -.55], [1, .55], [-1, .55]])
 };
 
@@ -104,7 +104,7 @@ function towerTop({ bodies }) {
 }
 
 function moveCrane(world) {
-  if (world.rule === 'crane' && world.held) world.held.x = Math.cos(world.time * craneSpeed(world) + world.held.phase) * SWING;
+  if (world.rule === 'crane' && world.held) world.held.x = exact.cos(world.time * craneSpeed(world) + world.held.phase) * SWING;
 }
 
 const canDrop = world => Boolean(world.held) && !world.over && world.wait === 0;
@@ -113,7 +113,7 @@ function dropBlock(world) {
   if (!canDrop(world)) return [];
   const { shape, look, x, angle, phase } = world.held, speed = craneSpeed(world);
   const body = makeBody(world.made + 1, shape, x, towerTop(world) - ABOVE, { angle });
-  if (world.drifts) body.right = -Math.sin(world.time * speed + phase) * SWING * speed * DRIFT;
+  if (world.drifts) body.right = -exact.sin(world.time * speed + phase) * SWING * speed * DRIFT;
   world.bodies.push({ ...body, look, age: 0, landed: null, lost: null });
   world.held = null;
   world.dropper = world.player;
@@ -133,7 +133,7 @@ function turnHeld(world) {
 /* ---------- Playing ---------- */
 
 // The wind comes and goes. From -1 (hard to the left) to 1.
-const windNow = ({ wind, clock = 0 }) => (wind ? Math.sin(clock * .55) * .7 + Math.sin(clock * 1.3 + 1) * .3 : 0);
+const windNow = ({ wind, clock = 0 }) => (wind ? exact.sin(clock * .55) * .7 + exact.sin(clock * 1.3 + 1) * .3 : 0);
 
 function playTower(world, seconds) {
   if (world.over) return [];
@@ -225,8 +225,8 @@ function measure(world) {
   if (world.wait) return;                      // while everything comes down nothing counts
   world.score = Math.max(world.score, blocks.length);
   // A block that is still wobbling does not count for the height
-  const isCalmNow = blocks.every(({ right, down, spin }) => Math.hypot(right, down) < .15 && Math.abs(spin) < .1);
+  const isCalmNow = blocks.every(({ right, down, spin }) => exact.hypot(right, down) < .15 && Math.abs(spin) < .1);
   if (isCalmNow) world.height = Math.max(world.height, -top);
   if (world.base === 'round') return;
-  for (const body of blocks) if (body.y > top + SOLID_BELOW && Math.hypot(body.right, body.down) < .05) body.fixed = true;
+  for (const body of blocks) if (body.y > top + SOLID_BELOW && exact.hypot(body.right, body.down) < .05) body.fixed = true;
 }

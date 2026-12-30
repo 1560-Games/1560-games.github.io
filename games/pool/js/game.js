@@ -22,12 +22,13 @@ const COMPUTER_LEVELS = {
   hard:   { computer: 'hard', line: 2, about: 'aboutComputerHard' }
 };
 
-// All ways to play, in the order of the start screen. See arcade-game.js for daily, variant, lowest, isTime, noScore and picksRules.
+// All ways to play, in the order of the start screen. See arcade-game.js for daily, variant, lowest, isTime, noScore and picksRules,
+// and online-turns.js for online.
 // The other names (rules, table, amount, isLoose, clocked) are explained in rules.js.
 const MODES = {
   daily:    { about: 'aboutDaily', levels: { medium: LEVELS.medium }, daily: true, lowest: true, rules: 'any', amount: 7, isLoose: true },
   computer: { about: 'aboutComputer', levels: COMPUTER_LEVELS, noScore: true, rules: 'eight' },
-  friend:   { about: 'aboutFriend', noScore: true, picksRules: true, levels: {
+  friend:   { about: 'aboutFriend', noScore: true, picksRules: true, online: true, levels: {
     eight:  { line: 4, rules: 'eight', about: 'aboutEight' },
     nine:   { line: 4, rules: 'nine', about: 'aboutNine' }
   } },
@@ -60,7 +61,7 @@ COLUMNS.notWon = { text: 'statLost', show: ({ games }) => games.length - wonOf(g
 
 // What the statistics page shows
 function makeStatistics() {
-  const games = readStatistics(), computer = games.filter(({ mode }) => mode === 'computer' || mode === 'nineball');
+  const games = onlineTurns.otherGames(), computer = games.filter(({ mode }) => mode === 'computer' || mode === 'nineball');
   const columnsOf = mode => (MODES[mode].noScore ? ['played', 'won', 'notWon'] : MODES[mode].isTime ? ['played', 'fastest', 'usualTime'] : ['played', 'fewest', 'averageScore']);
   return {
     facts: games.length ? [
@@ -69,7 +70,33 @@ function makeStatistics() {
       [t('statTime'), describeTime(sumOf(games, 'seconds'))]
     ] : [],
     // With a friend nobody is "you", so there the two players stand next to each other
-    tables: modeTables({ columnsOf, bestOf: bestScore }).map(table => (table.title === t('friend')
-      ? { ...table, headings: [t('statPlayed'), t('player', { n: 1 }), t('player', { n: 2 })] } : table))
+    tables: [...modeTables({ columnsOf, bestOf: bestScore }).map(table => (table.title === t('friend')
+      ? { ...table, headings: [t('statPlayed'), t('player', { n: 1 }), t('player', { n: 2 })] } : table)), onlineTurns.table()]
   };
+}
+
+/* ---------- Online ----------
+   What arcade-online.js has to know. A line is a shot: the angle, how hard, and the spin. With the white ball in your hand
+   also where you put it:
+     shot -1.57080 0.350 0
+     shot 2.10000 0.800 -1 4.120 9.500 */
+
+const onlineMoves = {
+  game: 'pool',
+  about: '',
+  play(world, text) {
+    const [angle, power, spin, x, y] = text.match(/^shot (-?\d\.\d{5}) ([01]\.\d{3}) (-1|0|1)(?: (\d{1,2}\.\d{3}) (\d{1,2}\.\d{3}))?$/)?.slice(1).map(Number) ?? [];
+    if (angle === undefined || power > 1 || !canShoot(world) || world.inHand === Number.isNaN(x)) return null;
+    if (world.inHand && !placeCue(world, x, y)) return null;
+    return shoot(world, angle, power, spin);
+  },
+  step: playPool,
+  isResting: world => canShoot(world) || world.over !== null,
+  scoresOf: ({ over }) => [0, 1].map(player => Number(over === player)),
+  endText: () => endTexts().text
+};
+
+function shotLine(world, angle, power, spin) {
+  const { x, y } = cueBall(world), short = Math.atan2(Math.sin(angle), Math.cos(angle));      // without whole turns
+  return `shot ${short.toFixed(5)} ${power.toFixed(3)} ${spin}` + (world.inHand ? ` ${x.toFixed(3)} ${y.toFixed(3)}` : '');
 }

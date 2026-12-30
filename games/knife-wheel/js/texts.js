@@ -12,6 +12,7 @@ const TEXTS = {
   gameName: { en: 'Knife Wheel', nl: 'Messenrad', fr: 'Roue aux couteaux', de: 'Messerrad' },
 
   // The ways to play. The other names are in language.js.
+  player: { en: 'Player {n}', nl: 'Speler {n}', fr: 'Joueur {n}', de: 'Spieler {n}' },
   friend: { en: 'With a friend', nl: 'Met een vriend', fr: 'Avec un ami', de: 'Mit einem Freund' },
   aboutFriend: { en: 'Two people, one phone between you', nl: 'Met twee, de telefoon tussen jullie in', fr: 'À deux, le téléphone entre vous', de: 'Zu zweit, das Handy zwischen euch' },
   computer: { en: 'Computer', nl: 'Computer', fr: 'Ordinateur', de: 'Computer' },
@@ -78,6 +79,12 @@ const TEXTS = {
     nl: 'Jullie gooien om de beurt één mes. Wie een mes raakt, verliest de ronde. De balk toont hoeveel tijd je hebt: na zes seconden vliegt je mes vanzelf.',
     fr: 'Vous lancez un couteau chacun à votre tour. Celui qui touche un couteau perd la manche. La barre montre le temps : après six secondes, le couteau part tout seul.',
     de: 'Ihr werft abwechselnd je ein Messer. Wer ein Messer trifft, verliert die Runde. Der Balken zeigt deine Zeit: Nach sechs Sekunden fliegt das Messer von selbst.'
+  },
+  ruleOnline: {
+    en: 'You take turns and throw one knife each. Whoever hits a knife loses the round. There is no clock: the wheel turns until you tap.',
+    nl: 'Jullie gooien om de beurt één mes. Wie een mes raakt, verliest de ronde. Er is geen klok: het rad draait tot je tikt.',
+    fr: 'Vous lancez un couteau chacun à votre tour. Celui qui touche un couteau perd la manche. Pas de chronomètre : la roue tourne jusqu’à ce que vous touchiez l’écran.',
+    de: 'Ihr werft abwechselnd je ein Messer. Wer ein Messer trifft, verliert die Runde. Es gibt keine Uhr: Das Rad dreht sich, bis du tippst.'
   },
   ruleApples: {
     en: 'In Apples, every apple you cut gives the other player an extra knife to throw in the next turn.',
