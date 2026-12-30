@@ -130,7 +130,9 @@ export class Table extends DurableObject {
   }
 
   // Tables from before 31 December 2026 have two keys and no names
-  async open({ game, setup, key, seats, name }) {
+  // During an update, the old code of the door above can still call this for a few minutes. So everything new here has a
+  // value of its own when it is left out.
+  async open({ game, setup, key, seats = 2, name = '' }) {
     const luck = drawLuck();                               // for the first round. Tables from before 31 December 2026 have none.
     await this.ctx.storage.put('table', {
       game, setup, luck, keys: Array.from({ length: seats }, (_, seat) => (seat ? null : key)), names: [name], since: Date.now()
