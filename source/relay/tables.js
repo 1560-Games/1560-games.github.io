@@ -11,9 +11,9 @@
   This script does not know the rules of any game. It only checks who says something, and keeps the order.
   Both phones read the same lines and skip a line that is against the rules, so they always agree.
 
-    POST /play              { game, key, setup }  makes a table. Answer: { table }
+    POST /play              { game, key, setup }  makes a table. Answer: { table, luck }, see webSocketMessage() for luck
     GET  /play/<table>                            what an invitation shows: { game, setup, full }
-    POST /play/<table>      { key }               takes the second seat. Answer: { game, setup, full }
+    POST /play/<table>      { key }               takes the second seat. Answer: { game, setup, full, luck }
     POST /play/<table>      { key, push }         where to send the notifications for this seat, see push.js
     GET  /play/<table>?from=3   with a key        the lines from number 3: { lines, full }
     GET  /play/push-key                           the public half of the key that signs notifications: { publicKey }
@@ -43,6 +43,9 @@ function randomName() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').slice(0, 22);
 }
+
+// A number from 0 to 4294967295 for dice and cards
+const drawLuck = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 /* ---------- The door ---------- */
 
@@ -89,8 +92,8 @@ export async function onlinePlay(request, env, sender) {
     if (!setup || typeof setup !== 'object' || JSON.stringify(setup).length > LONGEST_SETUP) return answer(400);
     if (!await env.DOORMAN.get(env.DOORMAN.idFromName('all')).enter(sender)) return answer(429);
     const newName = randomName();
-    await env.TABLE.get(env.TABLE.idFromName(newName)).open({ game, setup, key });
-    return answer(201, { table: newName });
+    const luck = await env.TABLE.get(env.TABLE.idFromName(newName)).open({ game, setup, key });
+    return answer(201, { table: newName, luck });
   } catch {
     return answer(503);              // the phone tries again later
   }
@@ -119,8 +122,10 @@ export class Table extends DurableObject {
   }
 
   async open({ game, setup, key }) {
-    await this.ctx.storage.put('table', { game, setup, keys: [key, null], since: Date.now() });
+    const luck = drawLuck();                               // for the first round. Tables from before 31 December 2026 have none.
+    await this.ctx.storage.put('table', { game, setup, luck, keys: [key, null], since: Date.now() });
     await this.ctx.storage.setAlarm(Date.now() + KEEP);
+    return luck;
   }
 
   // These two give [status, result], like the functions in worker.js
@@ -144,7 +149,7 @@ export class Table extends DurableObject {
       this.ctx.waitUntil(this.notify(0, 'joined'));
     }
     // The same key again: our first answer got lost
-    return table.keys[1] === key ? [200, { game: table.game, setup: table.setup, full: true }] : [409];
+    return table.keys[1] === key ? [200, { game: table.game, setup: table.setup, full: true, luck: table.luck }] : [409];
   }
 
   async setPush(key, subscription) {
@@ -214,7 +219,7 @@ export class Table extends DurableObject {
     const count = await this.countLines();
     if (n !== count) return phone.send(JSON.stringify({ from: n, lines: await this.linesFrom(n) }));
     if (count >= MOST_LINES) return phone.close(4400, 'table is full');
-    const line = { seat, text, luck: crypto.getRandomValues(new Uint32Array(1))[0] };
+    const line = { seat, text, luck: drawLuck() };
     await this.ctx.storage.put(nameOfLine(n), { ...line, at: Date.now() });
     this.tell(() => ({ from: n, lines: [line] }));
     if (typeof note === 'string' && /^[a-z]{1,12}$/.test(note)) this.ctx.waitUntil(this.notify(1 - seat, note, isGame(game) ? game : undefined));

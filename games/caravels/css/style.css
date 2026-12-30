@@ -82,7 +82,7 @@
 .message { white-space: pre-line; }
 .tools { display: flex; }
 .tools button { flex: 1; }
-.tools.placing #hint-button { display: none; }
+.tools.placing :is(#hint-button, #notify-button, #together-button) { display: none; }
 .tools .fire { flex: 1.9; place-content: center; min-height: 48px; border-radius: 24px; background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 800; }
 
 /* ---------- The secret folder ----------

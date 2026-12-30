@@ -44,6 +44,7 @@ Object.assign(TEXTS, {
 
   // During the game
   onlineFriend: { en: 'Friend', nl: 'Vriend', fr: 'Ami', de: 'Freund' },
+  onlineNow: { en: 'online now', nl: 'nu online', fr: 'en ligne', de: 'jetzt online' },
   onlineHere: { en: '{name}, online now', nl: '{name}, nu online', fr: '{name}, en ligne', de: '{name}, jetzt online' },
   onlineFriendName: { en: 'Your friend’s name', nl: 'Naam van je vriend', fr: 'Nom de votre ami', de: 'Name deines Freundes' },
   onlineFriendNameAbout: { en: 'Only for you, the names stay on this device', nl: 'Alleen voor jou, de namen blijven op dit toestel', fr: 'Pour vous seul, les noms restent sur cet appareil', de: 'Nur für dich, die Namen bleiben auf diesem Gerät' },
@@ -51,6 +52,15 @@ Object.assign(TEXTS, {
   onlineWaiting: { en: 'Your friend has not opened the link yet', nl: 'Je vriend heeft de link nog niet geopend', fr: 'Votre ami n’a pas encore ouvert le lien', de: 'Dein Freund hat den Link noch nicht geöffnet' },
   onlineAgain: { en: '{name} started a new game', nl: '{name} begon een nieuw spel', fr: '{name} a commencé une nouvelle partie', de: '{name} hat ein neues Spiel begonnen' },
   onlineWins: { en: '{name} wins', nl: '{name} wint', fr: '{name} gagne', de: '{name} gewinnt' },
+
+  onlineKind: { en: 'Way to play', nl: 'Speelwijze', fr: 'Façon de jouer', de: 'Spielart' },
+  onlineYourTurn: { en: 'your turn', nl: 'jij bent aan de beurt', fr: 'à vous de jouer', de: 'du bist dran' },
+  onlineYouStart: { en: 'You start', nl: 'Jij begint', fr: 'Vous commencez', de: 'Du beginnst' },
+  onlineFriendStarts: { en: 'Your friend starts', nl: 'Je vriend begint', fr: 'Votre ami commence', de: 'Dein Freund beginnt' },
+  onlineGiveUp: { en: 'Give up', nl: 'Opgeven', fr: 'Abandonner', de: 'Aufgeben' },
+  onlineGiveUpSure: { en: 'Tap again to end the game', nl: 'Tik nog eens om te stoppen', fr: 'Touchez encore pour terminer', de: 'Zum Beenden noch einmal tippen' },
+  onlineYouGaveUp: { en: 'You gave up', nl: 'Jij gaf op', fr: 'Vous avez abandonné', de: 'Du hast aufgegeben' },
+  onlineFriendGaveUp: { en: 'The other side gave up', nl: 'De andere kant gaf op', fr: 'L’autre camp a abandonné', de: 'Die andere Seite hat aufgegeben' },
 
   // The results between the two of you. "Drawn" also counts for games where nobody wins.
   onlineScore: { en: 'Our score', nl: 'Onze stand', fr: 'Notre score', de: 'Unser Stand' },

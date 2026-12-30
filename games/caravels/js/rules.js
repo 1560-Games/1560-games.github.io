@@ -77,7 +77,8 @@ function makeRules() {
      ships:  per player the ships in their own sea, in the order of the fleet
      shots:  per player the squares where they fired in the other sea, in that order
      aimed:  the shots of a broadside that is not complete yet
-     last:   the last shots that landed: { player, cells, hits, sunk }. sunk has the numbers of ships */
+     last:   the last shots that landed: { player, cells, hits, sunk }. sunk has the numbers of ships
+     Online a phone does not know all ships. Such a table has more in it, see online-fleet.js: sealed, struck... */
 
   function newRound({ mode, starter, extra = {} }, random) {
     const { size, fleet, islands = 0, apart = false, fireOn = false, broadside = false, fog = false } = VARIANTS[mode];
@@ -88,7 +89,7 @@ function makeRules() {
     };
   }
 
-  const isPlacing = ({ ships, fleet, turn }) => ships[turn].length < fleet.length;
+  const isPlacing = ({ ships, fleet, turn, sealed }) => (sealed ? !sealed[turn] : ships[turn].length < fleet.length);
 
   // Can this ship lie here, next to the others? It is about one sea, so `others` are ships of one player.
   function fits({ size, islands, apart }, ship, others) {
@@ -127,9 +128,10 @@ function makeRules() {
 
   /* ---------- Firing ---------- */
 
-  const isHit = ({ ships, size }, target, cell) => ships[target].some(ship => cellsOf(size, ship).includes(cell));
+  const isHit = ({ ships, size, struck }, target, cell) => (struck ? struck[target].includes(cell) : ships[target].some(ship => cellsOf(size, ship).includes(cell)));
   const isSunk = ({ shots, size }, target, ship) => cellsOf(size, ship).every(cell => shots[1 - target].includes(cell));
-  const afloat = (table, player) => table.ships[player].filter(ship => !isSunk(table, player, ship)).length;
+  // Online the ships that you don't know are still afloat
+  const afloat = (table, player) => table.ships[player].filter(ship => !isSunk(table, player, ship)).length + (table.sealed ? table.fleet.length - table.ships[player].length : 0);
 
   // Where can this player still fire?
   const targets = ({ size, islands, shots, aimed, turn }) => Array.from({ length: size ** 2 }, (_, cell) => cell)

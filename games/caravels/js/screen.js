@@ -70,7 +70,7 @@ let draft = { key: '' };
 const isPlacingNow = () => !game.table.over && viewer === game.table.turn && rules.isPlacing(game.table);
 
 function draftNow() {
-  const { table, seed } = game, key = [game.mode, seed, viewer, isPlacingNow(), table.shots[Math.max(viewer, 0)].length].join();
+  const { table, seed, place } = game, key = [game.mode, place ? place.table + place.round : seed, viewer, isPlacingNow(), table.shots[Math.max(viewer, 0)].length].join();
   if (draft.key !== key) draft = { key, ships: isPlacingNow() ? rules.randomFleet(table, Math.random) : [], aims: [] };
   // A hint may have fired one shot of a broadside already
   draft.aims = draft.aims.filter(cell => !table.aimed.includes(cell));
@@ -83,6 +83,7 @@ const misplaced = ({ ships }) => ships.map(ship => !rules.fits(game.table, ship,
 // Several moves of the same person at once: only after the last one the screen follows
 function actAll(moves) {
   if (!canAct()) return;
+  if (game.place) return act(moves.join(' '));             // online they are one line
   for (const move of moves.slice(0, -1)) playMove(move);
   act(moves.at(-1));
 }
@@ -91,7 +92,9 @@ function pressMain() {
   if (!canAct()) return;
   const now = draftNow();
   if (!isPlacingNow()) return now.aims.length === rules.shotsLeft(game.table) && actAll(now.aims.map(cell => rules.nameOf(game.table.size, cell)));
-  if (!misplaced(now).includes(true)) actAll(now.ships.map(ship => rules.shipToText(game.table, ship)));
+  if (misplaced(now).includes(true)) return;
+  if (game.place) act(placeFleet(now.ships));
+  else actAll(now.ships.map(ship => rules.shipToText(game.table, ship)));
 }
 
 function aimAt(cell) {
@@ -196,14 +199,15 @@ function drawTable() {
 
   // The squares. In your own sea the shots of the other player, in the other sea yours.
   const shownHint = hint === null || isPlacing ? -1 : rules.cellOf(size, hint);
-  const aims = isHidden || isPlacing ? [] : [...aimed, ...(turn === me ? now.aims : [])];
+  const isWaiting = Boolean(table.asked) && turn === other;                // online: your shot waits for an answer
+  const aims = isHidden || isPlacing ? [] : isWaiting ? table.asked : [...aimed, ...(turn === me ? now.aims : [])];
   const free = canAct() && !isPlacing ? new Set(allowedMoves()) : new Set();
   for (const name of SEAS) {
     const target = name === 'own' ? me : other, shooter = 1 - target, fired = new Set(isHidden ? [] : shots[shooter]);
     const showsSunk = !fog || name === 'own' || over;
     const sunk = new Set(showsSunk && !isHidden ? table.ships[target].filter(ship => rules.isSunk(table, target, ship)).flatMap(ship => rules.cellsOf(size, ship)) : []);
     cells[name].forEach((element, cell) => {
-      const isHit = fired.has(cell) && rules.isHit(table, target, cell), isAimed = turn === shooter && aims.includes(cell);
+      const isHit = fired.has(cell) && rules.isHit(table, target, cell), isAimed = (isWaiting ? name === 'other' : turn === shooter) && aims.includes(cell);
       const states = {
         land: islands.includes(cell), hit: isHit, miss: fired.has(cell) && !isHit, sunk: sunk.has(cell), aim: isAimed,
         last: !isHidden && last?.player === shooter && last.cells.includes(cell), hinted: name === 'other' && cell === shownHint
@@ -314,17 +318,17 @@ function dressFolder() {
 
 function playerText(player) {
   const { table } = game, { fleet, fog, over } = table;
-  if (table.ships[player].length < fleet.length || (fog && !over && player !== viewer)) return {};
+  if (!(table.sealed ? table.sealed[0] && table.sealed[1] : table.ships[player].length === fleet.length) || (fog && !over && player !== viewer)) return {};
   const n = rules.afloat(table, player);
   return { text: `${n} ⛵`, label: t('shipsLeft', { n }) };
 }
 
 // What the last shots did, for example "B4, hit! Sunk: galleon!"
 function shotText({ player, cells: fired, hits, sunk }) {
-  const { fog, ships } = game.table, misses = fired.length - hits.length;
+  const { fog, fleet } = game.table, misses = fired.length - hits.length;
   const parts = fired.length === 1 ? [t(hits.length ? 'hitAt' : 'missAt', { square: squareName(fired[0]) })] :
     [[hits.length && t('hitCount', { n: hits.length }), misses && t('missCount', { n: misses })].filter(Boolean).join(', ') + '.'];
-  if (!fog || player !== viewer) parts.push(...sunk.map(i => t('shipSunk', { ship: t('ship' + ships[1 - player][i].length) })));
+  if (!fog || player !== viewer) parts.push(...sunk.map(i => t('shipSunk', { ship: t('ship' + fleet[i]) })));
   return player === viewer ? parts.join(' ') : t('someoneFired', { name: nameOf(player), what: parts.join(' ') });
 }
 
@@ -338,6 +342,15 @@ function messageNow() {
   return last && !now.aims.length && !table.aimed.length ? `${shotText(last)}\n${todo}` : todo;
 }
 
+// Online: the line while your friend has to play
+function messageWaiting() {
+  const { table } = game, { last } = table, name = friendName(game);
+  if (table.ending) return `${shotText(last)}\n${t('lastCheck', { name })}`;
+  if (table.asked) return t('waitForAnswer', { name, squares: table.asked.map(squareName).join(', ') });
+  if (rules.isPlacing(table)) return t('friendPlaces', { name });
+  return `${last ? shotText(last) + '\n' : ''}${t('hisTurn', { name })}`;
+}
+
 const describeHint = move => t('hintFire', { square: move.toUpperCase() });
 
 const percentHit = (hits, shots) => (shots ? Math.round(hits / shots * 100) : 0) + '%';
@@ -345,6 +358,7 @@ const hitsOf = player => game.table.shots[player].filter(cell => rules.isHit(gam
 
 function describeEnd() {
   const { shots, over } = game.table, n = shots[over.winner].length;
+  if (over.isCaught) return t(over.winner === me() ? 'friendCheated' : 'youCheated', { name: friendName(game) });
   return t('endSunk', { n, percent: percentHit(hitsOf(over.winner), n) });
 }
 
@@ -358,7 +372,7 @@ function rulesText() {
     t('rulePlace'), t('ruleFleet', { ships }), t(apart ? 'ruleApart' : 'ruleTouch'),
     ...(islands.length ? [t('ruleIslands')] : []),
     t(broadside ? 'ruleBroadside' : 'ruleFire'), ...(fireOn ? [t('ruleFireOn')] : []),
-    t(fog ? 'ruleFog' : 'ruleSink'), t('ruleTip'), t('ruleFriend')
+    t(fog ? 'ruleFog' : 'ruleSink'), t('ruleTip'), t(game.place ? 'ruleOnline' : 'ruleFriend')
   ];
 }
 
@@ -366,7 +380,7 @@ function rulesText() {
 
 function extraDetails() {
   const { table } = game;
-  return { shots: table.shots[0].length, hits: hitsOf(0), sunk: table.fleet.length - (table.ships[1].length && rules.afloat(table, 1)) };
+  return { shots: table.shots[me()].length, hits: hitsOf(me()), sunk: table.fleet.length - rules.afloat(table, 1 - me()) };
 }
 
 function extraFacts(games) {

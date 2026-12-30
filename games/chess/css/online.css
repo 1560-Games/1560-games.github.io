@@ -11,6 +11,9 @@
 .name-option { display: block; font-weight: 600; }
 .name-option .text-field { margin-top: 6px; font-weight: 400; }
 #join-dialog, #invite-dialog { text-align: center; }
+/* The pop-up for a new game in a game with board-match-online.js */
+#online-mode-option .text-field { margin-bottom: 4px; }
+#online-mode-about { display: block; margin-bottom: 14px; font-weight: 400; color: var(--ink-soft); }
 /* The title can be a name that you made up */
 .game .top h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

@@ -11,8 +11,9 @@
     key            where to save, such as 'playfield.chess.online'. Do not change it after release.
     deal(setup, { seat, mySeat, luck })
                    begins a round: gives everything that the game wants to save, such as { human, moves: [] }. `seat` is
-                   who asked for this round, `luck` is explained in online.js (undefined in round 0). It must give null
-                   when the setup is wrong, because that comes from another phone.
+                   who asked for this round, `luck` is explained in online.js (undefined for tables from before 31 December
+                   2026, and when we only ask if a setup is right). It must give null when the setup is wrong, because
+                   that comes from another phone.
     follow(saved, lines)
                    works out the round from the lines { seat, text, luck, isWaiting }, always from the first one, and
                    keeps it in `saved`. It skips what is not allowed at that moment. It gives the index of the line that
@@ -102,7 +103,7 @@ const onlineGames = (() => {
   function create(place, setup) {
     const { table, key, seat } = place, saved = blank(place);
     savePair(table, { key, seat });
-    deal(saved, { seat: 0, setup });
+    deal(saved, { seat: 0, setup, luck: place.luck });
     catchUp(saved);
     return saved;
   }
@@ -129,7 +130,7 @@ const onlineGames = (() => {
     const next = saved.isOver && lines.slice(lines.indexOf(end) + 1).find(line => line.setup && dealt(saved, line));
     saved.isAsking = Boolean(next?.isWaiting);
     if (next && !next.isWaiting) {
-      startRound(place, next);
+      enterRound(place, next);
       deal(saved, next);
       return catchUp(saved);
     }

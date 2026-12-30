@@ -72,8 +72,9 @@ function connect(table, first) {
 
 async function test() {
   const white = makeKey('w'), black = makeKey('b');
-  const [status, { table }] = await ask('', { body: { game: 'chess', key: white, setup } });
+  const [status, { table, luck }] = await ask('', { body: { game: 'chess', key: white, setup } });
   assert.equal(status, 201);
+  assert(Number.isInteger(luck) && luck >= 0 && luck < 2 ** 32);
   assert.match(table, /^[A-Za-z0-9_-]{22}$/);
 
   // The invitation shows the game, but not the lines. Only the first friend gets the seat.
@@ -82,7 +83,7 @@ async function test() {
   assert.deepEqual(await one.next(), { from: 0, lines: [] });
   assert.deepEqual(await one.next(), { full: false, here: false });
   assert.equal((await ask('/' + table, { body: { key: white } }))[0], 400);
-  assert.equal((await ask('/' + table, { body: { key: black } }))[0], 200);
+  assert.deepEqual((await ask('/' + table, { body: { key: black } })).slice(0, 2), [200, { game: 'chess', setup, full: true, luck }]);
   assert.deepEqual(await one.next(), { full: true, here: false });
   assert.equal((await ask('/' + table, { body: { key: black } }))[0], 200, 'the same friend again');
   assert.equal((await ask('/' + table, { body: { key: makeKey('x') } }))[0], 409);

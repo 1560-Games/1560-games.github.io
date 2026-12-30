@@ -37,6 +37,7 @@
     makeRules() and makeComputer() may not use anything from outside themselves, see makeWorker() below.
     If the computer needs more, such as a big table of numbers, a function workerParts() gives it as JavaScript text.
   - screen.js can have extraDetails() and extraFacts(games) for the statistics page.
+  A friend on another phone: see board-match-online.js.
 */
 
 const rules = makeRules();
@@ -47,9 +48,13 @@ const saveKey = mode => `${STORAGE_NAME}.game.${mode}`;
 
 const isMode = name => Object.hasOwn(MODES, name);
 
+// Can you play this game with a friend on another phone? And in which modes: those for two.
+const hasOnline = typeof onlineGames !== 'undefined';
+const onlineModes = () => Object.keys(MODES).filter(mode => MODES[mode].players.includes(2));
+
 // The current game, null until one is started or loaded:
 //   mode, level: a key of MODES and of LEVELS. The level is null when only people play
-//   players:  how many play. Player 0 is you.
+//   players:  how many play. Player 0 is you, but online you can also be player 1, see me()
 //   people:   how many of them are persons on this phone. They come first: with 2 people, those are players 0 and 1.
 //   goal:     the points that win the game, or 0 for a single round
 //   extra:    the ticked extra rules, for example { playOn: true }
@@ -61,6 +66,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 //   hints, undos: how much help you took
 //   finished, winner: the end of the whole game
 //   counted:  belongs to statistics-page.js
+//   place...: only online, see board-match-online.js
 let game = null;
 
 // What you picked last time in the pop-up for a new game, and the options
@@ -75,7 +81,8 @@ function changeSetting(name, value) {
 
 // save() and load() are in basics.js.
 function saveGame() {
-  if (game) save(saveKey(game.mode), game);
+  if (game?.place) onlineGames.keep(game);
+  else if (game) save(saveKey(game.mode), game);
 }
 
 // Returns the saved game, or null if there is none or it is damaged.
@@ -119,23 +126,36 @@ function startGame({ mode, level = null, players, people = 1, goal = 0, starter 
   startRound();
 }
 
-// The players take turns to start a round.
 function startRound() {
-  const { mode, players, starter, rounds, extra } = game;
-  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra, goal: game.goal, rounds }, dice);
-  game.past = [];
+  dealRound();
   saveGame();
 }
 
-const isPerson = player => player < game.people;
+// The players take turns to start a round.
+function dealRound() {
+  const { mode, players, starter, rounds, extra } = game;
+  game.table = rules.newRound({ mode, players, round: rounds.length, starter: (starter + rounds.length) % players, extra, goal: game.goal, rounds }, dice);
+  game.past = [];
+}
+
+// Your number. On one phone player 0 is you, online it is your seat at the table.
+const me = () => game.place?.seat ?? 0;
+
+// Does somebody at this phone play for this player?
+const isPerson = player => (game.place ? player === me() : player < game.people);
 const isPersonsTurn = () => !game.table.over && isPerson(game.table.turn);
 const allowedMoves = () => (game.table.over ? [] : rules.allowedMoves(game.table));
 
-// With hidden things there is no undo between friends: the next player may have seen something already
-const hasUndo = () => !FEATURES.noUndo && (!FEATURES.hidden || game.people === 1);
+// With hidden things there is no undo between friends: the next player may have seen something already.
+// And online a move that you sent is a move.
+const hasUndo = () => !game.place && !FEATURES.noUndo && (!FEATURES.hidden || game.people === 1);
 
 // Does a move of the player whose turn it is. Returns false if it is not allowed.
 function playMove(move) {
+  if (game.place) {
+    onlineScreen.say(move);                                // board-match-online.js does it, on both phones
+    return true;
+  }
   const moves = allowedMoves();
   if (!moves.includes(move)) return false;
   // Undo goes back to your last real choice, so not to a move that was the only one
@@ -145,6 +165,7 @@ function playMove(move) {
   }
   rules.play(game.table, move, dice);
   if (game.table.over) finishRound();
+  if (game.finished) countFinished();
   saveGame();
   return true;
 }
@@ -154,7 +175,7 @@ const totals = () => Array.from({ length: game.players }, (_, player) => game.ro
 const areTogether = (one, other) => one === other || Boolean(rules.areTogether?.(game.table, one, other));
 
 // Did you win, alone or with your partner?
-const isWon = () => game.winner >= 0 && areTogether(0, game.winner);
+const isWon = () => game.winner >= 0 && areTogether(me(), game.winner);
 
 function finishRound() {
   const { winner, points } = game.table.over;
@@ -166,8 +187,12 @@ function finishRound() {
     game.winner = leader;
   } else game.winner = winner;
   game.finished = true;
+}
+
+// Puts the game in the statistics
+function countFinished() {
   countGame(game, {
-    level: game.people > 1 ? 'friends' : game.level,
+    level: game.place ? 'online' : game.people > 1 ? 'friends' : game.level,
     won: isWon(), drawn: game.winner === -1, help: game.hints + game.undos > 0, players: game.players,
     ...(game.people > 1 && { winner: game.winner }),
     ...(typeof extraDetails === 'function' && extraDetails())
@@ -249,8 +274,8 @@ function mostWinsInARow(games) {
 }
 
 function makeStatistics() {
-  const games = readStatistics(), alone = games.filter(({ level }) => level !== 'friends');
-  const together = games.filter(({ level }) => level === 'friends');
+  const games = readStatistics(), alone = games.filter(({ level }) => level !== 'friends' && level !== 'online');
+  const together = games.filter(({ level }) => level === 'friends'), withOnline = games.filter(({ level }) => level === 'online');
   const countOf = list => {
     const won = wonOf(list).length, drawn = list.filter(played => played.drawn).length;
     return { won, drawn, lost: list.length - won - drawn };
@@ -262,6 +287,13 @@ function makeStatistics() {
       return { name: t(level), games: list, count: countOf(list) };
     })
   }));
+  const online = {
+    title: t('online'), columns: ['won', 'drawn', 'lost'],
+    rows: onlineModes().map(mode => {
+      const list = withOnline.filter(played => played.mode === mode);
+      return { name: t(mode), games: list, count: countOf(list) };
+    })
+  };
   const winners = [0, 1, 2, 3].map(player => ({ name: t('playerNumber', { n: player + 1 }), games: together.filter(({ winner }) => winner === player) }));
   return {
     facts: games.length ? [
@@ -271,7 +303,7 @@ function makeStatistics() {
       [t('statRow'), mostWinsInARow(alone)],
       ...(typeof extraFacts === 'function' ? extraFacts(games) : [])
     ] : [],
-    tables: [...tables, { title: t('withFriends'), columns: ['played'], headings: [t('statWon')], rows: winners }]
+    tables: [...tables, ...(hasOnline ? [online] : []), { title: t('withFriends'), columns: ['played'], headings: [t('statWon')], rows: winners }]
   };
 }
 

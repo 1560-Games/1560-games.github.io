@@ -12,7 +12,8 @@
     online-games.js   the saved online games, your friends, and the results between the two of you
     online-push.js    the notifications
     online-screen.js  the list, the invitation, the names and the results on the screen. Its style is online.css.
-  A new game starts at the top of online-games.js and online-screen.js. Chess is the example.
+  A new game starts at the top of online-games.js and online-screen.js. Chess is the example. A game with board-match.js
+  needs much less, see the top of board-match-online.js.
 
   How it works: every pair of friends has a "table" on our server (source/relay/tables.js on GitHub). That is a list of
   lines, such as "e2e4", in the order in which they were said. Both phones read the same list and work out
@@ -27,7 +28,7 @@
   keeps its own copy of the place, and only gets the rounds of its own.
 
   A game keeps this object, its "place", with its saved game:
-    { table, key, seat, game, lines, queue, full, round, opened, skipped }
+    { table, key, seat, game, lines, queue, full, round, opened, skipped, luck }
       table   the name of the table, also the last part of the link you send to your friend
       key     proves that this seat is ours. Never show it.
       seat    0 for who made the table, 1 for the friend
@@ -39,6 +40,7 @@
       full    did the friend take the second seat?
       round   the number of the round that we play now. -1: the pair did not play this game yet.
       skipped, opened   how many lines we threw away, and how many rounds were started in those
+      luck    the number that the server drew for round 0. Later rounds have the one of the line that started them.
 
   The functions:
     await online.open('chess', setup)      makes a table. `setup` is a small object that the friend gets too.
@@ -95,7 +97,7 @@ function dropLines(place, count) {
 }
 
 // Goes on to a new round. `line` is one of the second kind above, and must not be waiting any more.
-function startRound(place, { round, before }) {
+function enterRound(place, { round, before }) {
   dropLines(place, before + 1);
   place.round = round;
   place.queue = place.queue.filter(text => readNewRound(text)?.game !== place.game);   // we both asked: one is enough
@@ -127,8 +129,8 @@ const online = (() => {
   const countLines = ({ skipped, lines }) => skipped + lines.length;
 
   async function open(game, setup) {
-    const key = makeKey(), { table } = await request('', { body: { game, setup, key } });
-    return makePlace({ table, key, seat: 0, game, full: false });
+    const key = makeKey(), { table, luck } = await request('', { body: { game, setup, key } });
+    return makePlace({ table, key, seat: 0, game, luck, full: false });
   }
 
   const setPush = ({ table, key }, push) => request('/' + table, { body: { key, push } });
@@ -139,8 +141,8 @@ const online = (() => {
   const triedKeys = {};
   async function join(table) {
     const key = triedKeys[table] ??= makeKey();
-    const { game, setup } = await request('/' + table, { body: { key } });
-    return { place: makePlace({ table, key, seat: 1, game }), setup };
+    const { game, setup, luck } = await request('/' + table, { body: { key } });
+    return { place: makePlace({ table, key, seat: 1, game, luck }), setup };
   }
 
   async function look(place) {
