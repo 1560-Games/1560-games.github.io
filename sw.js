@@ -277,20 +277,21 @@ const FILES = {
  "games/cheese/js/statistics-page.js": "b29e2bee4a87",
  "games/cheese/js/texts.js": "c5a0e4e639b6",
  "games/chess/css/common.css": "e47e3a53b84e",
- "games/chess/css/style.css": "46e89552d068",
- "games/chess/index.html": "0ecf116a8cc6",
+ "games/chess/css/style.css": "1467608ed69a",
+ "games/chess/index.html": "fd3e0b3f8d95",
  "games/chess/js/basics.js": "40d38981479a",
  "games/chess/js/computer.js": "43699f14f433",
- "games/chess/js/game.js": "4e39141f1e85",
+ "games/chess/js/game.js": "d6661bdf4144",
  "games/chess/js/language.js": "cfac105be72c",
- "games/chess/js/online-texts.js": "3616e35e46c6",
- "games/chess/js/online.js": "62306965a263",
+ "games/chess/js/online-push.js": "7e264c1ce482",
+ "games/chess/js/online-texts.js": "1ef63cb1b368",
+ "games/chess/js/online.js": "85ae52717d0e",
  "games/chess/js/owl.js": "95929d24c833",
  "games/chess/js/pieces.js": "f9eba8c0e0b0",
  "games/chess/js/rules.js": "2275dbbd8d5b",
- "games/chess/js/screen.js": "1e0752d0a8c9",
+ "games/chess/js/screen.js": "92127c9bf993",
  "games/chess/js/statistics.js": "6d7a269ae0bf",
- "games/chess/js/texts.js": "71b5f6b83f9d",
+ "games/chess/js/texts.js": "3c9765d0cea4",
  "games/clover/css/arcade.css": "04be886a9c0e",
  "games/clover/css/common.css": "e47e3a53b84e",
  "games/clover/css/style.css": "e8ba9f264d74",
@@ -2214,9 +2215,11 @@ const FILES = {
  "games/word-search/js/word-themes.js": "8869ed583df8",
  "games/word-search/js/word-tools.js": "93f542c25ab2",
  "games.js": "b28b8e38d913",
+ "icons/check-192.png": "2cf22ff4c337",
  "icons/icon.svg": "66fbedd7f450",
  "icons/owl-192.png": "d21a7d280ae6",
  "icons/owl-512.png": "7260a1f5a789",
+ "icons/owl-badge-96.png": "0b73d67a4a61",
  "icons/owl-maskable-512.png": "3a3094565220",
  "index.html": "05789667e8d4",
  "install.js": "ac62043b8fe0",
@@ -2406,6 +2409,44 @@ self.addEventListener('message', event => {
     event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then(pages => (pages.length === 1 ? self.skipWaiting() : null)));
   }
+});
+
+/* ---------- Notifications of online games ----------
+   Our server only sends { game, table, note }. The words were stored by online-push.js, in the player's language. */
+
+self.addEventListener('push', event => event.waitUntil(showNews(event.data?.json() ?? {})));
+
+async function showNews({ game, table, note }) {
+  const store = await caches.open('1560-games-online'), stored = await store.match(`${HOME}online/${table}`);
+  const { title = '1560 Games', words = {} } = await stored?.json() ?? {};
+  const isCheck = note === 'check';
+  const show = () => self.registration.showNotification(title, {
+    body: words[note] ?? words.turn ?? '',
+    tag: table, renotify: true,                                  // a new one takes the place of the last one, with a sound
+    icon: `${HOME}icons/${isCheck ? 'check' : 'owl'}-192.png`,
+    badge: `${HOME}icons/owl-badge-96.png`,                      // the small one-colour picture in the status bar
+    data: { game, table }
+  });
+  await show();
+  // Android decides itself how a notification buzzes. So for check we simply show it three times.
+  for (let turn = 0; isCheck && turn < 2; turn++) {
+    await new Promise(done => setTimeout(done, 1200));
+    // Opened or swiped away already? Then it must not come back.
+    if (!(await self.registration.getNotifications({ tag: table })).length) return;
+    await show();
+  }
+}
+
+self.addEventListener('notificationclick', event => {
+  const { game, table } = event.notification.data, page = `${HOME}games/${game}/`;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = pages.find(({ url }) => url.startsWith(page));
+    if (!open) return self.clients.openWindow(`${page}#online-${table}`);
+    open.postMessage({ openTable: table });
+    return open.focus();
+  })());
 });
 
 self.addEventListener('fetch', event => {

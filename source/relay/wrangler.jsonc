@@ -11,7 +11,9 @@
   "vars": {
     "SITE": "https://1560-games.github.io",
     "REPOSITORY": "1560-Games/1560-comments",
-    "GITHUB": "https://api.github.com"
+    "GITHUB": "https://api.github.com",
+    // The push services of Chrome, Firefox, Edge and Safari, see push.js
+    "PUSH_HOSTS": "https://fcm.googleapis.com https://updates.push.services.mozilla.com https://*.notify.windows.com https://*.push.apple.com"
   },
   "durable_objects": { "bindings": [
     { "name": "GUARD", "class_name": "Guard" },

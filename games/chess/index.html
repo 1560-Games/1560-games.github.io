@@ -86,6 +86,9 @@
         <button id="invite-button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span data-text="onlineSend"></span>
         </button>
+        <button id="notify-button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21.500h4"/></svg><span data-text="pushMe"></span>
+        </button>
         <button id="accept-button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-text="acceptDraw"></span>
         </button>
@@ -117,8 +120,28 @@
   <dialog id="online-dialog" aria-labelledby="online-title">
     <h2 id="online-title" data-text="onlineList"></h2>
     <ul id="online-list" class="mode-list online-list"></ul>
+    <label id="push-option" class="option">
+      <input type="checkbox" id="push-on">
+      <span><span data-text="pushOption"></span><small data-text="pushOptionAbout"></small></span>
+    </label>
+    <p id="push-problem" role="status" hidden></p>
     <button id="online-new-button" class="main-button" data-text="newGame"></button>
     <button class="plain-button" data-close data-text="close"></button>
+  </dialog>
+
+  <dialog id="names-dialog" aria-labelledby="names-title">
+    <h2 id="names-title" data-text="onlineNames"></h2>
+    <form id="names-form" method="dialog">
+      <label class="name-option"><span data-text="onlineGameName"></span>
+        <input id="game-name" class="text-field" maxlength="24" autocomplete="off" enterkeyhint="done">
+      </label>
+      <label class="name-option"><span data-text="onlineFriendName"></span>
+        <input id="friend-name" class="text-field" maxlength="20" autocomplete="off" enterkeyhint="done">
+      </label>
+      <p class="promise" data-text="onlineFriendNameAbout"></p>
+      <button class="main-button" data-text="onlineSave"></button>
+    </form>
+    <button class="plain-button" data-close data-text="cancel"></button>
   </dialog>
 
   <dialog id="invite-dialog" aria-labelledby="invite-title">
@@ -182,10 +205,11 @@
       <input type="checkbox" id="turn-board">
       <span><span data-text="turnBoard"></span><small data-text="turnBoardAbout"></small></span>
     </label>
-    <label id="friend-name-option" class="name-option">
-      <span data-text="onlineFriendName"></span><small data-text="onlineFriendNameAbout"></small>
-      <input id="friend-name" class="text-field" maxlength="20" autocomplete="off">
+    <label class="option">
+      <input type="checkbox" id="warn-check">
+      <span><span data-text="warnCheck"></span><small data-text="warnCheckAbout"></small></span>
     </label>
+    <button id="names-button" class="plain-button end-button" data-text="onlineNames"></button>
     <button id="draw-button" class="plain-button end-button"></button>
     <button id="resign-button" class="plain-button end-button"></button>
     <h2 data-text="howToPlay"></h2>
@@ -253,6 +277,7 @@
   <script src="js/texts.js"></script>
   <script src="js/online-texts.js"></script>
   <script src="js/online.js"></script>
+  <script src="js/online-push.js"></script>
   <script src="js/owl.js"></script>
   <script src="js/pieces.js"></script>
   <script src="js/rules.js"></script>

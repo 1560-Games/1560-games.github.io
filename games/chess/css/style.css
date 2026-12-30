@@ -159,7 +159,7 @@ dialog h3 { font-size: 18px; line-height: 1.2; margin: 18px 0 8px; }
 /* ---------- Online games ---------- */
 .text-field { width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 12px; border: 2px solid var(--peer); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; }
 .name-option { display: block; font-weight: 600; }
-.name-option small { display: block; margin-bottom: 6px; font-weight: 400; }
+.name-option .text-field { margin-top: 6px; font-weight: 400; }
 #variant-choice { margin-bottom: 14px; }
 #variant-choice label { flex: 1 1 auto; }
 #variant-choice span { padding: 0 6px; font-size: 14px; line-height: 1.15; text-align: center; }
@@ -168,3 +168,12 @@ dialog h3 { font-size: 18px; line-height: 1.2; margin: 18px 0 8px; }
 .online-list .mode p { margin: 0; }
 .online-list .my-turn p { color: var(--ink); font-weight: 700; }
 #join-dialog, #invite-dialog { text-align: center; }
+.online-list .small-button { flex: none; width: 40px; display: grid; place-items: center; padding: 0; background: none; color: var(--own); }
+.online-list .mode { gap: 2px; }
+.online-list .mode div { min-width: 0; }
+.online-list .play { margin-left: 6px; }
+.game .top h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* You are in check. One soft pulse: quick flashes are dangerous for people with epilepsy. */
+.check-flash { position: fixed; inset: 0; z-index: 10; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgb(255 30 60 / .35), rgb(255 0 40 / .85)); animation: check-flash 1s ease-out; }
+@keyframes check-flash { 15% { opacity: 1; } }

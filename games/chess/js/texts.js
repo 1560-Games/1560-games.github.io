@@ -147,6 +147,9 @@ const TEXTS = {
   // Options and rules
   showMoves: { en: 'Show possible moves', nl: 'Toon mogelijke zetten', fr: 'Montrer les coups possibles', de: 'Mögliche Züge zeigen' },
   showMovesAbout: { en: 'Dots where the chosen piece can go', nl: 'Stippen waar het gekozen stuk heen kan', fr: 'Des points là où la pièce choisie peut aller', de: 'Punkte, wohin die gewählte Figur ziehen kann' },
+  warnCheck: { en: 'Warn me at check', nl: 'Waarschuw me bij schaak', fr: 'M’avertir en cas d’échec', de: 'Bei Schach warnen' },
+  warnCheckAbout: { en: 'A red flash and a strong buzz', nl: 'Een rode flits en een sterke trilling', fr: 'Un éclair rouge et une forte vibration', de: 'Ein roter Blitz und kräftiges Vibrieren' },
+  pushCheck: { en: 'CHECK! {name} attacks your king.', nl: 'SCHAAK! {name} valt je koning aan.', fr: 'ÉCHEC ! {name} attaque votre roi.', de: 'SCHACH! {name} greift deinen König an.' },
   turnBoard: { en: 'Turn the board after each move', nl: 'Draai het bord na elke zet', fr: 'Tourner l’échiquier après chaque coup', de: 'Brett nach jedem Zug drehen' },
   turnBoardAbout: { en: 'Handy when you pass the phone. Otherwise, lay it between you.', nl: 'Handig als je het toestel doorgeeft. Leg het anders tussen jullie in.', fr: 'Pratique si vous vous passez l’appareil. Sinon, posez-le entre vous.', de: 'Praktisch, wenn ihr das Gerät weitergebt. Sonst legt es zwischen euch.' },
   giveUp: { en: 'Give up', nl: 'Opgeven', fr: 'Abandonner', de: 'Aufgeben' },

@@ -25,10 +25,13 @@
     await online.ask(table)                what an invitation is about: { game, setup, full }
     await online.join(table)               takes the second seat: { place, setup }, where place is the object above
     await online.look(place)               fetches new lines once, for a list of games. True if there was something new.
-    online.connect(place, onNews)          stays connected. Calls onNews() after every change, then you save and draw.
+    online.connect(place, onNews, noteOf)  stays connected. Calls onNews() after every change, then you save and draw.
+                                           noteOf() gives one word about our last line, such as 'turn' or 'check'. The
+                                           notification of the friend uses it, see online-push.js. Null: no notification.
     online.say(text)                       adds a line at the table we are connected to
     online.leave()                         stops the connection
     onlineLines(place)                     all lines, with our own waiting ones at the end
+    await online.setPush(place, push)      where to send our notifications, only for online-push.js
   When something goes wrong, the first four throw an error whose `message` is a key in online-texts.js.
 */
 
@@ -63,6 +66,8 @@ const online = (() => {
     return { table, key, seat: 0, lines: [], queue: [], full: false };
   }
 
+  const setPush = ({ table, key }, push) => request('/' + table, { body: { key, push } });
+
   const ask = table => request('/' + table);
 
   // When the answer gets lost, a second try with the same key still works. So we remember the key.
@@ -93,7 +98,7 @@ const online = (() => {
   /* ---------- The connection ---------- */
 
   const PING_EVERY = 25000, PATIENCE = 6000, SLOWEST_RETRY = 30000;   // milliseconds
-  let place = null, onNews = null;       // where we are, and whom to tell
+  let place = null, onNews = null, noteOf = null;     // where we are, and whom to tell
   let socket = null, isReady = false;    // ready: the server sent the lines we missed
   let retry = 0, retryTimer = 0, pingTimer = 0, patienceTimer = 0;
 
@@ -103,15 +108,16 @@ const online = (() => {
     gone: false                          // the server doesn't know this table any more
   };
 
-  function connect(newPlace, tell) {
+  function connect(newPlace, tell, makeNote = () => null) {
     leave();
     place = newPlace;
     onNews = tell;
+    noteOf = makeNote;
     openSocket();
   }
 
   function leave() {
-    place = onNews = null;
+    place = onNews = noteOf = null;
     Object.assign(status, { here: false, lost: false, gone: false });
     retry = 0;
     closeSocket();
@@ -177,7 +183,7 @@ const online = (() => {
 
   // One line at a time: the next one goes when this one came back.
   function sendQueue() {
-    if (isReady && place.queue.length) socket.send(JSON.stringify({ n: place.lines.length, text: place.queue[0] }));
+    if (isReady && place.queue.length) socket.send(JSON.stringify({ n: place.lines.length, text: place.queue[0], note: noteOf() }));
   }
 
   function say(text) {
@@ -185,16 +191,22 @@ const online = (() => {
     if (place.queue.length === 1) sendQueue();
   }
 
-  // Coming back to the page, or getting internet back: don't wait for the timer
+  // Coming back to the page, or getting internet back: don't wait for the timer.
+  // Leaving the page breaks the connection. So "here" means that somebody is really looking, and the server
+  // knows when to send a notification.
   function wakeUp() {
-    if (!place || status.gone || document.hidden) return;
+    if (!place || status.gone) return;
+    if (document.hidden) {
+      status.here = false;
+      return closeSocket();
+    }
     retry = 0;
     if (!socket) openSocket(); else checkConnection();
   }
   window.addEventListener('online', wakeUp);
   document.addEventListener('visibilitychange', wakeUp);
 
-  return { open, ask, join, look, connect, leave, say, status };
+  return { open, ask, join, look, connect, leave, say, setPush, status };
 })();
 
 /* ---------- The invitation ---------- */

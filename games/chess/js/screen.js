@@ -71,7 +71,7 @@ function draw() {
   }
 
   // The other rules online have their own title
-  find('mode-title').textContent = t(game.variant && game.variant !== 'friend' ? game.variant : MODES[view].name);
+  find('mode-title').textContent = game.title || t(game.variant && game.variant !== 'friend' ? game.variant : MODES[view].name);
   const bottom = bottomSide();
   buildBoard(bottom);
   // Two players with the phone between them: the black pieces face the other player
@@ -114,6 +114,7 @@ function draw() {
 
   const { place, offer } = game;                            // only online
   find('invite-button').hidden = !place || place.full || Boolean(result) || online.status.gone;
+  find('notify-button').hidden = !place || Boolean(result) || !onlinePush.canUse || onlinePush.isOn;
   find('accept-button').hidden = !place || Boolean(result) || offer !== -game.human;
   find('rematch-button').hidden = !place || !result;
   find('undo-button').hidden = Boolean(game.clock || place);   // with a clock it is a serious game: no undo, no hints
@@ -267,8 +268,19 @@ function play(text, animate = true) {
   cursor = squaresOf(text)[1];
   draw();
   if (animate && builtFor === sideBefore) slide(text);
+  warnCheck();
   if (result) showEnd();
   else letComputerPlay();
+}
+
+// Somebody attacks the king of the player who is to move: a red flash, and a buzz on phones that can.
+function warnCheck() {
+  if (!settings.warnCheck || !isHumanTurn() || !rules.isCheck(position)) return;
+  navigator.vibrate?.([250, 100, 250, 100, 500]);
+  const flash = document.createElement('div');
+  flash.className = 'check-flash';
+  flash.addEventListener('animationend', () => flash.remove());
+  document.body.append(flash);
 }
 
 // Asks the computer for a move. Returns null when nobody waits for the answer any more.
@@ -488,8 +500,7 @@ function openMenu() {
   find('draw-button').hidden = !canEnd || (place ? offer === game.human : Boolean(game.human));
   find('resign-button').hidden = !canEnd;
   find('draw-button').textContent = drawWords();
-  find('friend-name-option').hidden = !place;
-  find('friend-name').value = game.friend ?? '';
+  find('names-button').hidden = !place;
   find('promise').textContent = t(place ? 'onlinePromise' : 'promise');
   find('resign-button').textContent = t(game.human ? 'giveUp' : position.turn === WHITE ? 'whiteGivesUp' : 'blackGivesUp');
   // Only the rules that count for this game
@@ -585,11 +596,15 @@ const friendName = saved => saved.friend || t('onlineFriend');
 
 // Opens one of our own online games, and stays connected until you leave it
 function continueOnline(saved) {
+  if (view !== 'home') saveGame();
   clearPlans();
   openGame(saved);
   cursor = game.human === BLACK ? 4 : 60;
-  online.connect(game.place, hearNews);
+  online.connect(game.place, hearNews, noteOnline);
   show('online');
+  warnCheck();
+  prepareNews(game);
+  onlinePush.clear(game.place.table);
 }
 
 // Something changed: a move of the friend, an offer, or the connection itself
@@ -601,6 +616,7 @@ function hearNews() {
   if (isMoved) { letGo(); clearPlans(); }
   draw();
   slideLast(isMoved, count);
+  if (isMoved) warnCheck();
 }
 
 // Shows the move that just came in, if it was only one
@@ -697,7 +713,7 @@ function openInvite() {
 // Another game with the same friend, with the colours the other way round. Whoever asks first makes the table.
 // The other one finds the name of that table in the lines of the old game.
 async function playRematch() {
-  const old = game, { next, place, friend, variant, human } = old;
+  const old = game, { next, place, variant, human } = old;
   for (const button of [find('rematch-button'), find('again-button')]) button.disabled = true;
   try {
     const saved = next && readOnlineGame(next.table);
@@ -706,13 +722,13 @@ async function playRematch() {
       const { place: seat, setup } = await online.join(next.table);
       if (!readSetup(setup)) throw new Error('onlineGone');
       if (game !== old) return;                            // you left in the meantime
-      startOnlineGame(seat, setup, friend);
+      startOnlineGame(seat, setup, old);
       continueOnline(game);
     } else {
       const setup = makeSetup(variant, -human), seat = await online.open('chess', setup);
       if (game !== old || view !== 'online') return;
       sayLine('next ' + seat.table);
-      startOnlineGame(seat, setup, friend);
+      startOnlineGame(seat, setup, old);
       saveGame();
       continueOnline(game);
     }
@@ -754,17 +770,80 @@ function drawOnlineList() {
     const canGo = isOnlineOver(saved) || !full;
     return `<li class="mode ${isMyOnlineTurn(saved) ? 'my-turn' : ''}">
       <div><h2></h2><p></p></div>
-      ${canGo ? `<button class="new" data-remove="${table}">${t('onlineRemove')}</button>` : ''}
+      <button class="small-button" data-rename="${table}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg></button>
+      ${canGo ? `<button class="small-button" data-remove="${table}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></svg></button>` : ''}
       <button class="play" data-table="${table}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
     </li>`;
   }).join('');
   // A name can hold any character, so it goes in as text and never as HTML
   games.forEach((saved, i) => {
-    const row = find('online-list').children[i], name = friendName(saved);
+    const row = find('online-list').children[i], name = saved.title || friendName(saved);
     row.querySelector('h2').textContent = name;
     row.querySelector('p').textContent = describeOnlineGame(saved);
     row.querySelector('.play').setAttribute('aria-label', t('continueMode', { name }));
+    row.querySelector('[data-rename]').setAttribute('aria-label', t('onlineRename', { name }));
+    row.querySelector('[data-remove]')?.setAttribute('aria-label', t('onlineRemove', { name }));
   });
+  find('push-option').hidden = !onlinePush.canUse;
+  find('push-on').checked = onlinePush.isOn;
+  // Browsers on an iPhone can only do this from the home screen
+  if (!onlinePush.canUse && /iPhone|iPad/.test(navigator.userAgent)) showPushProblem('pushIPhone');
+}
+
+/* Your own names for a game and for your friend */
+
+let renamed = null;      // the game that the pop-up is open for
+
+function openNames(saved) {
+  renamed = saved;
+  find('game-name').value = saved.title ?? '';
+  find('friend-name').value = saved.friend ?? '';
+  find('names-dialog').showModal();
+}
+
+function saveNames() {
+  // The friend may have moved in the meantime, so we take the newest version
+  const saved = renamed === game ? game : readOnlineGame(renamed.place.table);
+  if (!saved) return;
+  saved.title = find('game-name').value.trim();
+  saved.friend = find('friend-name').value.trim();
+  updateOnlineGame(saved);
+  prepareNews(saved);
+  draw();
+}
+
+/* Notifications, see online-push.js */
+
+const pushWords = saved => {
+  const name = friendName(saved), texts = { turn: 'pushTurn', check: 'pushCheck', offer: 'pushOffer', over: 'pushOver', again: 'onlineAgain', joined: 'pushJoined' };
+  return Object.fromEntries(Object.entries(texts).map(([note, key]) => [note, t(key, { name })]));
+};
+
+// Makes sure that the news of this game can arrive, with the right names. Does nothing while notifications are off.
+async function prepareNews(saved) {
+  onlinePush.remember(saved.place.table, `${t('gameName')}: ${saved.title || friendName(saved)}`, pushWords(saved));
+  if (!await onlinePush.sync(saved.place)) return;
+  const { push } = saved.place, newest = saved === game ? game : readOnlineGame(saved.place.table);
+  if (!newest) return;
+  newest.place.push = push;
+  updateOnlineGame(newest);
+}
+
+const prepareAllNews = () => Promise.all(readOnlineGames().filter(saved => !isOnlineOver(saved))
+  .map(saved => prepareNews(game?.place?.table === saved.place.table && view === 'online' ? game : saved)));
+
+// Returns the key of a text when it did not work
+async function switchPush(isWanted) {
+  try {
+    if (isWanted) await onlinePush.turnOn(); else await onlinePush.turnOff();
+  } catch (problem) { return problem.message; }
+  prepareAllNews();
+  return null;
+}
+
+function showPushProblem(key) {
+  find('push-problem').hidden = !key;
+  find('push-problem').textContent = key ? t(key) : '';
 }
 
 // Asks the server for news about all games that go on, at most once a minute.
@@ -854,6 +933,26 @@ find('undo-button').addEventListener('click', undoMove);
 find('hint-button').addEventListener('click', askHint);
 find('new-button').addEventListener('click', () => openNewDialog(game.mode));
 find('invite-button').addEventListener('click', openInvite);
+find('notify-button').addEventListener('click', async () => {
+  find('notify-button').disabled = true;
+  const problem = await switchPush(true);
+  find('notify-button').disabled = false;
+  if (view !== 'online') return;
+  draw();
+  find('message').textContent = t(problem ?? 'pushIsOn');
+});
+find('push-on').addEventListener('change', async () => {
+  const box = find('push-on');
+  box.disabled = true;
+  showPushProblem(await switchPush(box.checked));
+  box.disabled = false;
+  box.checked = onlinePush.isOn;
+});
+find('names-button').addEventListener('click', () => {
+  find('menu-dialog').close();
+  openNames(game);
+});
+find('names-form').addEventListener('submit', saveNames);
 find('accept-button').addEventListener('click', () => { endGame(0, 'agreed'); finish(); });
 find('rematch-button').addEventListener('click', playRematch);
 find('home-button').addEventListener('click', () => show('home'));
@@ -914,10 +1013,12 @@ find('online-new-button').addEventListener('click', () => {
   openNewDialog('online');
 });
 find('online-list').addEventListener('click', event => {
-  const { table, remove } = event.target.closest('button')?.dataset ?? {};
+  const { table, rename, remove } = event.target.closest('button')?.dataset ?? {};
   if (table) continueOnline(readOnlineGame(table));
+  if (rename) openNames(readOnlineGame(rename));
   if (!remove) return;
   removeOnlineGame(remove);
+  onlinePush.forget(remove);
   draw();
   if (!readOnlineGames().length) find('online-dialog').close();
 });
@@ -931,12 +1032,6 @@ find('join-dialog').addEventListener('close', () => {
   invitation = null;
   history.replaceState(null, '', location.pathname + location.search);
 });
-find('friend-name').addEventListener('input', () => {
-  game.friend = find('friend-name').value.trim();
-  saveGame();
-  draw();
-});
-
 // Connects a checkbox to a setting.
 function connectOption(id, name) {
   find(id).checked = settings[name];
@@ -947,6 +1042,7 @@ function connectOption(id, name) {
   });
 }
 connectOption('show-moves', 'showMoves');
+connectOption('warn-check', 'warnCheck');
 connectOption('turn-board', 'turnBoard');
 
 /* ---------- Keyboard, for playing on a computer ----------
@@ -983,3 +1079,9 @@ useLanguage(draw);
 
 // Normally the start screen, or straight into a game when the address says so
 openAddress();
+
+onlinePush.start().then(() => {
+  if (!onlinePush.isOn) return;
+  prepareAllNews();                                        // the browser can change its address, and the player the language
+  draw();
+});

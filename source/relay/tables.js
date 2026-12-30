@@ -13,21 +13,26 @@
     POST /play              { game, key, setup }  makes a table. Answer: { table }
     GET  /play/<table>                            what an invitation shows: { game, setup, full }
     POST /play/<table>      { key }               takes the second seat. Answer: { game, setup, full }
+    POST /play/<table>      { key, push }         where to send the notifications for this seat, see push.js
     GET  /play/<table>?from=3   with a key        the lines from number 3: { lines, full }
+    GET  /play/push-key                           the public half of the key that signs notifications: { publicKey }
     WebSocket /play/<table>                       the game itself, see webSocketMessage()
 
   The key is a long random text that the phone made up. Whoever has it, sits on that seat.
-  We keep no names and no internet addresses, and a table disappears two months after its last line.
+  We keep no names and no internet addresses. Only a player who wants notifications leaves the address that the
+  browser made for that, and it stands at that one table. A table disappears two months after its last line.
 */
 import { DurableObject } from 'cloudflare:workers';
+import { isSubscription, makeSigningKey, sendPush } from './push.js';
 
 const TABLES_PER_DAY = 1000;        // from everybody together
 const TABLES_PER_SENDER = 100;      // a day from one internet address. A whole school can share one address.
-const LARGEST_REQUEST = 1000;       // characters
+const LARGEST_REQUEST = 1500;       // characters
 const LONGEST_SETUP = 300;
 const LONGEST_LINE = 200;
 const MOST_LINES = 2000;            // at one table
 const MOST_VISITORS = 8;            // connections at one table: two players, and some that broke off
+const SILENCE = 70 * 1000;          // milliseconds. A phone says "ping" every 25 seconds, so after this it is gone.
 const KEEP = 60 * 24 * 3600 * 1000; // milliseconds after the last line
 
 const isKey = key => typeof key === 'string' && /^[A-Za-z0-9_-]{22}$/.test(key);
@@ -55,7 +60,9 @@ export async function onlinePlay(request, env, sender) {
 
   const { pathname, searchParams } = new URL(request.url);
   const name = pathname.match(/^\/play\/([A-Za-z0-9_-]{22})$/)?.[1];
-  if (!name && pathname !== '/play') return answer(404);
+  if (pathname === '/play/push-key' && request.method === 'GET') {
+    try { return answer(200, { publicKey: (await signingKeyOf(env)).publicKey }); } catch { return answer(503); }
+  }
   const table = name && env.TABLE.get(env.TABLE.idFromName(name));
 
   try {
@@ -64,10 +71,15 @@ export async function onlinePlay(request, env, sender) {
       const key = request.headers.get('Authorization')?.replace('Bearer ', '');
       return answer(...await table.look(key, Number(searchParams.get('from')) || 0));
     }
-    if (request.method !== 'POST') return answer(404);
+    if (request.method !== 'POST' || (!table && pathname !== '/play')) return answer(404);
 
     const sent = await readObject(request);
     if (!sent || !isKey(sent.key)) return answer(400);
+    if (table && sent.push) {
+      if (!isSubscription(sent.push, env.PUSH_HOSTS)) return answer(400);
+      const { endpoint, p256dh, auth } = sent.push;
+      return answer(...await table.setPush(sent.key, { endpoint, p256dh, auth }));
+    }
     if (table) return answer(...await table.join(sent.key));
 
     const { game, setup, key } = sent;
@@ -81,6 +93,9 @@ export async function onlinePlay(request, env, sender) {
     return answer(503);              // the phone tries again later
   }
 }
+
+// The key that signs our notifications. There is only one, and the doorman keeps it.
+const signingKeyOf = env => env.DOORMAN.get(env.DOORMAN.idFromName('all')).signingKey();
 
 // Returns null when it is too long or not an object
 async function readObject(request) {
@@ -124,9 +139,37 @@ export class Table extends DurableObject {
       table.keys[1] = key;
       await this.ctx.storage.put('table', table);
       this.tellWhoIsHere();
+      this.ctx.waitUntil(this.notify(0, 'joined'));
     }
     // The same key again: our first answer got lost
     return table.keys[1] === key ? [200, { game: table.game, setup: table.setup, full: true }] : [409];
+  }
+
+  async setPush(key, subscription) {
+    const table = await this.ctx.storage.get('table'), seat = table?.keys.indexOf(key) ?? -1;
+    if (seat < 0) return [404];
+    await this.ctx.storage.put('push ' + seat, subscription);
+    return [200];
+  }
+
+  // Sends a notification to a player who wants them and is not looking at the game now
+  async notify(seat, note) {
+    if (this.isHere(seat)) return;
+    const name = 'push ' + seat, subscription = await this.ctx.storage.get(name);
+    if (!subscription) return;
+    try {
+      const { game } = await this.ctx.storage.get('table'), table = this.ctx.id.name;
+      if (!await sendPush(subscription, { game, table, note }, table, await signingKeyOf(this.env), this.env.SITE)) await this.ctx.storage.delete(name);
+    } catch { /* then this one does not arrive */ }
+  }
+
+  // A phone without internet cannot say goodbye. Then its connection still seems open, but it is silent.
+  isHere(seat, leaving) {
+    return this.ctx.getWebSockets().some(phone => {
+      const { seat: place, since } = phone.deserializeAttachment() ?? {};
+      if (phone === leaving || place !== seat || phone.readyState !== WebSocket.OPEN) return false;
+      return Date.now() - Math.max(since, this.ctx.getWebSocketAutoResponseTimestamp(phone)?.getTime() ?? 0) < SILENCE;
+    });
   }
 
   async fetch() {
@@ -139,7 +182,8 @@ export class Table extends DurableObject {
 
   /* What a phone may say:
        { key, from }   first: who it is, and how many lines it has
-       { n, text }     a new line, which must be number n. If the phone missed a line, it gets that first.
+       { n, text, note }  a new line, which must be number n. If the phone missed a line, it gets that first.
+                          The note is one word that goes into the notification for the other player, such as "check".
      What we say:
        { from, lines }  the lines from that number on, each { seat, text }
        { full, here }   is the second seat taken, and is the other player connected now? */
@@ -153,13 +197,13 @@ export class Table extends DurableObject {
       const table = await this.ctx.storage.get('table');
       const place = table && isKey(sent.key) ? table.keys.indexOf(sent.key) : -1;
       if (place < 0) return phone.close(4403, 'no seat');
-      phone.serializeAttachment({ seat: place });
+      phone.serializeAttachment({ seat: place, since: Date.now() });
       const from = Number.isInteger(sent.from) && sent.from > 0 ? sent.from : 0;
       phone.send(JSON.stringify({ from, lines: await this.linesFrom(from) }));
       return this.tellWhoIsHere();
     }
 
-    const { n, text } = sent;
+    const { n, text, note } = sent;
     if (!Number.isInteger(n) || n < 0 || typeof text !== 'string' || !text || text.length > LONGEST_LINE) return phone.close(4400, 'not a line');
     const count = await this.countLines();
     if (n !== count) return phone.send(JSON.stringify({ from: n, lines: await this.linesFrom(n) }));
@@ -167,6 +211,7 @@ export class Table extends DurableObject {
     const line = { seat, text };
     await this.ctx.storage.put(nameOfLine(n), { ...line, at: Date.now() });
     this.tell(() => ({ from: n, lines: [line] }));
+    if (typeof note === 'string' && /^[a-z]{1,12}$/.test(note)) this.ctx.waitUntil(this.notify(1 - seat, note));
   }
 
   webSocketClose(phone) { return this.leave(phone); }
@@ -188,9 +233,7 @@ export class Table extends DurableObject {
   async tellWhoIsHere(leaving) {
     const table = await this.ctx.storage.get('table');
     if (!table) return;
-    const seats = this.ctx.getWebSockets().filter(phone => phone !== leaving && phone.readyState === WebSocket.OPEN)
-      .map(phone => phone.deserializeAttachment()?.seat);
-    this.tell(seat => ({ full: table.keys[1] !== null, here: seats.includes(1 - seat) }), leaving);
+    this.tell(seat => ({ full: table.keys[1] !== null, here: this.isHere(1 - seat, leaving) }), leaving);
   }
 
   async lastLine() {
@@ -224,7 +267,7 @@ const nameOfLine = n => 'line ' + String(n).padStart(5, '0');
 
 /* ---------- The doorman ----------
    Counts the new tables of today, so that nobody can use up our free share of Cloudflare. Internet addresses
-   are only in its working memory and are never stored. */
+   are only in its working memory and are never stored. It also keeps the key that signs the notifications. */
 export class Doorman extends DurableObject {
   senders = new Map();
 
@@ -240,5 +283,16 @@ export class Doorman extends DurableObject {
     this.senders.set(sender, fromSender + 1);
     await this.ctx.storage.put('today', { day, count: today.count + 1 });
     return true;
+  }
+
+  // Never throw this key away: the phones that want notifications know it, and accept no other.
+  async signingKey() {
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const saved = await this.ctx.storage.get('signing key');
+      if (saved) return saved;
+      const key = await makeSigningKey();
+      await this.ctx.storage.put('signing key', key);
+      return key;
+    });
   }
 }

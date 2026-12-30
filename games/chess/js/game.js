@@ -98,14 +98,14 @@ const isMode = name => Object.hasOwn(MODES, name);
 //   left:        with a clock: the milliseconds left for white and black
 //   help:        true after an undo or a hint
 //   counted:     true when it is in the statistics, so that it never counts twice
-//   place, friend, offer, next: only online, see "Online games" below
+//   place, title, friend, offer, next: only online, see "Online games" below
 let game = null;
 
 // These follow from game.moves, see replay():
 let position = null;     // the situation on the board, see rules.js
 let result = null;       // null while the game goes on, otherwise { winner, reason }
 
-const settings = { color: 'white', clock: 'none', showMoves: true, turnBoard: false, ...load(SETTINGS_KEY) };
+const settings = { color: 'white', clock: 'none', showMoves: true, turnBoard: false, warnCheck: true, ...load(SETTINGS_KEY) };
 
 /* ---------- Saving ---------- */
 
@@ -223,7 +223,7 @@ function endGame(winner, reason) {
      'next <table>' after the end: the table where this player waits for another game
    followLines() works out the game from that list. An online game also has:
      place:  what online.js needs: the table, our key, the lines...
-     friend: the name you gave your friend. It stays on this device.
+     title:  the name you gave this game, and friend: the name of your friend. Both stay on this device.
      offer:  the side that offers a draw now, or 0
      next:   { seat, table } of the next game, or null */
 
@@ -271,14 +271,14 @@ function readSetup(setup) {
   return { color, variant, start: variant === 'shuffled' ? startWith(row) : variant === 'antichess' ? ANTICHESS_START : undefined };
 }
 
-function startOnlineGame(place, setup, friend = '') {
+function startOnlineGame(place, setup, { title = '', friend = '' } = {}) {
   const { color, variant, start } = readSetup(setup);
-  openGame({ mode: 'online', variant, level: null, human: place.seat === 0 ? color : -color, ...(start && { start }), moves: [], ended: null, clock: null, left: null, help: false, counted: false, place, friend });
+  openGame({ mode: 'online', variant, level: null, human: place.seat === 0 ? color : -color, ...(start && { start }), moves: [], ended: null, clock: null, left: null, help: false, counted: false, place, title, friend });
   saveGame();
 }
 
 // Works out the moves, the end and the offers from the lines. Skips every line that is not allowed at that moment.
-// The other phone does exactly the same, so both always show the same game.
+// The other phone does exactly the same, so both always show the same game. Gives the position and the end, if any.
 function followLines(played) {
   const position = startOf(played), moves = [];
   let ended = null, end = null, offer = 0, next = null;
@@ -301,6 +301,7 @@ function followLines(played) {
     }
   }
   Object.assign(played, { moves, ended, offer, next });
+  return { position, end };
 }
 
 // Call this after every change in the lines, also when the friend said something.
@@ -309,6 +310,14 @@ function replayOnline() {
   replay();
   countWhenOver();
   saveGame();
+}
+
+// One word about our last line, for the notification that the friend gets. The words are in pushWords() in screen.js.
+function noteOnline() {
+  const now = { ...game }, { position, end } = followLines(now);   // a copy: nothing on the screen may change here
+  if (end) return now.next ? 'again' : 'over';
+  if (now.offer === now.human) return 'offer';
+  return rules.isCheck(position) ? 'check' : 'turn';
 }
 
 function sayLine(text) {

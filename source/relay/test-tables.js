@@ -3,16 +3,34 @@
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
   Tests tables.js on this computer. Nothing goes to the internet. Needs Node.js 22 or later.
-  Use:  npm install wrangler   (once, in a folder outside the project)
+  Use:  npm install wrangler http_ece   (once, in a folder outside the project)
         WRANGLER=<that folder>/node_modules/.bin/wrangler node test-tables.js
+  http_ece is a program of others that opens a locked notification, so it checks if ours are right.
 */
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), http = require('http'), crypto = require('crypto'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 const assert = require('assert');
+const { createRequire } = require('module');
+const { decrypt } = createRequire(fs.realpathSync(process.env.WRANGLER ?? __filename))('http_ece');
 
 const SITE = 'https://1560-games.github.io', PORT = 8797, PLAY = `http://127.0.0.1:${PORT}/play`;
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'tables-'));
-for (const file of ['worker.js', 'tables.js', 'wrangler.jsonc']) fs.copyFileSync(path.join(__dirname, file), path.join(folder, file));
+for (const file of ['worker.js', 'tables.js', 'push.js', 'wrangler.jsonc']) fs.copyFileSync(path.join(__dirname, file), path.join(folder, file));
+fs.writeFileSync(path.join(folder, '.dev.vars'), 'PUSH_HOSTS="https://fcm.googleapis.com https://*.push.apple.com http://127.0.0.1:8796"\n');
+
+// An imitation of a push service
+const pushed = [];
+let pushAnswer = 201;
+const pushService = http.createServer(async (request, response) => {
+  const parts = [];
+  for await (const part of request) parts.push(part);
+  pushed.push({ path: request.url, headers: request.headers, body: Buffer.concat(parts) });
+  response.writeHead(pushAnswer).end();
+}).listen(8796);
+async function nextPush() {
+  for (let i = 0; i < 50 && !pushed.length; i++) await new Promise(done => setTimeout(done, 100));
+  return pushed.shift();
+}
 
 const ask = async (address, { body, key, headers, ...rest } = {}) => {
   const answer = await fetch(PLAY + address, {
@@ -97,11 +115,60 @@ async function test() {
   assert.equal((await ask('/short'))[0], 404);
   assert.equal((await ask('/' + table, { headers: { Origin: 'https://other.example' } }))[0], 403);
   for (const wrong of [{ game: 'chess', setup }, { game: '../x', key: white, setup }, { game: 'chess', key: 'short', setup },
-    { game: 'chess', key: white }, { game: 'chess', key: white, setup: { a: 'x'.repeat(400) } }, { game: 'chess', key: white, setup, more: 'x'.repeat(1000) }]) {
+    { game: 'chess', key: white }, { game: 'chess', key: white, setup: { a: 'x'.repeat(400) } }, { game: 'chess', key: white, setup, more: 'x'.repeat(1500) }]) {
     assert.equal((await ask('', { body: wrong }))[0], 400, JSON.stringify(wrong));
   }
   const [allowed, , { headers }] = await ask('', { method: 'OPTIONS' });
   assert.deepEqual([allowed, headers.get('Access-Control-Allow-Origin')], [204, SITE]);
+
+  // Notifications: only for who wants them, and only while that player is not there
+  const [, { publicKey }] = await ask('/push-key');
+  assert.match(publicKey, /^[A-Za-z0-9_-]{87}$/);
+  assert.equal((await ask('/push-key'))[1].publicKey, publicKey, 'always the same key');
+  const phoneKey = crypto.createECDH('prime256v1'), auth = crypto.randomBytes(16).toString('base64url');
+  phoneKey.generateKeys();
+  const push = { endpoint: 'http://127.0.0.1:8796/anna', p256dh: phoneKey.getPublicKey('base64url'), auth };
+  const [, { table: other }] = await ask('', { body: { game: 'chess', key: white, setup } });
+  for (const wrong of ['https://example.com/x', 'https://push.apple.com.example.com/x', 'http://fcm.googleapis.com/x', 'https://127.0.0.1:8796/x', 'x']) {
+    assert.equal((await ask('/' + other, { body: { key: white, push: { ...push, endpoint: wrong } } }))[0], 400, wrong);
+  }
+  assert.equal((await ask('/' + other, { body: { key: white, push: { ...push, auth: 'x' } } }))[0], 400);
+  assert.equal((await ask('/' + other, { body: { key: makeKey('x'), push } }))[0], 404);
+  assert.equal((await ask('/' + other, { body: { key: white, push } }))[0], 200);
+  const open = ({ body }) => JSON.parse(decrypt(body, { version: 'aes128gcm', privateKey: phoneKey, authSecret: auth }));
+  await ask('/' + other, { body: { key: black } });
+  const first = await nextPush();
+  assert.equal(first.path, '/anna');
+  assert.equal(first.headers.topic, other);
+  assert.deepEqual(open(first), { game: 'chess', table: other, note: 'joined' });
+  const [, token, signer] = first.headers.authorization.match(/^vapid t=(.+), k=(.+)$/), [head, claims, signature] = token.split('.');
+  assert.equal(signer, publicKey);
+  assert.equal(JSON.parse(Buffer.from(claims, 'base64url')).aud, 'http://127.0.0.1:8796');
+  const point = Buffer.from(publicKey, 'base64url');
+  const checkKey = crypto.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: point.subarray(1, 33).toString('base64url'), y: point.subarray(33).toString('base64url') } });
+  assert(crypto.verify('sha256', Buffer.from(`${head}.${claims}`), { key: checkKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(signature, 'base64url')));
+
+  const friend = connect(other, { key: black, from: 0 });
+  await friend.next(); await friend.next();
+  friend.say({ n: 0, text: 'x', note: 'check' });
+  assert.equal(open(await nextPush()).note, 'check');
+  await friend.next();
+  friend.say({ n: 1, text: 'x' });                  // no note, no notification
+  await friend.next();
+  const looking = connect(other, { key: white, from: 0 });
+  await looking.next(); await looking.next(); await friend.next();
+  friend.say({ n: 2, text: 'x', note: 'turn' });    // the other player is looking at the game
+  await friend.next();
+  looking.close();
+  await friend.next();
+  pushAnswer = 410;                                 // notifications were turned off
+  friend.say({ n: 3, text: 'x', note: 'over' });
+  assert.equal(open(await nextPush()).note, 'over');
+  await friend.next();
+  friend.say({ n: 4, text: 'x', note: 'turn' });
+  await friend.next();
+  await new Promise(done => setTimeout(done, 500));
+  assert.equal(pushed.length, 0);
 
   // One address can make 100 tables a day, somebody else can still make one after that
   const makeTables = (count, address) => Promise.all(Array.from({ length: count }, () =>
@@ -129,6 +196,7 @@ server.stderr.on('data', part => log += part);
     failed = 1;
   }
   process.kill(-server.pid);
+  pushService.close();
   fs.rmSync(folder, { recursive: true, force: true });
   process.exit(failed);
 })();

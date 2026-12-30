@@ -23,7 +23,11 @@ this address and the daily limits of the free plan. The top of the file explains
 is the other side. To give it a server of its own: move `tables.js`, its two lines under `durable_objects` and its line under
 `migrations` to a new Worker, and put the new address in `ONLINE_SERVER` in online.js. Games that are going on then stop.
 
-It keeps the moves, two random keys and the time of each move, no names or internet addresses. At most 1000 new games a day,
+`push.js` sends the notifications, for players who turned them on. It makes its own signing key the first time and keeps it in
+the `Doorman`. Without that key all notifications stop until players turn them on again, so never delete that object.
+
+It keeps the moves, two random keys and the time of each move, no names or internet addresses. Who wants notifications also
+leaves the address that the browser made for them, at that one game. At most 1000 new games a day,
 100 from one internet address. A game disappears two months after its last move.
 
 ## Files
