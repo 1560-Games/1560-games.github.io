@@ -59,6 +59,7 @@ function draw() {
   find('hint-text').textContent = t(hint === null ? 'hint' : 'doIt');
   find('new-button').hidden = Boolean(place) && !finished;             // first finish this one, or give up
   if (hasOnline) onlineScreen.drawButtons();                           // among them is one for the next game
+  if (hasGroups) onlineGroupScreen.draw(place ? game : null);
   find('go-on-button').hidden = !table.over || busy === 'moving' || (Boolean(place) && finished);
   find('go-on-button').textContent = t(finished ? 'playAnother' : 'nextRound');
   say(messageText());
@@ -83,6 +84,7 @@ function messageText() {
 const COMPUTER_NAMES = ['Nora', 'Emil', 'Lina'];
 function nameOf(player) {
   if (game.people === 1 && player === me()) return t('you');
+  if (game.group) return onlineGroupScreen.nameOf(game, game.group.order[player]);
   if (game.place) return friendName(game);
   if (typeof playerName === 'function') return playerName(player);
   if (isPerson(player)) return t('playerNumber', { n: player + 1 });
@@ -95,11 +97,12 @@ const asHtml = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt()};`
 // The names, with a mark in the player's colour. With FEATURES.facing there is one above and one below the board.
 function drawPlayers() {
   const { table, goal } = game, scores = goal ? totals() : [];
+  const noteOf = player => (game.group ? onlineGroupScreen.noteOf(game, game.group.order[player]) : isHere(player) ? t('onlineNow') : '');
   const line = player => {
     const { text = '', label = text } = typeof playerText === 'function' ? playerText(player) : {};
-    const isOn = !table.over && table.turn === player;
+    const isOn = !table.over && table.turn === player, note = noteOf(player);
     return `<li class="player ${isOn ? 'on-turn' : ''}" ${isOn ? 'aria-current="true"' : ''}><i class="mark ${typeof markOf === 'function' ? markOf(player) : 'p' + player}"></i>
-      <b>${asHtml(nameOf(player))}${isHere(player) ? `<small>${t('onlineNow')}</small>` : ''}${goal ? `<small>${t('scoreOf', { n: scores[player], goal })}</small>` : ''}</b>${text === '' ? '' : `<span class="count" aria-label="${label}">${text}</span>`}</li>`;
+      <b>${asHtml(nameOf(player))}${note ? `<small>${note}</small>` : ''}${goal ? `<small>${t('scoreOf', { n: scores[player], goal })}</small>` : ''}</b>${text === '' ? '' : `<span class="count" aria-label="${label}">${text}</span>`}</li>`;
   };
   const isHere = player => game.place && player !== me() && online.status.here;
   const show = (id, players) => {
@@ -115,7 +118,8 @@ function drawPlayers() {
 function endTitle() {
   const { finished, table, people } = game, winner = finished ? game.winner : table.over.winner, kind = finished ? 'Game' : 'Round';
   if (winner === -1) return t(finished ? 'draw' : 'nobodyWinsRound');
-  if (people === 1 && areTogether(me(), winner)) return t('youWin' + kind);
+  if (game.group && ['out', 'left'].includes(game.group.state[game.group.order[winner]])) return t('someoneWins' + kind, { name: t('computer') });
+  if (people === 1 && isPerson(me()) && areTogether(me(), winner)) return t('youWin' + kind);
   const partner = Array.from({ length: game.players }, (_, player) => player).find(player => player !== winner && areTogether(winner, player));
   const name = partner === undefined ? nameOf(winner) : t('twoNames', { one: nameOf(Math.min(winner, partner)), two: nameOf(Math.max(winner, partner)) });
   return t('someoneWins' + kind, { name });
@@ -306,6 +310,7 @@ function makeDialogs() {
       ${choiceHtml('players', 'howMany')}
       ${choiceHtml('goal', 'howLong')}
       ${choiceHtml('start', 'whoStarts')}
+      ${hasGroups ? groupChoicesHtml : ''}
       ${extraRules().map(optionHtml).join('')}
       <!-- A tap on a level starts the game -->
       <div id="level-list" class="level-list"></div>
@@ -351,7 +356,7 @@ const allOptions = () => [
   { name: 'showMoves' },
   ...(typeof OPTIONS === 'undefined' ? [] : OPTIONS),
   ...(FEATURES.facing ? [{ name: 'faceEachOther', only: () => game.people === 2 }] : []),
-  { name: 'fast', only: () => game.people < game.players && !game.place }
+  { name: 'fast', only: () => game.people < game.players && (!game.place || Boolean(game.group)) }
 ];
 
 const extraRules = () => (typeof EXTRA_RULES === 'undefined' ? [] : EXTRA_RULES);
@@ -374,7 +379,7 @@ function openNewDialog(mode, forOnline = null) {
   const { goals = [0] } = MODES[mode], most = Math.max(...MODES[mode].players);
   find('new-title').textContent = t('newGameIn', { name: t(mode) });
   if (hasOnline) drawOnlineChoice();
-  drawChoice('people', dialogOnline ? [[2, '']] : isForTwo() ? [[1, t('computer')], [2, t('aFriend')]] : Array.from({ length: most }, (_, i) => [i + 1, i + 1]));
+  drawChoice('people', dialogOnline ? onlinePeople(most) : isForTwo() ? [[1, t('computer')], [2, t('aFriend')]] : Array.from({ length: most }, (_, i) => [i + 1, i + 1]));
   drawChoice('goal', goals.map(n => [n, n ? t('points', { n }) : t('oneRound')]));
   drawChoice('start', [[0, t('you')], [1, dialogOnline ? t('onlineFriend') : t('computer')], [2, t('random')]]);
   find('level-list').innerHTML = Object.keys(LEVELS).map(level =>
@@ -388,13 +393,15 @@ function openNewDialog(mode, forOnline = null) {
 // Not every choice makes sense together with the others
 function showChoices() {
   const people = chosen('people');
-  drawChoice('players', MODES[dialogMode].players.filter(n => (dialogOnline ? n === people : n >= people)).map(n => [n, n]));
+  drawChoice('players', MODES[dialogMode].players.filter(n => (dialogOnline && !hasGroups ? n === people : n >= people)).map(n => [n, n]));
   const isFull = chosen('players') === people;             // no computer players
-  find('level-list').hidden = isFull;
+  find('level-list').hidden = isFull || Boolean(dialogOnline);
   if (find('fair-play')) find('fair-play').hidden = isFull;
-  find('start-button').hidden = !isFull;
+  find('start-button').hidden = !isFull && !dialogOnline;
   for (const { name, fits } of extraRules()) find(name + '-option').hidden = !fits({ mode: dialogMode, players: chosen('players') });
-  if (!FEATURES.asksStart || (people > 1 && !dialogOnline)) find('start-choice').hidden = true;
+  // In a group chance decides who starts
+  find('start-choice').hidden = !FEATURES.asksStart || (dialogOnline ? chosen('players') > 2 : people > 1);
+  if (hasGroups) drawGroupChoices();
 }
 
 // The ticked extra rules
@@ -417,7 +424,7 @@ function showEnd() {
   if (view === 'home' || !game.table.over || document.querySelector('dialog[open]')) return;
   const { finished, rounds, goal, players } = game;
   find('end-title').textContent = endTitle();
-  find('end-text').textContent = game.table.over.resigned ? t(isWon() ? 'onlineFriendGaveUp' : 'onlineYouGaveUp') : describeEnd();
+  find('end-text').textContent = game.table.over.resigned ? t(game.group ? 'groupNobody' : isWon() ? 'onlineFriendGaveUp' : 'onlineYouGaveUp') : describeEnd();
   find('end-scores').innerHTML = goal ? scoreTable(Array.from({ length: players }, (_, player) => asHtml(nameOf(player))), rounds) : typeof endDetails === 'function' ? endDetails() : '';
   find('next-button').textContent = t(finished ? 'playAnother' : 'nextRound');
   if (hasOnline) drawOnlineEnd();

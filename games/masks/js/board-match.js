@@ -39,7 +39,7 @@
     makeRules() and makeComputer() may not use anything from outside themselves, see makeWorker() below.
     If the computer needs more, such as a big table of numbers, a function workerParts() gives it as JavaScript text.
   - screen.js can have extraDetails() and extraFacts(games) for the statistics page.
-  A friend on another phone: see board-match-online.js.
+  Friends on other phones: see board-match-online.js.
 */
 
 const rules = makeRules();
@@ -50,13 +50,16 @@ const saveKey = mode => `${STORAGE_NAME}.game.${mode}`;
 
 const isMode = name => Object.hasOwn(MODES, name);
 
-// Can you play this game with a friend on another phone? And in which modes: those for two.
+// Can you play this game with a friend on another phone? And in which modes for just the two of you?
 const hasOnline = typeof onlineGames !== 'undefined';
 const onlineModes = () => Object.keys(MODES).filter(mode => MODES[mode].players.includes(2));
 
+// Also with three or more people, or with computer players? Then the page loads online-group.js too.
+const hasGroups = hasOnline && typeof onlineGroup !== 'undefined';
+
 // The current game, null until one is started or loaded:
 //   mode, level: a key of MODES and of LEVELS. The level is null when only people play
-//   players:  how many play. Player 0 is you, but online you can also be player 1, see me()
+//   players:  how many play. Player 0 is you, but online you can be any of them, see me()
 //   people:   how many of them are persons on this phone. They come first: with 2 people, those are players 0 and 1.
 //   goal:     the points that win the game, or 0 for a single round
 //   extra:    the ticked extra rules, for example { playOn: true }
@@ -140,11 +143,11 @@ function dealRound() {
   game.past = [];
 }
 
-// Your number. On one phone player 0 is you, online it is your seat at the table.
-const me = () => game.place?.seat ?? 0;
+// Your number. On one phone player 0 is you, online it is your seat at the table. In a group the teams can change that.
+const me = () => (game.group ? game.group.order.indexOf(game.place.seat) : game.place?.seat ?? 0);
 
-// Does somebody at this phone play for this player?
-const isPerson = player => (game.place ? player === me() : player < game.people);
+// Does somebody at this phone play for this player? In a group the computer can play for you.
+const isPerson = player => (game.place ? player === me() && (!game.group || onlineGroup.isPerson(game.group, game.place.seat)) : player < game.people);
 const isPersonsTurn = () => !game.table.over && isPerson(game.table.turn);
 const allowedMoves = () => (game.table.over ? [] : rules.allowedMoves(game.table));
 
@@ -176,8 +179,8 @@ const totals = () => Array.from({ length: game.players }, (_, player) => game.ro
 
 const areTogether = (one, other) => one === other || Boolean(rules.areTogether?.(game.table, one, other));
 
-// Did you win, alone or with your partner?
-const isWon = () => game.winner >= 0 && areTogether(me(), game.winner);
+// Did you win, alone or with your partner? Not when the computer had to finish it for you.
+const isWon = () => game.winner >= 0 && isPerson(me()) && areTogether(me(), game.winner);
 
 function finishRound() {
   const { winner, points } = game.table.over;
@@ -231,8 +234,8 @@ function makeWorker() {
 }
 
 // Use it with await: the answer is a move. The seed decides what the computer does by chance.
-function askComputer(level, seed) {
-  const question = { table: game.table, level, seed };
+function askComputer(level, seed, table = game.table) {
+  const question = { table, level, seed };
   return new Promise(resolve => {
     giveAnswer = move => { giveAnswer = null; resolve(move); };
     // Without a worker the game still works, but the page freezes while the computer thinks

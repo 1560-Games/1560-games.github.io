@@ -7,6 +7,8 @@
   This file is the same in every game. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy" to copy it to the games that load it.
 
+  A game for groups also loads online-group-screen.js. This file asks that one for everything that is different then.
+
   Call onlineScreen.start({ ... }) before useLanguage(), after onlineGames.start(), with:
     show(saved)         put this online game on the screen. From then on `saved` is the open game: online-screen.js
                         changes that same object, so don't make a copy.
@@ -21,6 +23,7 @@
     describeSetup(setup)    for who got an invitation, such as "Normal chess, and you play black"
     describeResult(result)  one line about a round that is over, such as "Checkmate". See resultOf() in online-games.js.
     noteOf(saved)       one word about our last line, for the notification: 'turn', 'offer', 'over', or your own, see words
+    hasComputers(saved) only for groups: is a computer player on turn?
     words(name)         may be left out. Your own notifications: { check: 'CHECK! Anna attacks your king.' }
 
   The game can use:
@@ -28,7 +31,8 @@
     onlineScreen.openTable(table)    for an address with an invitation, see invitedTable() in online.js
     onlineScreen.open(saved)         opens a saved game
     onlineScreen.leave()             call it when another screen comes
-    await onlineScreen.invite(setup)            makes a table, and shows the link. Throws an error with a key of a text.
+    await onlineScreen.invite(setup, options)   makes a table, and shows the link. Throws an error with a key of a text.
+                                                options are only for a group, see open() in online.js
     await onlineScreen.askRound(saved, setup)   starts a new round with a friend. Throws one too.
     onlineScreen.say(text)           says a line in the open game
     onlineScreen.drawButtons()       call it when you draw the game
@@ -55,20 +59,20 @@ document.body.insertAdjacentHTML('beforeend', `
   <dialog id="names-dialog" aria-labelledby="names-title">
     <h2 id="names-title" data-text="onlineNames"></h2>
     <form id="names-form" method="dialog">
-      <label class="name-option"><span data-text="onlineFriendName"></span>
+      <label class="name-option"><span id="friend-name-label" data-text="onlineFriendName"></span>
         <input id="friend-name" class="text-field" maxlength="20" autocomplete="off" enterkeyhint="done">
       </label>
       <label class="name-option"><span data-text="onlineGameName"></span>
         <input id="game-name" class="text-field" maxlength="24" autocomplete="off" enterkeyhint="done">
       </label>
-      <p class="promise" data-text="onlineFriendNameAbout"></p>
+      <p id="friend-name-about" class="promise" data-text="onlineFriendNameAbout"></p>
       <button class="main-button" data-text="onlineSave"></button>
     </form>
     <button class="plain-button" data-close-online data-text="onlineClose"></button>
   </dialog>
   <dialog id="invite-dialog" aria-labelledby="invite-title">
     <h2 id="invite-title" data-text="onlineInviteTitle"></h2>
-    <p data-text="onlineInviteAbout"></p>
+    <p id="invite-about" data-text="onlineInviteAbout"></p>
     <input id="invite-link" class="text-field" readonly data-label="onlineInviteTitle">
     <button id="send-button" class="main-button" autofocus><span role="status" data-text="onlineSend"></span></button>
     <button class="plain-button" data-close-online data-text="onlineClose"></button>
@@ -76,6 +80,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <dialog id="join-dialog" aria-labelledby="join-title">
     <h2 id="join-title" data-text="onlineInvited"></h2>
     <p id="join-text" role="status"></p>
+    <div id="join-group" hidden></div>
     <button id="join-button" class="main-button"></button>
     <button class="plain-button" data-close-online data-text="onlineClose"></button>
   </dialog>
@@ -83,10 +88,11 @@ document.body.insertAdjacentHTML('beforeend', `
     <h2 id="together-title"></h2>
     <p id="together-news" role="status" hidden></p>
     <dl id="together-facts" class="facts"></dl>
+    <div id="together-ranking" hidden></div>
     <p id="together-all" hidden></p>
     <h3 id="together-last" data-text="onlineLast"></h3>
     <ul id="together-list" class="together-list"></ul>
-    <p class="promise" data-text="onlineResultsAbout"></p>
+    <p id="together-about" class="promise" data-text="onlineResultsAbout"></p>
     <button class="main-button" data-close-online data-text="onlineClose"></button>
   </dialog>`);
 
@@ -108,6 +114,12 @@ document.querySelector('.tools').insertAdjacentHTML('afterbegin', `
 const onlineScreen = (() => {
   const part = id => document.getElementById(id);
   const tableOf = saved => saved.place.table;
+  const isGroup = saved => isGroupTable(saved.place);
+  // Another text in a pop-up. It stays right when the player changes the language.
+  function setText(id, key) {
+    part(id).dataset.text = key;
+    part(id).textContent = t(key);
+  }
   let game = null;                                         // what the game gave to start()
   let open = null;                                         // the saved game on the screen, or null
   let shownRound = -1;                                     // the round that the game drew last
@@ -131,7 +143,7 @@ const onlineScreen = (() => {
     online.connect(saved.place, hearNews, () => {
       onlineGames.catchUp(saved);                          // the line that goes now has to count already
       return game.noteOf(saved);
-    });
+    }, () => game.hasComputers?.(saved) ?? false);
     game.show(saved);
     showMissedEnd();
     storeWords(saved);
@@ -144,6 +156,7 @@ const onlineScreen = (() => {
   }
 
   function hearNews() {
+    keepNames(open.place);
     onlineGames.catchUp(open);
     onlineGames.keep(open);
     const isNewRound = open.place.round !== shownRound;
@@ -188,8 +201,8 @@ const onlineScreen = (() => {
 
   /* ---------- A new round ---------- */
 
-  async function invite(setup) {
-    openGame(onlineGames.create(await online.open(onlineGames.name, setup), setup));
+  async function invite(setup, options) {
+    openGame(onlineGames.create(await online.open(onlineGames.name, setup, options), setup));
     openInvite();
   }
 
@@ -224,12 +237,14 @@ const onlineScreen = (() => {
   /* ---------- Invitations ---------- */
 
   function openInvite() {
+    setText('invite-title', isGroup(open) ? 'groupInviteTitle' : 'onlineInviteTitle');
+    setText('invite-about', isGroup(open) ? 'groupInviteAbout' : 'onlineInviteAbout');
     part('invite-link').value = inviteLink(tableOf(open));
     part('send-button').firstElementChild.textContent = t('onlineSend');
     part('invite-dialog').showModal();
   }
 
-  let invitation = null;   // { table, setup } while the pop-up of an invitation is open. No setup yet: still asking.
+  let invitation = null;   // { table, setup, people } while the pop-up of an invitation is open. No setup yet: still asking.
 
   // The table from a link or a notification: one of ours, or an invitation
   async function openTable(table) {
@@ -248,11 +263,11 @@ const onlineScreen = (() => {
     part('join-button').hidden = true;
     if (!part('join-dialog').open) part('join-dialog').showModal();
     try {
-      const { game: name, setup, full } = await online.ask(table);
+      const { game: name, setup, full, people } = await online.ask(table);
       if (invitation?.table !== table) return;             // closed in the meantime
       if (full) throw new Error('onlineFull');
-      if (name !== onlineGames.name || !onlineGames.isRight(setup)) throw new Error('onlineGone');
-      invitation.setup = setup;
+      if (name !== onlineGames.name || !onlineGames.isRight(setup, people?.length)) throw new Error('onlineGone');
+      Object.assign(invitation, { setup, people });
       drawInvitation();
     } catch (problem) {
       if (invitation?.table === table) drawInvitation(problem.message);
@@ -261,7 +276,9 @@ const onlineScreen = (() => {
 
   // `problem` is a key in online-texts.js
   function drawInvitation(problem = null) {
-    const button = part('join-button');
+    const button = part('join-button'), isForGroup = !problem && invitation.people?.length > 2;
+    part('join-group').hidden = !isForGroup;
+    if (isForGroup) onlineGroupScreen.drawInvitation(part('join-group'), invitation.people);
     part('join-text').textContent = problem ? t(problem) : game.describeSetup(invitation.setup);
     button.hidden = ['onlineFull', 'onlineGone'].includes(problem);
     button.disabled = false;
@@ -270,11 +287,11 @@ const onlineScreen = (() => {
   }
 
   async function acceptInvitation() {
-    const { table, setup } = invitation;
+    const { table, setup, people } = invitation;
     if (!setup) return showInvitation(table);
     part('join-button').disabled = true;
     try {
-      const { place } = await online.join(table), saved = onlineGames.create(place, setup);
+      const { place } = await online.join(table, people?.length > 2 ? onlineGroupScreen.typedName(part('join-group')) : undefined), saved = onlineGames.create(place, setup);
       invitation = null;
       part('join-dialog').close();
       openGame(saved);
@@ -306,12 +323,13 @@ const onlineScreen = (() => {
 
   function describe(saved) {
     if (saved.place.round < 0) return t('onlineNotYet');
-    if (isGoing(saved) && !saved.place.full && !game.isMyTurn(saved)) return t('onlineWaiting');
+    if (isGoing(saved) && !saved.group && !saved.place.full && !game.isMyTurn(saved)) return t('onlineWaiting');
     return game.describe(saved);
   }
 
   const countWords = results => t('onlineCount', countTogether(results));
-  const score = saved => t('onlineAgainst', { name: friendName(saved), score: countWords(onlineGames.resultsOf(saved)) });
+  const countWordsOf = saved => (isGroup(saved) ? onlineGroupScreen.countWords(saved) : countWords(onlineGames.resultsOf(saved)));
+  const score = saved => (isGroup(saved) ? onlineGroupScreen.score(saved) : t('onlineAgainst', { name: friendName(saved), score: countWords(onlineGames.resultsOf(saved)) }));
 
   const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 
@@ -320,7 +338,7 @@ const onlineScreen = (() => {
     part('online-list').innerHTML = games.map(saved => {
       const table = tableOf(saved);
       // Give up first if you want to remove a game that is still going on. Otherwise your friend keeps waiting.
-      const canGo = saved.isOver || !saved.place.full;
+      const canGo = saved.isOver || !saved.place.full || (saved.group && onlineGroupScreen.hasLeft(saved));
       return `<li class="mode ${isGoing(saved) && game.isMyTurn(saved) ? 'my-turn' : ''}">
         <div><h2></h2><p></p><small></small></div>
         <button class="small-button" data-rename="${table}">${icon('M5 19l1-4L16 5l3 3L9 18zM14 7l3 3')}</button>
@@ -333,8 +351,8 @@ const onlineScreen = (() => {
       const row = part('online-list').children[i], name = titleOf(saved) || friendName(saved), results = onlineGames.resultsOf(saved);
       const find = selector => row.querySelector(selector), isRemoving = removing === tableOf(saved);
       find('h2').textContent = name;
-      find('p').textContent = isRemoving ? t('onlineRemoveSure') : describe(saved);
-      find('small').textContent = results.length && !isRemoving ? countWords(results) : '';
+      find('p').textContent = isRemoving ? t(isGroup(saved) ? 'groupRemoveSure' : 'onlineRemoveSure') : describe(saved);
+      find('small').textContent = results.length && !isRemoving ? countWordsOf(saved) : '';
       find('.play').setAttribute('aria-label', t('onlineOpen', { name }));
       find('[data-rename]').setAttribute('aria-label', t('onlineRename', { name }));
       find('[data-remove]')?.setAttribute('aria-label', t('onlineRemove', { name }));
@@ -370,22 +388,36 @@ const onlineScreen = (() => {
 
   let renamed = null;      // the table that the pop-up is open for
 
+  // In a group you change your own name, and everybody sees it
   function openNames(saved) {
     renamed = tableOf(saved);
     part('game-name').value = titleOf(saved);
-    part('friend-name').value = findPair(renamed).friend;
+    part('friend-name').value = isGroup(saved) ? findPair(renamed).names[saved.place.seat] ?? '' : findPair(renamed).friend;
+    setText('friend-name-label', isGroup(saved) ? 'groupMyName' : 'onlineFriendName');
+    setText('friend-name-about', isGroup(saved) ? 'groupMyNameAbout' : 'onlineFriendNameAbout');
     part('names-dialog').showModal();
   }
 
   function saveNames() {
-    if (!findPair(renamed)) return;
-    savePair(renamed, { title: part('game-name').value.trim(), friend: part('friend-name').value.trim() });
+    const pair = findPair(renamed), name = part('friend-name').value.trim();
+    if (!pair) return;
+    savePair(renamed, { title: part('game-name').value.trim(), ...(!isGroupTable(pair) && { friend: name }) });
+    if (isGroupTable(pair)) changeMyName(open && tableOf(open) === renamed ? open : onlineGames.find(renamed), name);
     storeWords(onlineGames.find(renamed));
     if (part('online-dialog').open) drawList();
     game.draw();
   }
 
-  /* ---------- The results between the two of you ---------- */
+  async function changeMyName({ place }, name) {
+    if (name === place.names[place.seat]) return;
+    try { await online.setName(place, name); } catch { return; }       // no connection: it stays as it was
+    onlineGroupScreen.rememberName(name);
+    keepNames(place);
+    if (part('online-dialog').open) drawList();
+    game.draw();
+  }
+
+  /* ---------- The results between you ---------- */
 
   function openTogether(isNews = false) {
     part('together-news').hidden = !isNews;
@@ -398,12 +430,16 @@ const onlineScreen = (() => {
   }
 
   const MOST_SHOWN = 10;
+  const askerName = saved => (isGroup(saved) ? onlineGroupScreen.nameOfSeat(saved.place, saved.askedBy) : friendName(saved));
 
   function drawTogether() {
-    const name = friendName(open), results = onlineGames.resultsOf(open), all = findPair(tableOf(open))?.results ?? [];
+    const inGroup = isGroup(open), name = friendName(open), results = onlineGames.resultsOf(open), all = findPair(tableOf(open))?.results ?? [];
     const { played, won, drawn, lost, streak, bestStreak } = countTogether(results);
-    part('together-title').textContent = t('onlineTogether', { name });
-    part('together-news').textContent = t('onlineAgain', { name });
+    part('together-title').textContent = inGroup ? name : t('onlineTogether', { name });
+    part('together-news').textContent = t('onlineAgain', { name: askerName(open) });
+    part('together-facts').hidden = inGroup;
+    part('together-ranking').hidden = !inGroup;
+    if (inGroup) onlineGroupScreen.drawRanking(part('together-ranking'), open);
     part('together-facts').replaceChildren(...[
       [t('onlineYouWon'), won], [t('onlineDrawn'), drawn], [t('onlineFriendWon', { name }), lost],
       [t('onlinePlayed'), played], [t('onlineStreak'), streak], [t('onlineBestStreak'), bestStreak]
@@ -414,14 +450,15 @@ const onlineScreen = (() => {
       row.append(term, number);
       return row;
     }));
-    part('together-all').hidden = all.length === results.length;
+    part('together-all').hidden = inGroup || all.length === results.length;
     part('together-all').textContent = t('onlineAllGames', { score: countWords(all) });
-    part('together-last').hidden = !played;
+    part('together-last').hidden = !results.length;
+    setText('together-about', inGroup ? 'groupResultsAbout' : 'onlineResultsAbout');
     const day = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short' });
     part('together-list').replaceChildren(...results.slice(-MOST_SHOWN).reverse().map(result => {
       const row = document.createElement('li'), [when, who, how] = ['time', 'b', 'span'].map(tag => document.createElement(tag));
       when.textContent = day.format(new Date(result.date));
-      who.textContent = result.result ? t(result.result > 0 ? 'onlineYouWon' : 'onlineFriendWon', { name }) : t('onlineDrawn');
+      who.textContent = result.ends ? onlineGroupScreen.describeWinners(open, result) : result.result ? t(result.result > 0 ? 'onlineYouWon' : 'onlineFriendWon', { name }) : t('onlineDrawn');
       how.textContent = game.describeResult(result);
       row.append(when, who, how);
       return row;
@@ -435,7 +472,8 @@ const onlineScreen = (() => {
     const name = friendName(saved), table = tableOf(saved);
     const words = Object.fromEntries([['turn', 'pushTurn'], ['offer', 'pushOffer'], ['over', 'pushOver'], ['again', 'onlineAgain'], ['joined', 'pushJoined']]
       .map(([note, key]) => [note, t(key, { name })]));
-    onlinePush.remember(table, `${t('gameName')}: ${titleOf(saved) || name}`, { ...words, ...game.words?.(name) });
+    const forGroup = typeof onlineGroupScreen === 'undefined' ? {} : onlineGroupScreen.words(saved);
+    onlinePush.remember(table, `${t('gameName')}: ${titleOf(saved) || name}`, { ...words, ...forGroup, ...game.words?.(name) });
     if (!await onlinePush.sync(saved.place)) return;
     // The game may have changed in the meantime, so we take the newest version
     const newest = open && tableOf(open) === table ? open : onlineGames.find(table);
@@ -498,7 +536,7 @@ const onlineScreen = (() => {
   tap('together-button', () => openTogether());
   tap('invite-link', () => part('invite-link').select());
   tap('send-button', async () => {
-    if (await sendInvite(tableOf(open))) part('send-button').firstElementChild.textContent = t('onlineCopied');
+    if (await sendInvite(tableOf(open), isGroup(open) ? 'groupInviteText' : undefined)) part('send-button').firstElementChild.textContent = t('onlineCopied');
   });
   tap('join-button', acceptInvitation);
   part('join-dialog').addEventListener('close', () => {
@@ -523,5 +561,5 @@ const onlineScreen = (() => {
     box.checked = onlinePush.isOn;
   });
 
-  return { start, open: openGame, leave, say, sawEnd, drawButtons, trouble, invite, askRound, openTable, openList, openNames, describeAll, refresh, score };
+  return { start, open: openGame, leave, say, sawEnd, drawButtons, trouble, invite, askRound, openTable, openList, openNames, describeAll, refresh, score, askerName };
 })();

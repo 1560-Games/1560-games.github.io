@@ -42,13 +42,17 @@ const ask = async (address, { body, key, headers, ...rest } = {}) => {
 const makeKey = letter => letter.repeat(22);
 const setup = { color: 1 };
 
-// Every line has a random number. We check that, and then leave it out, because the tests cannot know it.
-const lucks = [];
+// Every line has a random number and a time. We check those, and then leave them out, because the tests cannot know them.
+const lucks = [], isNow = time => Math.abs(Date.now() - time) < 60000;
 function withoutLuck(message) {
+  if (message.now !== undefined) { assert(isNow(message.now)); delete message.now; }
+  if (message.people?.length === 2) delete message.people;           // only interesting in a group, see testGroup()
   for (const line of message.lines ?? []) {
     assert(Number.isInteger(line.luck) && line.luck >= 0 && line.luck < 2 ** 32);
     lucks.push(line.luck);
     delete line.luck;
+    assert(isNow(line.at));
+    delete line.at;
   }
   return message;
 }
@@ -78,12 +82,14 @@ async function test() {
   assert.match(table, /^[A-Za-z0-9_-]{22}$/);
 
   // The invitation shows the game, but not the lines. Only the first friend gets the seat.
-  assert.deepEqual((await ask('/' + table)).slice(0, 2), [200, { game: 'chess', setup, full: false }]);
+  assert.deepEqual((await ask('/' + table)).slice(0, 2), [200, { game: 'chess', setup, full: false, people: [{ name: '', here: false }, null] }]);
   const one = connect(table, { key: white, from: 0 });
   assert.deepEqual(await one.next(), { from: 0, lines: [] });
   assert.deepEqual(await one.next(), { full: false, here: false });
   assert.equal((await ask('/' + table, { body: { key: white } }))[0], 400);
-  assert.deepEqual((await ask('/' + table, { body: { key: black } })).slice(0, 2), [200, { game: 'chess', setup, full: true, luck }]);
+  assert.deepEqual((await ask('/' + table, { body: { key: black } }))[1], {
+    game: 'chess', setup, full: true, luck, seat: 1, people: [{ name: '', here: true }, { name: '', here: false }]
+  });
   assert.deepEqual(await one.next(), { full: true, here: false });
   assert.equal((await ask('/' + table, { body: { key: black } }))[0], 200, 'the same friend again');
   assert.equal((await ask('/' + table, { body: { key: makeKey('x') } }))[0], 409);
@@ -129,7 +135,7 @@ async function test() {
   assert.equal((await ask('/short'))[0], 404);
   assert.equal((await ask('/' + table, { headers: { Origin: 'https://other.example' } }))[0], 403);
   for (const wrong of [{ game: 'chess', setup }, { game: '../x', key: white, setup }, { game: 'chess', key: 'short', setup },
-    { game: 'chess', key: white }, { game: 'chess', key: white, setup: { a: 'x'.repeat(400) } }, { game: 'chess', key: white, setup, more: 'x'.repeat(1500) }]) {
+    { game: 'chess', key: white }, { game: 'chess', key: white, setup, seats: 1 }, { game: 'chess', key: white, setup, seats: 9 }, { game: 'chess', key: white, setup: { a: 'x'.repeat(400) } }, { game: 'chess', key: white, setup, more: 'x'.repeat(1500) }]) {
     assert.equal((await ask('', { body: wrong }))[0], 400, JSON.stringify(wrong));
   }
   const [allowed, , { headers }] = await ask('', { method: 'OPTIONS' });
@@ -184,12 +190,48 @@ async function test() {
   await new Promise(done => setTimeout(done, 500));
   assert.equal(pushed.length, 0);
 
+  pushAnswer = 201;
+  await testGroup(push, open);
+
   // One address can make 100 tables a day, somebody else can still make one after that
   const makeTables = (count, address) => Promise.all(Array.from({ length: count }, () =>
     ask('', { body: { game: 'chess', key: white, setup }, headers: { 'CF-Connecting-IP': address } }).then(([status]) => status)));
   assert.equal((await makeTables(105, '192.0.2.9')).filter(status => status === 201).length, 100);
   assert.deepEqual(await makeTables(1, '192.0.2.10'), [201]);
   console.log('All tests passed.');
+}
+
+// Four seats: everybody takes the next free one, gives a name, and only hears a notification that is meant for them
+async function testGroup(push, open) {
+  const keys = ['a', 'b', 'c', 'd'].map(makeKey);
+  const [, { table }] = await ask('', { body: { game: 'ludo', key: keys[0], setup, seats: 4, name: '  Anna\n\u202e ' } });
+  const names = async () => (await ask('/' + table))[1].people.map(one => one && one.name);
+  assert.deepEqual(await names(), ['Anna', null, null, null]);
+  const joined = [];
+  for (const [i, key] of keys.slice(1).entries()) joined.push((await ask('/' + table, { body: { key, name: ['Bert', 'x'.repeat(50), ''][i] } }))[1]);
+  assert.deepEqual(joined.map(({ seat, full }) => [seat, full]), [[1, false], [2, false], [3, true]]);
+  assert.equal((await ask('/' + table, { body: { key: makeKey('e'), name: 'Eve' } }))[0], 409);
+  assert.equal((await ask('/' + table, { body: { key: keys[1] } }))[1].seat, 1);
+  assert.deepEqual(await names(), ['Anna', 'Bert', 'x'.repeat(20), ''], 'who says nothing about the name keeps it');
+  assert.equal((await ask('/' + table, { body: { key: keys[0], name: 'An' } }))[1].seat, 0);
+  assert.deepEqual(await names(), ['An', 'Bert', 'x'.repeat(20), '']);
+
+  for (const i of [0, 1, 2]) assert.equal((await ask('/' + table, { body: { key: keys[i], push: { ...push, endpoint: 'http://127.0.0.1:8796/' + i } } }))[0], 200);
+  const last = connect(table, { key: keys[3], from: 0 });
+  await last.next();
+  assert.deepEqual((await last.next()).people.map(({ here }) => here), [false, false, false, true]);
+  last.say({ n: 0, text: 'x', note: 'turn', to: [2, 3, 7, 'x'] });
+  const only = await nextPush();
+  assert.equal(only.path, '/2');
+  assert.deepEqual(open(only), { game: 'ludo', table, note: 'turn' });
+  await last.next();
+  last.say({ n: 1, text: 'x', note: 'over' });
+  assert.deepEqual([await nextPush(), await nextPush(), await nextPush()].map(({ path }) => path).sort(), ['/0', '/1', '/2']);
+  await last.next();
+  last.say({ n: 2, text: 'x', note: 'turn', to: [] });
+  await last.next();
+  await new Promise(done => setTimeout(done, 300));
+  assert.equal(pushed.length, 0);
 }
 
 const server = spawn(process.env.WRANGLER ?? 'wrangler', ['dev', '--port', String(PORT), '--ip', '127.0.0.1', '--inspector-port', '0'],

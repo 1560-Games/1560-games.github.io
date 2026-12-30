@@ -2,25 +2,29 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  tables.js: lets two friends play a game together, each on their own phone. It runs at Cloudflare.
+  tables.js: lets two or more friends play a game together, each on their own phone. It runs at Cloudflare.
   It has nothing to do with the comments in worker.js. Only its address starts there, so it can move
   to a server of its own later.
 
-  Every pair of friends has its own "table": a small object at Cloudflare that keeps a list of lines, such as "e2e4".
+  Every pair or group of friends has its own "table": a small object at Cloudflare that keeps a list of lines, such as "e2e4".
   They can play as many games at it as they like, one after another. See online.js for what the lines look like.
   This script does not know the rules of any game. It only checks who says something, and keeps the order.
-  Both phones read the same lines and skip a line that is against the rules, so they always agree.
+  All phones read the same lines and skip a line that is against the rules, so they always agree.
 
-    POST /play              { game, key, setup }  makes a table. Answer: { table, luck }, see webSocketMessage() for luck
-    GET  /play/<table>                            what an invitation shows: { game, setup, full }
-    POST /play/<table>      { key }               takes the second seat. Answer: { game, setup, full, luck }
+    POST /play              { game, key, setup, seats, name }   makes a table. Answer: { table, luck }, see webSocketMessage()
+                            `seats` is for how many people, 2 if you leave it out. `name` is only for groups, see below.
+    GET  /play/<table>                            what an invitation shows: { game, setup, full, people }
+    POST /play/<table>      { key, name }         takes the next free seat. Answer: { game, setup, full, people, seat, luck }
+                                                  Who sits there already, changes the name this way.
     POST /play/<table>      { key, push }         where to send the notifications for this seat, see push.js
-    GET  /play/<table>?from=3   with a key        the lines from number 3: { lines, full }
+    GET  /play/<table>?from=3   with a key        the lines from number 3: { lines, full, people }
     GET  /play/push-key                           the public half of the key that signs notifications: { publicKey }
     WebSocket /play/<table>                       the game itself, see webSocketMessage()
 
   The key is a long random text that the phone made up. Whoever has it, sits on that seat.
-  We keep no names and no internet addresses. Only a player who wants notifications leaves the address that the
+  `people` has something for every seat: null when it is free, or { name, here }. `here`: connected at this moment.
+  We keep no internet addresses. In a group a player may type a name, so that the others know who is who. It stands at that
+  one table. Two friends give each other a name on their own phone, and we never see it. Only a player who wants notifications leaves the address that the
   browser made for that, and it stands at that one table. A table disappears a year after its last line.
 */
 import { DurableObject } from 'cloudflare:workers';
@@ -32,11 +36,15 @@ const LARGEST_REQUEST = 1500;       // characters
 const LONGEST_SETUP = 300;
 const LONGEST_LINE = 200;
 const MOST_LINES = 60000;           // at one table, enough for about a thousand games of chess
-const MOST_VISITORS = 8;            // connections at one table: two players, and some that broke off
+const MOST_SEATS = 8;
+const VISITORS_PER_SEAT = 4;        // connections: the player, and some that broke off
+const LONGEST_NAME = 20;
 const SILENCE = 70 * 1000;          // milliseconds. A phone says "ping" every 25 seconds, so after this it is gone.
 const KEEP = 365 * 24 * 3600 * 1000; // milliseconds after the last line
 
 const isGame = game => typeof game === 'string' && /^[a-z0-9-]{1,30}$/.test(game);
+const isSeats = seats => Number.isInteger(seats) && seats >= 2 && seats <= MOST_SEATS;
+const cleanName = name => (typeof name === 'string' ? [...name.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, LONGEST_NAME).join('') : '');
 const isKey = key => typeof key === 'string' && /^[A-Za-z0-9_-]{22}$/.test(key);
 
 function randomName() {
@@ -85,14 +93,14 @@ export async function onlinePlay(request, env, sender) {
       const { endpoint, p256dh, auth } = sent.push;
       return answer(...await table.setPush(sent.key, { endpoint, p256dh, auth }));
     }
-    if (table) return answer(...await table.join(sent.key));
+    if (table) return answer(...await table.join(sent.key, sent.name === undefined ? undefined : cleanName(sent.name)));
 
-    const { game, setup, key } = sent;
-    if (!isGame(game)) return answer(400);
+    const { game, setup, key, seats = 2 } = sent;
+    if (!isGame(game) || !isSeats(seats)) return answer(400);
     if (!setup || typeof setup !== 'object' || JSON.stringify(setup).length > LONGEST_SETUP) return answer(400);
     if (!await env.DOORMAN.get(env.DOORMAN.idFromName('all')).enter(sender)) return answer(429);
     const newName = randomName();
-    const luck = await env.TABLE.get(env.TABLE.idFromName(newName)).open({ game, setup, key });
+    const luck = await env.TABLE.get(env.TABLE.idFromName(newName)).open({ game, setup, key, seats, name: cleanName(sent.name) });
     return answer(201, { table: newName, luck });
   } catch {
     return answer(503);              // the phone tries again later
@@ -121,9 +129,12 @@ export class Table extends DurableObject {
     state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
-  async open({ game, setup, key }) {
+  // Tables from before 31 December 2026 have two keys and no names
+  async open({ game, setup, key, seats, name }) {
     const luck = drawLuck();                               // for the first round. Tables from before 31 December 2026 have none.
-    await this.ctx.storage.put('table', { game, setup, luck, keys: [key, null], since: Date.now() });
+    await this.ctx.storage.put('table', {
+      game, setup, luck, keys: Array.from({ length: seats }, (_, seat) => (seat ? null : key)), names: [name], since: Date.now()
+    });
     await this.ctx.storage.setAlarm(Date.now() + KEEP);
     return luck;
   }
@@ -132,24 +143,37 @@ export class Table extends DurableObject {
   async look(key, from) {
     const table = await this.ctx.storage.get('table');
     if (!table) return [404];
-    const { game, setup, keys } = table, full = keys[1] !== null;
-    if (!key) return [200, { game, setup, full }];
+    const { game, setup, keys } = table, who = this.whoIsHere(table);
+    if (!key) return [200, { game, setup, ...who }];
     if (!keys.includes(key)) return [403];
-    return [200, { full, lines: await this.linesFrom(from) }];
+    return [200, { ...who, lines: await this.linesFrom(from) }];
   }
 
-  async join(key) {
+  // `name` is undefined when the player did not say anything about it
+  async join(key, name) {
     const table = await this.ctx.storage.get('table');
     if (!table) return [404];
-    if (table.keys[0] === key) return [400];
-    if (table.keys[1] === null) {
-      table.keys[1] = key;
+    const { keys, names = table.names = [] } = table, isNew = !keys.includes(key);
+    if (keys[0] === key && name === undefined) return [400];
+    const seat = keys.indexOf(isNew ? null : key);
+    if (seat < 0) return [409];
+    if (isNew || (name !== undefined && name !== names[seat])) {
+      keys[seat] = key;
+      names[seat] = name ?? names[seat] ?? '';
       await this.ctx.storage.put('table', table);
       this.tellWhoIsHere();
-      this.ctx.waitUntil(this.notify(0, 'joined'));
+      if (isNew) this.ctx.waitUntil(this.notify(0, 'joined'));
     }
-    // The same key again: our first answer got lost
-    return table.keys[1] === key ? [200, { game: table.game, setup: table.setup, full: true, luck: table.luck }] : [409];
+    // It can also be the same key again, because our first answer got lost
+    return [200, { game: table.game, setup: table.setup, luck: table.luck, seat, ...this.whoIsHere(table) }];
+  }
+
+  // Are all seats taken, and by whom?
+  whoIsHere({ keys, names = [] }, leaving) {
+    return {
+      full: !keys.includes(null),
+      people: keys.map((key, seat) => key && { name: names[seat] ?? '', here: this.isHere(seat, leaving) })
+    };
   }
 
   async setPush(key, subscription) {
@@ -182,8 +206,9 @@ export class Table extends DurableObject {
   }
 
   async fetch() {
-    if (!await this.ctx.storage.get('table')) return new Response(null, { status: 404 });
-    if (this.ctx.getWebSockets().length >= MOST_VISITORS) return new Response(null, { status: 429 });
+    const table = await this.ctx.storage.get('table');
+    if (!table) return new Response(null, { status: 404 });
+    if (this.ctx.getWebSockets().length >= table.keys.length * VISITORS_PER_SEAT) return new Response(null, { status: 429 });
     const [phone, ours] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(ours);
     return new Response(null, { status: 101, webSocket: phone });
@@ -191,13 +216,15 @@ export class Table extends DurableObject {
 
   /* What a phone may say:
        { key, from }   first: who it is, and how many lines it has
-       { n, text, game, note }
+       { n, text, game, note, to }
                        a new line, which must be number n. If the phone missed a line, it gets that first.
-                       The note is one word that goes into the notification for the other player, such as "check".
+                       The note is one word that goes into the notification for the other players, such as "check".
+                       `to` is a list of the seats that get it. Without it, everybody else does.
      What we say:
-       { from, lines }  the lines from that number on, each { seat, text, luck }. Luck is a random number that we add to
-                        every line, for games with dice or cards. Nobody can know it before.
-       { full, here }   is the second seat taken, and is the other player connected now? */
+       { from, lines, now }   the lines from that number on, each { seat, text, luck, at }. Luck is a random number that we
+                        add to every line, for games with dice or cards. Nobody can know it before. `at` is when we got the
+                        line and `now` what time it is, in milliseconds. So no phone can cheat with its own clock.
+       { full, here, people }   are all seats taken, is another player connected now, and see the top for the rest */
   async webSocketMessage(phone, message) {
     let sent;
     try { sent = JSON.parse(message.length <= LARGEST_REQUEST ? message : ''); } catch { /* not for us */ }
@@ -210,19 +237,22 @@ export class Table extends DurableObject {
       if (place < 0) return phone.close(4403, 'no seat');
       phone.serializeAttachment({ seat: place, since: Date.now() });
       const from = Number.isInteger(sent.from) && sent.from > 0 ? sent.from : 0;
-      phone.send(JSON.stringify({ from, lines: await this.linesFrom(from) }));
+      phone.send(JSON.stringify({ from, lines: await this.linesFrom(from), now: Date.now() }));
       return this.tellWhoIsHere();
     }
 
-    const { n, text, game, note } = sent;
+    const { n, text, game, note, to } = sent;
     if (!Number.isInteger(n) || n < 0 || typeof text !== 'string' || !text || text.length > LONGEST_LINE) return phone.close(4400, 'not a line');
     const count = await this.countLines();
-    if (n !== count) return phone.send(JSON.stringify({ from: n, lines: await this.linesFrom(n) }));
+    if (n !== count) return phone.send(JSON.stringify({ from: n, lines: await this.linesFrom(n), now: Date.now() }));
     if (count >= MOST_LINES) return phone.close(4400, 'table is full');
-    const line = { seat, text, luck: drawLuck() };
-    await this.ctx.storage.put(nameOfLine(n), { ...line, at: Date.now() });
-    this.tell(() => ({ from: n, lines: [line] }));
-    if (typeof note === 'string' && /^[a-z]{1,12}$/.test(note)) this.ctx.waitUntil(this.notify(1 - seat, note, isGame(game) ? game : undefined));
+    const line = { seat, text, luck: drawLuck(), at: Date.now() };
+    await this.ctx.storage.put(nameOfLine(n), line);
+    this.tell(() => ({ from: n, lines: [line], now: line.at }));
+    if (typeof note !== 'string' || !/^[a-z]{1,12}$/.test(note)) return;
+    const { keys } = await this.ctx.storage.get('table');
+    const others = keys.map((_, other) => other).filter(other => other !== seat && (!Array.isArray(to) || to.includes(other)));
+    this.ctx.waitUntil(Promise.all(others.map(other => this.notify(other, note, isGame(game) ? game : undefined))));
   }
 
   webSocketClose(phone) { return this.leave(phone); }
@@ -244,7 +274,8 @@ export class Table extends DurableObject {
   async tellWhoIsHere(leaving) {
     const table = await this.ctx.storage.get('table');
     if (!table) return;
-    this.tell(seat => ({ full: table.keys[1] !== null, here: this.isHere(1 - seat, leaving) }), leaving);
+    const { full, people } = this.whoIsHere(table, leaving);
+    this.tell(seat => ({ full, here: people.some((one, other) => other !== seat && one?.here), people }), leaving);
   }
 
   async lastLine() {
@@ -259,7 +290,7 @@ export class Table extends DurableObject {
 
   async linesFrom(from) {
     const lines = await this.ctx.storage.list({ prefix: 'line ', start: nameOfLine(Math.min(from, 99999)) });
-    return [...lines.values()].map(({ seat, text, luck }) => ({ seat, text, luck }));
+    return [...lines.values()];
   }
 
   // A year after the start we look when the last line came. Setting the alarm again with every line

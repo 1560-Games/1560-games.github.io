@@ -14,6 +14,7 @@
   That is all for a game where both players see everything, if its screen.js asks me() which player you are, and
   does not think that you are always player 0. Every mode for two players can then be played online.
   screen.js can also have startText(setup): a sentence for the invitation, when "You start" does not say enough.
+  With more than two players, or with computer players: see the top of board-match-group.js.
   In a card game the files have other names: card-match.js, card-match-screen.js and card-match-texts.js. Shuffled hands
   follow from the numbers that both phones have, so the screen must not show those of your friend.
 
@@ -63,9 +64,16 @@ function dealOnline() {
 }
 
 // Does what a line says. Returns false when it is not allowed.
-function hearLine({ seat, text, luck, isWaiting }) {
-  const { table } = game;
-  if (text === 'resign') {
+function hearLine(line) {
+  const { seat, text, luck, isWaiting } = line, { table, group } = game;
+  let player = seat, move = text;                          // for two friends the seat is the player, in a group see whoMoves()
+  if (group) {
+    const counts = hearGroup(line);
+    if (counts !== null) return counts;
+    const mover = whoMoves(line);
+    if (!mover) return false;
+    ({ player, move } = mover);
+  } else if (text === 'resign') {
     table.over = { winner: 1 - seat, resigned: true };
     Object.assign(game, { finished: true, winner: 1 - seat });
     return true;
@@ -73,13 +81,13 @@ function hearLine({ seat, text, luck, isWaiting }) {
   useLuck(luck);
   const before = isWaiting ? structuredClone(table) : null;
   if (table.over) {
-    if (text !== 'next') return false;
+    if (move !== 'next') return false;
     dealOnline();
   } else if (secrets()) {
-    if (!secrets().hear(table, seat, text)) return false;
+    if (!secrets().hear(table, player, move)) return false;
   } else {
-    if (table.turn !== seat || !(rules.isAllowed ? rules.isAllowed(table, text) : rules.allowedMoves(table).includes(text))) return false;
-    rules.play(table, text, dice);
+    if (table.turn !== player || !(rules.isAllowed ? rules.isAllowed(table, move) : rules.allowedMoves(table).includes(move))) return false;
+    rules.play(table, move, dice);
   }
   if (before && game.throws) {                             // our own line is on its way, so there are no dice yet
     game.table = before;
@@ -87,8 +95,12 @@ function hearLine({ seat, text, luck, isWaiting }) {
     return false;
   }
   if (game.table.over) finishRound();
+  if (group) onlineGroup.moved(group, line.at ?? online.now());
   return true;
 }
+
+// What there is to see of a line: the move, or null when nothing happens on the board
+const moveIn = text => (text === 'resign' || (hasGroups && game.group && onlineGroup.isLine(text)) ? null : text.replace(/^bot /, ''));
 
 // The game after every line that the server has: { now, move, counts }. `now` is what the game is at that moment, and
 // counts is false for a line that was skipped. The first one is from before the first line. We remember this for the round
@@ -102,12 +114,12 @@ function playLines(saved, lines) {
   const states = history.states.slice(0, sure + 1);
   withGame({ ...saved }, () => {
     const add = (counts, line) => {
-      const { table, rounds, finished, winner, isRolling, heard } = game;
-      states.push({ now: { table, rounds, finished, winner, isRolling, heard }, move: line?.text, counts });
+      const { table, rounds, finished, winner, isRolling, heard, group } = game;
+      states.push({ now: { table, rounds, finished, winner, isRolling, heard, group }, move: line && moveIn(line.text), counts });
       if (!line?.isWaiting) history.states[states.length - 1] = states.at(-1);
     };
     if (!states.length) {
-      Object.assign(game, { rounds: [], finished: false, winner: null, isRolling: false, heard: 0 });
+      Object.assign(game, { rounds: [], finished: false, winner: null, isRolling: false, heard: 0, group: game.begin ? onlineGroup.begin(game.begin) : null });
       useLuck(luck);
       dealOnline();
       add(true);
@@ -135,29 +147,35 @@ const makeSetup = ({ mode, starter, goal, extra }) => ({ mode, starter, goal, ex
 onlineGames.start({
   game: STORAGE_NAME.replace('playfield.', ''),
   key: STORAGE_NAME + '.online',                           // do not change after release, see STORAGE_NAME
-  deal({ mode, starter, goal, extra }, { luck }) {
+  mostSeats: hasGroups ? Math.max(...Object.values(MODES).flatMap(({ players }) => players)) : 2,
+  deal(setup, line) {
+    if (hasGroups && setup.order) return dealGroup(setup, line);
+    const { mode, starter, goal, extra } = setup, { luck, seats } = line;
+    if (seats > 2) return null;
     const fits = name => extraRules().some(rule => rule.name === name && rule.fits({ mode, players: 2 }));
     if (!onlineModes().includes(mode) || ![0, 1].includes(starter) || !(MODES[mode].goals ?? [0]).includes(goal)) return null;
     if (!Array.isArray(extra) || !extra.every(fits)) return null;
     return {
-      mode, starter, goal, extra: Object.fromEntries(extra.map(name => [name, true])), level: null, players: 2, people: 1,
+      mode, starter, goal, extra: Object.fromEntries(extra.map(name => [name, true])), level: null, players: 2, people: 1, group: null, begin: null,
       luck: luck ?? 0, table: null, past: [], hints: 0, undos: 0, counted: false, shown: 0, seenRounds: 0, stuckAt: -1
     };
   },
   follow: replay,
-  resultOf: saved => withGame(saved, () => ({
+  resultOf: saved => (saved.group ? resultOfGroup(saved) : withGame(saved, () => ({
     result: game.winner < 0 ? 0 : isWon() ? 1 : -1, mode: game.mode, resigned: Boolean(game.table.over.resigned)
-  })),
-  onResult: saved => withGame(saved, countFinished)
+  }))),
+  // A game that the computer finished for you, is not one of yours
+  onResult: saved => { if (!saved.group || didFinish(saved)) withGame(saved, countFinished); }
 });
 
 /* ---------- The open game ---------- */
 
 // The tables that you did not see yet, with the one that is on the screen now in front
-const MOST_SHOWN_AGAIN = FEATURES.mostShown ?? 8;          // after a long time we only show the last moves
+// After a long time we only show the last moves
+const mostShownAgain = () => (game.group ? 6 * (game.players - 1) : FEATURES.mostShown ?? 8);
 function newTables() {
   const states = playLines(game, onlineLines(game.place).filter(({ setup }) => !setup));
-  return states.filter(({ counts, now }) => counts && now.heard >= game.shown).slice(-1 - MOST_SHOWN_AGAIN).map(({ now, move }) => {
+  return states.filter(({ counts, now }) => counts && now.heard >= game.shown).slice(-1 - mostShownAgain()).map(({ now, move }) => {
     const table = structuredClone(now.table);
     secrets()?.look(table, me());
     return { table, heard: now.heard, move };
@@ -177,6 +195,10 @@ function answerMyself() {
 // Lets you see what is new, one move after another: yours, and those of your friend.
 async function showNews() {
   answerMyself();
+  if (game.group) {
+    onlineGroupScreen.tend(game);
+    playComputers();
+  }
   if (busy === 'moving') return;                           // the loop below also takes what comes in now
   const mine = ++loop, played = game, isGone = () => mine !== loop || game !== played || view !== 'online';
   for (;;) {
@@ -187,7 +209,7 @@ async function showNews() {
     game.table = after.table;
     forget();
     busy = 'moving';
-    if (typeof showMove === 'function' && after.move !== 'resign') await showMove(after.move, before.table, isGone);
+    if (typeof showMove === 'function' && after.move) await showMove(after.move, before.table, isGone);
     if (isGone()) return;
     const latest = game.table === after.table ? newest : game.table;       // more may have come in
     game.table = after.table;
@@ -217,6 +239,7 @@ function showOnline(saved) {
   game = saved;
   covered = false;
   viewer = me();
+  if (hasGroups) busyWith = null;
   show('online');
   showNews();
 }
@@ -233,16 +256,17 @@ function nextOnline() {
 
 // The line below the board. Problems with the connection come first.
 function onlineMessage() {
-  const { place, table, finished, isAsking, isTheirs, shown } = game, name = friendName(game), isTurn = isPersonsTurn();
+  const { place, table, finished, isAsking, isTheirs, shown, group } = game, isTurn = isPersonsTurn();
   if (busy === 'moving') return find('message').textContent;
   if (finished && !isAsking) return endTitle();
   const trouble = onlineScreen.trouble();
   if (trouble) return trouble;
+  if (group && !group.isStarted) return '';
   if (table.over) return endTitle();
   if (game.isRolling) return find('message').textContent || t('onlineMaking');
-  if (!isTurn && !place.full) return t('onlineWaiting');
-  const now = isTurn ? messageNow() : typeof messageWaiting === 'function' ? messageWaiting() : t('hisTurn', { name });
-  return !shown && isTheirs && place.round > 0 ? `${t('onlineAgain', { name })}. ${now}` : now;
+  if (!group && !isTurn && !place.full) return t('onlineWaiting');
+  const now = isTurn ? messageNow() : typeof messageWaiting === 'function' ? messageWaiting() : t('hisTurn', { name: nameOf(table.turn) });
+  return !shown && isTheirs && place.round > 0 ? `${t('onlineAgain', { name: onlineScreen.askerName(game) })}. ${now}` : now;
 }
 
 const describeRules = ({ mode, extra, goal }) => [t(mode), ...extra.map(name => t(name)), ...(goal ? [t('points', { n: goal })] : [])].join(', ');
@@ -261,13 +285,18 @@ const onlineRow = () => `<li class="mode">
 const onlineChoiceHtml = `<label id="online-mode-option" class="name-option"><span data-text="onlineKind"></span>
     <select id="online-mode" class="text-field"></select><small id="online-mode-about"></small></label>`;
 
+const modesFor = friend => (hasGroups ? groupModes(friend?.place.seats) : onlineModes());
+
+// How many people, each on their own phone? With friends you already have, there is nothing to choose.
+const onlinePeople = most => (hasGroups && !dialogOnline.friend ? Array.from({ length: most - 1 }, (_, i) => [i + 2, i + 2]) : [[dialogOnline.friend?.place.seats ?? 2, '']]);
+
 function drawOnlineChoice() {
   find('online-mode-option').hidden = !dialogOnline;
   drawStartButton();
   if (!dialogOnline) return;
   const { friend } = dialogOnline;
   find('new-title').textContent = friend ? t('onlineOpen', { name: friendName(friend) }) : t('onlineInvite');
-  find('online-mode').innerHTML = onlineModes().map(mode => `<option value="${mode}" ${mode === dialogMode ? 'selected' : ''}>${t(mode)}</option>`).join('');
+  find('online-mode').innerHTML = modesFor(friend).map(mode => `<option value="${mode}" ${mode === dialogMode ? 'selected' : ''}>${t(mode)}</option>`).join('');
   find('online-mode-about').textContent = t(dialogMode + 'About');
 }
 
@@ -282,10 +311,11 @@ function drawStartButton({ isBusy = false, problem = null } = {}) {
 async function startOnline() {
   const { friend } = dialogOnline, seat = friend?.place.seat ?? 0, choice = FEATURES.asksStart ? chosen('start') : 2;
   const starter = choice === 2 ? Math.floor(Math.random() * 2) : choice === 0 ? seat : 1 - seat;
-  const setup = makeSetup({ mode: dialogMode, starter, goal: chosen('goal'), extra: chosenExtra(2) });
+  const isForGroup = hasGroups && chosen('players') > 2;
+  const setup = isForGroup ? makeGroupSetup(friend) : makeSetup({ mode: dialogMode, starter, goal: chosen('goal'), extra: chosenExtra(2) });
   drawStartButton({ isBusy: true });
   try {
-    if (friend) await onlineScreen.askRound(friend, setup); else await onlineScreen.invite(setup);
+    if (friend) await onlineScreen.askRound(friend, setup); else await onlineScreen.invite(setup, isForGroup ? groupOptions() : undefined);
     find('new-dialog').close();
   } catch (problem) { drawStartButton({ problem: problem.message }); }
 }
@@ -296,6 +326,7 @@ function drawOnlineMenu() {
   find('resign-button').hidden = !place || finished;
   find('resign-button').textContent = t('onlineGiveUp');
   find('promise').textContent = t(place ? 'onlinePromise' : 'promise');
+  if (hasGroups) onlineGroupScreen.drawMenu(game);
 }
 
 function drawOnlineEnd() {
@@ -316,14 +347,15 @@ function startOnlineScreen() {
     onlineScreen.openNames(game);
   });
   find('resign-button').addEventListener('click', () => {
-    const button = find('resign-button');
-    if (button.textContent !== t('onlineGiveUpSure')) { button.textContent = t('onlineGiveUpSure'); return; }
+    const button = find('resign-button'), sure = t(game.group ? 'groupGiveUpSure' : 'onlineGiveUpSure');
+    if (button.textContent !== sure) { button.textContent = sure; return; }
     find('menu-dialog').close();
     onlineScreen.say('resign');
     showNews();
   });
   find('online-mode').addEventListener('change', event => openNewDialog(event.target.value, dialogOnline));
 
+  if (hasGroups) startGroupScreen();
   onlineScreen.start({
     show: showOnline,
     news({ isNewRound }) {
@@ -338,16 +370,19 @@ function startOnlineScreen() {
       view = 'home';
       draw();
     },
-    openNew: friend => openNewDialog(friend?.mode ?? onlineModes()[0], { friend }),
-    nextSetup: saved => makeSetup({ ...saved, starter: 1 - saved.starter }),
-    isMyTurn: ({ table, place, finished }) => !finished && (Boolean(table.over) || table.turn === place.seat),
+    openNew: friend => openNewDialog(friend?.mode ?? modesFor(friend)[0], { friend }),
+    nextSetup: saved => (saved.group ? nextGroupSetup(saved) : makeSetup({ ...saved, starter: 1 - saved.starter })),
+    isMyTurn: saved => (saved.group ? isTurnInGroup(saved) : !saved.finished && (Boolean(saved.table.over) || saved.table.turn === saved.place.seat)),
+    hasComputers: saved => Boolean(saved.group) && isComputersTurn(newestState(saved)),
     describe(saved) {
+      if (saved.group) return describeGroup(saved);
       const what = saved.finished ? withGame(saved, endTitle) : this.isMyTurn(saved) ? t('onlineYourTurn') : t('hisTurn', { name: friendName(saved) });
       return `${t(saved.mode)}: ${what}`;
     },
-    describeSetup: setup => `${describeRules(setup)}. ${typeof startText === 'function' ? startText(setup) : t(setup.starter === 1 ? 'onlineYouStart' : 'onlineFriendStarts')}.`,
-    describeResult: ({ result, mode, resigned }) => t(mode) + (resigned ? `. ${t(result < 0 ? 'onlineYouGaveUp' : 'onlineFriendGaveUp')}` : ''),
+    describeSetup: setup => (setup.order ? describeGroupSetup(setup) : `${describeRules(setup)}. ${typeof startText === 'function' ? startText(setup) : t(setup.starter === 1 ? 'onlineYouStart' : 'onlineFriendStarts')}.`),
+    describeResult: ({ result, mode, resigned, ends, players }) => t(mode) + (ends ? describeGroupResult(players) : resigned ? `. ${t(result < 0 ? 'onlineYouGaveUp' : 'onlineFriendGaveUp')}` : ''),
     noteOf(saved) {
+      if (saved.group) return noteOfGroup(saved);
       if (saved.isOver) return saved.isAsking ? 'again' : 'over';
       return this.isMyTurn(saved) ? null : 'turn';         // we go on ourselves, so the friend has nothing to do yet
     }

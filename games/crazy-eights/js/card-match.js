@@ -32,6 +32,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 
 // Can you play this game with a friend on another phone? And in which modes: those for two.
 const hasOnline = typeof onlineGames !== 'undefined';
+const hasGroups = false;                                   // more than two people online: not in the card games yet
 const onlineModes = () => Object.keys(MODES).filter(mode => MODES[mode].players.includes(2));
 // board-match-online.js asks for these. Card games have nothing special there: the dice decide who starts
 const FEATURES = {};

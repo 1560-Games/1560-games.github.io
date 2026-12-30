@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  online.js: playing against a friend on another phone. Any game in turns can use it.
+  online.js: playing with one or more friends, each on their own phone. Any game in turns can use it.
   This file is the same in every game. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy" to copy it to the games that load it.
 
@@ -14,11 +14,13 @@
     online-screen.js  the list, the invitation, the names and the results on the screen. Its style is online.css.
   A new game starts at the top of online-games.js and online-screen.js. Chess is the example. A game with board-match.js
   needs much less, see the top of board-match-online.js.
+  A table can also have three or more seats. Then we call it a group. A game for groups loads these too:
+    online-group.js, online-group-texts.js, online-group-screen.js and online-group.css, see the top of online-group.js.
 
-  How it works: every pair of friends has a "table" on our server (source/relay/tables.js on GitHub). That is a list of
-  lines, such as "e2e4", in the order in which they were said. Both phones read the same list and work out
+  How it works: every pair or group of friends has a "table" on our server (source/relay/tables.js on GitHub). That is a list of
+  lines, such as "e2e4", in the order in which they were said. All phones read the same list and work out
   the game from it. The server doesn't know the rules. So a game must skip every line that is not allowed at
-  that moment: then both phones always show the same, and cheating with a wrong move does not work.
+  that moment: then all phones always show the same, and cheating with a wrong move does not work.
 
   One link is enough for ever: the table stays, and the friends play one round after another there. A round is one
   game from start to end. Round 0 begins with the table. This line starts the next one:
@@ -28,40 +30,53 @@
   keeps its own copy of the place, and only gets the rounds of its own.
 
   A game keeps this object, its "place", with its saved game:
-    { table, key, seat, game, lines, queue, full, round, opened, skipped, luck }
+    { table, key, seat, seats, names, game, lines, queue, full, round, opened, skipped, luck }
       table   the name of the table, also the last part of the link you send to your friend
       key     proves that this seat is ours. Never show it.
-      seat    0 for who made the table, 1 for the friend
+      seat    0 for who made the table, 1 for the friend, and so on
+      seats   how many there are. Tables from before 31 December 2026 don't have it, and those are for two.
+      names   for every seat the name that this player typed, or null when nobody sits there. Only for groups.
       game    the name of this game, such as 'chess'
-      lines   what was said, without what this game no longer needs: [{ seat, text, luck }]
+      lines   what was said, without what this game no longer needs: [{ seat, text, luck, at }]
               `luck` is a number from 0 to 4294967295 that the server drew when it got the line, for dice and cards.
               Nobody knows it before. Lines from before 30 December 2026 don't have it.
+              `at` is when the server got the line, in milliseconds. Lines that this phone got before 31 December 2026 don't
+              have it.
       queue   what we said and the server did not confirm yet, for example without internet
-      full    did the friend take the second seat?
+      full    are all seats taken?
       round   the number of the round that we play now. -1: the pair did not play this game yet.
       skipped, opened   how many lines we threw away, and how many rounds were started in those
       luck    the number that the server drew for round 0. Later rounds have the one of the line that started them.
 
   The functions:
-    await online.open('chess', setup)      makes a table. `setup` is a small object that the friend gets too.
-    await online.ask(table)                what an invitation is about: { game, setup, full }
-    await online.join(table)               takes the second seat: { place, setup }, where place is the object above
+    await online.open('chess', setup, { seats, name })   makes a table. `setup` is a small object that the friend gets too.
+                                           `seats` is for how many people, normally 2. `name` is your name for a group.
+    await online.ask(table)                what an invitation is about: { game, setup, full, people }, see tables.js
+    await online.join(table, name)         takes the next free seat: { place, setup }, where place is the object above
+    await online.setName(place, name)      changes your name in a group
     await online.look(place)               fetches new lines once, for a list of games. True if there was something new.
-    online.connect(place, onNews, noteOf)  stays connected. Calls onNews() after every change, then you save and draw.
+    online.connect(place, onNews, noteOf, hasComputers)
+                                           stays connected. Calls onNews() after every change, then you save and draw.
                                            noteOf() gives one word about our last line, such as 'turn' or 'check'. The
                                            notification of the friend uses it, see online-push.js. Null: no notification.
+                                           In a group it gives { note, to }, where `to` is a list of seats.
+                                           hasComputers() is only for groups: is a computer player on turn?
     online.say(text)                       adds a line to our round, at the table we are connected to
     online.askRound(setup)                 asks for a new round there
+    online.trySay(count, text, note)       adds a line only if the table has `count` lines at that moment, and forgets it when
+                                           somebody was faster. For the computer players: every phone can do their moves.
+    online.countLines(place)               how many lines the table has, as far as we know
+    online.now()                           the time of the server. Our own clock can be wrong.
     online.leave()                         stops the connection
     await online.setPush(place, push)      where to send our notifications, only for online-push.js
-  When something goes wrong, the first four throw an error whose `message` is a key in online-texts.js.
+  When something goes wrong, those with `await` throw an error whose `message` is a key in online-texts.js.
 */
 
 const ONLINE_SERVER = 'https://1560-comments.1560-games.workers.dev/play';
 
 /* ---------- Rounds ---------- */
 
-const makePlace = known => ({ full: true, lines: [], queue: [], round: 0, opened: 0, skipped: 0, ...known });
+const makePlace = known => ({ full: true, seats: 2, names: [], lines: [], queue: [], round: 0, opened: 0, skipped: 0, ...known });
 
 // Reads "new chess {...}". Returns null for any other line.
 function readNewRound(text) {
@@ -128,9 +143,18 @@ const online = (() => {
   // How many lines does the table have, as far as we know?
   const countLines = ({ skipped, lines }) => skipped + lines.length;
 
-  async function open(game, setup) {
-    const key = makeKey(), { table, luck } = await request('', { body: { game, setup, key } });
-    return makePlace({ table, key, seat: 0, game, luck, full: false });
+  // Takes over who sits at the table. Returns true if that is news.
+  function meet(place, { full, people }) {
+    const names = people?.length > 2 ? people.map(one => one && one.name) : [];
+    const isNews = full !== place.full || names.join('\n') !== (place.names ?? []).join('\n');
+    Object.assign(place, { full, names });
+    return isNews;
+  }
+
+  async function open(game, setup, { seats = 2, name } = {}) {
+    const key = makeKey(), { table, luck } = await request('', { body: { game, setup, key, seats, name } });
+    const names = seats > 2 ? Array.from({ length: seats }, (_, seat) => (seat ? null : name ?? '')) : [];
+    return makePlace({ table, key, seat: 0, seats, names, game, luck, full: false });
   }
 
   const setPush = ({ table, key }, push) => request('/' + table, { body: { key, push } });
@@ -139,16 +163,21 @@ const online = (() => {
 
   // When the answer gets lost, a second try with the same key still works. So we remember the key.
   const triedKeys = {};
-  async function join(table) {
+  async function join(table, name) {
     const key = triedKeys[table] ??= makeKey();
-    const { game, setup, luck } = await request('/' + table, { body: { key } });
-    return { place: makePlace({ table, key, seat: 1, game, luck }), setup };
+    const { game, setup, luck, full = true, seat = 1, people } = await request('/' + table, { body: { key, name } });
+    const place = makePlace({ table, key, seat, seats: people?.length ?? 2, game, luck });
+    meet(place, { full, people });
+    return { place, setup };
+  }
+
+  async function setName(place, name) {
+    meet(place, await request('/' + place.table, { body: { key: place.key, name } }));
   }
 
   async function look(place) {
-    const from = countLines(place), { lines, full } = await request(`/${place.table}?from=${from}`, { key: place.key });
-    const isNews = full !== place.full;
-    place.full = full;
+    const from = countLines(place), { lines, full, people } = await request(`/${place.table}?from=${from}`, { key: place.key });
+    const isNews = meet(place, { full, people });
     return addLines(place, from, lines) || isNews;
   }
 
@@ -166,26 +195,33 @@ const online = (() => {
 
   const PING_EVERY = 25000, PATIENCE = 6000, SLOWEST_RETRY = 30000;   // milliseconds
   let place = null, onNews = null, noteOf = null;     // where we are, and whom to tell
+  let hasComputers = () => false;        // is a computer player on turn now? See wakeUp()
   let socket = null, isReady = false;    // ready: the server sent the lines we missed
-  let retry = 0, retryTimer = 0, pingTimer = 0, patienceTimer = 0;
+  let retry = 0, retryTimer = 0, pingTimer = 0, patienceTimer = 0, goodbyeTimer = 0;
+  let clockDifference = 0;               // how many milliseconds the clock of the server is ahead of ours
+
+  const now = () => Date.now() + clockDifference;
 
   const status = {
-    here: false,                         // is the friend looking at this game now?
+    here: false,                         // is somebody else looking at this game now?
+    seatsHere: [],                       // who are, for every seat
     lost: false,                         // is there no connection at the moment?
     gone: false                          // the server doesn't know this table any more
   };
 
-  function connect(newPlace, tell, makeNote = () => null) {
+  function connect(newPlace, tell, makeNote = () => null, isPlayingForComputers = () => false) {
     leave();
     place = newPlace;
     onNews = tell;
     noteOf = makeNote;
+    hasComputers = isPlayingForComputers;
     openSocket();
   }
 
   function leave() {
+    clearTimeout(goodbyeTimer);
     place = onNews = noteOf = null;
-    Object.assign(status, { here: false, lost: false, gone: false });
+    Object.assign(status, { here: false, seatsHere: [], lost: false, gone: false });
     retry = 0;
     closeSocket();
   }
@@ -224,7 +260,7 @@ const online = (() => {
 
   function lose(code) {
     closeSocket();
-    status.here = false;
+    Object.assign(status, { here: false, seatsHere: [] });
     status.lost = true;
     status.gone = code === 4403 || code === 4404;
     if (!status.gone) retryTimer = setTimeout(openSocket, Math.min(1000 * 2 ** retry++, SLOWEST_RETRY));
@@ -234,23 +270,31 @@ const online = (() => {
   function hear(data) {
     clearTimeout(patienceTimer);
     if (data === 'pong') return;
-    const { from, lines, full, here } = JSON.parse(data);
+    const { from, lines, now: time, full, here, people } = JSON.parse(data);
     if (lines) {
+      if (time) clockDifference = time - Date.now();
       addLines(place, from, lines);
       isReady = true;
       retry = 0;
       status.lost = false;
       sendQueue();
     } else {
-      place.full = full;
+      meet(place, { full, people });
       status.here = here;
+      status.seatsHere = people?.map(one => Boolean(one?.here)) ?? [];
     }
     onNews();
   }
 
   // One line at a time: the next one goes when this one came back.
   function sendQueue() {
-    if (isReady && place.queue.length) socket.send(JSON.stringify({ n: countLines(place), text: place.queue[0], game: place.game, note: noteOf() }));
+    if (isReady && place.queue.length) send(countLines(place), place.queue[0], noteOf());
+  }
+
+  const send = (n, text, note) => socket.send(JSON.stringify({ n, text, game: place.game, ...(note?.to ? note : { note }) }));
+
+  function trySay(count, text, note = null) {
+    if (isReady && !place.queue.length && count === countLines(place)) send(count, inRound(text), note);
   }
 
   function add(text) {
@@ -258,17 +302,25 @@ const online = (() => {
     if (place.queue.length === 1) sendQueue();
   }
 
-  const say = text => add(place.round ? `${place.round}:${text}` : text);
+  const inRound = text => (place.round ? `${place.round}:${text}` : text);
+  const say = text => add(inRound(text));
   const askRound = setup => add(`new ${place.game} ${JSON.stringify(setup)}`);
 
   // Coming back to the page, or getting internet back: don't wait for the timer.
   // Leaving the page breaks the connection. So "here" means that somebody is really looking, and the server
   // knows when to send a notification.
+  // After your last move the computer players still have to do theirs. For that we stay a moment longer.
+  const TIME_FOR_COMPUTERS = 5000;
   function wakeUp() {
+    clearTimeout(goodbyeTimer);
     if (!place || status.gone) return;
     if (document.hidden) {
-      status.here = false;
-      return closeSocket();
+      const goodbye = () => {
+        Object.assign(status, { here: false, seatsHere: [] });
+        closeSocket();
+      };
+      if (hasComputers()) goodbyeTimer = setTimeout(goodbye, TIME_FOR_COMPUTERS); else goodbye();
+      return;
     }
     retry = 0;
     if (!socket) openSocket(); else checkConnection();
@@ -276,7 +328,7 @@ const online = (() => {
   window.addEventListener('online', wakeUp);
   document.addEventListener('visibilitychange', wakeUp);
 
-  return { open, ask, join, look, connect, leave, say, askRound, setPush, status };
+  return { open, ask, join, setName, look, connect, leave, say, trySay, askRound, setPush, countLines, now, status };
 })();
 
 /* ---------- The invitation ---------- */
@@ -288,8 +340,9 @@ const inviteLink = table => `${location.href.split(/[?#]/)[0]}#online-${table}`;
 const invitedTable = (hash = location.hash) => hash.match(/^#online-([A-Za-z0-9_-]{22})$/)?.[1] ?? null;
 
 // Sends the link with the phone's own list of apps. A computer copies it. Returns true when it was copied.
-async function sendInvite(table) {
-  const text = `${t('onlineInviteText', { game: t('gameName') })}\n${inviteLink(table)}`;
+// `key` is another text for the invitation, for a group
+async function sendInvite(table, key = 'onlineInviteText') {
+  const text = `${t(key, { game: t('gameName') })}\n${inviteLink(table)}`;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ text }); return false; } catch (error) {
       if (error.name === 'AbortError') return false;       // the player changed their mind
