@@ -11,8 +11,13 @@
 
   Everything a player sends is checked here again. The form on the website checks it too, but
   anyone can send something here without that form.
+
+  Addresses that start with /play are for games between two phones. Those have nothing to do with
+  the comments and are in tables.js.
 */
 import { DurableObject } from 'cloudflare:workers';
+import { onlinePlay } from './tables.js';
+export { Table, Doorman } from './tables.js';       // Cloudflare wants to find them in this file
 
 const LONGEST_TEXT = 1000;          // characters, the same number as in feedback.js
 const LARGEST_COMMENT = 8000;       // bytes
@@ -23,6 +28,8 @@ const LANGUAGES = ['en', 'nl', 'fr', 'de'];
 
 export default {
   async fetch(request, env) {
+    if (/^\/play(\/|$)/.test(new URL(request.url).pathname)) return onlinePlay(request, env, senderOf(request));
+
     const headers = {
       'Access-Control-Allow-Origin': env.SITE,   // browsers only let our own website use this relay
       'Access-Control-Allow-Methods': 'POST, PUT',

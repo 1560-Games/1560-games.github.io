@@ -39,8 +39,9 @@ function shuffledStart() {
   row[pickFrom([1, 3, 5, 7])] = 'b';
   for (const piece of 'qkrrnn') row[pickFrom([...row.keys()].filter(place => !row[place]))] = piece;
   const pieces = row.join('');
-  return pieces === 'rnbqkbnr' ? shuffledStart() : `${pieces}/pppppppp/8/8/8/8/PPPPPPPP/${pieces.toUpperCase()} w - - 0 1`;
+  return pieces === 'rnbqkbnr' ? shuffledStart() : startWith(pieces);
 }
+const startWith = pieces => `${pieces}/pppppppp/8/8/8/8/PPPPPPPP/${pieces.toUpperCase()} w - - 0 1`;
 
 // Three pieces on random squares. White begins, so black may not be in check yet, and the kings
 // and the piece may not stand next to the black king.
@@ -61,8 +62,8 @@ function endingStart(level) {
 /* ---------- The modes ---------- */
 
 // All modes, in the order of the start screen. `name` and `about` are keys in texts.js.
-// Room for later: 'online' for a friend on another phone, and 'lichess' for ranked games.
-// Those only need another way to receive a move. Everything else here can stay the same.
+// Room for later: 'lichess' for ranked games. That only needs another way to receive a move.
+// online:    a friend on another phone. There can be many of these games, see "Online games" below.
 // variant:   behind the Variants button, and not in the statistics
 // makeStart: gives another start position. It is saved with the game.
 // practice:  you always play white, without a clock
@@ -70,6 +71,7 @@ function endingStart(level) {
 const MODES = {
   computer: { name: 'againstComputer', about: 'againstComputerAbout', levels: COMPUTER_LEVELS },
   friend:   { name: 'againstFriend', about: 'againstFriendAbout' },
+  online:   { name: 'online', about: 'onlineAbout', online: true },
   shuffled:  { name: 'shuffled', about: 'shuffledAbout', levels: COMPUTER_LEVELS, variant: true, makeStart: shuffledStart },
   endgame:   { name: 'endgame', about: 'endgameAbout', levels: ENDINGS, variant: true, makeStart: endingStart, practice: true },
   antichess: { name: 'antichess', about: 'antichessAbout', levels: COMPUTER_LEVELS, variant: true, losing: true, makeStart: () => ANTICHESS_START }
@@ -86,6 +88,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 
 // The current game, null until one is started or loaded:
 //   mode, level: a key of MODES, and of its levels (null when it has none)
+//   variant:     only online: the mode that has the rules, one of ONLINE_VARIANTS
 //   human:       the side of the player against the computer, WHITE or BLACK (0 when both are people)
 //   start:       another start position, or undefined for the normal one
 //   moves:       all moves as text, for example ['e2e4', 'e7e5']. The rest follows from this.
@@ -95,6 +98,7 @@ const isMode = name => Object.hasOwn(MODES, name);
 //   left:        with a clock: the milliseconds left for white and black
 //   help:        true after an undo or a hint
 //   counted:     true when it is in the statistics, so that it never counts twice
+//   place, friend, offer, next: only online, see "Online games" below
 let game = null;
 
 // These follow from game.moves, see replay():
@@ -108,7 +112,8 @@ const settings = { color: 'white', clock: 'none', showMoves: true, turnBoard: fa
 // save() and load() are in basics.js.
 
 function saveGame() {
-  if (game) save(saveKey(game.mode), game);
+  if (game?.place) saveOnlineGame(game);
+  else if (game) save(saveKey(game.mode), game);
 }
 
 // Returns the saved game of a mode, or null if there is none or it is damaged.
@@ -123,8 +128,11 @@ function readSavedGame(mode) {
 
 /* ---------- From the list of moves to the board ---------- */
 
+// The mode that decides which rules count. Online that is not the mode itself.
+const rulesOf = ({ mode, variant }) => MODES[variant ?? mode];
+
 // The position at the start of a game
-const startOf = ({ mode, start }) => rules.readPosition(start, Boolean(MODES[mode].losing));
+const startOf = played => rules.readPosition(played.start, Boolean(rulesOf(played).losing));
 
 // Plays the moves of a game from the start and returns the position, or null if a move is not allowed.
 function playMoves(played) {
@@ -145,6 +153,7 @@ function replay() {
 
 function openGame(saved) {
   game = saved;
+  if (game.place) followLines(game);
   replay();
 }
 
@@ -164,6 +173,7 @@ const isHumanTurn = () => !result && (!game.human || position.turn === game.huma
 const movesFrom = square => (result ? [] : rules.legalMoves(position).filter(move => rules.fromOf(move) === square));
 
 function playMove(text) {
+  if (game.place) return sayLine(text);
   if (game.clock) game.left[rules.listOf(position.turn)] += CLOCKS[game.clock].extra * 1000;
   game.moves.push(text);
   replay();
@@ -174,7 +184,7 @@ function playMove(text) {
 // Puts a finished game in the statistics. After checkmate you may still undo and play on,
 // but the first result stands.
 function countWhenOver() {
-  if (!result || game.counted || MODES[game.mode].variant) return;
+  if (!result || game.counted || rulesOf(game).variant) return;
   const { mode, level, human, clock, moves, help } = game;
   addToStatistics({ mode, level, rating: COMPUTER_LEVELS[level]?.rating, human, clock: clock ?? null, ...result, moves: countMoves(moves), help: Boolean(help), date: new Date().toISOString() });
   game.counted = true;
@@ -185,7 +195,8 @@ const countMoves = moves => Math.ceil(moves.length / 2);
 
 // Undo goes back to the player's own turn, so against the computer it usually takes back two moves.
 // After giving up, a draw or the end of the time the game is really over. With a clock there is no undo.
-const canUndo = () => !game.ended && !game.clock && game.moves.length > (game.human === BLACK ? 1 : 0);
+// And neither against a friend online: a move that you sent is a move.
+const canUndo = () => !game.ended && !game.clock && !game.place && game.moves.length > (game.human === BLACK ? 1 : 0);
 
 function undo() {
   if (!canUndo()) return;
@@ -197,10 +208,112 @@ function undo() {
 
 // Ends the game before checkmate. The reason is 'resign', 'agreed', 'time' or 'timeDraw'.
 function endGame(winner, reason) {
+  if (game.place) return sayLine(reason === 'resign' ? 'resign' : 'draw');
   game.ended = { winner, reason };
   replay();
   countWhenOver();
   saveGame();
+}
+
+/* ---------- Online games ----------
+   online.js keeps a list of lines that both phones share. In chess a line is one of these:
+     'e2e4'         a move
+     'resign'       this player gives up
+     'draw'         offers a draw, or accepts the offer of the other player
+     'next <table>' after the end: the table where this player waits for another game
+   followLines() works out the game from that list. An online game also has:
+     place:  what online.js needs: the table, our key, the lines...
+     friend: the name you gave your friend. It stays on this device.
+     offer:  the side that offers a draw now, or 0
+     next:   { seat, table } of the next game, or null */
+
+const ONLINE_KEY = STORAGE_NAME + '.online';               // do not change after release, see STORAGE_NAME
+const ONLINE_VARIANTS = ['friend', 'shuffled', 'antichess'];
+const MOST_ONLINE_GAMES = 40;
+
+// All saved online games, the last played one first
+function readOnlineGames() {
+  const saved = load(ONLINE_KEY);
+  return Array.isArray(saved) ? saved.filter(one => one?.place?.table && ONLINE_VARIANTS.includes(one.variant)) : [];
+}
+
+const readOnlineGame = table => readOnlineGames().find(({ place }) => place.table === table) ?? null;
+
+// Finished games disappear from the list when it gets too long, the oldest one first.
+function saveOnlineGame(changed) {
+  const games = [changed, ...readOnlineGames().filter(({ place }) => place.table !== changed.place.table)];
+  while (games.length > MOST_ONLINE_GAMES && games.some(isOnlineOver)) games.splice(games.findLastIndex(isOnlineOver), 1);
+  save(ONLINE_KEY, games);
+}
+
+// Keeps the order of the list, for news about a game that you are not looking at
+function updateOnlineGame(changed) {
+  save(ONLINE_KEY, readOnlineGames().map(one => (one.place.table === changed.place.table ? changed : one)));
+}
+
+function removeOnlineGame(table) {
+  save(ONLINE_KEY, readOnlineGames().filter(({ place }) => place.table !== table));
+}
+
+const isOnlineOver = saved => Boolean(saved.ended ?? rules.findEnd(playMoves(saved)));
+const isMyOnlineTurn = saved => !isOnlineOver(saved) && (saved.moves.length % 2 ? BLACK : WHITE) === saved.human;
+
+// What the friend gets along with the invitation: who has white, which rules, and the order of the pieces
+function makeSetup(variant, color) {
+  return { color, variant, ...(variant === 'shuffled' && { row: shuffledStart().slice(0, 8) }) };
+}
+
+// The setup comes from another phone, so we check it. Returns null when something is wrong.
+function readSetup(setup) {
+  const { color, variant, row } = setup ?? {};
+  if (![WHITE, BLACK].includes(color) || !ONLINE_VARIANTS.includes(variant)) return null;
+  if (variant === 'shuffled' && (typeof row !== 'string' || [...row].sort().join('') !== 'bbknnqrr')) return null;
+  return { color, variant, start: variant === 'shuffled' ? startWith(row) : variant === 'antichess' ? ANTICHESS_START : undefined };
+}
+
+function startOnlineGame(place, setup, friend = '') {
+  const { color, variant, start } = readSetup(setup);
+  openGame({ mode: 'online', variant, level: null, human: place.seat === 0 ? color : -color, ...(start && { start }), moves: [], ended: null, clock: null, left: null, help: false, counted: false, place, friend });
+  saveGame();
+}
+
+// Works out the moves, the end and the offers from the lines. Skips every line that is not allowed at that moment.
+// The other phone does exactly the same, so both always show the same game.
+function followLines(played) {
+  const position = startOf(played), moves = [];
+  let ended = null, end = null, offer = 0, next = null;
+  for (const { seat, text } of onlineLines(played.place)) {
+    const side = seat === played.place.seat ? played.human : -played.human;
+    if (end) {
+      const table = text.match(/^next ([A-Za-z0-9_-]{22})$/)?.[1];
+      if (table) next ??= { seat, table };
+    } else if (text === 'resign') end = ended = { winner: -side, reason: 'resign' };
+    else if (text === 'draw') {
+      if (offer === -side) end = ended = { winner: 0, reason: 'agreed' };
+      else offer = side;
+    } else {
+      const move = side === position.turn && rules.textToMove(position, text);
+      if (!move) continue;
+      rules.makeMove(position, move);
+      moves.push(text);
+      if (offer === -side) offer = 0;                      // playing on means: no draw
+      end = rules.findEnd(position);
+    }
+  }
+  Object.assign(played, { moves, ended, offer, next });
+}
+
+// Call this after every change in the lines, also when the friend said something.
+function replayOnline() {
+  followLines(game);
+  replay();
+  countWhenOver();
+  saveGame();
+}
+
+function sayLine(text) {
+  online.say(text);
+  replayOnline();
 }
 
 /* ---------- The clock ---------- */

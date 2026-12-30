@@ -46,6 +46,10 @@ const TEXTS = {
   clockAbout: { en: 'Minutes each, + seconds per move', nl: 'Minuten per speler, + seconden per zet', fr: 'Minutes chacun, + secondes par coup', de: 'Minuten pro Spieler, + Sekunden pro Zug' },
   start: { en: 'Start', nl: 'Beginnen', fr: 'Commencer', de: 'Starten' },
 
+  rulesChoice: { en: 'Rules', nl: 'Regels', fr: 'Règles', de: 'Regeln' },
+  normalRules: { en: 'Normal', nl: 'Gewoon', fr: 'Normales', de: 'Normal' },
+  invitation: { en: 'You play {color}. Rules: {rules}.', nl: 'Jij speelt met {color}. Regels: {rules}.', fr: 'Vous jouez avec les {color}. Règles : {rules}.', de: 'Du spielst {color}. Regeln: {rules}.' },
+
   // During the game
   you: { en: 'You', nl: 'Jij', fr: 'Vous', de: 'Du' },
   computerLevel: { en: 'Computer, {level}', nl: 'Computer, {level}', fr: 'Ordinateur, {level}', de: 'Computer, {level}' },
@@ -149,6 +153,10 @@ const TEXTS = {
   whiteGivesUp: { en: 'White gives up', nl: 'Wit geeft op', fr: 'Les blancs abandonnent', de: 'Weiß gibt auf' },
   blackGivesUp: { en: 'Black gives up', nl: 'Zwart geeft op', fr: 'Les noirs abandonnent', de: 'Schwarz gibt auf' },
   agreeDraw: { en: 'Agree on a draw', nl: 'Remise afspreken', fr: 'Convenir d’une nulle', de: 'Remis vereinbaren' },
+  offerDraw: { en: 'Offer a draw', nl: 'Remise voorstellen', fr: 'Proposer la nulle', de: 'Remis anbieten' },
+  acceptDraw: { en: 'Accept the draw', nl: 'Remise aannemen', fr: 'Accepter la nulle', de: 'Remis annehmen' },
+  youOffered: { en: 'You offered a draw. {turn}', nl: 'Je stelde remise voor. {turn}', fr: 'Vous avez proposé la nulle. {turn}', de: 'Du hast Remis angeboten. {turn}' },
+  friendOffered: { en: '{name} offers a draw. {turn}', nl: '{name} stelt remise voor. {turn}', fr: '{name} propose la nulle. {turn}', de: '{name} bietet Remis an. {turn}' },
   tapAgain: { en: 'Tap again to end the game', nl: 'Tik nog eens om te stoppen', fr: 'Touchez encore pour terminer', de: 'Zum Beenden noch einmal tippen' },
   rulesGoal: {
     en: 'Attack the enemy king so that it cannot escape: that is checkmate, and you win. Tap a piece to see where it can go, then tap a square. Dragging works too.',

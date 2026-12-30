@@ -63,6 +63,7 @@ function makeStatistics(clock = 'all') {
     streak, bestStreak,
     withoutHelp: wins.filter(finished => !finished.help).length,
     fastest: wins.length ? Math.min(...wins.map(finished => finished.moves)) : null,
+    online: countResults(games.filter(finished => finished.mode === 'online')),
     friends: countResults(games.filter(finished => finished.mode === 'friend'), () => 1)   // seen from white
   };
 }

@@ -13,6 +13,15 @@
     "REPOSITORY": "1560-Games/1560-comments",
     "GITHUB": "https://api.github.com"
   },
-  "durable_objects": { "bindings": [{ "name": "GUARD", "class_name": "Guard" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Guard"] }]
+  "durable_objects": { "bindings": [
+    { "name": "GUARD", "class_name": "Guard" },
+    // Games between two phones, see tables.js
+    { "name": "TABLE", "class_name": "Table" },
+    { "name": "DOORMAN", "class_name": "Doorman" }
+  ] },
+  // Never change a line that is already online. Only add a new one below it.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Guard"] },
+    { "tag": "v2", "new_sqlite_classes": ["Table", "Doorman"] }
+  ]
 }

@@ -23,7 +23,7 @@ const github = http.createServer((request, response) => {
 });
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-'));
-for (const file of ['worker.js', 'wrangler.jsonc']) fs.copyFileSync(path.join(__dirname, file), path.join(folder, file));
+for (const file of ['worker.js', 'tables.js', 'wrangler.jsonc']) fs.copyFileSync(path.join(__dirname, file), path.join(folder, file));
 fs.writeFileSync(path.join(folder, '.dev.vars'), `GITHUB_KEY=test-key\nDEV_CODE=${CODE}\nGITHUB=http://127.0.0.1:8799\n`);
 
 const RELAY = 'http://127.0.0.1:8798';
@@ -127,7 +127,7 @@ async function test() {
 }
 
 github.listen(8799, async () => {
-  const relay = spawn(process.env.WRANGLER ?? 'wrangler', ['dev', '--port', '8798', '--ip', '127.0.0.1'],
+  const relay = spawn(process.env.WRANGLER ?? 'wrangler', ['dev', '--port', '8798', '--ip', '127.0.0.1', '--inspector-port', '0'],
     { cwd: folder, detached: true, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
   let log = '';
   relay.stdout.on('data', part => log += part);
