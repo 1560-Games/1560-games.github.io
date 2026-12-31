@@ -96,6 +96,7 @@
       p { margin: 8px 0; color: #56496f; font-size: 14px; }
       textarea, input { display: block; width: 100%; padding: 10px; border: 1.5px solid #8b7fa8; border-radius: 10px; background: #fff; color: #231744; }
       textarea { min-height: 72px; resize: vertical; }
+      #code { -webkit-text-security: disc; }
       label { display: block; margin-top: 14px; font-weight: 600; }
       .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
       dialog button { flex: 1; min-height: 46px; padding: 6px 12px; border: 0; border-radius: 10px; background: #e4dcfa; color: #231744; font-weight: 600; }
@@ -121,7 +122,7 @@
       <button id="retry"></button>
       <button id="file"></button>
       <button id="forget" hidden></button>
-      <label><span id="code-label"></span><input id="code" type="password" autocomplete="off"></label>
+      <label id="code-place"><span id="code-label"></span></label>
       <button id="use-code"></button>
       <p id="version"></p>
       <button id="update" hidden></button>
@@ -314,17 +315,24 @@
 
   /* ---------- The menu ---------- */
 
+  // The field for the test code. With type="password" browsers offer to save the code, and then take the
+  // search field of the start page for the name that goes with it. So it is an ordinary field that shows
+  // dots (see #code in the styles), and it is only on the page while the menu is open.
+  const code = Object.assign(document.createElement('input'), { id: 'code', type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false });
+  code.setAttribute('autocorrect', 'off');
+
   const openMenu = async () => {
     if (isBusy) return;
     drawWords();
     pauseGame(true);
+    code.value = '';
+    find('code-place').append(code);
     menu.showModal();
     menu.focus();
     showCount();
     showVersion();
     const hasCode = await window.feedback.hasCode().catch(() => false);
-    find('code').value = '';
-    find('code').placeholder = hasCode ? word('codeSaved') : '';
+    code.placeholder = hasCode ? word('codeSaved') : '';
   };
 
   const showCount = async () => {
@@ -383,10 +391,9 @@
   });
 
   find('use-code').addEventListener('click', async () => {
-    const code = find('code').value;
-    if (code.trim()) await window.feedback.useCode(code);
-    find('code').value = '';
-    find('code').placeholder = await window.feedback.hasCode() ? word('codeSaved') : '';
+    if (code.value.trim()) await window.feedback.useCode(code.value);
+    code.value = '';
+    code.placeholder = await window.feedback.hasCode() ? word('codeSaved') : '';
     sendWaiting();
   });
   find('hide').addEventListener('click', () => { menu.close(); button.hidden = true; });
@@ -395,7 +402,7 @@
     location.reload();
   });
   find('close').addEventListener('click', () => menu.close());
-  menu.addEventListener('close', () => { pauseGame(false); takePlace(); });
+  menu.addEventListener('close', () => { code.remove(); pauseGame(false); takePlace(); });
 
   /* ---------- Start ---------- */
   drawWords();
