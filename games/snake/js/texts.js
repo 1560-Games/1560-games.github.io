@@ -70,8 +70,8 @@ const TEXTS = {
   ruleTurnabout: {
     en: 'After every apple the snake goes back the other way: the tail becomes the head. So watch your tail before you eat.',
     nl: 'Na elke appel gaat de slang de andere kant op: de staart wordt de kop. Kijk dus naar je staart voor je eet.',
-    fr: 'Après chaque pomme, le serpent repart dans l’autre sens : la queue devient la tête. Regardez donc votre queue avant de manger.',
-    de: 'Nach jedem Apfel geht es andersherum weiter: Der Schwanz wird zum Kopf. Schau also auf deinen Schwanz, bevor du frisst.'
+    fr: 'Après chaque pomme, le serpent repart dans l’autre sens : la queue devient la tête. Repérez donc le bout du serpent avant de manger.',
+    de: 'Nach jedem Apfel geht es andersherum weiter: Der Schwanz wird zum Kopf. Achte also darauf, wo das Ende der Schlange liegt, bevor du frisst.'
   },
   ruleCalm: {
     en: 'The snake only moves when you swipe, and bumping does no harm. The game ends when you cannot move any more.',

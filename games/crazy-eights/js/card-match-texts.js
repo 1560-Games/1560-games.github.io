@@ -17,7 +17,7 @@ Object.assign(TEXTS, {
   howLong: { en: 'Play until', nl: 'Spelen tot', fr: 'Jouer jusqu’à', de: 'Spielen bis' },
   oneRound: { en: 'One round', nl: 'Eén ronde', fr: 'Une manche', de: 'Eine Runde' },
   withFriends: { en: 'With friends', nl: 'Met vrienden', fr: 'Entre amis', de: 'Mit Freunden' },
-  friendsInfo: { en: 'You pass this phone around. The cards stay hidden in between.', nl: 'Je geeft deze telefoon door. Tussendoor blijven de kaarten verborgen.', fr: 'Vous vous passez ce téléphone. Entre les tours, les cartes restent cachées.', de: 'Ihr gebt dieses Handy herum. Dazwischen bleiben die Karten verdeckt.' },
+  friendsInfo: { en: 'You pass this phone around. The cards stay hidden in between.', nl: 'Je geeft deze telefoon door. Tussendoor blijven de kaarten verborgen.', fr: 'Vous vous passez ce téléphone. Entre les tours, les cartes restent cachées.', de: 'Ihr reicht dieses Handy herum. Dazwischen bleiben die Karten verdeckt.' },
   start: { en: 'Start', nl: 'Beginnen', fr: 'Commencer', de: 'Beginnen' },
   easyInfo: { en: 'Plays the first card that comes to mind', nl: 'Speelt de eerste kaart die hem invalt', fr: 'Joue la première carte qui lui vient', de: 'Spielt die erstbeste Karte' },
   mediumInfo: { en: 'Looks well at its own cards', nl: 'Kijkt goed naar de eigen kaarten', fr: 'Regarde bien ses propres cartes', de: 'Achtet gut auf die eigenen Karten' },

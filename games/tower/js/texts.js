@@ -55,7 +55,7 @@ const TEXTS = {
   ruleBuild: {
     en: 'Tap to turn the shape. Drag it to its place and let go. The height of the tower counts. On a computer, use the arrow keys.',
     nl: 'Tik om de vorm te draaien. Sleep hem naar zijn plaats en laat los. De hoogte van de toren telt. Gebruik op een computer de pijltjes.',
-    fr: 'Touchez pour tourner la forme. Glissez-la à sa place et lâchez. C’est la hauteur de la tour qui compte. Sur ordinateur, utilisez les flèches.',
+    fr: 'Touchez pour tourner la forme. Faites-la glisser à sa place et lâchez. C’est la hauteur de la tour qui compte. Sur ordinateur, utilisez les flèches.',
     de: 'Tippe, um die Form zu drehen. Zieh sie an ihren Platz und lass los. Die Höhe des Turms zählt. Am Computer nimmst du die Pfeiltasten.'
   },
   ruleExact: {

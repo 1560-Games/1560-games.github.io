@@ -28,7 +28,7 @@ const TEXTS = {
   // The start screen: where you were
   bestIs: { en: 'Best: {n}', nl: 'Beste: {n}', fr: 'Record : {n}', de: 'Rekord: {n}' },
   progress: { en: 'Exercise {n} of {all}', nl: 'Oefening {n} van {all}', fr: 'Exercice {n} sur {all}', de: 'Aufgabe {n} von {all}' },
-  rightSoFar: { en: '{n} right so far', nl: 'Al {n} goed', fr: 'Déjà {n} de justes', de: 'Bisher {n} richtig' },
+  rightSoFar: { en: '{n} right so far', nl: 'Al {n} goed', fr: 'Réponses justes : {n}', de: 'Bisher {n} richtig' },
   playedToday: { en: '{n} out of {all}, a new round tomorrow', nl: '{n} op {all}, morgen een nieuwe ronde', fr: '{n} sur {all}, une nouvelle série demain', de: '{n} von {all}, morgen eine neue Runde' },
 
   // While playing
@@ -47,7 +47,7 @@ const TEXTS = {
   onceMore: { en: 'Try once more.', nl: 'Probeer het nog een keer.', fr: 'Essayez encore une fois.', de: 'Versuch es noch einmal.' },
   nextExercise: { en: 'Next exercise', nl: 'Volgende oefening', fr: 'Exercice suivant', de: 'Nächste Aufgabe' },
   seeResult: { en: 'See your result', nl: 'Bekijk je resultaat', fr: 'Voir votre résultat', de: 'Ergebnis ansehen' },
-  hintCosts: { en: 'With the hint, a right answer gives 1 point instead of 2.', nl: 'Met de hint levert een juist antwoord 1 punt op in plaats van 2.', fr: 'Avec l’indice, une bonne réponse rapporte 1 point au lieu de 2.', de: 'Mit dem Tipp gibt eine richtige Antwort 1 Punkt statt 2.' },
+  hintCosts: { en: 'With the hint, a right answer gives 1 point instead of 2.', nl: 'Met de hint levert een juist antwoord 1 punt op in plaats van 2.', fr: 'Avec l’indice, une bonne réponse rapporte 1 point au lieu de 2.', de: 'Mit dem Tipp bringt eine richtige Antwort 1 Punkt statt 2.' },
   showHint: { en: 'Show the hint', nl: 'Toon de hint', fr: 'Afficher l’indice', de: 'Tipp anzeigen' },
 
   // The end
@@ -76,7 +76,7 @@ const TEXTS = {
     en: 'A round has five exercises. Right at once gives 2 points. On your second try, or with the hint, you get 1.',
     nl: 'Een ronde heeft vijf oefeningen. Meteen juist levert 2 punten op. Bij je tweede poging, of met de hint, krijg je er 1.',
     fr: 'Une série compte cinq exercices. Une réponse juste du premier coup rapporte 2 points. Au deuxième essai, ou avec l’indice, c’est 1 point.',
-    de: 'Eine Runde hat fünf Aufgaben. Sofort richtig gibt 2 Punkte. Beim zweiten Versuch oder mit dem Tipp bekommst du 1.'
+    de: 'Eine Runde hat fünf Aufgaben. Sofort richtig bringt 2 Punkte. Beim zweiten Versuch oder mit dem Tipp bekommst du 1.'
   },
   ruleClock: {
     en: 'You have 3 minutes and one try for each exercise. The clock stops while you watch the test and read the solution.',
@@ -100,7 +100,7 @@ const TEXTS = {
     en: 'At this age you may round. Up to 2% off is right.',
     nl: 'Op deze leeftijd mag je afronden. Tot 2% ernaast is juist.',
     fr: 'À cet âge, vous pouvez arrondir. Un écart de 2 % est accepté.',
-    de: 'In diesem Alter darfst du runden. Bis 2 % daneben ist richtig.'
+    de: 'In diesem Alter darfst du runden. Bis zu 2 % Abweichung gilt als richtig.'
   },
 
   /* ---------- The questions. The keys are the types in exercises.js ---------- */

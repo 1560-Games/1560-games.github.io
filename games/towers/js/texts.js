@@ -32,7 +32,7 @@ const TEXTS = {
   touchRule: {
     en: 'With Notes on, you write small numbers that are still possible. A number you fill in disappears by itself from the notes in its row and column. Tap a number at the edge to mark it as ready. A number that is right gets a line through it by itself.',
     nl: 'Met Notities aan schrijf je kleine cijfers die nog kunnen. Een cijfer dat je invult, verdwijnt vanzelf uit de notities in zijn rij en kolom. Tik op een cijfer aan de rand om het als klaar te markeren. Een cijfer dat klopt, wordt vanzelf doorstreept.',
-    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Un chiffre que vous placez disparaît tout seul des notes de sa ligne et de sa colonne. Touchez un chiffre au bord pour le marquer comme terminé. Un chiffre atteint est barré tout seul.',
+    fr: 'Avec Notes, vous écrivez en petit les chiffres encore possibles. Un chiffre que vous placez disparaît tout seul des notes de sa ligne et de sa colonne. Touchez un chiffre au bord pour le marquer comme terminé. Un chiffre respecté est barré tout seul.',
     de: 'Mit Notizen schreibst du kleine Zahlen, die noch möglich sind. Eine Zahl, die du einträgst, verschwindet von selbst aus den Notizen in ihrer Zeile und Spalte. Tippe auf eine Zahl am Rand, um sie als fertig zu markieren. Eine Zahl, die stimmt, wird von selbst durchgestrichen.'
   },
   flat: { en: 'Flat towers, only numbers', nl: 'Platte torens, alleen cijfers', fr: 'Tours plates, seulement des chiffres', de: 'Flache Türme, nur Zahlen' },

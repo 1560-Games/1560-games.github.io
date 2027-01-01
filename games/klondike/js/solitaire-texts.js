@@ -54,7 +54,7 @@ Object.assign(TEXTS, {
   dealNumber: { en: 'This is deal number {n}.', nl: 'Dit is spel nummer {n}.', fr: 'C’est la partie numéro {n}.', de: 'Das ist Spiel Nummer {n}.' },
 
   // Options
-  oneTap: { en: 'One tap moves a card', nl: 'Eén tik verplaatst een kaart', fr: 'Un toucher déplace la carte', de: 'Einmal tippen bewegt die Karte' },
+  oneTap: { en: 'One tap moves a card', nl: 'Eén tik verplaatst een kaart', fr: 'Toucher une carte la déplace', de: 'Einmal tippen bewegt die Karte' },
   oneTapInfo: { en: 'Off: tap a card, then the place where it goes', nl: 'Uit: tik op een kaart en dan op de plaats waar ze heen gaat', fr: 'Désactivé : touchez une carte, puis sa destination', de: 'Aus: Tippe auf eine Karte und dann auf ihr Ziel' },
   autoUp: { en: 'Send cards up by themselves', nl: 'Kaarten gaan vanzelf naar boven', fr: 'Les cartes montent toutes seules', de: 'Karten gehen von selbst nach oben' },
   autoUpInfo: { en: 'Only cards that nothing else can use', nl: 'Alleen kaarten waar je niets anders meer mee kunt', fr: 'Seulement celles qui ne servent plus ailleurs', de: 'Nur Karten, die sonst nicht mehr gebraucht werden' },

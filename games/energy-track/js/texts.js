@@ -35,7 +35,7 @@ const TEXTS = {
     en: 'All gravitational energy becomes kinetic energy: m × g × h = ½ × m × v². The mass drops out.',
     nl: 'Alle gravitationele energie wordt kinetische energie: m × g × h = ½ × m × v². De massa valt weg.',
     fr: 'Toute l’énergie potentielle devient cinétique : m × g × h = ½ × m × v². La masse disparaît.',
-    de: 'Die ganze Lageenergie wird Bewegungsenergie: m × g × h = ½ × m × v². Die Masse fällt weg.'
+    de: 'Die ganze Lageenergie wird zu Bewegungsenergie: m × g × h = ½ × m × v². Die Masse fällt weg.'
   },
   arriveHigh: {
     en: 'Too much: it passes the sensor too fast.',
@@ -149,7 +149,7 @@ const TEXTS = {
     en: 'The elastic energy becomes kinetic energy: ½ × k × Δl² = ½ × m × v². The answer is asked in cm.',
     nl: 'De elastische energie wordt kinetische energie: ½ × k × Δl² = ½ × m × v². Het antwoord is in cm gevraagd.',
     fr: 'L’énergie élastique devient cinétique : ½ × k × Δl² = ½ × m × v². La réponse est en cm.',
-    de: 'Die Spannenergie wird Bewegungsenergie: ½ × k × Δl² = ½ × m × v². Die Antwort ist in cm gefragt.'
+    de: 'Die Spannenergie wird zu Bewegungsenergie: ½ × k × Δl² = ½ × m × v². Die Antwort ist in cm gefragt.'
   },
   springCatch: {
     en: 'A cart of {m} kg rolls down from {h} m and is caught by a spring with k = {k} N/m. How far is the spring pressed in? (g = {g} N/kg)',
@@ -268,7 +268,7 @@ const TEXTS = {
     en: 'At A everything is E_p = m × g × h. At B part of it still is, and the rest became E_k.',
     nl: 'In A is alles E_p = m × g × h. In B is een deel dat nog altijd, en de rest werd E_k.',
     fr: 'En A, tout est E_p = m × g × h. En B, une partie l’est encore, et le reste est devenu E_k.',
-    de: 'In A ist alles E_p = m × g × h. In B ist es ein Teil noch, und der Rest wurde E_k.'
+    de: 'In A ist alles E_p = m × g × h. In B gilt das nur noch für einen Teil, der Rest wurde zu E_k.'
   },
   barsLoss: {
     en: 'A cart of {m} kg leaves A ({a} m high) at {u} m/s. On its way to B ({b} m high) {q}% of its energy becomes heat Q. Set the bars for B. (g = {g} N/kg)',

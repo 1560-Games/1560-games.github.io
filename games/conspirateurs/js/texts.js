@@ -57,8 +57,8 @@ const TEXTS = {
   endStuck: { en: 'Nobody can move any more.', nl: 'Niemand kan nog een zet doen.', fr: 'Plus personne ne peut jouer.', de: 'Niemand kann mehr ziehen.' },
 
   // Statistics
-  statOutside: { en: 'Most left outside', nl: 'Meeste nog buiten', fr: 'Le plus resté dehors', de: 'Meiste noch draußen' },
-  statFastest: { en: 'Fewest turns, Classic', nl: 'Minste beurten, Klassiek', fr: 'Moins de tours, Classique', de: 'Wenigste Züge, Klassisch' },
+  statOutside: { en: 'Most left outside', nl: 'Meeste nog buiten', fr: 'Le plus de pions dehors', de: 'Meiste noch draußen' },
+  statFastest: { en: 'Fewest turns, Classic', nl: 'Minste beurten, Klassiek', fr: 'Le moins de tours, Classique', de: 'Wenigste Züge, Klassisch' },
 
   // How to play
   ruleGoal: {

@@ -97,7 +97,7 @@ const TEXTS = {
     en: 'First go to m/s: divide by {k}. While reacting the car drives on at full speed: v × t. Then add the braking distance v² ÷ (2 × a).',
     nl: 'Reken eerst om naar m/s: deel door {k}. Tijdens het reageren rijdt de auto gewoon door: v × t. Tel daar de remweg v² ÷ (2 × a) bij.',
     fr: 'Passez d’abord en m/s : divisez par {k}. Pendant la réaction, la voiture continue : v × t. Ajoutez la distance de freinage v² ÷ (2 × a).',
-    de: 'Rechne zuerst in m/s um: teile durch {k}. In der Reaktionszeit fährt das Auto weiter: v × t. Dazu kommt der Bremsweg v² ÷ (2 × a).'
+    de: 'Rechne zuerst in m/s um: Teile durch {k}. In der Reaktionszeit fährt das Auto weiter: v × t. Dazu kommt der Bremsweg v² ÷ (2 × a).'
   },
   brakeHard: {
     en: 'A car drives {km} km/h when the driver sees a wall at {s} m. The driver reacts after {r} s. With which deceleration does the car stop just in front of it?',
@@ -123,8 +123,8 @@ const TEXTS = {
     fr: 'Le frottement freine avec μ × g × cos α, mais le poids pousse avec g × sin α. La différence est la décélération. Ensuite s = v² ÷ (2 × a).',
     de: 'Die Reibung bremst mit μ × g × cos α, aber das Gewicht schiebt mit g × sin α. Der Unterschied ist die Verzögerung. Dann s = v² ÷ (2 × a).'
   },
-  stopHigh: { en: 'Too much: it stops too early.', nl: 'Te veel: het stopt te vroeg.', fr: 'Trop : l’arrêt vient trop tôt.', de: 'Zu viel: es hält zu früh.' },
-  stopLow: { en: 'Too little: it hits the wall.', nl: 'Te weinig: het botst tegen de muur.', fr: 'Trop peu : il heurte le mur.', de: 'Zu wenig: es prallt gegen die Wand.' },
+  stopHigh: { en: 'Too much: it stops too early.', nl: 'Te veel: het stopt te vroeg.', fr: 'Trop : l’arrêt vient trop tôt.', de: 'Zu viel: Es hält zu früh.' },
+  stopLow: { en: 'Too little: it hits the wall.', nl: 'Te weinig: het botst tegen de muur.', fr: 'Trop peu : il heurte le mur.', de: 'Zu wenig: Es prallt gegen die Wand.' },
 
   upHigh: {
     en: 'A ball leaves straight up at {v} m/s (g = {g} m/s²). How high must the bell hang, so that the ball only just touches it?',
@@ -245,7 +245,7 @@ const TEXTS = {
     en: 'A flat bend has a radius of {r} m and μ = {mu} between tyres and road (g = {g} m/s²). What is the highest speed at which a car stays on its line?',
     nl: 'Een vlakke bocht heeft een straal van {r} m en μ = {mu} tussen banden en weg (g = {g} m/s²). Wat is de hoogste snelheid waarbij een auto op zijn lijn blijft?',
     fr: 'Un virage plat a un rayon de {r} m et μ = {mu} entre pneus et route (g = {g} m/s²). À quelle vitesse maximale une voiture garde-t-elle sa trajectoire ?',
-    de: 'Eine flache Kurve hat {r} m Radius und μ = {mu} zwischen Reifen und Straße (g = {g} m/s²). Mit welcher höchsten Geschwindigkeit bleibt ein Auto in der Spur?'
+    de: 'Eine flache Kurve hat {r} m Radius und μ = {mu} zwischen Reifen und Straße (g = {g} m/s²). Mit welcher Höchstgeschwindigkeit bleibt ein Auto gerade noch in der Spur?'
   },
   circleBendHint: {
     en: 'Going round takes a force m × v² ÷ r towards the middle. Friction can give at most μ × m × g. The mass drops out: v = √(μ × g × r).',

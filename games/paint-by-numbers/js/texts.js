@@ -65,7 +65,7 @@ const TEXTS = {
   loadFailed: { en: 'This picture could not be loaded.', nl: 'Deze prent kon niet geladen worden.', fr: 'Cette image n’a pas pu être chargée.', de: 'Dieses Bild konnte nicht geladen werden.' },
 
   // Painting
-  canvas: { en: 'Your painting, {n}% painted. Press Enter to paint the next area.', nl: 'Je schilderij, {n}% geschilderd. Druk op Enter om het volgende vlak te schilderen.', fr: 'Votre peinture, {n} % peint. Appuyez sur Entrée pour peindre la zone suivante.', de: 'Dein Bild, {n} % gemalt. Drücke die Eingabetaste für die nächste Fläche.' },
+  canvas: { en: 'Your painting, {n}% painted. Press Enter to paint the next area.', nl: 'Je schilderij, {n}% geschilderd. Druk op Enter om het volgende vlak te schilderen.', fr: 'Votre peinture, peinte à {n} %. Appuyez sur Entrée pour peindre la zone suivante.', de: 'Dein Bild, {n} % gemalt. Drücke die Eingabetaste für die nächste Fläche.' },
   colours: { en: 'Colours', nl: 'Kleuren', fr: 'Couleurs', de: 'Farben' },
   colourLeft: { en: ['Colour {colour}, {n} area left', 'Colour {colour}, {n} areas left'], nl: ['Kleur {colour}, nog {n} vlak', 'Kleur {colour}, nog {n} vlakken'], fr: ['Couleur {colour}, encore {n} zone', 'Couleur {colour}, encore {n} zones'], de: ['Farbe {colour}, noch {n} Fläche', 'Farbe {colour}, noch {n} Flächen'] },
   colourNumber: { en: 'Colour {colour}', nl: 'Kleur {colour}', fr: 'Couleur {colour}', de: 'Farbe {colour}' },
@@ -75,7 +75,7 @@ const TEXTS = {
 
   // The end
   done: { en: 'Beautiful!', nl: 'Prachtig!', fr: 'Magnifique !', de: 'Wunderschön!' },
-  savePicture: { en: 'Save or share', nl: 'Bewaren of delen', fr: 'Garder ou partager', de: 'Sichern oder teilen' },
+  savePicture: { en: 'Save or share', nl: 'Bewaren of delen', fr: 'Garder ou partager', de: 'Speichern oder teilen' },
   another: { en: 'Another picture', nl: 'Nog een prent', fr: 'Une autre image', de: 'Noch ein Bild' },
   realPainting: { en: 'The real painting', nl: 'Het echte schilderij', fr: 'Le vrai tableau', de: 'Das echte Gemälde' },
   realPhoto: { en: 'The photo', nl: 'De foto', fr: 'La photo', de: 'Das Foto' },

@@ -110,7 +110,7 @@ const TEXTS = {
   allRight: { en: 'Everything right!', nl: 'Alles juist!', fr: 'Tout est juste !', de: 'Alles richtig!' },
   wellDone: { en: 'Well travelled!', nl: 'Goed gereisd!', fr: 'Beau voyage !', de: 'Gut gereist!' },
   nextTime: { en: 'And you saw something of the world', nl: 'En je hebt iets van de wereld gezien', fr: 'Et vous avez vu du pays', de: 'Und du hast etwas von der Welt gesehen' },
-  playerWins: { en: 'Player {n} wins!', nl: 'Speler {n} wint!', fr: 'Joueur {n} gagne !', de: 'Spieler {n} gewinnt!' },
+  playerWins: { en: 'Player {n} wins!', nl: 'Speler {n} wint!', fr: 'Le joueur {n} gagne !', de: 'Spieler {n} gewinnt!' },
   tie: { en: 'It is a tie!', nl: 'Gelijkspel!', fr: 'Égalité !', de: 'Unentschieden!' },
   inTime: { en: 'In {time}.', nl: 'In {time}.', fr: 'En {time}.', de: 'In {time}.' },
   bestScoreNew: { en: 'That is your best score.', nl: 'Dat is je beste score.', fr: 'C’est votre meilleur score.', de: 'Das ist dein bestes Ergebnis.' },
@@ -123,7 +123,7 @@ const TEXTS = {
   statSeen: { en: 'Countries visited, of {all}', nl: 'Landen bezocht, van {all}', fr: 'Pays visités, sur {all}', de: 'Länder besucht, von {all}' },
 
   // How to play
-  mainRule: { en: 'You travel from country to country, and answer up to three questions about each one. A question gives at most 100 points.', nl: 'Je reist van land naar land en krijgt over elk land hoogstens drie vragen. Een vraag geeft hoogstens 100 punten.', fr: 'Vous voyagez de pays en pays, avec au plus trois questions sur chacun. Une question rapporte au maximum 100 points.', de: 'Du reist von Land zu Land und bekommst zu jedem höchstens drei Fragen. Eine Frage gibt höchstens 100 Punkte.' },
+  mainRule: { en: 'You travel from country to country, and answer up to three questions about each one. A question gives at most 100 points.', nl: 'Je reist van land naar land en krijgt over elk land hoogstens drie vragen. Een vraag geeft hoogstens 100 punten.', fr: 'Vous voyagez de pays en pays, avec au plus trois questions sur chacun. Une question rapporte au maximum 100 points.', de: 'Du reist von Land zu Land und bekommst zu jedem höchstens drei Fragen. Eine Frage bringt höchstens 100 Punkte.' },
   ruleShape: { en: 'Shape: you see the outline of a country. Pick its name. Islands far away are not always drawn.', nl: 'Vorm: je ziet de omtrek van een land. Kies de naam. Eilanden ver weg zijn niet altijd getekend.', fr: 'Forme : vous voyez le contour d’un pays. Choisissez son nom. Les îles lointaines ne sont pas toujours dessinées.', de: 'Umriss: Du siehst den Umriss eines Landes. Wähle den Namen. Weit entfernte Inseln sind nicht immer gezeichnet.' },
   ruleFlag: { en: 'Flag: pick the flag of the country.', nl: 'Vlag: kies de vlag van het land.', fr: 'Drapeau : choisissez le drapeau du pays.', de: 'Flagge: Wähle die Flagge des Landes.' },
   rulePlace: { en: 'Map: put your pin on the city or monument. Within 100 km you get all points, further away fewer. In the right country you always get half.', nl: 'Kaart: zet je speld op de stad of het monument. Tot 100 km ernaast krijg je alle punten, verder weg minder. In het juiste land krijg je altijd de helft.', fr: 'Carte : placez votre épingle sur la ville ou le monument. À moins de 100 km vous avez tous les points, plus loin moins. Dans le bon pays, vous avez toujours la moitié.', de: 'Karte: Setze deine Nadel auf die Stadt oder das Bauwerk. Bis 100 km daneben gibt es alle Punkte, weiter weg weniger. Im richtigen Land gibt es immer die Hälfte.' },

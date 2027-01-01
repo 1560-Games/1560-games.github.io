@@ -96,7 +96,7 @@ const TEXTS = {
     en: 'One litre of water is 1 kg. So the useful power is m × g × h for one second. Divide by the efficiency.',
     nl: 'Eén liter water is 1 kg. Het nuttige vermogen is dus m × g × h voor één seconde. Deel door het rendement.',
     fr: 'Un litre d’eau pèse 1 kg. La puissance utile est donc m × g × h pour une seconde. Divisez par le rendement.',
-    de: 'Ein Liter Wasser hat 1 kg. Die Nutzleistung ist also m × g × h für eine Sekunde. Teile durch den Wirkungsgrad.'
+    de: 'Ein Liter Wasser wiegt 1 kg. Die Nutzleistung ist also m × g × h für eine Sekunde. Teile durch den Wirkungsgrad.'
   },
   motorHigh: {
     en: 'More than enough: this motor is stronger than needed.',
@@ -179,7 +179,7 @@ const TEXTS = {
     en: 'The useful part of the pump energy becomes m × g × h. One m³ of water is 1000 kg. For the way back you multiply by both efficiencies.',
     nl: 'Het nuttige deel van de pompenergie wordt m × g × h. Eén m³ water is 1000 kg. Voor heen en terug vermenigvuldig je met beide rendementen.',
     fr: 'La part utile de l’énergie de pompage devient m × g × h. Un m³ d’eau pèse 1000 kg. Pour l’aller-retour, multipliez par les deux rendements.',
-    de: 'Der nützliche Teil der Pumpenergie wird m × g × h. Ein m³ Wasser hat 1000 kg. Für hin und zurück multiplizierst du mit beiden Wirkungsgraden.'
+    de: 'Der nützliche Teil der Pumpenergie wird zu m × g × h. Ein m³ Wasser wiegt 1000 kg. Für hin und zurück multiplizierst du mit beiden Wirkungsgraden.'
   },
   shareHigh: {
     en: 'That is more than really comes out.',
@@ -201,7 +201,7 @@ const TEXTS = {
     en: 'The left gear has {a} teeth and turns at {n} min⁻¹. The right one must turn at {m} min⁻¹. How many teeth does it need?',
     nl: 'Het linkse tandwiel heeft {a} tanden en draait met {n} min⁻¹. Het rechtse moet met {m} min⁻¹ draaien. Hoeveel tanden heeft het nodig?',
     fr: 'La roue de gauche a {a} dents et tourne à {n} min⁻¹. Celle de droite doit tourner à {m} min⁻¹. Combien de dents lui faut-il ?',
-    de: 'Das linke Zahnrad hat {a} Zähne und dreht mit {n} min⁻¹. Das rechte soll mit {m} min⁻¹ drehen. Wie viele Zähne braucht es?'
+    de: 'Das linke Zahnrad hat {a} Zähne und dreht sich mit {n} min⁻¹. Das rechte soll sich mit {m} min⁻¹ drehen. Wie viele Zähne braucht es?'
   },
   gearOneHint: {
     en: 'Just as many teeth pass on both sides: z₁ × n₁ = z₂ × n₂.',
@@ -213,7 +213,7 @@ const TEXTS = {
     en: 'A motor pulley of {a} mm turns at {n} min⁻¹. Which pulley makes the machine turn at {m} min⁻¹?',
     nl: 'Een riemschijf van {a} mm op de motor draait met {n} min⁻¹. Met welke schijf draait de machine aan {m} min⁻¹?',
     fr: 'Une poulie moteur de {a} mm tourne à {n} min⁻¹. Quelle poulie fait tourner la machine à {m} min⁻¹ ?',
-    de: 'Eine Riemenscheibe von {a} mm am Motor dreht mit {n} min⁻¹. Mit welcher Scheibe dreht die Maschine mit {m} min⁻¹?'
+    de: 'Eine Riemenscheibe von {a} mm am Motor dreht sich mit {n} min⁻¹. Mit welcher Scheibe dreht sich die Maschine mit {m} min⁻¹?'
   },
   beltOneHint: {
     en: 'The belt goes equally fast everywhere: d₁ × n₁ = d₂ × n₂.',
@@ -231,7 +231,7 @@ const TEXTS = {
     en: 'Take it in two steps. Gears 2 and 3 sit on one shaft, so they turn equally fast.',
     nl: 'Doe het in twee stappen. Tandwielen 2 en 3 zitten op één as en draaien dus even snel.',
     fr: 'Procédez en deux étapes. Les roues 2 et 3 sont sur le même arbre et tournent donc à la même vitesse.',
-    de: 'Rechne in zwei Schritten. Die Räder 2 und 3 sitzen auf einer Welle, drehen also gleich schnell.'
+    de: 'Rechne in zwei Schritten. Die Räder 2 und 3 sitzen auf einer Welle, drehen sich also gleich schnell.'
   },
   gearDrum: {
     en: 'A motor turns at {n} min⁻¹ and drives a drum of {d} mm through a gearbox. Which ratio i makes the rope go {v} m/s?',
@@ -245,8 +245,8 @@ const TEXTS = {
     fr: 'En un tour, le tambour enroule π × d de câble. Cherchez d’abord la vitesse du tambour, puis i = moteur ÷ tambour.',
     de: 'In einer Umdrehung wickelt die Trommel π × d Seil auf. Suche zuerst die Drehzahl der Trommel, dann ist i = Motor ÷ Trommel.'
   },
-  gearHigh: { en: 'Too big: it turns too slowly.', nl: 'Te groot: het draait te traag.', fr: 'Trop grand : ça tourne trop lentement.', de: 'Zu groß: Es dreht zu langsam.' },
-  gearLow: { en: 'Too small: it turns too fast.', nl: 'Te klein: het draait te snel.', fr: 'Trop petit : ça tourne trop vite.', de: 'Zu klein: Es dreht zu schnell.' },
+  gearHigh: { en: 'Too big: it turns too slowly.', nl: 'Te groot: het draait te traag.', fr: 'Trop grand : ça tourne trop lentement.', de: 'Zu groß: Es dreht sich zu langsam.' },
+  gearLow: { en: 'Too small: it turns too fast.', nl: 'Te klein: het draait te snel.', fr: 'Trop petit : ça tourne trop vite.', de: 'Zu klein: Es dreht sich zu schnell.' },
 
   // Pulley blocks
   blockForce: {
@@ -381,7 +381,7 @@ const TEXTS = {
     fr: 'D’abord le moteur et les câbles. Avec n brins, le tambour doit enrouler n fois la hauteur dans le même temps.',
     de: 'Zuerst Motor und Seile. Mit n Seilen muss die Trommel n-mal die Höhe in derselben Zeit aufwickeln.'
   },
-  ropesFew: { en: 'Snap: there are not enough ropes.', nl: 'Krak: er zijn te weinig kabels.', fr: 'Crac : il n’y a pas assez de câbles.', de: 'Knack: Es sind zu wenig Seile.' },
+  ropesFew: { en: 'Snap: there are not enough ropes.', nl: 'Krak: er zijn te weinig kabels.', fr: 'Crac : il n’y a pas assez de câbles.', de: 'Knack: Es sind zu wenige Seile.' },
   motorWeak: {
     en: 'The motor stalls: it is too weak.',
     nl: 'De motor valt stil: hij is te zwak.',

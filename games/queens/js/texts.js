@@ -50,7 +50,7 @@ const TEXTS = {
   count4: { en: 'four', nl: 'vier', fr: 'quatre', de: 'vier' },
   wrongQueen: { en: 'This queen cannot stay here.', nl: 'Deze dame kan hier niet blijven.', fr: 'Cette reine ne peut pas rester ici.', de: 'Diese Dame kann hier nicht bleiben.' },
   wrongCross: { en: 'This cross is wrong. A queen can still stand here.', nl: 'Dit kruisje klopt niet. Hier kan nog een dame staan.', fr: 'Cette croix est fausse. Une reine peut encore aller ici.', de: 'Dieses Kreuz ist falsch. Hier kann noch eine Dame stehen.' },
-  queenHere: { en: 'A queen goes here.', nl: 'Hier komt een dame.', fr: 'Une reine va ici.', de: 'Hier steht eine Dame.' },
+  queenHere: { en: 'A queen goes here.', nl: 'Hier komt een dame.', fr: 'Une reine va ici.', de: 'Hier gehört eine Dame hin.' },
   hintOnly: {
     en: 'This {kind} has only one free square left, so its queen goes here.',
     nl: 'Deze {kind} heeft nog maar één vrij vakje, dus daar komt de dame.',
@@ -156,7 +156,7 @@ const TEXTS = {
   hintRule: {
     en: 'Every puzzle has exactly one solution, and you never need to guess. A hint explains the next step. Tap it again to let it do that step.',
     nl: 'Elke puzzel heeft precies één oplossing en je hoeft nooit te gokken. Een hint legt de volgende stap uit. Tik er nog eens op om die stap te laten zetten.',
-    fr: 'Chaque grille a une seule solution, et il ne faut jamais deviner. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
+    fr: 'Chaque grille a une seule solution, et vous n’avez jamais besoin de deviner. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
     de: 'Jedes Rätsel hat genau eine Lösung, und du musst nie raten. Ein Tipp erklärt den nächsten Schritt. Tippe noch einmal darauf, um ihn auszuführen.'
   }
 };

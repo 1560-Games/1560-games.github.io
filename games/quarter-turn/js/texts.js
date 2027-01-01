@@ -25,7 +25,7 @@ const TEXTS = {
     en: 'Put the numbers in order: 1 at the top left, then along the rows, and the highest at the bottom right.',
     nl: 'Zet de getallen op volgorde: 1 linksboven, dan rij na rij, en het hoogste rechtsonder.',
     fr: 'Mettez les nombres dans l’ordre : 1 en haut à gauche, puis ligne après ligne, et le plus grand en bas à droite.',
-    de: 'Bringe die Zahlen in Ordnung: 1 oben links, dann Reihe für Reihe, und die höchste unten rechts.'
+    de: 'Bringe die Zahlen in die richtige Reihenfolge: 1 oben links, dann Reihe für Reihe, und die höchste unten rechts.'
   },
   rule2: {
     en: 'A move turns a block of four tiles a quarter turn. Tap the corner where the four meet.',

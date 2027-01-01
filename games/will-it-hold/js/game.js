@@ -24,7 +24,10 @@ const PLACES = {
 };
 
 // With a money sign, in the way of writing numbers of the language
-const euros = amount => '€\u00A0' + Math.round(amount).toLocaleString(language);
+const euros = amount => {
+  const number = Math.round(amount).toLocaleString(language);
+  return ['fr', 'de'].includes(language) ? number + '\u00A0€' : '€\u00A0' + number;
+};
 
 /* All ways to play, in the order of the start screen. See arcade-game.js for daily, variant, lowest, noScore, picksRules and showScore.
    counts, only and vehicle: see rules.js. isDrawn: the drawn places of the level. fixed: the start of a name in COURSES, see sites.js.

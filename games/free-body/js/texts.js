@@ -244,7 +244,7 @@ const TEXTS = {
     en: 'The spread load weighs {q} × {l} kN and works in the middle: each support carries half of it. Then add the single load.',
     nl: 'De verdeelde last weegt {q} × {l} kN en grijpt aan in het midden: elk steunpunt draagt de helft. Tel daar de puntlast bij.',
     fr: 'La charge répartie vaut {q} × {l} kN et agit au milieu : chaque appui en porte la moitié. Ajoutez la charge ponctuelle.',
-    de: 'Die Streckenlast wiegt {q} × {l} kN und wirkt in der Mitte: Jedes Auflager trägt die Hälfte. Dazu kommt die Einzellast.'
+    de: 'Die Streckenlast beträgt {q} × {l} kN und wirkt in der Mitte: Jedes Auflager trägt die Hälfte. Dazu kommt die Einzellast.'
   },
   beamAngle: {
     en: 'A force of {f} kN pushes at {angle}° on a beam of {l} m, at {a} m from A. A is a hinge, B a roller. Work out the reactions.',
@@ -276,7 +276,7 @@ const TEXTS = {
     en: 'You push with {f} N on the end of a spanner of {cm} cm. How large is the moment on the bolt?',
     nl: 'Je duwt met {f} N op het uiteinde van een sleutel van {cm} cm. Hoe groot is het moment op de bout?',
     fr: 'Vous poussez avec {f} N au bout d’une clé de {cm} cm. Quel est le moment sur le boulon ?',
-    de: 'Du drückst mit {f} N auf das Ende eines Schlüssels von {cm} cm. Wie groß ist das Moment auf die Schraube?'
+    de: 'Du drückst mit {f} N auf das Ende eines Schraubenschlüssels von {cm} cm. Wie groß ist das Moment auf die Schraube?'
   },
   turnMomentHint: {
     en: 'Moment = force × arm. Put the arm in metres.',
@@ -288,7 +288,7 @@ const TEXTS = {
     en: 'A bolt must be tightened with {M} Nm. Your spanner is {cm} cm long. How hard do you push on the end?',
     nl: 'Een bout moet vast met {M} Nm. Je sleutel is {cm} cm lang. Hoe hard duw je op het uiteinde?',
     fr: 'Un boulon doit être serré à {M} Nm. Votre clé mesure {cm} cm. Avec quelle force poussez-vous au bout ?',
-    de: 'Eine Schraube muss mit {M} Nm angezogen werden. Dein Schlüssel ist {cm} cm lang. Wie stark drückst du auf das Ende?'
+    de: 'Eine Schraube muss mit {M} Nm angezogen werden. Dein Schraubenschlüssel ist {cm} cm lang. Wie stark drückst du auf das Ende?'
   },
   turnForceHint: {
     en: 'Moment = force × arm, so force = moment ÷ arm. Put the arm in metres.',
@@ -300,7 +300,7 @@ const TEXTS = {
     en: 'A bolt must be tightened with {M} Nm. You pull at an angle of {angle}° on a spanner of {cm} cm. How large must your force be?',
     nl: 'Een bout moet vast met {M} Nm. Je trekt onder een hoek van {angle}° aan een sleutel van {cm} cm. Hoe groot moet je kracht zijn?',
     fr: 'Un boulon doit être serré à {M} Nm. Vous tirez sous un angle de {angle}° sur une clé de {cm} cm. Quelle force faut-il ?',
-    de: 'Eine Schraube muss mit {M} Nm angezogen werden. Du ziehst unter {angle}° an einem Schlüssel von {cm} cm. Wie groß muss deine Kraft sein?'
+    de: 'Eine Schraube muss mit {M} Nm angezogen werden. Du ziehst unter {angle}° an einem Schraubenschlüssel von {cm} cm. Wie groß muss deine Kraft sein?'
   },
   turnAngleHint: {
     en: 'Only the part of the force square to the spanner turns: M = r × F × sin α.',

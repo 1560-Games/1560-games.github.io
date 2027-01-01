@@ -106,6 +106,6 @@ const TEXTS = {
   reachedStage: { en: 'Crossing {n}', nl: 'Oversteek {n}', fr: 'Traversée {n}', de: 'Überquerung {n}' },
 
   // The statistics page
-  statFurthest: { en: 'Furthest', nl: 'Verst', fr: 'Plus loin', de: 'Am weitesten' },
+  statFurthest: { en: 'Furthest', nl: 'Verst', fr: 'Distance max.', de: 'Rekordweite' },
   statStage: { en: 'Highest crossing', nl: 'Hoogste oversteek', fr: 'Meilleure traversée', de: 'Höchste Überquerung' }
 };

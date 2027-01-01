@@ -55,7 +55,7 @@ const TEXTS = {
 
   // Options
   showWay: { en: 'Show the way out', nl: 'De weg naar buiten tonen', fr: 'Montrer la voie de sortie', de: 'Den Weg nach draußen zeigen' },
-  showWayInfo: { en: 'A dotted line while you hold an arrow', nl: 'Een stippellijn zolang je een pijl vasthoudt', fr: 'Une ligne pointillée tant que vous maintenez une flèche', de: 'Eine gepunktete Linie, solange du einen Pfeil hältst' },
+  showWayInfo: { en: 'A dotted line while you hold an arrow', nl: 'Een stippellijn zolang je een pijl vasthoudt', fr: 'Une ligne pointillée tant que votre doigt reste sur une flèche', de: 'Eine gepunktete Linie, solange du einen Pfeil gedrückt hältst' },
   restartSure: { en: 'Tap again to put all arrows back', nl: 'Tik nog eens om alle pijlen terug te zetten', fr: 'Touchez encore pour remettre toutes les flèches', de: 'Noch einmal tippen, um alle Pfeile zurückzulegen' },
 
   // How to play
@@ -80,8 +80,8 @@ const TEXTS = {
   holdRule: {
     en: 'Not sure? Hold an arrow to see its way out. Slide your finger off the arrow to leave it where it is.',
     nl: 'Twijfel je? Houd een pijl vast om zijn weg naar buiten te zien. Schuif je vinger van de pijl af om hem te laten staan.',
-    fr: 'Un doute ? Maintenez une flèche pour voir sa voie de sortie. Écartez le doigt de la flèche pour la laisser en place.',
-    de: 'Unsicher? Halte einen Pfeil, um seinen Weg nach draußen zu sehen. Schiebe den Finger vom Pfeil weg, um ihn liegen zu lassen.'
+    fr: 'Un doute ? Gardez le doigt sur une flèche pour voir sa voie de sortie. Écartez le doigt de la flèche pour la laisser en place.',
+    de: 'Unsicher? Halte einen Pfeil gedrückt, um seinen Weg nach draußen zu sehen. Schiebe den Finger vom Pfeil weg, um ihn liegen zu lassen.'
   },
   stuckRule: {
     en: 'Every puzzle can be solved, and you can never get stuck: an arrow that leaves only makes more room.',

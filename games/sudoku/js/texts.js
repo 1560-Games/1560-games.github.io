@@ -161,7 +161,7 @@ const TEXTS = {
   oneSolution: {
     en: 'Every puzzle has exactly one solution, and you never need to guess.',
     nl: 'Elke puzzel heeft precies één oplossing en je hoeft nooit te gokken.',
-    fr: 'Chaque grille a une seule solution, et il ne faut jamais deviner.',
+    fr: 'Chaque grille a une seule solution, et vous n’avez jamais besoin de deviner.',
     de: 'Jedes Rätsel hat genau eine Lösung, und du musst nie raten.'
   },
   ruleChaos: {
@@ -227,7 +227,7 @@ const TEXTS = {
   ruleThermo: {
     en: 'The digits on a line rise with every step, starting from the round end. They do not have to follow each other: 2, 5, 6 is fine.',
     nl: 'De cijfers op een lijn worden bij elke stap hoger, vanaf het ronde uiteinde. Ze hoeven niet op elkaar te volgen: 2, 5, 6 mag.',
-    fr: 'Les chiffres sur une ligne augmentent à chaque pas, à partir du bout rond. Ils ne doivent pas se suivre : 2, 5, 6 est permis.',
+    fr: 'Les chiffres sur une ligne augmentent à chaque pas, à partir du bout rond. Ils ne doivent pas forcément se suivre : 2, 5, 6 est permis.',
     de: 'Die Ziffern auf einer Linie werden mit jedem Schritt höher, vom runden Ende aus. Sie müssen nicht direkt aufeinander folgen: 2, 5, 6 ist erlaubt.'
   },
   notesRule: {
@@ -240,13 +240,13 @@ const TEXTS = {
     en: 'In Timed, a correct digit adds 10 seconds and a wrong one costs 10. Each square pays only once, and hints add no time. Solve a puzzle and the next, harder one follows on the same clock.',
     nl: 'Bij Op tijd levert een juist cijfer 10 seconden op en kost een fout cijfer er 10. Elk vakje telt maar één keer en hints geven geen tijd. Los je een puzzel op, dan volgt een moeilijkere op dezelfde klok.',
     fr: 'En mode Chrono, un chiffre juste ajoute 10 secondes et un chiffre faux en coûte 10. Chaque case ne compte qu’une fois et les indices n’ajoutent pas de temps. Après chaque grille, une plus difficile suit sur le même chrono.',
-    de: 'Bei Auf Zeit bringt eine richtige Ziffer 10 Sekunden, eine falsche kostet 10. Jedes Feld zählt nur einmal, und Tipps bringen keine Zeit. Nach jedem Rätsel folgt ein schwereres auf derselben Uhr.'
+    de: 'Bei „Auf Zeit“ bringt eine richtige Ziffer 10 Sekunden, eine falsche kostet 10. Jedes Feld zählt nur einmal, und Tipps bringen keine Zeit. Nach jedem Rätsel folgt ein schwereres auf derselben Uhr.'
   },
   endlessRules: {
     en: 'In Endless, every wrong digit costs a life, also if you undo it. Lives and hints carry over to the next puzzle. The run ends when your lives are gone.',
     nl: 'Bij Eindeloos kost elk fout cijfer een leven, ook als je het ongedaan maakt. Levens en hints gaan mee naar de volgende puzzel. De reeks stopt als je levens op zijn.',
     fr: 'En mode Sans fin, chaque chiffre faux coûte une vie, même si vous l’annulez. Les vies et les indices restants passent à la grille suivante. La série se termine quand vous n’avez plus de vies.',
-    de: 'Bei Endlos kostet jede falsche Ziffer ein Leben, auch wenn du sie zurücknimmst. Leben und Tipps nimmst du ins nächste Rätsel mit. Die Serie endet, wenn alle Leben weg sind.'
+    de: 'Bei „Endlos“ kostet jede falsche Ziffer ein Leben, auch wenn du sie zurücknimmst. Leben und Tipps nimmst du ins nächste Rätsel mit. Die Serie endet, wenn alle Leben weg sind.'
   },
 
   // The pop-up at the end
@@ -269,5 +269,5 @@ const TEXTS = {
 
   // The statistics page
   statRuns: { en: 'Runs', nl: 'Reeksen', fr: 'Séries', de: 'Serien' },
-  statMostSolved: { en: 'Most solved', nl: 'Meest opgelost', fr: 'Record résolus', de: 'Meiste gelöst' }
+  statMostSolved: { en: 'Most solved', nl: 'Meest opgelost', fr: 'Record de grilles', de: 'Meiste gelöst' }
 };

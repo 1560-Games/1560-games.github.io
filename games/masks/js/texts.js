@@ -45,15 +45,15 @@ const TEXTS = {
   painter: { en: 'Painter', nl: 'Schilder', fr: 'Peintre', de: 'Maler' },
   bailiffInfo: { en: 'Name a mask. Whoever wears it loses this turn, and gets 2 coins at the end of the round.', nl: 'Noem een masker. Wie het draagt, verliest die beurt en krijgt 2 munten op het einde van de ronde.', fr: 'Nommez un masque. Qui le porte perd ce tour et reçoit 2 pièces à la fin de la manche.', de: 'Nenne eine Maske. Wer sie trägt, verliert diesen Zug und bekommt am Ende der Runde 2 Münzen.' },
   cutpurseInfo: { en: 'Name a mask. You get half of the coins of whoever wears it, rounded up.', nl: 'Noem een masker. Je krijgt de helft van de munten van wie het draagt, naar boven afgerond.', fr: 'Nommez un masque. Vous recevez la moitié des pièces de qui le porte, arrondie vers le haut.', de: 'Nenne eine Maske. Du bekommst die Hälfte der Münzen von dem, der sie trägt, aufgerundet.' },
-  conjurerInfo: { en: 'Swap all your cards with another player, or throw them all away and draw one more than you had.', nl: 'Ruil al je kaarten met een andere speler, of gooi ze allemaal weg en trek er één meer dan je had.', fr: 'Échangez toutes vos cartes avec un joueur, ou jetez-les toutes et piochez-en une de plus.', de: 'Tausche alle Karten mit einem Mitspieler, oder wirf sie alle weg und zieh eine mehr, als du hattest.' },
+  conjurerInfo: { en: 'Swap all your cards with another player, or throw them all away and draw one more than you had.', nl: 'Ruil al je kaarten met een andere speler, of gooi ze allemaal weg en trek er één meer dan je had.', fr: 'Échangez toutes vos cartes avec un joueur, ou jetez-les toutes et piochez-en une de plus que vous n’en aviez.', de: 'Tausche alle Karten mit einem Mitspieler, oder wirf sie alle weg und zieh eine mehr, als du hattest.' },
   burgomasterInfo: { en: 'A coin for each of your yellow houses. You pick first in the next round.', nl: 'Een munt per geel huis van jou. Volgende ronde kies jij eerst.', fr: 'Une pièce par maison jaune à vous. Vous choisissez en premier à la manche suivante.', de: 'Eine Münze für jedes deiner gelben Häuser. In der nächsten Runde wählst du zuerst.' },
   abbessInfo: { en: 'A coin for each of your blue houses. Nobody can break down your houses this round.', nl: 'Een munt per blauw huis van jou. Niemand kan deze ronde je huizen slopen.', fr: 'Une pièce par maison bleue à vous. Personne ne peut démolir vos maisons cette manche.', de: 'Eine Münze für jedes deiner blauen Häuser. Niemand kann in dieser Runde deine Häuser abreißen.' },
   merchantInfo: { en: 'A coin for each of your green houses, and always 1 coin extra.', nl: 'Een munt per groen huis van jou, en altijd 1 munt extra.', fr: 'Une pièce par maison verte à vous, et toujours 1 pièce de plus.', de: 'Eine Münze für jedes deiner grünen Häuser, und immer 1 Münze extra.' },
   builderInfo: { en: '2 extra cards, and you may build three houses.', nl: '2 extra kaarten, en je mag drie huizen bouwen.', fr: '2 cartes de plus, et vous pouvez bâtir trois maisons.', de: '2 zusätzliche Karten, und du darfst drei Häuser bauen.' },
   captainInfo: { en: 'A coin for each of your red houses. You may break down one house of another player for 1 coin less than its price.', nl: 'Een munt per rood huis van jou. Je mag één huis van een ander slopen voor 1 munt minder dan de prijs.', fr: 'Une pièce par maison rouge à vous. Vous pouvez démolir une maison d’un autre pour 1 pièce de moins que son prix.', de: 'Eine Münze für jedes deiner roten Häuser. Du darfst ein Haus eines anderen für 1 Münze weniger als den Preis abreißen.' },
   spyInfo: { en: 'Take a card from another player, by chance.', nl: 'Pak een willekeurige kaart van een andere speler.', fr: 'Prenez une carte au hasard à un autre joueur.', de: 'Nimm einem Mitspieler eine zufällige Karte weg.' },
-  beggarInfo: { en: 'Get 1 coin from everybody who has more coins than you.', nl: 'Krijg 1 munt van iedereen die meer munten heeft dan jij.', fr: 'Recevez 1 pièce de chaque joueur plus riche que vous.', de: 'Bekomme 1 Münze von allen, die mehr Münzen haben als du.' },
-  painterInfo: { en: 'A coin for every different colour in your street.', nl: 'Een munt voor elke andere kleur in je straat.', fr: 'Une pièce par couleur différente dans votre rue.', de: 'Eine Münze für jede andere Farbe in deiner Straße.' },
+  beggarInfo: { en: 'Get 1 coin from everybody who has more coins than you.', nl: 'Krijg 1 munt van iedereen die meer munten heeft dan jij.', fr: 'Recevez 1 pièce de chaque joueur plus riche que vous.', de: 'Du bekommst 1 Münze von allen, die mehr Münzen haben als du.' },
+  painterInfo: { en: 'A coin for every different colour in your street.', nl: 'Een munt voor elke andere kleur in je straat.', fr: 'Une pièce par couleur différente dans votre rue.', de: 'Eine Münze für jede verschiedene Farbe in deiner Straße.' },
   bailiffKind: { en: 'One extra card. Nobody is arrested.', nl: 'Eén extra kaart. Niemand wordt opgepakt.', fr: 'Une carte de plus. Personne n’est arrêté.', de: 'Eine zusätzliche Karte. Niemand wird verhaftet.' },
   cutpurseKind: { en: '2 extra coins from the town. Nobody is robbed.', nl: '2 extra munten van de stad. Niemand wordt bestolen.', fr: '2 pièces de plus de la ville. Personne n’est volé.', de: '2 zusätzliche Münzen von der Stadt. Niemand wird bestohlen.' },
   captainKind: { en: 'A coin for each of your red houses, and you may build two houses. Nothing is broken down.', nl: 'Een munt per rood huis van jou, en je mag twee huizen bouwen. Er wordt niets gesloopt.', fr: 'Une pièce par maison rouge à vous, et vous pouvez bâtir deux maisons. Rien n’est démoli.', de: 'Eine Münze für jedes deiner roten Häuser, und du darfst zwei Häuser bauen. Nichts wird abgerissen.' },
@@ -192,7 +192,7 @@ const TEXTS = {
   endTogether: { en: 'Together', nl: 'Samen', fr: 'Ensemble', de: 'Zusammen' },
   endWonders: { en: 'Wonders', nl: 'Wonderen', fr: 'Merveilles', de: 'Wunder' },
   statMost: { en: 'Most points', nl: 'Meeste punten', fr: 'Record de points', de: 'Meiste Punkte' },
-  statFirst: { en: 'Street full first', nl: 'Straat eerst vol', fr: 'Première rue finie', de: 'Straße zuerst voll' },
+  statFirst: { en: 'Street full first', nl: 'Straat eerst vol', fr: 'Première rue finie', de: 'Erste volle Straße' },
 
   // How to play
   ruleGoal: {
@@ -240,7 +240,7 @@ const TEXTS = {
     en: 'Partners: you play together with the player opposite you, and your points are added up. You do not know each other’s masks.',
     nl: 'Partners: je speelt samen met de speler tegenover jou, en jullie punten worden opgeteld. Jullie kennen elkaars masker niet.',
     fr: 'Partenaires : vous jouez avec le joueur en face, et vos points s’additionnent. Vous ne connaissez pas le masque de l’autre.',
-    de: 'Partner: Du spielst mit dem Spieler gegenüber zusammen, und eure Punkte werden addiert. Ihr kennt die Masken voneinander nicht.'
+    de: 'Partner: Du spielst mit dem Spieler gegenüber zusammen, und eure Punkte werden addiert. Keiner kennt die Masken des anderen.'
   },
   ruleTip: {
     en: 'Tip: do not always pick the mask that suits you best. The others can guess that one too.',

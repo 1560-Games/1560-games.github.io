@@ -154,7 +154,7 @@ const TEXTS = {
     en: 'Be the first to have {n} points in your own turn. A farm is worth 1 point and a town 2.',
     nl: 'Haal als eerste {n} punten in je eigen beurt. Een hoeve is 1 punt waard en een stad 2.',
     fr: 'Soyez le premier à avoir {n} points pendant votre tour. Une ferme vaut 1 point et une ville 2.',
-    de: 'Habe als Erster in deinem eigenen Zug {n} Punkte. Ein Hof zählt 1 Punkt und eine Stadt 2.'
+    de: 'Erreiche als Erster in deinem eigenen Zug {n} Punkte. Ein Hof zählt 1 Punkt und eine Stadt 2.'
   },
   ruleStart: {
     en: 'At the start everybody builds two farms, each with a dike. Look for fields with a long green bar: their numbers are thrown most often. The second farm brings the goods around it right away.',
@@ -189,7 +189,7 @@ const TEXTS = {
   ruleTitles: {
     en: 'Longest dike (D): {n} points for the longest unbroken dike, from {long} sides. Most wardens (W): {n} points for the most storm wardens, from {brave}. Whoever gets more takes the title over.',
     nl: 'Langste dijk (D): {n} punten voor de langste dijk aan één stuk, vanaf {long} zijden. Meeste wachters (W): {n} punten voor de meeste stormwachten, vanaf {brave}. Wie er meer krijgt, neemt de titel over.',
-    fr: 'Plus longue digue (D) : {n} points pour la plus longue digue continue, dès {long} côtés. Plus de gardes (T) : {n} points pour le plus de garde-tempêtes, dès {brave}. Qui fait mieux reprend le titre.',
+    fr: 'Plus longue digue (D) : {n} points pour la plus longue digue continue, dès {long} côtés. Plus de gardes (T) : {n} points pour le plus de gardes-tempête, dès {brave}. Qui fait mieux reprend le titre.',
     de: 'Längster Deich (D): {n} Punkte für den längsten Deich an einem Stück, ab {long} Seiten. Meiste Wächter (W): {n} Punkte für die meisten Sturmwachten, ab {brave}. Wer mehr hat, übernimmt den Titel.'
   },
   ruleCalm: { en: 'Calm sea: there is no storm. With a 7 you pick a good for free, and nobody loses anything.', nl: 'Kalme zee: er is geen storm. Bij een 7 kies je een gratis goed, en niemand verliest iets.', fr: 'Mer calme : pas de tempête. Avec un 7, vous choisissez une ressource gratuite et personne ne perd rien.', de: 'Ruhige See: Es gibt keinen Sturm. Bei einer 7 wählst du eine Ware umsonst, und niemand verliert etwas.' },

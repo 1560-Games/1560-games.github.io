@@ -19,7 +19,7 @@ Object.assign(TEXTS, {
     en: 'Paper is a good idea and a calculator is allowed. Numbers that you type may be rounded: up to 2% off is right.',
     nl: 'Papier is een goed idee en een rekenmachine mag. Getallen die je typt mag je afronden: tot 2% ernaast is juist.',
     fr: 'Prenez du papier ; la calculatrice est permise. Les nombres que vous entrez peuvent être arrondis : un écart de 2 % est accepté.',
-    de: 'Papier ist eine gute Idee, ein Taschenrechner ist erlaubt. Getippte Zahlen darfst du runden: bis 2 % daneben ist richtig.'
+    de: 'Papier ist eine gute Idee, ein Taschenrechner ist erlaubt. Getippte Zahlen darfst du runden: Bis zu 2 % Abweichung gilt als richtig.'
   },
   mixedUp: { en: 'The right numbers, but put the smallest first.', nl: 'De juiste getallen, maar zet het kleinste eerst.', fr: 'Les bons nombres, mais le plus petit d’abord.', de: 'Die richtigen Zahlen, aber die kleinste zuerst.' },
   first: { en: 'first', nl: 'eerste', fr: 'premier', de: 'ersten' },

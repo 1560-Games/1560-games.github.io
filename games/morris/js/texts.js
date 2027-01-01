@@ -22,7 +22,7 @@ const TEXTS = {
   six: { en: 'Six pieces', nl: 'Zes stenen', fr: 'Six pions', de: 'Sechs Steine' },
   sixAbout: { en: 'A smaller board and a shorter game', nl: 'Een kleiner bord en een korter spel', fr: 'Un plateau plus petit, une partie plus courte', de: 'Ein kleineres Brett und ein kürzeres Spiel' },
   three: { en: 'Three pieces', nl: 'Drie stenen', fr: 'Trois pions', de: 'Drei Steine' },
-  threeAbout: { en: 'Tiny: the first three in a row wins', nl: 'Heel klein: de eerste drie op een rij wint', fr: 'Tout petit : les trois premiers alignés gagnent', de: 'Ganz klein: Die erste Dreierreihe gewinnt' },
+  threeAbout: { en: 'Tiny: the first three in a row wins', nl: 'Heel klein: de eerste drie op een rij wint', fr: 'Tout petit : le premier à en aligner trois gagne', de: 'Ganz klein: Die erste Dreierreihe gewinnt' },
 
   // Levels
   easyInfo: { en: 'Often misses something', nl: 'Ziet vaak iets over het hoofd', fr: 'Oublie souvent quelque chose', de: 'Übersieht oft etwas' },

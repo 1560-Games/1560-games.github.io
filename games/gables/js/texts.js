@@ -158,5 +158,5 @@ const TEXTS = {
   // The statistics page
   statFish: { en: 'Fish', nl: 'Vissen', fr: 'Poissons', de: 'Fische' },
   statStars: { en: 'Stars', nl: 'Sterren', fr: 'Étoiles', de: 'Sterne' },
-  statFar: { en: 'Furthest', nl: 'Verste', fr: 'Plus loin', de: 'Weiteste' }
+  statFar: { en: 'Furthest', nl: 'Verste', fr: 'Distance max.', de: 'Rekordweite' }
 };

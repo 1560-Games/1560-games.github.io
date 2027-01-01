@@ -56,7 +56,7 @@ const TEXTS = {
   ruleShoot: {
     en: 'Put your finger anywhere, pull back and let go. The ball goes the other way. Further back is harder, and close to the edge of the screen a short pull is enough. Changed your mind? Go back to where you began. On a computer, arrow keys and Enter work too.',
     nl: 'Zet je vinger om het even waar, trek naar achter en laat los. De bal gaat de andere kant op. Verder naar achter is harder, en dicht bij de rand van het scherm volstaat een korte trek. Bedenk je je? Ga terug naar waar je begon. Op een computer werken de pijltjes en Enter ook.',
-    fr: 'Posez le doigt n’importe où, tirez en arrière et lâchez. La balle part de l’autre côté. Plus vous tirez, plus c’est fort, et près du bord de l’écran un petit geste suffit. Vous changez d’avis ? Revenez au point de départ. Sur ordinateur, les flèches et Entrée marchent aussi.',
+    fr: 'Posez le doigt n’importe où, tirez en arrière et lâchez. La balle part dans l’autre sens. Plus vous tirez, plus c’est fort, et près du bord de l’écran un petit geste suffit. Vous changez d’avis ? Revenez au point de départ. Sur ordinateur, les flèches et Entrée marchent aussi.',
     de: 'Setz den Finger irgendwo hin, zieh zurück und lass los. Die Kugel fliegt in die andere Richtung. Weiter zurück ist stärker, und nah am Bildschirmrand reicht ein kurzer Zug. Doch nicht? Geh zurück zum Anfang. Am Computer gehen auch Pfeiltasten und Enter.'
   },
   ruleGoal: {

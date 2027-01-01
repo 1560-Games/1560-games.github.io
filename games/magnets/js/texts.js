@@ -9,7 +9,7 @@
 */
 const TEXTS = {
   gameName: { en: 'Magnets', nl: 'Magneten', fr: 'Aimants', de: 'Magnete' },
-  aboutClassic: { en: 'Equal poles never touch', nl: 'Gelijke polen raken elkaar nooit', fr: 'Les pôles égaux ne se touchent pas', de: 'Gleiche Pole berühren sich nie' },
+  aboutClassic: { en: 'Equal poles never touch', nl: 'Gelijke polen raken elkaar nooit', fr: 'Les pôles identiques ne se touchent pas', de: 'Gleiche Pole berühren sich nie' },
   legend: {
     en: 'Tap: plus, minus, empty. Hold: no magnet, or a question mark.',
     nl: 'Tik: plus, min, leeg. Ingedrukt houden: geen magneet, of vraagteken.',
@@ -37,7 +37,7 @@ const TEXTS = {
   touchRule: {
     en: 'A question mark means: this is a magnet, but you do not know which way round yet. Tap a number to mark it as ready. A number that is right gets a line through it by itself.',
     nl: 'Een vraagteken betekent: dit is een magneet, maar je weet nog niet hoe hij ligt. Tik op een getal om het als klaar te markeren. Een cijfer dat klopt, wordt vanzelf doorstreept.',
-    fr: 'Un point d’interrogation signifie : c’est un aimant, mais vous ne savez pas encore dans quel sens. Touchez un nombre pour le marquer comme fini. Un chiffre atteint est barré tout seul.',
+    fr: 'Un point d’interrogation signifie : c’est un aimant, mais vous ne savez pas encore dans quel sens. Touchez un nombre pour le marquer comme fini. Un nombre respecté est barré tout seul.',
     de: 'Ein Fragezeichen heißt: Das ist ein Magnet, aber du weißt noch nicht, wie herum. Tippe auf eine Zahl, um sie als fertig zu markieren. Eine Zahl, die stimmt, wird von selbst durchgestrichen.'
   },
   fewer: { en: 'Fewer numbers', nl: 'Minder getallen', fr: 'Moins de nombres', de: 'Weniger Zahlen' },

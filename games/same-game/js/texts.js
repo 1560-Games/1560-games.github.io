@@ -9,7 +9,7 @@
 */
 const TEXTS = {
   gameName: { en: 'Same Game', nl: 'Zelfde kleur', fr: 'Même couleur', de: 'Gleiche Farbe' },
-  aboutClassic: { en: 'Clear the whole board', nl: 'Maak het hele bord leeg', fr: 'Videz toute la grille', de: 'Räume das ganze Feld' },
+  aboutClassic: { en: 'Clear the whole board', nl: 'Maak het hele bord leeg', fr: 'Videz toute la grille', de: 'Räume das ganze Feld ab' },
   legend: {
     en: 'Tap a group of two or more blocks, and tap again to take it away.',
     nl: 'Tik op een groep van twee of meer blokken, en tik nog eens om die weg te halen.',
@@ -40,7 +40,7 @@ const TEXTS = {
     en: 'Every board can be cleared, except perhaps in Points. A hint shows a group to take away. If it finds no way to clear the board any more, it takes you back to the last board where it does.',
     nl: 'Elk bord kan leeg, behalve misschien bij Punten. Een hint toont een groep om weg te halen. Vindt hij geen weg meer naar een leeg bord, dan brengt hij je terug naar het laatste bord waar dat wel kan.',
     fr: 'Chaque grille peut être vidée, sauf peut-être en mode Points. Un indice montre un groupe à enlever. S’il ne trouve plus de solution, il vous ramène à la dernière grille où c’est possible.',
-    de: 'Jedes Feld lässt sich räumen, außer vielleicht bei Punkte. Ein Tipp zeigt eine Gruppe zum Entfernen. Findet er keinen Weg mehr, bringt er dich zum letzten Feld zurück, auf dem es noch geht.'
+    de: 'Jedes Feld lässt sich räumen, außer vielleicht bei „Punkte“. Ein Tipp zeigt eine Gruppe zum Entfernen. Findet er keinen Weg mehr, bringt er dich zum letzten Feld zurück, auf dem es noch geht.'
   },
   aboutMedium: { en: 'the usual size', nl: 'de gewone maat', fr: 'la taille habituelle', de: 'die übliche Größe' },
   aboutHard: { en: 'one more colour', nl: 'een kleur meer', fr: 'une couleur de plus', de: 'eine Farbe mehr' },
@@ -51,7 +51,7 @@ const TEXTS = {
     en: 'In Points the game is over when no group is left, and only your score counts. Not every board can be cleared.',
     nl: 'Bij Punten stopt het spel als er geen groep meer over is, en telt alleen je score. Niet elk bord kan leeg.',
     fr: 'En mode Points, la partie finit quand il n’y a plus de groupe, et seul le score compte. Certaines grilles ne peuvent pas être vidées.',
-    de: 'Bei Punkte endet das Spiel, wenn keine Gruppe mehr da ist, und nur die Punkte zählen. Nicht jedes Feld lässt sich räumen.'
+    de: 'Bei „Punkte“ endet das Spiel, wenn keine Gruppe mehr da ist, und nur die Punkte zählen. Nicht jedes Feld lässt sich räumen.'
   },
   colours: { en: 'Many colours', nl: 'Veel kleuren', fr: 'Beaucoup de couleurs', de: 'Viele Farben' },
   aboutColours: { en: 'Five colours, small groups', nl: 'Vijf kleuren, kleine groepen', fr: 'Cinq couleurs, petits groupes', de: 'Fünf Farben, kleine Gruppen' },

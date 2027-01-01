@@ -93,5 +93,5 @@ const TEXTS = {
   longestRally: { en: ['Longest rally: {n} hit', 'Longest rally: {n} hits'], nl: ['Langste rally: {n} slag', 'Langste rally: {n} slagen'], fr: ['Plus long échange : {n} frappe', 'Plus long échange : {n} frappes'], de: ['Längster Ballwechsel: {n} Schlag', 'Längster Ballwechsel: {n} Schläge'] },
 
   // The statistics page. The columns are narrow, so keep it short.
-  statRally: { en: 'Rally', nl: 'Rally', fr: 'Échange', de: 'Rally' }
+  statRally: { en: 'Rally', nl: 'Rally', fr: 'Échange', de: 'Ballwechsel' }
 };

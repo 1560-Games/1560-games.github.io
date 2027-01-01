@@ -32,7 +32,7 @@ const TEXTS = {
     en: 'Turn a galaxy half a turn around its star, and it looks the same.',
     nl: 'Draai een stelsel een halve slag rond zijn ster, en het ziet er hetzelfde uit.',
     fr: 'Faites un demi-tour autour de l’étoile : la galaxie garde la même forme.',
-    de: 'Drehe eine Galaxie um ihren Stern auf den Kopf, und sie sieht gleich aus.'
+    de: 'Drehe eine Galaxie um 180 Grad um ihren Stern, und sie sieht gleich aus.'
   },
   rule4: {
     en: 'A galaxy that is right gets a colour.',

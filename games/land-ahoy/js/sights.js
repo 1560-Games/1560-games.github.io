@@ -36,7 +36,7 @@ const SIGHTS = {
   si: [[2, 46.364, 14.095, 'Lake Bled', 'Meer van Bled', 'Lac de Bled', 'Bleder See']],
   ba: [[2, 43.337, 17.815, 'Old bridge of Mostar', 'Oude brug van Mostar', 'Vieux pont de Mostar', 'Alte Brücke von Mostar']],
   ro: [[2, 45.515, 25.367, 'Bran Castle', 'Kasteel Bran', 'Château de Bran', 'Schloss Bran']],
-  bg: [[3, 42.133, 23.34, 'Rila Monastery', 'Rilaklooster', 'Monastère de Rila', 'Kloster Rila']],
+  bg: [[3, 42.133, 23.34, 'Rila Monastery', 'Rilaklooster', 'Monastère de Rila', 'Rila-Kloster']],
   lt: [[3, 56.015, 23.417, 'Hill of Crosses', 'Heuvel der kruisen', 'Colline des Croix', 'Berg der Kreuze']],
   ru: [[1, 55.752, 37.623, 'Saint Basil’s Cathedral', 'Basiliuskathedraal', 'Cathédrale Saint-Basile', 'Basilius-Kathedrale'], [2, 53.5, 108, 'Lake Baikal', 'Baikalmeer', 'Lac Baïkal', 'Baikalsee'], [2, 59.94, 30.313, 'Hermitage', 'Hermitage', 'Musée de l’Ermitage', 'Eremitage']],
   ua: [[2, 51.389, 30.099, 'Chernobyl', 'Tsjernobyl', 'Tchernobyl', 'Tschornobyl']],

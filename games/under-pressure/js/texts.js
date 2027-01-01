@@ -143,7 +143,7 @@ const TEXTS = {
   columnTubeHint: {
     en: 'At the line both sides press equally hard: ρ₁ × h₁ = ρ₂ × h₂. Water is 1000 kg/m³.',
     nl: 'Op de lijn drukken beide kanten even hard: ρ₁ × h₁ = ρ₂ × h₂. Water is 1000 kg/m³.',
-    fr: 'À la ligne, les deux côtés appuient autant : ρ₁ × h₁ = ρ₂ × h₂. L’eau a 1000 kg/m³.',
+    fr: 'À la ligne, les deux côtés appuient autant : ρ₁ × h₁ = ρ₂ × h₂. L’eau : 1000 kg/m³.',
     de: 'An der Linie drücken beide Seiten gleich stark: ρ₁ × h₁ = ρ₂ × h₂. Wasser hat 1000 kg/m³.'
   },
   columnGate: {
@@ -342,7 +342,7 @@ const TEXTS = {
     en: 'The water helps: take the push of the water off the weight. A litre of water is 1 kg.',
     nl: 'Het water helpt: trek de opwaartse kracht van het gewicht af. Eén liter water is 1 kg.',
     fr: 'L’eau aide : retirez la poussée de l’eau du poids. Un litre d’eau pèse 1 kg.',
-    de: 'Das Wasser hilft: Zieh den Auftrieb vom Gewicht ab. Ein Liter Wasser hat 1 kg.'
+    de: 'Das Wasser hilft: Zieh den Auftrieb vom Gewicht ab. Ein Liter Wasser wiegt 1 kg.'
   },
   floatDepth: {
     en: 'A block ({w}, {s} kg/m³) is {h} cm high and floats flat (liquid: {l}, {r} kg/m³). How deep does it lie?',

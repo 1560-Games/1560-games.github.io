@@ -83,7 +83,7 @@ const TEXTS = {
 
   // The pop-up after a ride
   itHolds: { en: 'It holds!', nl: 'Ze houdt!', fr: 'Il tient !', de: 'Sie hält!' },
-  itBroke: { en: 'It did not hold', nl: 'Ze houdt niet', fr: 'Il n’a pas tenu', de: 'Sie hält nicht' },
+  itBroke: { en: 'It did not hold', nl: 'Ze houdt niet', fr: 'Il n’a pas tenu', de: 'Sie hat nicht gehalten' },
   underGoal: { en: 'Below the goal of {n}. Well done!', nl: 'Onder het doel van {n}. Knap!', fr: 'Sous l’objectif de {n}. Bravo !', de: 'Unter dem Ziel von {n}. Stark!' },
   inBudget: { en: 'Within the budget of {n}. Well done!', nl: 'Binnen het budget van {n}. Knap!', fr: 'Dans le budget de {n}. Bravo !', de: 'Im Budget von {n}. Stark!' },
   overBudget: { en: 'The budget is {n}.', nl: 'Het budget is {n}.', fr: 'Le budget est de {n}.', de: 'Das Budget ist {n}.' },
@@ -127,8 +127,8 @@ const TEXTS = {
   ruleMaterials: {
     en: 'Timber is cheap, but a long bar buckles when it is pushed. Steel takes much more. A cable is strong and cheap, but can only be pulled. A new joint costs € 200.',
     nl: 'Hout is goedkoop, maar een lange staaf knikt uit als er druk op staat. Staal kan veel meer aan. Een kabel is sterk en goedkoop, maar kan alleen trek opnemen. Een nieuwe knoop kost € 200.',
-    fr: 'Le bois est bon marché, mais une longue barre flambe en compression. L’acier supporte bien plus. Un câble est solide et bon marché, mais ne travaille qu’en traction. Un nouveau nœud coûte € 200.',
-    de: 'Holz ist billig, aber ein langer Stab knickt unter Druck aus. Stahl hält viel mehr aus. Ein Seil ist stark und billig, kann aber nur gezogen werden. Ein neuer Knoten kostet € 200.'
+    fr: 'Le bois est bon marché, mais une longue barre flambe en compression. L’acier supporte bien plus. Un câble est solide et bon marché, mais ne travaille qu’en traction. Un nouveau nœud coûte 200 €.',
+    de: 'Holz ist billig, aber ein langer Stab knickt unter Druck aus. Stahl hält viel mehr aus. Ein Seil ist stark und billig, kann aber nur gezogen werden. Ein neuer Knoten kostet 200 €.'
   },
   ruleForces: {
     en: 'During the ride, blue bars are pulled and red bars are pushed. The number is how much of its strength a bar uses: at 100 it breaks. The road goes down 12 times as much on the screen as in reality.',

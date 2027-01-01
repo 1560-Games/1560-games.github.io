@@ -21,7 +21,7 @@ const TEXTS = {
   open: { en: 'Open cards', nl: 'Open kaarten', fr: 'Cartes visibles', de: 'Offene Karten' },
   aboutOpen: { en: '2 suits, and you see all cards on the table', nl: '2 soorten, en je ziet alle kaarten op tafel', fr: '2 enseignes, et toute la table est visible', de: '2 Kartenfarben, und du siehst alle Karten auf dem Tisch' },
   spiderette: { en: 'Spiderette', nl: 'Spiderette', fr: 'Spiderette', de: 'Spiderette' },
-  aboutSpiderette: { en: 'Small and tricky: 1 deck, 4 suits, 7 columns', nl: 'Klein en lastig: 1 kaartspel, 4 soorten, 7 kolommen', fr: 'Petite et rusée : 1 jeu, 4 enseignes, 7 colonnes', de: 'Klein und knifflig: 1 Kartenspiel, 4 Kartenfarben, 7 Spalten' },
+  aboutSpiderette: { en: 'Small and tricky: 1 deck, 4 suits, 7 columns', nl: 'Klein en lastig: 1 kaartspel, 4 soorten, 7 kolommen', fr: 'Petite mais coriace : 1 jeu, 4 enseignes, 7 colonnes', de: 'Klein und knifflig: 1 Kartenspiel, 4 Kartenfarben, 7 Spalten' },
   simon: { en: 'Simple Simon', nl: 'Simple Simon', fr: 'Simple Simon', de: 'Simple Simon' },
   aboutSimon: { en: 'All 52 cards open, and no draw pile', nl: 'Alle 52 kaarten open, en geen trekstapel', fr: 'Les 52 cartes visibles, sans pioche', de: 'Alle 52 Karten offen, kein Nachziehstapel' },
   scorpion: { en: 'Scorpion', nl: 'Scorpion', fr: 'Scorpion', de: 'Scorpion' },

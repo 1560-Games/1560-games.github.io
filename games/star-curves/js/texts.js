@@ -56,7 +56,7 @@ const TEXTS = {
   cubicStarsHint: {
     en: 'The stars on the x axis are the zeros. Fill in the other star to find a.',
     nl: 'De sterren op de x-as zijn de nulwaarden. Vul de andere ster in om a te vinden.',
-    fr: 'Les étoiles sur l’axe x sont les zéros. Remplacez par l’autre étoile pour trouver a.',
+    fr: 'Les étoiles sur l’axe des x sont les zéros. Remplacez par l’autre étoile pour trouver a.',
     de: 'Die Sterne auf der x-Achse sind die Nullstellen. Setze den anderen Stern ein, um a zu finden.'
   },
   remainder: {

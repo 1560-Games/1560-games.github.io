@@ -82,5 +82,5 @@ const TEXTS = {
 
   // The statistics page
   statGrapes: { en: 'Grapes', nl: 'Druiven', fr: 'Raisin', de: 'Trauben' },
-  statFar: { en: 'Furthest', nl: 'Verste', fr: 'Plus loin', de: 'Weiteste' }
+  statFar: { en: 'Furthest', nl: 'Verste', fr: 'Distance max.', de: 'Rekordweite' }
 };

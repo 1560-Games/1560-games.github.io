@@ -23,7 +23,7 @@ const TEXTS = {
   rush: { en: 'Two minutes', nl: 'Twee minuten', fr: 'Deux minutes', de: 'Zwei Minuten' },
   aboutRush: { en: 'As many points as you can', nl: 'Zoveel mogelijk punten', fr: 'Le plus de points possible', de: 'So viele Punkte wie möglich' },
   endless: { en: 'Endless', nl: 'Eindeloos', fr: 'Sans fin', de: 'Endlos' },
-  aboutEndless: { en: 'No clock and no counting, until nothing fits', nl: 'Geen klok en geen limiet, tot niets meer past', fr: 'Ni chrono ni limite, jusqu’à ce que rien n’aille', de: 'Ohne Uhr und Limit, bis nichts mehr passt' },
+  aboutEndless: { en: 'No clock and no counting, until nothing fits', nl: 'Geen klok en geen limiet, tot niets meer past', fr: 'Ni chrono ni limite, jusqu’à ce que plus rien n’aille', de: 'Ohne Uhr und Limit, bis nichts mehr passt' },
   knots: { en: 'Tangled string', nl: 'Touw in de war', fr: 'Fil emmêlé', de: 'Verknotete Schnur' },
   aboutKnots: { en: 'Balls of string get in the way', nl: 'Bolletjes touw zitten in de weg', fr: 'Des pelotes de fil vous gênent', de: 'Schnurknäuel sind im Weg' },
 
@@ -74,7 +74,7 @@ const TEXTS = {
   rulePatches: {
     en: 'Let buttons go away on every piece of cloth. A dark piece lies double and needs two times. When all cloth is gone you get new swaps and a bigger piece.',
     nl: 'Laat op elk lapje stof een knoop verdwijnen. Een donker lapje ligt dubbel en moet twee keer. Is alle stof weg, dan krijg je nieuwe zetten en meer lapjes.',
-    fr: 'Faites disparaître un bouton sur chaque pièce de tissu. Une pièce foncée est double et demande deux fois. Quand tout le tissu est parti, vous recevez de nouveaux échanges et plus de tissu.',
+    fr: 'Faites disparaître un bouton sur chaque pièce de tissu. Une pièce foncée est double : il faut le faire deux fois. Quand tout le tissu est parti, vous recevez de nouveaux échanges et plus de tissu.',
     de: 'Lass auf jedem Stoffstück einen Knopf verschwinden. Ein dunkles Stück liegt doppelt und braucht zwei Mal. Ist der Stoff weg, bekommst du neue Züge und mehr Stoff.'
   },
   ruleEndless: {

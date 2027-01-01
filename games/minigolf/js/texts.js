@@ -54,7 +54,7 @@ const TEXTS = {
   ruleShoot: {
     en: 'Put your finger anywhere, pull back and let go. The ball goes the other way. Further back is harder. Changed your mind? Go back to where you began. On a computer, arrow keys and Enter work too.',
     nl: 'Zet je vinger om het even waar, trek naar achter en laat los. De bal gaat de andere kant op. Verder naar achter is harder. Bedenk je je? Ga terug naar waar je begon. Op een computer werken de pijltjes en Enter ook.',
-    fr: 'Posez le doigt n’importe où, tirez en arrière et lâchez. La balle part de l’autre côté. Plus vous tirez, plus c’est fort. Vous changez d’avis ? Revenez au point de départ. Sur ordinateur, les flèches et Entrée marchent aussi.',
+    fr: 'Posez le doigt n’importe où, tirez en arrière et lâchez. La balle part dans l’autre sens. Plus vous tirez, plus c’est fort. Vous changez d’avis ? Revenez au point de départ. Sur ordinateur, les flèches et Entrée marchent aussi.',
     de: 'Setz den Finger irgendwo hin, zieh zurück und lass los. Der Ball rollt in die andere Richtung. Weiter zurück ist stärker. Doch nicht? Geh zurück zum Anfang. Am Computer gehen auch Pfeiltasten und Enter.'
   },
   ruleGoal: {
@@ -67,7 +67,7 @@ const TEXTS = {
     en: 'Sand slows the ball down. Arrows push it along. In the water costs one stroke, and you go back to where you were. A ball that goes too fast rolls over the cup.',
     nl: 'Zand remt de bal af. Pijlen duwen hem mee. In het water kost één slag, en je gaat terug naar waar je lag. Een bal die te snel gaat, rolt over de put.',
     fr: 'Le sable ralentit la balle. Les flèches la poussent. Dans l’eau, c’est un coup de plus, et vous revenez où vous étiez. Une balle trop rapide passe par-dessus le trou.',
-    de: 'Sand bremst den Ball. Pfeile schieben ihn an. Im Wasser kostet einen Schlag, und du gehst zurück, wo du warst. Ein zu schneller Ball rollt über das Loch.'
+    de: 'Sand bremst den Ball. Pfeile schieben ihn an. Ein Ball im Wasser kostet einen Schlag, und du spielst von der vorigen Stelle weiter. Ein zu schneller Ball rollt über das Loch.'
   },
   ruleBank: {
     en: 'The cup has an orange lid. It opens when the ball has touched a wall, a post or a machine in the same stroke.',

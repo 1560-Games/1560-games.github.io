@@ -90,13 +90,13 @@ const TEXTS = {
     en: 'In Apples, every apple you cut gives the other player an extra knife to throw in the next turn.',
     nl: 'Bij Appels moet de ander voor elke appel die je raakt een mes extra gooien in de volgende beurt.',
     fr: 'Avec Pommes, chaque pomme coupée oblige l’autre à lancer un couteau de plus au tour suivant.',
-    de: 'Bei Äpfel muss der andere für jeden Apfel, den du triffst, im nächsten Zug ein Messer mehr werfen.'
+    de: 'Bei „Äpfel“ muss der andere für jeden Apfel, den du triffst, im nächsten Zug ein Messer mehr werfen.'
   },
   ruleGentle: {
     en: 'In Second chance, the first knife you hit in a round is forgiven. The heart shows that you still have your chance.',
     nl: 'Bij Tweede kans is het eerste mes dat je in een ronde raakt vergeven. Het hartje toont dat je je kans nog hebt.',
     fr: 'Avec Deuxième chance, le premier couteau que vous touchez dans une manche est pardonné. Le cœur montre qu’il vous reste votre chance.',
-    de: 'Bei Zweite Chance wird dir das erste Messer, das du in einer Runde triffst, verziehen. Das Herz zeigt, dass du deine Chance noch hast.'
+    de: 'Bei „Zweite Chance“ wird dir das erste Messer, das du in einer Runde triffst, verziehen. Das Herz zeigt, dass du deine Chance noch hast.'
   },
   ruleAlone: {
     en: 'Every knife in the wheel is a point, and an apple gives two more. When all your knives are in, the next wheel comes, a little harder. The game ends when you hit a knife.',

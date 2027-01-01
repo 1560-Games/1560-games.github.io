@@ -56,7 +56,7 @@ const TEXTS = {
   // The board, for screen readers
   pointNumber: { en: 'Point {n}', nl: 'Punt {n}', fr: 'Flèche {n}', de: 'Punkt {n}' },
   theBar: { en: 'Bar', nl: 'Balk', fr: 'Barre', de: 'Bar' },
-  theTray: { en: 'Borne off', nl: 'Uitgespeeld', fr: 'Sortis', de: 'Ausgewürfelt' },
+  theTray: { en: 'Borne off', nl: 'Uitgespeeld', fr: 'Sortis', de: 'Abgetragen' },
   diceShow: { en: 'Dice: {a} and {b}', nl: 'Dobbelstenen: {a} en {b}', fr: 'Dés : {a} et {b}', de: 'Würfel: {a} und {b}' },
   cubeLabel: { en: 'Doubling cube, now {n}', nl: 'Verdubbelsteen, nu {n}', fr: 'Videau, maintenant {n}', de: 'Dopplerwürfel, jetzt {n}' },
   pipCount: { en: '{n} steps to go', nl: 'Nog {n} stappen', fr: 'Encore {n} pas', de: 'Noch {n} Schritte' },

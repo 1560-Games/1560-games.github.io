@@ -42,7 +42,7 @@ const TEXTS = {
   touchRule: {
     en: 'Tap Notes to keep several monsters in one square, as a reminder. Tap a number at the edge to mark it as ready. A number that is right gets a line through it by itself.',
     nl: 'Tik op Notities om meer monsters in één vakje te onthouden. Tik op een getal aan de rand om het als klaar te markeren. Een cijfer dat klopt, wordt vanzelf doorstreept.',
-    fr: 'Touchez Notes pour garder plusieurs monstres possibles dans une case. Touchez un nombre au bord pour le marquer comme fini. Un chiffre atteint est barré tout seul.',
+    fr: 'Touchez Notes pour garder plusieurs monstres possibles dans une case. Touchez un nombre au bord pour le marquer comme fini. Un chiffre respecté est barré tout seul.',
     de: 'Tippe auf Notizen, um dir mehrere Monster in einem Feld zu merken. Tippe auf eine Zahl am Rand, um sie als fertig zu markieren. Eine Zahl, die stimmt, wird von selbst durchgestrichen.'
   },
   ghost: { en: 'Ghost', nl: 'Spook', fr: 'Fantôme', de: 'Geist' },

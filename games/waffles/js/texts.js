@@ -93,7 +93,7 @@ const TEXTS = {
   goOn: { en: 'Go on', nl: 'Verder', fr: 'Continuer', de: 'Weiter' },
   speed: { en: 'Speed: {n} times', nl: 'Snelheid: {n} keer', fr: 'Vitesse : {n} fois', de: 'Tempo: {n}-fach' },
   buildFirst: { en: 'Tap a free spot to build', nl: 'Tik op een vrije plek om te bouwen', fr: 'Touchez un endroit libre pour construire', de: 'Tippe auf einen freien Platz zum Bauen' },
-  pausedBuild: { en: 'Paused. You can still build.', nl: 'Pauze. Bouwen kan nog.', fr: 'Pause. Vous pouvez construire.', de: 'Pause. Bauen geht weiter.' },
+  pausedBuild: { en: 'Paused. You can still build.', nl: 'Pauze. Bouwen kan nog.', fr: 'Pause. Vous pouvez construire.', de: 'Pause. Bauen kannst du trotzdem.' },
   noteStart: { en: 'Build, then call the first wave.', nl: 'Bouw, en roep dan de eerste golf.', fr: 'Construisez, puis appelez la première vague.', de: 'Baue, und ruf dann die erste Welle.' },
   notePick: { en: 'Pick a tower for this spot.', nl: 'Kies een toren voor deze plek.', fr: 'Choisissez une tour pour cet endroit.', de: 'Wähle einen Turm für diesen Platz.' },
   noteNoBuild: { en: 'You cannot build here.', nl: 'Hier kun je niet bouwen.', fr: 'Impossible de construire ici.', de: 'Hier kannst du nicht bauen.' },

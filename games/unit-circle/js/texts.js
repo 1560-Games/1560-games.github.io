@@ -82,7 +82,7 @@ const TEXTS = {
     en: 'The sine of an angle is the cosine of 90° minus that angle, and the other way round. Then mirror to the right quadrant.',
     nl: 'De sinus van een hoek is de cosinus van 90° min die hoek, en omgekeerd. Spiegel daarna naar het juiste kwadrant.',
     fr: 'Le sinus d’un angle est le cosinus de 90° moins cet angle, et inversement. Passez ensuite au bon quadrant.',
-    de: 'Der Sinus eines Winkels ist der Kosinus von 90° minus diesem Winkel, und umgekehrt. Spiegle dann in den richtigen Quadranten.'
+    de: 'Der Sinus eines Winkels α ist der Kosinus von 90° − α, und umgekehrt. Spiegle dann in den richtigen Quadranten.'
   },
   simplify: { en: 'Write as short as possible: {e}', nl: 'Schrijf zo kort mogelijk: {e}', fr: 'Écrivez le plus simplement possible : {e}', de: 'Schreibe so kurz wie möglich: {e}' },
   simplifyHint: {
@@ -129,5 +129,5 @@ const TEXTS = {
     de: 'Finde zuerst cos α und sin β mit sin² + cos² = 1. Dann ist sin(α ± β) = sin α cos β ± cos α sin β, oder cos(α ± β) = cos α cos β ∓ sin α sin β.'
   },
   simpson: { en: 'Make a product of this sum: {l} = {r}. Find a and b.', nl: 'Maak van deze som een product: {l} = {r}. Zoek a en b.', fr: 'Transformez cette somme en produit : {l} = {r}. Trouvez a et b.', de: 'Mach aus dieser Summe ein Produkt: {l} = {r}. Finde a und b.' },
-  simpsonHint: { en: 'The formulas of Simpson use half the sum and half the difference: a = (p + q) ÷ 2 and b = (p − q) ÷ 2, here with p = {p} and q = {q}.', nl: 'De formules van Simpson gebruiken de halve som en het halve verschil: a = (p + q) ÷ 2 en b = (p − q) ÷ 2, hier met p = {p} en q = {q}.', fr: 'Les formules de Simpson utilisent la demi-somme et la demi-différence : a = (p + q) ÷ 2 et b = (p − q) ÷ 2, ici avec p = {p} et q = {q}.', de: 'Die Formeln von Simpson nehmen die halbe Summe und die halbe Differenz: a = (p + q) ÷ 2 und b = (p − q) ÷ 2, hier mit p = {p} und q = {q}.' }
+  simpsonHint: { en: 'The formulas of Simpson use half the sum and half the difference: a = (p + q) ÷ 2 and b = (p − q) ÷ 2, here with p = {p} and q = {q}.', nl: 'De formules van Simpson gebruiken de halve som en het halve verschil: a = (p + q) ÷ 2 en b = (p − q) ÷ 2, hier met p = {p} en q = {q}.', fr: 'Les formules de Simpson utilisent la demi-somme et la demi-différence : a = (p + q) ÷ 2 et b = (p − q) ÷ 2, ici avec p = {p} et q = {q}.', de: 'Die Formeln von Simpson verwenden die halbe Summe und die halbe Differenz: a = (p + q) ÷ 2 und b = (p − q) ÷ 2, hier mit p = {p} und q = {q}.' }
 };

@@ -56,7 +56,7 @@ const TEXTS = {
 
   // While playing
   parts: { en: 'Parts', nl: 'Onderdelen', fr: 'Pièces', de: 'Teile' },
-  dragToBuild: { en: 'Drag a part onto the board', nl: 'Sleep een onderdeel op het bord', fr: 'Glissez une pièce sur le plateau', de: 'Ziehe ein Teil auf das Brett' },
+  dragToBuild: { en: 'Drag a part onto the board', nl: 'Sleep een onderdeel op het bord', fr: 'Faites glisser une pièce sur le plateau', de: 'Ziehe ein Teil auf das Brett' },
   start: { en: 'Start', nl: 'Start', fr: 'Lancer', de: 'Start' },
   stop: { en: 'Stop', nl: 'Stop', fr: 'Arrêter', de: 'Stopp' },
   turnLeft: { en: 'Turn left', nl: 'Linksom draaien', fr: 'Tourner à gauche', de: 'Nach links drehen' },
@@ -90,7 +90,7 @@ const TEXTS = {
   ruleBuild: {
     en: 'Drag parts from the tray onto the board. Tap a part of yours to turn it or take it away. Parts with screws are fixed. Then tap Start and watch.',
     nl: 'Sleep onderdelen uit de bak op het bord. Tik op een onderdeel van jou om het te draaien of weg te halen. Onderdelen met schroeven zitten vast. Tik dan op Start en kijk.',
-    fr: 'Glissez des pièces du bac sur le plateau. Touchez une de vos pièces pour la tourner ou l’enlever. Les pièces vissées sont fixes. Touchez ensuite Lancer et regardez.',
+    fr: 'Faites glisser des pièces du bac sur le plateau. Touchez une de vos pièces pour la tourner ou l’enlever. Les pièces vissées sont fixes. Touchez ensuite Lancer et regardez.',
     de: 'Ziehe Teile aus dem Kasten auf das Brett. Tippe auf ein Teil von dir, um es zu drehen oder wegzunehmen. Teile mit Schrauben sitzen fest. Tippe dann auf Start und schau zu.'
   },
   ruleTry: {

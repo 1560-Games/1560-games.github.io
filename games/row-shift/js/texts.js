@@ -12,25 +12,25 @@ const TEXTS = {
   aboutClassic: {
     en: 'Slide the rows until all is in order',
     nl: 'Schuif de rijen tot alles op volgorde staat',
-    fr: 'Glissez les lignes pour tout remettre en ordre',
+    fr: 'Faites glisser les lignes pour tout remettre en ordre',
     de: 'Schiebe die Reihen, bis alles in Ordnung ist'
   },
   legend: {
     en: 'Drag a row or a column, or tap an arrow.',
     nl: 'Sleep een rij of kolom, of tik op een pijl.',
-    fr: 'Glissez une ligne ou une colonne, ou touchez une flèche.',
+    fr: 'Faites glisser une ligne ou une colonne, ou touchez une flèche.',
     de: 'Ziehe eine Reihe oder Spalte, oder tippe auf einen Pfeil.'
   },
   rule1: {
     en: 'Put the numbers in order: 1 at the top left, then along the rows, and the highest at the bottom right.',
     nl: 'Zet de getallen op volgorde: 1 linksboven, dan rij na rij, en het hoogste rechtsonder.',
     fr: 'Mettez les nombres dans l’ordre : 1 en haut à gauche, puis ligne après ligne, et le plus grand en bas à droite.',
-    de: 'Bringe die Zahlen in Ordnung: 1 oben links, dann Reihe für Reihe, und die höchste unten rechts.'
+    de: 'Bringe die Zahlen in die richtige Reihenfolge: 1 oben links, dann Reihe für Reihe, und die höchste unten rechts.'
   },
   rule2: {
     en: 'You always slide a whole row or a whole column.',
     nl: 'Je schuift altijd een hele rij of een hele kolom.',
-    fr: 'On glisse toujours une ligne ou une colonne entière.',
+    fr: 'On fait toujours glisser une ligne ou une colonne entière.',
     de: 'Du schiebst immer eine ganze Reihe oder Spalte.'
   },
   rule3: {
@@ -42,7 +42,7 @@ const TEXTS = {
   touchRule: {
     en: 'The first tiles are easy. For the last ones you slide a row, then a column, and then both back again.',
     nl: 'De eerste tegels zijn makkelijk. Voor de laatste schuif je een rij, dan een kolom, en dan allebei weer terug.',
-    fr: 'Les premières tuiles sont faciles. Pour les dernières, glissez une ligne, puis une colonne, et ramenez-les ensuite toutes les deux.',
+    fr: 'Les premières tuiles sont faciles. Pour les dernières, faites glisser une ligne, puis une colonne, et ramenez-les ensuite toutes les deux.',
     de: 'Die ersten Steine sind leicht. Für die letzten schiebst du eine Reihe, dann eine Spalte, und dann beide wieder zurück.'
   },
   hintRule: {

@@ -30,17 +30,17 @@ const TEXTS = {
   endlessAbout: { en: 'The board goes on at the other side', nl: 'Het bord loopt aan de overkant door', fr: 'Le plateau continue de l’autre côté', de: 'Das Brett geht auf der anderen Seite weiter' },
 
   // Levels
-  easyInfo: { en: 'Often puts a stone just anywhere', nl: 'Legt vaak zomaar ergens een steen', fr: 'Pose souvent une pierre au hasard', de: 'Legt oft einfach irgendwo einen Stein hin' },
+  easyInfo: { en: 'Often puts a stone just anywhere', nl: 'Legt vaak zomaar ergens een steen', fr: 'Pose souvent une pierre au hasard', de: 'Setzt oft einfach irgendwohin einen Stein' },
   mediumInfo: { en: 'Knows the basics, but overlooks things', nl: 'Kent de basis, maar ziet dingen over het hoofd', fr: 'Connaît les bases, mais oublie des choses', de: 'Kennt die Grundlagen, übersieht aber manches' },
   hardInfo: { en: 'Plays without silly mistakes', nl: 'Speelt zonder domme fouten', fr: 'Joue sans erreurs bêtes', de: 'Spielt ohne dumme Fehler' },
   expertInfo: { en: 'Thinks longer and reads further ahead', nl: 'Denkt langer na en leest verder vooruit', fr: 'Réfléchit plus longtemps et voit plus loin', de: 'Denkt länger nach und liest weiter voraus' },
 
   // During the game
   someoneDoes: { en: '{name}: {what}', nl: '{name}: {what}', fr: '{name} : {what}', de: '{name}: {what}' },
-  tapPoint: { en: 'Tap where two lines cross to put down a stone', nl: 'Tik op een kruispunt om een steen te leggen', fr: 'Touchez un croisement pour poser une pierre', de: 'Tippe auf eine Kreuzung, um einen Stein zu legen' },
+  tapPoint: { en: 'Tap where two lines cross to put down a stone', nl: 'Tik op een kruispunt om een steen te leggen', fr: 'Touchez un croisement pour poser une pierre', de: 'Tippe auf eine Kreuzung, um einen Stein zu setzen' },
   tapFirst: { en: 'Surround a stone before you are surrounded', nl: 'Omsingel een steen voor je zelf omsingeld wordt', fr: 'Encerclez une pierre avant d’être encerclé', de: 'Umzingle einen Stein, bevor es dir passiert' },
-  tapAgain: { en: 'Tap once more to put the stone here', nl: 'Tik nog eens om de steen hier te leggen', fr: 'Touchez encore pour poser la pierre ici', de: 'Tippe noch einmal, um den Stein hier zu legen' },
-  placeHere: { en: 'Put it here', nl: 'Leg hier', fr: 'Poser ici', de: 'Hier legen' },
+  tapAgain: { en: 'Tap once more to put the stone here', nl: 'Tik nog eens om de steen hier te leggen', fr: 'Touchez encore pour poser la pierre ici', de: 'Tippe noch einmal, um den Stein hier zu setzen' },
+  placeHere: { en: 'Put it here', nl: 'Leg hier', fr: 'Poser ici', de: 'Hier setzen' },
   otherPassed: { en: 'The other player passed. If you pass too, we count.', nl: 'De ander heeft gepast. Pas jij ook, dan tellen we.', fr: 'L’adversaire a passé. Si vous passez aussi, on compte.', de: 'Der andere hat gepasst. Passt du auch, wird gezählt.' },
   hasPassed: { en: '{name}: pass', nl: '{name}: pas', fr: '{name} : passe', de: '{name}: gepasst' },
   pass: { en: 'Pass', nl: 'Passen', fr: 'Passer', de: 'Passen' },
@@ -87,13 +87,13 @@ const TEXTS = {
     en: 'Take turns to put a stone where two lines cross. Black starts. Stones never move. The goal is to surround more points than the other player.',
     nl: 'Leg om de beurt een steen op een kruispunt van lijnen. Zwart begint. Stenen verschuiven nooit. Het doel is meer punten omsingelen dan de ander.',
     fr: 'Posez à tour de rôle une pierre à un croisement. Noir commence. Les pierres ne bougent jamais. Le but est d’entourer plus de points que l’adversaire.',
-    de: 'Legt abwechselnd einen Stein auf eine Kreuzung. Schwarz beginnt. Steine werden nie verschoben. Ziel ist es, mehr Punkte zu umzingeln als der andere.'
+    de: 'Setzt abwechselnd einen Stein auf eine Kreuzung. Schwarz beginnt. Steine werden nie verschoben. Ziel ist es, mehr Punkte zu umschließen als der andere.'
   },
   ruleFirst: {
     en: 'Take turns to put a stone where two lines cross. Whoever takes a stone of the other player first, wins. You may not pass.',
     nl: 'Leg om de beurt een steen op een kruispunt van lijnen. Wie als eerste een steen van de ander pakt, wint. Passen mag niet.',
     fr: 'Posez à tour de rôle une pierre à un croisement. Le premier qui prend une pierre adverse gagne. On ne peut pas passer.',
-    de: 'Legt abwechselnd einen Stein auf eine Kreuzung. Wer zuerst einen fremden Stein fängt, gewinnt. Passen ist nicht erlaubt.'
+    de: 'Setzt abwechselnd einen Stein auf eine Kreuzung. Wer zuerst einen fremden Stein fängt, gewinnt. Passen ist nicht erlaubt.'
   },
   ruleAir: {
     en: 'A stone needs a free point beside it, along the lines. Stones of one colour that touch each other share their free points. When the last free point is gone, all of them are taken off the board.',
@@ -105,7 +105,7 @@ const TEXTS = {
     en: 'You may not put a stone where it has no free point, unless it takes stones there. So a group with two separate holes inside can never be taken.',
     nl: 'Je mag geen steen leggen waar hij geen vrij punt heeft, behalve als hij daar stenen pakt. Een groep met twee aparte gaten erin kan dus nooit gepakt worden.',
     fr: 'Vous ne pouvez pas poser une pierre sans point libre, sauf si elle prend des pierres. Un groupe avec deux trous séparés ne peut donc jamais être pris.',
-    de: 'Du darfst keinen Stein legen, der keinen freien Punkt hat, außer er fängt dort Steine. Eine Gruppe mit zwei getrennten Löchern kann also nie gefangen werden.'
+    de: 'Du darfst keinen Stein setzen, der keinen freien Punkt hat, außer er fängt dort Steine. Eine Gruppe mit zwei getrennten Löchern kann also nie gefangen werden.'
   },
   ruleKo: {
     en: 'The board may not become the same as it just was. So you cannot take back a single stone right away: first play somewhere else.',
@@ -117,7 +117,7 @@ const TEXTS = {
     en: 'Nothing left to win? Then pass. After two passes in a row we count: your stones on the board, and the empty points that only you surround. Stones that cannot be saved are dead and count for the other player.',
     nl: 'Valt er niets meer te winnen? Pas dan. Na twee keer passen na elkaar tellen we: jouw stenen op het bord en de lege punten die alleen jij omsingelt. Stenen die niet meer te redden zijn, zijn dood en tellen voor de ander.',
     fr: 'Plus rien à gagner ? Passez. Après deux passes de suite, on compte : vos pierres sur le plateau et les points vides que vous seul entourez. Les pierres impossibles à sauver sont mortes et comptent pour l’adversaire.',
-    de: 'Nichts mehr zu holen? Dann passe. Nach zweimal Passen hintereinander wird gezählt: deine Steine auf dem Brett und die leeren Punkte, die nur du umzingelst. Steine, die nicht zu retten sind, sind tot und zählen für den anderen.'
+    de: 'Nichts mehr zu holen? Dann passe. Nach zweimal Passen hintereinander wird gezählt: deine Steine auf dem Brett und die leeren Punkte, die nur du umschließt. Steine, die nicht zu retten sind, sind tot und zählen für den anderen.'
   },
   ruleKomi: {
     en: 'White gets {n} extra points, because black has the first move.',

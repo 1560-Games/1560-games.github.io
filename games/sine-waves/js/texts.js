@@ -29,7 +29,7 @@ const TEXTS = {
     en: 'Set the numbers with + and −, or type them. Tap Test it and a boat sails along your wave: it shows whether you are right. In formulas x is in radians.',
     nl: 'Stel de getallen in met + en −, of typ ze. Tik op Test het en een bootje vaart over je golf: het toont of je juist zit. In formules staat x in radialen.',
     fr: 'Réglez les nombres avec + et −, ou entrez-les. Touchez Tester et un bateau suit votre vague : il montre si c’est juste. Dans les formules, x est en radians.',
-    de: 'Stell die Zahlen mit + und − ein, oder tippe sie. Tippe auf Testen, und ein Boot fährt über deine Welle: Es zeigt, ob es stimmt. In Formeln steht x im Bogenmaß.'
+    de: 'Ändere die Zahlen mit + und −, oder gib sie ein. Tippe auf Testen, und ein Boot fährt über deine Welle: Es zeigt, ob es stimmt. In Formeln steht x im Bogenmaß.'
   },
 
   /* ---------- The questions. The keys are the types in exercises.js ---------- */

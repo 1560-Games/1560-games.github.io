@@ -75,7 +75,7 @@ const TEXTS = {
   allRight: { en: 'Everything right!', nl: 'Alles juist!', fr: 'Tout est juste !', de: 'Alles richtig!' },
   wellDone: { en: 'Well done!', nl: 'Goed gedaan!', fr: 'Bien joué !', de: 'Gut gemacht!' },
   nextTime: { en: 'And you learned something', nl: 'En je hebt iets bijgeleerd', fr: 'Et vous avez appris des choses', de: 'Und du hast etwas gelernt' },
-  playerWins: { en: 'Player {n} wins!', nl: 'Speler {n} wint!', fr: 'Joueur {n} gagne !', de: 'Spieler {n} gewinnt!' },
+  playerWins: { en: 'Player {n} wins!', nl: 'Speler {n} wint!', fr: 'Le joueur {n} gagne !', de: 'Spieler {n} gewinnt!' },
   tie: { en: 'It is a tie!', nl: 'Gelijkspel!', fr: 'Égalité !', de: 'Unentschieden!' },
   inTime: { en: 'In {time}.', nl: 'In {time}.', fr: 'En {time}.', de: 'In {time}.' },
   bestScoreNew: { en: 'That is your best score.', nl: 'Dat is je beste score.', fr: 'C’est votre meilleur score.', de: 'Das ist dein bestes Ergebnis.' },

@@ -69,10 +69,10 @@ const TEXTS = {
   manure: { en: 'Manure', nl: 'Mest', fr: 'Fumier', de: 'Mist' },
   aboutHen: { en: 'An egg every day', nl: 'Elke dag een ei', fr: 'Un œuf par jour', de: 'Jeden Tag ein Ei' },
   aboutSheep: { en: 'Wool every three days, and manure', nl: 'Om de drie dagen wol, en mest', fr: 'De la laine tous les trois jours, et du fumier', de: 'Alle drei Tage Wolle, und Mist' },
-  aboutCow: { en: 'Milk every day, and much manure. Two energy a day.', nl: 'Elke dag melk, en veel mest. Twee energie per dag.', fr: 'Du lait chaque jour et beaucoup de fumier. Deux énergies par jour.', de: 'Jeden Tag Milch und viel Mist. Zwei Energie am Tag.' },
+  aboutCow: { en: 'Milk every day, and much manure. Two energy a day.', nl: 'Elke dag melk, en veel mest. Twee energie per dag.', fr: 'Du lait chaque jour et beaucoup de fumier. Deux points d’énergie par jour.', de: 'Jeden Tag Milch und viel Mist. Zwei Energiepunkte am Tag.' },
   aboutBees: { en: 'Honey every two days, no work. Not in winter.', nl: 'Om de twee dagen honing, zonder werk. Niet in de winter.', fr: 'Du miel tous les deux jours, sans travail. Pas en hiver.', de: 'Alle zwei Tage Honig, ohne Arbeit. Nicht im Winter.' },
   aboutSprinkler: { en: 'Waters the eight tiles around it every morning', nl: 'Geeft de acht vakjes errond elke ochtend water', fr: 'Arrose les huit cases autour chaque matin', de: 'Gießt jeden Morgen die acht Felder ringsum' },
-  aboutBarrow: { en: 'Four more energy every day', nl: 'Elke dag vier energie meer', fr: 'Quatre énergies de plus par jour', de: 'Jeden Tag vier Energie mehr' },
+  aboutBarrow: { en: 'Four more energy every day', nl: 'Elke dag vier energie meer', fr: 'Quatre points d’énergie de plus par jour', de: 'Jeden Tag vier Energiepunkte mehr' },
   noMore: { en: 'Full', nl: 'Vol', fr: 'Complet', de: 'Voll' },
   buyFor: { en: 'Buy: {name}, {n}', nl: 'Koop: {name}, {n}', fr: 'Acheter : {name}, {n}', de: 'Kaufen: {name}, {n}' },
 
@@ -105,7 +105,7 @@ const TEXTS = {
   seasonSoon: { en: ['{season} begins in {n} day.', '{season} begins in {n} days.'], nl: ['Over {n} dag begint een nieuw seizoen: {season}.', 'Over {n} dagen begint een nieuw seizoen: {season}.'], fr: ['Nouvelle saison dans {n} jour : {season}.', 'Nouvelle saison dans {n} jours : {season}.'], de: ['In {n} Tag beginnt eine neue Jahreszeit: {season}.', 'In {n} Tagen beginnt eine neue Jahreszeit: {season}.'] },
   lastDay: { en: 'The last day. Tonight everything in the barn is sold.', nl: 'De laatste dag. Vanavond wordt alles uit de schuur verkocht.', fr: 'Dernier jour. Ce soir, toute la grange est vendue.', de: 'Der letzte Tag. Heute Abend wird alles aus der Scheune verkauft.' },
   withered: { en: ['{n} plant did not survive the new season.', '{n} plants did not survive the new season.'], nl: ['{n} plant overleefde het nieuwe seizoen niet.', '{n} planten overleefden het nieuwe seizoen niet.'], fr: ['{n} plante n’a pas survécu à la nouvelle saison.', '{n} plantes n’ont pas survécu à la nouvelle saison.'], de: ['{n} Pflanze hat die neue Jahreszeit nicht überlebt.', '{n} Pflanzen haben die neue Jahreszeit nicht überlebt.'] },
-  newYear: { en: 'Happy New Year!', nl: 'Een nieuw jaar!', fr: 'Une nouvelle année !', de: 'Ein neues Jahr!' },
+  newYear: { en: 'Happy New Year!', nl: 'Een nieuw jaar!', fr: 'Bonne année !', de: 'Frohes neues Jahr!' },
   yearEarned: { en: 'earned: {n}', nl: 'verdiend: {n}', fr: 'gagné : {n}', de: 'verdient: {n}' },
   yearNumber: { en: 'Year {n}', nl: 'Jaar {n}', fr: 'Année {n}', de: 'Jahr {n}' },
 
@@ -116,8 +116,8 @@ const TEXTS = {
   market: { en: 'The market', nl: 'De markt', fr: 'Le marché', de: 'Der Markt' },
   marketNote: { en: 'Every piece you sell lowers the price a little. At night it recovers.', nl: 'Elk stuk dat je verkoopt, drukt de prijs een beetje. ’s Nachts herstelt die.', fr: 'Chaque pièce vendue fait un peu baisser le prix. Il remonte la nuit.', de: 'Jedes verkaufte Stück senkt den Preis ein wenig. Nachts erholt er sich.' },
   emptyBarn: { en: 'The barn is empty.', nl: 'De schuur is leeg.', fr: 'La grange est vide.', de: 'Die Scheune ist leer.' },
-  sellOne: { en: 'Sell one: {name}', nl: 'Verkoop één: {name}', fr: 'Vendre un : {name}', de: 'Eins verkaufen: {name}' },
-  sellAll: { en: 'All {n}', nl: 'Alles {n}', fr: 'Tout {n}', de: 'Alles {n}' },
+  sellOne: { en: 'Sell one: {name}', nl: 'Verkoop één: {name}', fr: 'Vendre 1 : {name}', de: 'Eins verkaufen: {name}' },
+  sellAll: { en: 'All {n}', nl: 'Alle {n}', fr: 'Les {n}', de: 'Alle {n}' },
   each: { en: '{n} each', nl: '{n} per stuk', fr: '{n} pièce', de: '{n} pro Stück' },
 
   // How to play
@@ -130,8 +130,8 @@ const TEXTS = {
   ruleEnergy: {
     en: 'Almost everything takes one energy (the lightning bolt). A bush takes three and a stone five. When it is gone, sleep. A day only ends when you say so, and nothing happens while you are away.',
     nl: 'Bijna alles kost één energie (de bliksem). Een struik kost er drie en een steen vijf. Is ze op, ga dan slapen. Een dag eindigt pas als jij dat zegt, en er gebeurt niets terwijl je weg bent.',
-    fr: 'Presque tout coûte une énergie (l’éclair). Un buisson en coûte trois et une pierre cinq. Quand il n’y en a plus, dormez. Un jour ne finit que si vous le décidez, et rien ne se passe en votre absence.',
-    de: 'Fast alles kostet eine Energie (der Blitz). Ein Busch kostet drei und ein Stein fünf. Ist sie aufgebraucht, geh schlafen. Ein Tag endet erst, wenn du es sagst, und nichts passiert, während du weg bist.'
+    fr: 'Presque tout coûte un point d’énergie (l’éclair). Un buisson en coûte trois et une pierre cinq. Quand il n’y en a plus, dormez. Un jour ne finit que si vous le décidez, et rien ne se passe en votre absence.',
+    de: 'Fast alles kostet einen Energiepunkt (der Blitz). Ein Busch kostet drei und ein Stein fünf. Sind sie aufgebraucht, geh schlafen. Ein Tag endet erst, wenn du es sagst, und nichts passiert, während du weg bist.'
   },
   ruleSeasons: {
     en: 'Every season has its own crops. When the season changes, plants that do not belong there wither. A clock on a seed means that it will not be ripe in time.',

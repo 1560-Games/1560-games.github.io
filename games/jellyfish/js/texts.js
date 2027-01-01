@@ -42,8 +42,8 @@ const TEXTS = {
   ruleSharp: {
     en: 'Slide your finger to aim and let go to shoot. With keys: the arrow up. Every hit in a row is worth more, up to ten times. A miss starts again at one.',
     nl: 'Schuif je vinger om te mikken en laat los om te schieten. Met toetsen: pijltje omhoog. Elk raak schot na elkaar is meer waard, tot tien keer. Na een misser begin je weer bij één.',
-    fr: 'Glissez le doigt pour viser et relâchez pour tirer. Au clavier : flèche du haut. Chaque touche d’affilée rapporte plus, jusqu’à dix fois. Un tir manqué remet à un.',
-    de: 'Schiebe den Finger zum Zielen und lass los, um zu schießen. Mit Tasten: Pfeil nach oben. Jeder Treffer in Folge zählt mehr, bis zu zehnmal. Nach einem Fehlschuss geht es wieder bei eins los.'
+    fr: 'Glissez le doigt pour viser et relâchez pour tirer. Au clavier : flèche du haut. Chaque touche d’affilée rapporte plus, jusqu’à dix fois plus. Un tir manqué remet à un.',
+    de: 'Schiebe den Finger zum Zielen und lass los, um zu schießen. Mit Tasten: Pfeil nach oben. Jeder Treffer in Folge zählt mehr, bis zum Zehnfachen. Nach einem Fehlschuss geht es wieder bei eins los.'
   },
   ruleTogether: {
     en: 'Lay the phone between you and each take one end. Slide a finger on your own half of the screen: your rocket follows, and shoots by itself. With keys: the arrows for the bottom rocket, A and D for the top one. The rockets left are for both of you.',

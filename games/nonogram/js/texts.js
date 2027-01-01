@@ -44,7 +44,7 @@ const TEXTS = {
   hintRule: {
     en: 'You never need to guess: there is always a row or column where you can go on. A hint shows it, or shows a square that is wrong. Tap it again to do that step.',
     nl: 'Je hoeft nooit te gokken: er is altijd een rij of kolom waar je verder kunt. Een hint toont die, of toont een vakje dat fout is. Tik er nog eens op om die stap te zetten.',
-    fr: 'Il ne faut jamais deviner : une ligne ou une colonne permet toujours de continuer. Un indice la montre, ou montre une case fausse. Touchez-le encore pour appliquer cette étape.',
+    fr: 'Vous n’avez jamais besoin de deviner : une ligne ou une colonne permet toujours de continuer. Un indice la montre, ou montre une case fausse. Touchez-le encore pour appliquer cette étape.',
     de: 'Du musst nie raten: Es gibt immer eine Zeile oder Spalte, in der es weitergeht. Ein Tipp zeigt sie, oder er zeigt ein falsches Feld. Tippe noch einmal darauf, um den Schritt auszuführen.'
   },
   hintStep: {

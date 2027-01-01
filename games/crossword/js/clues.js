@@ -43,12 +43,12 @@ const CLUES = `
 1|butterfly|It was once a caterpillar|vlinder|Was eerst een rups|papillon|C’était une chenille|-|-
 1|house|You live in it|huis|Je woont erin|maison|On y habite|Haus|Man wohnt darin
 1|door|You go in through it|deur|Daardoor ga je naar binnen|porte|On l’ouvre pour entrer|Tür|Man öffnet sie, um einzutreten
-1|window|You look outside through it|raam|Je kijkt erdoor naar buiten|fenêtre|On regarde dehors par elle|Fenster|Man schaut hindurch nach draußen
+1|window|You look outside through it|raam|Je kijkt erdoor naar buiten|fenêtre|On regarde dehors à travers|Fenster|Man schaut hindurch nach draußen
 1|roof|On top of a house|dak|Boven op een huis|toit|Tout en haut de la maison|Dach|Ganz oben auf dem Haus
 1|wall|Side of a room|muur|Zijkant van een kamer|mur|Côté d’une pièce|Wand|Seite eines Zimmers
 1|kitchen|You cook there|keuken|Daar kook je|cuisine|On y prépare les repas|Küche|Dort wird gekocht
 1|bed|You sleep in it|bed|Je slaapt erin|lit|On y dort|Bett|Man schläft darin
-1|table|You eat at it|tafel|Je eet eraan|table|On mange autour d’elle|Tisch|Man isst daran
+1|table|You eat at it|tafel|Je eet eraan|table|On y mange|Tisch|Man isst daran
 1|chair|Seat for one|stoel|Zitplaats voor één|chaise|Siège pour une personne|Stuhl|Sitzplatz für eine Person
 1|lamp|It gives light|lamp|Geeft licht|lampe|Elle éclaire|Lampe|Sie gibt Licht
 1|clock|It tells the time|klok|Zegt hoe laat het is|horloge|Elle donne l’heure|Uhr|Sie zeigt die Zeit
@@ -305,7 +305,7 @@ const CLUES = `
 2|sailor|Works on a ship|matroos|Werkt op een schip|marin|Il travaille sur un bateau|Matrose|Er arbeitet auf dem Schiff
 2|soldier|Works in the army|soldaat|Werkt in het leger|soldat|Il est dans l’armée|Soldat|Er ist bei der Armee
 2|painter|Rembrandt was one|schilder|Rembrandt was er een|peintre|Rembrandt en était un|Maler|Rembrandt war einer
-2|cook|Works in a restaurant kitchen|kok|Staat achter het fornuis|chef|Il dirige le restaurant ou l’équipe|Koch|Er steht am Herd
+2|cook|Works in a restaurant kitchen|kok|Staat achter het fornuis|chef|Il dirige la cuisine ou l’équipe|Koch|Er steht am Herd
 2|dentist|Looks after your teeth|tandarts|Zorgt voor je gebit|dentiste|Il soigne vos molaires|Zahnarzt|Er kümmert sich ums Gebiss
 2|clown|He has a red nose|clown|Heeft een rode neus|clown|Il a un nez rouge|Clown|Er hat eine rote Nase
 2|thief|He steals|dief|Steelt|voleur|Il prend ce qui n’est pas à lui|Dieb|Er stiehlt

@@ -12,8 +12,8 @@ Object.assign(TEXTS, {
   // The levels, in the pop-up for a new game
   easyAbout: { en: 'The others often make mistakes', nl: 'De anderen maken vaak fouten', fr: 'Les autres se trompent souvent', de: 'Die anderen machen oft Fehler' },
   mediumAbout: { en: 'They play by simple rules of thumb', nl: 'Ze spelen met eenvoudige vuistregels', fr: 'Ils suivent des règles simples', de: 'Sie spielen nach einfachen Faustregeln' },
-  hardAbout: { en: 'They think ahead', nl: 'Ze denken vooruit', fr: 'Ils réfléchissent à l’avance', de: 'Sie denken voraus' },
-  expertAbout: { en: 'They think ahead as well as they can', nl: 'Ze denken zo goed mogelijk vooruit', fr: 'Ils réfléchissent le mieux possible', de: 'Sie denken so gut wie möglich voraus' },
+  hardAbout: { en: 'They think ahead', nl: 'Ze denken vooruit', fr: 'Ils anticipent', de: 'Sie denken voraus' },
+  expertAbout: { en: 'They think ahead as well as they can', nl: 'Ze denken zo goed mogelijk vooruit', fr: 'Ils anticipent le mieux possible', de: 'Sie denken so gut wie möglich voraus' },
   gameLength: { en: 'Length', nl: 'Duur', fr: 'Durée', de: 'Länge' },
   toPoints: { en: 'To {n} points', nl: 'Tot {n} punten', fr: '{n} points', de: 'Bis {n} Punkte' },
 

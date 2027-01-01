@@ -22,7 +22,7 @@ const TEXTS = {
   rule1: {
     en: 'Take away two tiles with the same drawing. The board must become empty.',
     nl: 'Neem twee stenen met dezelfde tekening weg. Het bord moet leeg worden.',
-    fr: 'Retirez deux tuiles avec le même dessin. La table doit devenir vide.',
+    fr: 'Retirez deux tuiles avec le même dessin. Il faut vider la table.',
     de: 'Nimm zwei Steine mit dem gleichen Bild weg. Das Feld muss leer werden.'
   },
   rule2: {

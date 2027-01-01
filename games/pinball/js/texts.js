@@ -109,7 +109,7 @@ const TEXTS = {
     en: 'The Nudge button (up arrow) pushes the ball up and to the middle. Too often in a short time and the table tilts: the flippers stop and this ball brings no bonus.',
     nl: 'De knop Duwtje (pijltje omhoog) duwt de bal omhoog en naar het midden. Te vaak kort na elkaar en de kast slaat op tilt: de flippers vallen stil en deze bal brengt geen bonus op.',
     fr: 'Le bouton Secouer (flèche du haut) pousse la bille vers le haut et vers le milieu. Trop souvent en peu de temps, et c’est le tilt : les batteurs s’arrêtent et cette bille ne rapporte pas de bonus.',
-    de: 'Der Knopf Schubsen (Pfeil nach oben) stößt die Kugel nach oben und zur Mitte. Zu oft in kurzer Zeit, und der Tisch kippt: Die Flipper bleiben stehen, und diese Kugel bringt keinen Bonus.'
+    de: 'Der Knopf Schubsen (Pfeil nach oben) stößt die Kugel nach oben und zur Mitte. Zu oft in kurzer Zeit, und es gibt einen Tilt: Die Flipper bleiben stehen, und diese Kugel bringt keinen Bonus.'
   },
   ruleSave: {
     en: 'As long as the green light between the flippers is on, a lost ball comes back.',
@@ -120,8 +120,8 @@ const TEXTS = {
   ruleTables: {
     en: 'The game builds these tables itself, from building blocks. The same number is the same table for everyone, so you can try the one of a friend. The first twenty are gentle. Every table has three stars, for three scores.',
     nl: 'Het spel bouwt deze kasten zelf, uit bouwblokken. Hetzelfde nummer is voor iedereen dezelfde kast, dus je kunt die van een vriend proberen. De eerste twintig zijn rustig. Elke kast heeft drie sterren, voor drie scores.',
-    fr: 'Le jeu construit ces tables lui-même, à partir d’éléments. Le même numéro donne la même table à tous, vous pouvez donc essayer celle d’un ami. Les vingt premières sont douces. Chaque table a trois étoiles, pour trois scores.',
-    de: 'Das Spiel baut diese Tische selbst, aus Bausteinen. Dieselbe Nummer ist für alle derselbe Tisch, du kannst also den eines Freundes ausprobieren. Die ersten zwanzig sind sanft. Jeder Tisch hat drei Sterne für drei Punktzahlen.'
+    fr: 'Le jeu construit ces tables lui-même, à partir d’éléments. Le même numéro donne la même table à tous, vous pouvez donc essayer celle d’un ami. Les vingt premières sont faciles. Chaque table a trois étoiles, pour trois scores.',
+    de: 'Das Spiel baut diese Tische selbst, aus Bausteinen. Dieselbe Nummer ist für alle derselbe Tisch, du kannst also den eines Freundes ausprobieren. Die ersten zwanzig sind leicht. Jeder Tisch hat drei Sterne für drei Punktzahlen.'
   },
   ruleClock: {
     en: 'The clock only runs while a ball is in play.',

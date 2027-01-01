@@ -55,7 +55,7 @@ const TEXTS = {
     en: ['This {kind} already has all its {other}s, so the last square is a {value}.', 'This {kind} already has all its {other}s, so the rest is {value}.'],
     nl: ['In deze {kind} staat elke {other} al, dus het laatste vakje is een {value}.', 'In deze {kind} staat elke {other} al, dus de rest is {value}.'],
     fr: ['Cette {kind} a déjà tous ses {other}, donc la dernière case est un {value}.', 'Cette {kind} a déjà tous ses {other}, donc le reste est {value}.'],
-    de: ['Diese {kind} hat schon jede {other}, also ist das letzte Feld eine {value}.', 'Diese {kind} hat schon jede {other}, also ist der Rest {value}.']
+    de: ['In dieser {kind} steht {other} schon oft genug, also ist das letzte Feld eine {value}.', 'In dieser {kind} steht {other} schon oft genug, also ist der Rest {value}.']
   },
   hintLast: {
     en: 'This {kind} needs only one more {other}. If you put it here, three {value}s end up together. So this is a {value}.',
@@ -73,7 +73,7 @@ const TEXTS = {
     en: 'With a {other} here, this {kind} would become the same as the dashed one. So this is a {value}.',
     nl: 'Met een {other} hier wordt deze {kind} gelijk aan de gestippelde. Dus dit is een {value}.',
     fr: 'Avec un {other} ici, cette {kind} serait identique à celle en pointillés. Donc c’est un {value}.',
-    de: 'Mit einer {other} hier wäre diese {kind} gleich wie die gestrichelte. Also ist das eine {value}.'
+    de: 'Mit einer {other} hier wäre diese {kind} genauso wie die gestrichelte. Also ist das eine {value}.'
   },
 
   // For screen readers
@@ -120,7 +120,7 @@ const TEXTS = {
   hintRule: {
     en: 'Every puzzle has exactly one solution, and you never need to guess. A hint explains the next step. Tap it again to let it do that step.',
     nl: 'Elke puzzel heeft precies één oplossing en je hoeft nooit te gokken. Een hint legt de volgende stap uit. Tik er nog eens op om die stap te laten zetten.',
-    fr: 'Chaque grille a une seule solution, et il ne faut jamais deviner. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
+    fr: 'Chaque grille a une seule solution, et vous n’avez jamais besoin de deviner. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
     de: 'Jedes Rätsel hat genau eine Lösung, und du musst nie raten. Ein Tipp erklärt den nächsten Schritt. Tippe noch einmal darauf, um ihn auszuführen.'
   }
 };

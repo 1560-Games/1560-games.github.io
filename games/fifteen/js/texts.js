@@ -13,13 +13,13 @@ const TEXTS = {
   legend: {
     en: 'Tap or swipe a tile next to the gap. A whole row can move at once.',
     nl: 'Tik op een tegel naast het gat of veeg erover. Een hele rij kan tegelijk schuiven.',
-    fr: 'Touchez ou glissez une pièce à côté du trou. Toute une rangée peut bouger d’un coup.',
+    fr: 'Touchez ou faites glisser une pièce à côté du trou. Toute une rangée peut bouger d’un coup.',
     de: 'Tippe oder wische einen Stein neben der Lücke. Eine ganze Reihe kann auf einmal rutschen.'
   },
   rule1: {
     en: 'Slide the tiles until the numbers are in order, row by row.',
     nl: 'Verschuif de tegels tot de getallen op volgorde staan, rij per rij.',
-    fr: 'Glissez les pièces jusqu’à ce que les nombres soient en ordre, ligne par ligne.',
+    fr: 'Faites glisser les pièces jusqu’à ce que les nombres soient en ordre, ligne par ligne.',
     de: 'Verschiebe die Steine, bis die Zahlen der Reihe nach stehen, Zeile für Zeile.'
   },
   rule2: { en: 'The gap ends in the bottom right corner.', nl: 'Het gat eindigt rechts onderaan.', fr: 'Le trou finit en bas à droite.', de: 'Die Lücke ist am Ende unten rechts.' },

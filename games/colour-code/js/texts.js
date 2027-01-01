@@ -106,7 +106,7 @@ const TEXTS = {
   touchRule: {
     en: 'Tap a colour in your row to take it away, or an empty place to fill that one next. You can also drag colours, even from an earlier row. A row that has been checked cannot be undone.',
     nl: 'Tik op een kleur in je rij om ze weg te halen, of op een lege plaats om die als volgende te vullen. Je kunt kleuren ook slepen, zelfs uit een vorige rij. Een gecontroleerde rij kun je niet terugnemen.',
-    fr: 'Touchez une couleur de votre ligne pour l’enlever, ou une place vide pour la remplir ensuite. Vous pouvez aussi glisser des couleurs, même depuis une ligne précédente. Une ligne vérifiée ne peut pas être annulée.',
+    fr: 'Touchez une couleur de votre ligne pour l’enlever, ou une place vide pour la remplir ensuite. Vous pouvez aussi faire glisser des couleurs, même depuis une ligne précédente. Une ligne vérifiée ne peut pas être annulée.',
     de: 'Tippe auf eine Farbe in deiner Reihe, um sie zu entfernen, oder auf einen leeren Platz, um ihn als Nächstes zu füllen. Du kannst Farben auch ziehen, sogar aus einer früheren Reihe. Eine geprüfte Reihe lässt sich nicht zurücknehmen.'
   },
   hintStep: {

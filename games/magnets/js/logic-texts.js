@@ -77,7 +77,7 @@ for (const [key, versions] of Object.entries({
   hintRule: {
     en: 'Every puzzle has exactly one solution, and you never need to guess. A hint shows where you can go on, or where something is wrong. Tap it again to do that step.',
     nl: 'Elke puzzel heeft precies één oplossing en je hoeft nooit te gokken. Een hint toont waar je verder kunt, of waar iets niet klopt. Tik er nog eens op om die stap te zetten.',
-    fr: 'Chaque grille a une seule solution, et il ne faut jamais deviner. Un indice montre où continuer, ou ce qui est faux. Touchez-le encore pour appliquer cette étape.',
+    fr: 'Chaque grille a une seule solution, et vous n’avez jamais besoin de deviner. Un indice montre où continuer, ou ce qui est faux. Touchez-le encore pour appliquer cette étape.',
     de: 'Jedes Rätsel hat genau eine Lösung, und du musst nie raten. Ein Tipp zeigt, wo es weitergeht oder wo etwas nicht stimmt. Tippe noch einmal darauf, um den Schritt auszuführen.'
   },
   madeBy: {

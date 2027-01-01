@@ -14,7 +14,7 @@ const TEXTS = {
   // The topics
   jet: { en: 'Jets of water', nl: 'Waterstralen', fr: 'Jets d’eau', de: 'Wasserstrahlen' },
   roots: { en: 'Equations', nl: 'Vergelijkingen', fr: 'Équations', de: 'Gleichungen' },
-  tops: { en: 'Top and sign', nl: 'Top en teken', fr: 'Sommet et signe', de: 'Scheitel, Zeichen' },
+  tops: { en: 'Top and sign', nl: 'Top en teken', fr: 'Sommet et signe', de: 'Scheitel, Vorzeichen' },
   cross: { en: 'Crossings', nl: 'Snijpunten', fr: 'Intersections', de: 'Schnittpunkte' },
 
   ruleTest: {
@@ -48,8 +48,8 @@ const TEXTS = {
   jetShapeHint: {
     en: 'Put p and q in the top. Go from the top d to the side: the height then changes by a × d².',
     nl: 'Zet p en q in de top. Ga van de top d opzij: de hoogte verandert dan met a × d².',
-    fr: 'Placez p et q au sommet. En s’écartant de d, la hauteur change de a × d².',
-    de: 'Setze p und q in den Scheitel. Gehst du d zur Seite, ändert sich die Höhe um a × d².'
+    fr: 'p et q sont les coordonnées du sommet. En s’écartant de d, la hauteur change de a × d².',
+    de: 'p und q sind die Koordinaten des Scheitels. Gehst du d zur Seite, ändert sich die Höhe um a × d².'
   },
   jetZeros: {
     en: 'The jet is y = a(x − x₁)(x − x₂), with x₁ &lt; x₂. Let it go through all rings.',
@@ -60,7 +60,7 @@ const TEXTS = {
   jetZerosHint: {
     en: 'x₁ and x₂ are the zeros: the rings on the x axis. Fill in the third ring to find a.',
     nl: 'x₁ en x₂ zijn de nulwaarden: de ringen op de x-as. Vul de derde ring in om a te vinden.',
-    fr: 'x₁ et x₂ sont les zéros : les anneaux sur l’axe x. Remplacez par le troisième anneau pour trouver a.',
+    fr: 'x₁ et x₂ sont les zéros : les anneaux sur l’axe des x. Utilisez le troisième anneau pour trouver a.',
     de: 'x₁ und x₂ sind die Nullstellen: die Ringe auf der x-Achse. Setze den dritten Ring ein, um a zu finden.'
   },
   jetThree: {
@@ -72,7 +72,7 @@ const TEXTS = {
   jetThreeHint: {
     en: 'The ring on the y axis gives c. The other two give two equations with a and b.',
     nl: 'De ring op de y-as geeft c. De andere twee geven twee vergelijkingen met a en b.',
-    fr: 'L’anneau sur l’axe y donne c. Les deux autres donnent deux équations avec a et b.',
+    fr: 'L’anneau sur l’axe des y donne c. Les deux autres donnent deux équations avec a et b.',
     de: 'Der Ring auf der y-Achse gibt c. Die anderen beiden geben zwei Gleichungen mit a und b.'
   },
 
@@ -108,14 +108,14 @@ const TEXTS = {
   topOfHint: {
     en: 'The top is at x = −b ÷ (2a). Fill that in to find its height.',
     nl: 'De top ligt bij x = −b ÷ (2a). Vul dat in om de hoogte te vinden.',
-    fr: 'Le sommet est en x = −b ÷ (2a). Remplacez pour trouver sa hauteur.',
+    fr: 'Le sommet est en x = −b ÷ (2a). Remplacez x par cette valeur pour trouver sa hauteur.',
     de: 'Der Scheitel liegt bei x = −b ÷ (2a). Setze das ein, um die Höhe zu finden.'
   },
   where: { en: 'For which x is this true? {e}', nl: 'Voor welke x klopt dit? {e}', fr: 'Pour quels x est-ce vrai ? {e}', de: 'Für welche x stimmt das? {e}' },
   whereHint: {
     en: 'First find the zeros. Then look at a: if it is positive, the parabola is below the x axis between its zeros. ]2, 5[ is without 2 and 5, [2, 5] is with them, and ℝ \\ means everything except.',
     nl: 'Zoek eerst de nulwaarden. Kijk dan naar a: is a positief, dan ligt de parabool tussen de nulwaarden onder de x-as. ]2, 5[ is zonder 2 en 5, [2, 5] is met, en ℝ \\ betekent alles behalve.',
-    fr: 'Trouvez d’abord les zéros. Regardez ensuite a : s’il est positif, la parabole est sous l’axe x entre ses zéros. ]2, 5[ est sans 2 et 5, [2, 5] est avec, et ℝ \\ veut dire tout sauf.',
+    fr: 'Trouvez d’abord les zéros. Regardez ensuite a : s’il est positif, la parabole est sous l’axe des x entre ses zéros. ]2, 5[ est sans 2 et 5, [2, 5] est avec, et ℝ \\ veut dire tout sauf.',
     de: 'Finde zuerst die Nullstellen. Schau dann auf a: Ist es positiv, liegt die Parabel zwischen den Nullstellen unter der x-Achse. ]2, 5[ ist ohne 2 und 5, [2, 5] ist mit, und ℝ \\ heißt alles außer.'
   },
   opensUp: { en: 'a &gt; 0: the parabola opens upwards.', nl: 'a &gt; 0: dalparabool, open naar boven.', fr: 'a &gt; 0 : la parabole est ouverte vers le haut.', de: 'a &gt; 0: Die Parabel ist nach oben offen.' },

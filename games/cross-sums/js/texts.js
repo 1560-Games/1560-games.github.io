@@ -31,7 +31,7 @@ const TEXTS = {
   rule3: {
     en: 'Within one sum, every digit comes only once. So 4 in two squares is 1 and 3, never 2 and 2.',
     nl: 'Binnen één som komt elk cijfer maar één keer voor. Dus 4 in twee vakjes is 1 en 3, nooit 2 en 2.',
-    fr: 'Dans une même somme, un chiffre ne vient qu’une fois. Donc 4 en deux cases, c’est 1 et 3, jamais 2 et 2.',
+    fr: 'Dans une même somme, un chiffre n’apparaît qu’une fois. Donc 4 en deux cases, c’est 1 et 3, jamais 2 et 2.',
     de: 'Innerhalb einer Summe kommt jede Ziffer nur einmal vor. 4 in zwei Feldern ist also 1 und 3, nie 2 und 2.'
   },
   touchRule: {
@@ -83,7 +83,7 @@ const TEXTS = {
   ruleMissing: {
     en: 'A question mark is a hidden sum. You do not need it to solve the puzzle, but no digit comes twice there either.',
     nl: 'Een vraagteken is een verborgen som. Je hebt die niet nodig om de puzzel op te lossen, maar ook daar komt geen cijfer twee keer voor.',
-    fr: 'Un point d’interrogation est une somme cachée. Elle n’est pas nécessaire pour résoudre la grille, mais là non plus aucun chiffre ne vient deux fois.',
+    fr: 'Un point d’interrogation est une somme cachée. Elle n’est pas nécessaire pour résoudre la grille, mais là non plus aucun chiffre n’apparaît deux fois.',
     de: 'Ein Fragezeichen ist eine verborgene Summe. Du brauchst sie nicht, um das Rätsel zu lösen, aber auch dort kommt keine Ziffer zweimal vor.'
   }
 };

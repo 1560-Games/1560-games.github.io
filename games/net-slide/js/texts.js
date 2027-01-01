@@ -9,11 +9,11 @@
 */
 const TEXTS = {
   gameName: { en: 'Net slide', nl: 'Schuifnet', fr: 'Réseau glissant', de: 'Schiebenetz' },
-  aboutClassic: { en: 'Slide the cables together', nl: 'Schuif de kabels aan elkaar', fr: 'Glissez les câbles pour les relier', de: 'Schiebe die Kabel zusammen' },
+  aboutClassic: { en: 'Slide the cables together', nl: 'Schuif de kabels aan elkaar', fr: 'Faites glisser les câbles pour les relier', de: 'Schiebe die Kabel zusammen' },
   legend: {
     en: 'Drag a row or a column, or tap an arrow.',
     nl: 'Sleep een rij of kolom, of tik op een pijl.',
-    fr: 'Glissez une ligne ou une colonne, ou touchez une flèche.',
+    fr: 'Faites glisser une ligne ou une colonne, ou touchez une flèche.',
     de: 'Ziehe eine Reihe oder Spalte, oder tippe auf einen Pfeil.'
   },
   rule1: {
@@ -25,7 +25,7 @@ const TEXTS = {
   rule2: {
     en: 'You always slide a whole row or a whole column. What goes off on one side comes back on the other.',
     nl: 'Je schuift altijd een hele rij of een hele kolom. Wat er aan de ene kant af gaat, komt aan de andere kant terug.',
-    fr: 'On glisse toujours une ligne ou une colonne entière. Ce qui sort d’un côté revient de l’autre.',
+    fr: 'On fait toujours glisser une ligne ou une colonne entière. Ce qui sort d’un côté revient de l’autre.',
     de: 'Du schiebst immer eine ganze Reihe oder Spalte. Was auf einer Seite hinausgeht, kommt auf der anderen zurück.'
   },
   rule3: {

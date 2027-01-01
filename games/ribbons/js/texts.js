@@ -59,7 +59,7 @@ const TEXTS = {
   walls: { en: 'Walls', nl: 'Muren', fr: 'Murs', de: 'Mauern' },
   aboutWalls: { en: 'Go around the walls', nl: 'Ga om de muren heen', fr: 'Contournez les murs', de: 'Geh um die Mauern herum' },
   ruleWalls: { en: 'A ribbon cannot go through a wall.', nl: 'Een lint kan niet door een muur.', fr: 'Un ruban ne traverse pas les murs.', de: 'Ein Band kann nicht durch eine Mauer.' },
-  wrap: { en: 'Round the edge', nl: 'Over de rand', fr: 'Par-dessus bord', de: 'Über den Rand' },
+  wrap: { en: 'Round the edge', nl: 'Over de rand', fr: 'Par-dessus le bord', de: 'Über den Rand' },
   aboutWrap: { en: 'Out on one side, in on the other', nl: 'Links eruit, rechts erin', fr: 'Sortez d’un côté, rentrez de l’autre', de: 'Auf einer Seite raus, gegenüber rein' },
   ruleWrap: {
     en: 'A ribbon may leave the board on any side. It comes back on the opposite side. Drag over the edge, let go, and go on from the end on the other side.',

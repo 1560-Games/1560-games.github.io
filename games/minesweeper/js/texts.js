@@ -129,7 +129,7 @@ const TEXTS = {
   tapRule: {
     en: 'On a phone, tap a square to place a flag where you think there is a mine, and hold a square to open it. The Flags button swaps the two, and in the options you choose which one a game starts with. With a mouse, the left button opens and the right button places a flag.',
     nl: 'Op een telefoon tik je op een vakje om een vlag te zetten waar je een mijn verwacht, en houd je een vakje vast om het te openen. De knop Vlaggen wisselt die twee om, en bij de opties kies je waarmee een spel begint. Met een muis opent de linkerknop en zet de rechterknop een vlag.',
-    fr: 'Sur un téléphone, touchez une case pour poser un drapeau là où vous pensez qu’il y a une mine, et maintenez une case pour l’ouvrir. Le bouton Drapeaux inverse les deux, et dans les options vous choisissez le réglage de départ. Avec une souris, le bouton gauche ouvre et le bouton droit pose un drapeau.',
+    fr: 'Sur un téléphone, touchez une case pour poser un drapeau là où vous pensez qu’il y a une mine, et maintenez le doigt sur une case pour l’ouvrir. Le bouton Drapeaux inverse les deux, et dans les options vous choisissez le réglage de départ. Avec une souris, le bouton gauche ouvre et le bouton droit pose un drapeau.',
     de: 'Tippe auf dem Handy auf ein Feld, um eine Flagge zu setzen, wo du eine Mine vermutest, und halte ein Feld gedrückt, um es zu öffnen. Der Knopf Flaggen tauscht beides, und in den Optionen wählst du, womit ein Spiel beginnt. Mit der Maus öffnet die linke Taste und die rechte setzt eine Flagge.'
   },
   zoomRule: {
@@ -141,7 +141,7 @@ const TEXTS = {
   hintRule: {
     en: 'You never need to guess: every field can be cleared by thinking. A hint explains the next step. Tap it again to let it do that step.',
     nl: 'Je hoeft nooit te gokken: elk veld kun je met nadenken vrijmaken. Een hint legt de volgende stap uit. Tik er nog eens op om die stap te laten zetten.',
-    fr: 'Il ne faut jamais deviner : chaque terrain se dégage par la logique. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
+    fr: 'Vous n’avez jamais besoin de deviner : chaque terrain se dégage par la logique. Un indice explique l’étape suivante. Touchez-le encore pour appliquer cette étape.',
     de: 'Du musst nie raten: Jedes Feld lässt sich durch Nachdenken räumen. Ein Tipp erklärt den nächsten Schritt. Tippe noch einmal darauf, um ihn auszuführen.'
   },
 

@@ -91,11 +91,11 @@ Object.assign(TEXTS, {
     en: 'On an iPhone or iPad, notifications only work when this game is on your home screen. Your games in the browser do not move along.',
     nl: 'Op een iPhone of iPad werken meldingen alleen als dit spel op je beginscherm staat. Je spellen in de browser gaan niet mee.',
     fr: 'Sur un iPhone ou un iPad, les notifications ne marchent que si ce jeu est sur votre écran d’accueil. Vos parties du navigateur ne suivent pas.',
-    de: 'Auf einem iPhone oder iPad gehen Mitteilungen nur, wenn dieses Spiel auf deinem Home-Bildschirm ist. Deine Spiele im Browser ziehen nicht mit um.'
+    de: 'Auf einem iPhone oder iPad funktionieren Mitteilungen nur, wenn dieses Spiel auf deinem Home-Bildschirm ist. Deine Spiele im Browser ziehen nicht mit um.'
   },
   pushIsOn: { en: 'Notifications are on', nl: 'Meldingen staan aan', fr: 'Les notifications sont activées', de: 'Mitteilungen sind an' },
   pushRefused: { en: 'Your browser does not allow notifications. You can change that in its settings for this website.', nl: 'Je browser laat geen meldingen toe. Dat kun je veranderen in zijn instellingen voor deze website.', fr: 'Votre navigateur n’autorise pas les notifications. Vous pouvez le changer dans ses réglages pour ce site.', de: 'Dein Browser erlaubt keine Mitteilungen. Das kannst du in seinen Einstellungen für diese Website ändern.' },
-  pushFailed: { en: 'That did not work. Check your internet, or try again later.', nl: 'Dat is niet gelukt. Kijk je internet na of probeer het later opnieuw.', fr: 'Cela n’a pas marché. Vérifiez votre internet ou réessayez plus tard.', de: 'Das hat nicht geklappt. Prüfe dein Internet oder versuche es später noch einmal.' },
+  pushFailed: { en: 'That did not work. Check your internet, or try again later.', nl: 'Dat is niet gelukt. Kijk je internet na of probeer het later opnieuw.', fr: 'Cela n’a pas marché. Vérifiez votre connexion internet ou réessayez plus tard.', de: 'Das hat nicht geklappt. Prüfe deine Internetverbindung oder versuche es später noch einmal.' },
   pushTurn: { en: '{name} has moved. It is your turn.', nl: '{name} heeft gespeeld. Jij bent aan de beurt.', fr: '{name} a joué. À vous !', de: '{name} hat gezogen. Du bist dran.' },
   pushOffer: { en: '{name} offers a draw', nl: '{name} stelt remise voor', fr: '{name} propose la nulle', de: '{name} bietet Remis an' },
   pushOver: { en: 'The game is over', nl: 'Het spel is afgelopen', fr: 'La partie est terminée', de: 'Das Spiel ist zu Ende' },
@@ -107,8 +107,8 @@ Object.assign(TEXTS, {
   onlineNoConnection: {
     en: 'There is no connection with the game server. Check your internet, or try again later.',
     nl: 'Er is geen verbinding met de spelserver. Kijk je internet na of probeer het later opnieuw.',
-    fr: 'Pas de connexion avec le serveur de jeu. Vérifiez votre internet ou réessayez plus tard.',
-    de: 'Keine Verbindung zum Spielserver. Prüfe dein Internet oder versuche es später noch einmal.'
+    fr: 'Pas de connexion avec le serveur de jeu. Vérifiez votre connexion internet ou réessayez plus tard.',
+    de: 'Keine Verbindung zum Spielserver. Prüfe deine Internetverbindung oder versuche es später noch einmal.'
   },
   onlineBusy: { en: 'Too many games were started today. Try again tomorrow.', nl: 'Er zijn vandaag te veel spellen gestart. Probeer het morgen opnieuw.', fr: 'Trop de parties ont été lancées aujourd’hui. Réessayez demain.', de: 'Heute wurden zu viele Spiele gestartet. Versuche es morgen noch einmal.' },
   onlineFull: { en: 'Somebody else already opened this invitation. Ask your friend for a new link.', nl: 'Iemand anders heeft deze uitnodiging al geopend. Vraag je vriend om een nieuwe link.', fr: 'Quelqu’un a déjà ouvert cette invitation. Demandez un nouveau lien à votre ami.', de: 'Jemand anderes hat diese Einladung schon geöffnet. Bitte deinen Freund um einen neuen Link.' },
@@ -118,7 +118,7 @@ Object.assign(TEXTS, {
   onlinePromise: {
     en: 'Free and open source (GPL-3.0). No ads, no purchases, no tracking. An online game passes through our server at Cloudflare: only the moves, no names. With notifications on, also the address that your browser makes for them. It is deleted there a year after the last move.',
     nl: 'Gratis en open source (GPL-3.0). Geen reclame, geen aankopen, geen tracking. Een online spel loopt via onze server bij Cloudflare: alleen de zetten, geen namen. Met meldingen aan ook het adres dat je browser daarvoor maakt. Een jaar na de laatste zet wordt alles daar gewist.',
-    fr: 'Gratuit et open source (GPL-3.0). Sans publicité, sans achats, sans pistage. Une partie en ligne passe par notre serveur chez Cloudflare : seulement les coups, sans noms. Avec les notifications, aussi l’adresse que votre navigateur crée pour elles. Tout y est effacé un an après le dernier coup.',
-    de: 'Kostenlos und Open Source (GPL-3.0). Keine Werbung, keine Käufe, kein Tracking. Ein Online-Spiel läuft über unseren Server bei Cloudflare: nur die Züge, keine Namen. Mit Mitteilungen auch die Adresse, die dein Browser dafür anlegt. Ein Jahr nach dem letzten Zug wird dort alles gelöscht.'
+    fr: 'Gratuit et open source (GPL-3.0). Sans publicité, sans achats, sans pistage. Une partie en ligne passe par notre serveur chez Cloudflare : seulement les coups, sans noms. Si les notifications sont activées, il y a aussi l’adresse que votre navigateur crée pour elles. Tout y est effacé un an après le dernier coup.',
+    de: 'Kostenlos und Open Source (GPL-3.0). Keine Werbung, keine Käufe, kein Tracking. Ein Online-Spiel läuft über unseren Server bei Cloudflare: nur die Züge, keine Namen. Sind Mitteilungen an, auch die Adresse, die dein Browser dafür anlegt. Ein Jahr nach dem letzten Zug wird dort alles gelöscht.'
   }
 });

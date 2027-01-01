@@ -108,7 +108,7 @@ const TEXTS = {
   ruleFoul: {
     en: 'A foul is potting the white ball, touching nothing, or hitting a wrong ball first. The other player then puts the white ball anywhere: drag it inside the yellow ring.',
     nl: 'Een fout is: de witte bal potten, niets raken, of eerst een verkeerde bal raken. De andere speler legt dan de witte bal waar die wil: versleep ze binnen de gele ring.',
-    fr: 'Une faute : empocher la blanche, ne rien toucher ou toucher d’abord une mauvaise bille. L’autre joueur place alors la blanche où il veut : glissez-la dans l’anneau jaune.',
+    fr: 'Une faute : empocher la blanche, ne rien toucher ou toucher d’abord une mauvaise bille. L’autre joueur place alors la blanche où il veut : faites-la glisser dans l’anneau jaune.',
     de: 'Ein Foul ist: die weiße Kugel versenken, nichts treffen oder zuerst eine falsche Kugel treffen. Der andere Spieler legt dann die weiße Kugel beliebig hin: zieh sie im gelben Ring.'
   },
 
