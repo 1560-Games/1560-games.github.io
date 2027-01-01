@@ -92,8 +92,7 @@ function hearGroup(line) {
   return counts;
 }
 
-/* ---------- The computer players ----------
-   Every phone can do their moves. The one that spoke last goes first, and the others help when it stays silent. */
+/* ---------- The computer players ---------- */
 
 // The game after the last line, also while an older table is still on the screen. `line` is one that we could say.
 function newestState(saved, line = null) {
@@ -103,25 +102,17 @@ function newestState(saved, line = null) {
 
 const isComputersTurn = ({ table, group, finished }) => group.isStarted && !finished && !table.over && !onlineGroup.isPerson(group, turnSeat({ table, group }));
 
-let busyWith = null;       // the table and the number of lines for which we are looking for a move
-async function playComputers() {
-  const played = game, { place } = game, count = online.countLines(place), name = `${place.table}/${count}`, state = newestState(game);
-  if (busyWith === name || place.queue.length || !isComputersTurn(state)) return;
-  busyWith = name;
-  const isGone = () => game !== played || view !== 'online' || count !== online.countLines(place);
-  const speaker = place.lines.at(-1)?.seat ?? played.askedBy;
-  if (speaker !== place.seat) await wait(3000 + 1000 * place.seat);
-  if (!isGone()) {
-    const moves = rules.allowedMoves(state.table);
-    const move = moves.length === 1 ? moves[0] : await askComputer(played.level, Math.floor(Math.random() * 2 ** 32), structuredClone(state.table));
-    if (!isGone()) {
-      online.trySay(count, 'bot ' + move, noteAfter(newestState(game, 'bot ' + move), place));
-      await wait(5000);                                    // no answer: we try again
+function playComputers() {
+  const played = game, { place, level } = game;
+  onlineGroupScreen.playComputers(played, {
+    isOpen: () => game === played && view === 'online',
+    isTurn: () => isComputersTurn(newestState(game)),
+    async choose() {
+      const { table } = newestState(game), moves = rules.allowedMoves(table);
+      const move = moves.length === 1 ? moves[0] : await askComputer(level, Math.floor(Math.random() * 2 ** 32), structuredClone(table));
+      return { line: 'bot ' + move, note: noteAfter(newestState(played, 'bot ' + move), place) };
     }
-  }
-  if (busyWith !== name) return;
-  busyWith = null;
-  if (!isGone()) playComputers();
+  });
 }
 
 // Who gets a notification in this situation? See online.connect().
@@ -135,7 +126,7 @@ function noteAfter({ table, group, finished }, { seat }) {
 function noteOfGroup(saved) {
   const { place, isOver, isAsking, group } = saved, text = place.queue[0]?.replace(/^\d+:/, '') ?? '';
   if (isOver && isAsking) return { note: 'again', to: group.order };
-  if (text.startsWith('vote ')) return { note: 'vote', to: [Number(text.slice(5))] };
+  if (text.startsWith('vote ')) return onlineGroup.noteOfVote(group, place.seat);
   return onlineGroup.isLine(text) && !text.startsWith('start') ? null : noteAfter(newestState(saved), place);
 }
 

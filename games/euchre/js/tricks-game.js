@@ -17,6 +17,7 @@ const saveKey = mode => `${STORAGE_NAME}.game.${mode}`;
 
 // Every variant is a way to play. Classic is on the start screen, the others are behind the Variants button.
 const MODES = Object.fromEntries(Object.keys(VARIANTS).map(id => [id, { levels: COMPUTER_LEVELS, variant: id !== 'classic' }]));
+const hasOnline = typeof onlineScreen !== 'undefined';    // can you play with friends on other phones?
 const isMode = name => Object.hasOwn(MODES, name);
 
 // How long the computer waits before it plays a card, and how long a finished trick stays, in milliseconds
@@ -41,6 +42,7 @@ function changeSetting(name, value) {
 //   finished              true when the whole game is over
 //   help                  how often you used a hint or undo
 //   tally                 special things to count for the statistics, such as shooting the moon
+//   online                only for a game with friends on other phones, see tricks-online.js
 let game = null;
 let table = null;        // the situation now, see replay()
 
@@ -126,8 +128,13 @@ function closeDeal() {
   if (RULES.isVoid?.(table)) return;
   game.rounds.push(RULES.pointsOf(table));
   game.carry = RULES.carry?.(table) ?? null;
-  for (const [name, count] of Object.entries(RULES.tally?.(table) ?? {})) game.tally[name] = (game.tally[name] ?? 0) + count;
+  addToTally(game.tally, table);
   if (GAME.isOver(game.mode, game.length, scoresOf(game))) game.finished = true;
+}
+
+// Counts the special things of a deal
+function addToTally(tally, table) {
+  for (const [name, count] of Object.entries(RULES.tally?.(table) ?? {})) tally[name] = (tally[name] ?? 0) + count;
 }
 
 // The place of every side: 1 for the best. Equal scores share a place.
@@ -140,7 +147,7 @@ function placesOf(played) {
    Goes back to your own last choice, and also takes back what the others did after it. */
 
 function undoPoint() {
-  if (!game || game.closed) return -1;
+  if (!game || game.closed || game.online) return -1;      // your friends have seen it
   const before = copyTable(game.dealt);
   let point = -1;
   game.actions.forEach((action, i) => {
@@ -163,9 +170,9 @@ function undo() {
 /* ---------- Statistics ----------
    What the statistics page shows, see statistics-page.js. */
 
-function countThisGame() {
-  const place = placesOf(game)[0];
-  countGame(game, { won: place === 1, place, score: scoresOf(game)[0], rounds: game.rounds.length, help: game.help > 0, ...game.tally });
+function countThisGame(played = game, changes = {}) {
+  const place = placesOf(played)[0];
+  countGame(played, { won: place === 1, place, score: scoresOf(played)[0], rounds: played.rounds.length, help: played.help > 0, ...played.tally, ...changes });
 }
 
 COLUMNS.place = { text: 'statPlace', show: ({ games }) => averageOf(games, 'place') };
@@ -179,7 +186,7 @@ function makeStatistics() {
       ...specialFacts(games)
     ] : [],
     // With partners there are only two places, so then the average place says nothing new
-    tables: modeTables({ columnsOf: mode => (GAME.sides(mode) > 2 ? ['played', 'won', 'place'] : ['played', 'won']), bestOf: () => undefined })
+    tables: modeTables({ levelsOf: () => ({ ...COMPUTER_LEVELS, ...(hasOnline && { online: true }) }), columnsOf: mode => (GAME.sides(mode) > 2 ? ['played', 'won', 'place'] : ['played', 'won']), bestOf: () => undefined })
   };
 }
 

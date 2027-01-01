@@ -239,7 +239,7 @@ function showOnline(saved) {
   game = saved;
   covered = false;
   viewer = me();
-  if (hasGroups) busyWith = null;
+  if (hasGroups) onlineGroupScreen.restart();
   show('online');
   showNews();
 }

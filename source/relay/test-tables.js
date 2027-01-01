@@ -230,6 +230,10 @@ async function testGroup(push, open) {
   await last.next();
   last.say({ n: 2, text: 'x', note: 'turn', to: [] });
   await last.next();
+  last.say({ n: 3, text: 'vote 1', note: 'vote', to: [1], also: { note: 'poll', to: [0, 1, 3] } });
+  const both = [await nextPush(), await nextPush()].sort((one, other) => one.path.localeCompare(other.path));
+  assert.deepEqual(both.map(push => [push.path, open(push).note]), [['/0', 'poll'], ['/1', 'vote']]);
+  await last.next();
   await new Promise(done => setTimeout(done, 300));
   assert.equal(pushed.length, 0);
 }

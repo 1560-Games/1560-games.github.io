@@ -11,7 +11,7 @@ const STORAGE_NAME = 'euchre';
 
 const WORDS = {
   // The trumps, and who chose them
-  status: ({ trumps, maker }) => (trumps === -1 ? t('noTrumps') : `${t('trumps')} ${suitSign(trumps)} · ${nameOf(maker)}`),
+  status: ({ trumps, maker }) => (trumps === -1 ? t('noTrumps') : `${t('trumps')} ${suitSign(trumps)} · ${asHtml(nameOf(maker))}`),
   seatText({ phase, tricks, out }, seat) {
     if (out === seat) return t('sitsOut');
     return phase === 'play' || phase === 'done' ? t('tricksWon', { n: tricks[seat] }) : '';

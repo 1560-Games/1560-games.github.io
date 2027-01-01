@@ -19,7 +19,7 @@ const WORDS = {
   /* Passing three cards */
   pickCount: ({ phase }) => (phase === 'pass' ? PASS_COUNT : 0),
   ask: ({ pass }) => t('choosePass', { name: nameOf(pass) }),
-  panel: ({ pass }, picked, isReady) => `<div class="choices"><button class="strong" data-pass ${isReady && picked.length === PASS_COUNT ? '' : 'disabled'}>${t('passTo', { name: nameOf(pass), n: picked.length })}</button></div>`,
+  panel: ({ pass }, picked, isReady) => `<div class="choices"><button class="strong" data-pass ${isReady && picked.length === PASS_COUNT ? '' : 'disabled'}>${t('passTo', { name: asHtml(nameOf(pass)), n: picked.length })}</button></div>`,
   said: () => '',
   // The new cards stand up a little until you have played your first card
   received: ({ phase, pass, given, gone, hands }) => (phase === 'play' && pass && !gone[0] ? given[(hands.length - pass) % hands.length] : ''),

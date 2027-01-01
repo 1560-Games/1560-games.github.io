@@ -2,7 +2,7 @@
   1560 Games, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  online-group.css: the waiting room, the votes and the ranking of online-group-screen.js. Load it after board-match.css.
+  online-group.css: the waiting room, the votes and the ranking of online-group-screen.js. Load it after board-match.css or tricks.css.
   This file is the same in every game that loads it. Change it only in games/shared/, and then run
   "node shared/check-texts.js --copy".
 */
@@ -24,6 +24,9 @@
 .players:has(:nth-child(4)):has(small) .player small { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
 .players:has(:nth-child(4)):has(small) .count { display: block; }
 .players:has(:nth-child(4)):has(small) .mark { display: inline-block; width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+
+/* The same button as in board-match.css, for the games without that file */
+.go-on { display: block; margin: 0 auto; min-height: 48px; padding: 0 24px; border-radius: 24px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
 .vote-panel { margin-bottom: 4px; padding: 8px 12px 10px; border-radius: 12px; background: var(--ground-deep); text-align: center; }
 .vote-panel p { margin: 0; font-size: 14px; line-height: 1.35; }

@@ -87,10 +87,20 @@ const onlineGroup = (() => {
     group.vote = null;
   }
 
-  // A move was done. A vote is always about the player who is on turn, so then there is no reason for it any more.
-  function moved(group, at) {
+  // A move was done. A vote is always about a player who is on turn, so then there is no reason for it any more. Only when
+  // more players are on turn at the same time, `seat` is needed: who did the move.
+  function moved(group, at, seat = group.vote?.about) {
     group.since = at;
-    group.vote = null;
+    if (group.vote?.about === seat) group.vote = null;
+  }
+
+  // Who gets a notification when `seat` starts a vote? The player it is about, and everybody else who can vote.
+  // See online.connect(), and webSocketMessage() in relay/tables.js for `also`. Null when somebody else was faster.
+  function noteOfVote(group, seat) {
+    const { vote, state } = group;
+    if (!vote || Object.keys(vote.votes).join() !== String(seat)) return null;
+    const voters = state.flatMap((_, other) => (other !== seat && other !== vote.about && isPerson(group, other) ? [other] : []));
+    return { note: 'vote', to: [vote.about], also: { note: 'poll', to: voters } };
   }
 
   /* ---------- Lines ----------
@@ -171,5 +181,5 @@ const onlineGroup = (() => {
     return rows.map(row => ({ ...row, place: 1 + rows.filter(({ won }) => won > row.won).length }));
   }
 
-  return { DAY, MOST_DAYS_AWAY, begin, hear, isLine, moved, isOrder, isSeats, isPerson, hasPeople, voteFrom, voteEnd, countVotes, outcomes, between, rank };
+  return { DAY, MOST_DAYS_AWAY, begin, hear, isLine, moved, noteOfVote, isOrder, isSeats, isPerson, hasPeople, voteFrom, voteEnd, countVotes, outcomes, between, rank };
 })();

@@ -13,6 +13,7 @@
   Call onlineGroupScreen.start({ ... }) once, with:
     say(text)              says a line in the open game, and shows what it does
     turnSeat(saved)        the seat that is on turn, or null
+    turnSeats(saved)       may be left out: all seats that are on turn, when more players can do something at the same time
     labelOf(saved, seat)   what to call a seat without a name, such as "Red"
     markOf(saved, seat)    the CSS class with the colour of that seat
     hasTeams(saved)        do players 0 and 2 play against 1 and 3?
@@ -23,6 +24,11 @@
     noteOf(saved, seat)    a few words next to that name, such as "online now", or ''
     isTaken(saved, seat)   does somebody have this seat?
     readMyName()           the name you typed last time
+    playComputers(saved, { isOpen, isTurn, choose })
+                           does the moves of the computer players. Call it after all news. isOpen(): is this game still on the
+                           screen? isTurn(): is a computer player on turn, after the newest line? choose() promises
+                           { line, note }: what to say, and who gets a notification, see online.connect()
+    restart()              call it when a game comes on the screen, before playComputers()
 */
 
 const onlineGroupScreen = (() => {
@@ -167,10 +173,38 @@ const onlineGroupScreen = (() => {
     if (!group || isOver) return;
     const everyone = Array.from({ length: group.seats }, (_, seat) => seat);
     if (!group.isStarted) {
-      if (place.full) trySay('start ' + everyone, { note: 'turn', to: [game.turnSeat(saved)] });
+      if (place.full) trySay('start ' + everyone, { note: 'turn', to: game.turnSeats?.(saved) ?? [game.turnSeat(saved)] });
     } else if (group.state[place.seat] === 'computer') trySay('here');
     else if (group.vote && online.now() >= onlineGroup.voteEnd(group)) trySay('time');
   }
+
+  /* ---------- The computer players ----------
+     Every phone can do their moves. The one that spoke last goes first, and the others help when it stays silent. */
+
+  const wait = time => new Promise(resolve => setTimeout(resolve, time));
+  let busyWith = null;                                     // the table and the number of lines for which we are looking for a move
+
+  async function playComputers(saved, { isOpen, isTurn, choose }) {
+    const { place } = saved, count = online.countLines(place), name = `${place.table}/${count}`;
+    if (busyWith === name || place.queue.length || !isTurn()) return;
+    busyWith = name;
+    const isGone = () => busyWith !== name || !isOpen() || count !== online.countLines(place);
+    const speaker = place.lines.at(-1)?.seat ?? saved.askedBy;
+    if (speaker !== place.seat) await wait(3000 + 1000 * place.seat);
+    if (!isGone()) {
+      const { line, note } = await choose();
+      if (!isGone()) {
+        online.trySay(count, line, note);
+        await wait(5000);                                  // no answer: we try again
+      }
+    }
+    if (busyWith !== name) return;
+    busyWith = null;
+    if (isOpen()) playComputers(saved, { isOpen, isTurn, choose });
+  }
+
+  // The game comes on the screen again: don't wait for what we did before
+  const restart = () => { busyWith = null; };
 
   function drawMenu(saved) {
     const { group, place } = saved, isMine = Boolean(group) && !saved.isOver && onlineGroup.isPerson(group, place.seat);
@@ -230,10 +264,11 @@ const onlineGroupScreen = (() => {
   // The words of the notifications. In a group we don't know which of the others was the last one to play.
   const words = saved => ({
     vote: t('groupPushVote'),
+    poll: t('groupPushPoll'),
     ...((isGroupTable(saved.place) || saved.group) && { turn: t('groupPushTurn') }),
     ...(isGroupTable(saved.place) && { again: t('groupPushAgain'), joined: t('groupPushJoined') })
   });
 
-  return { start, draw, tend, drawMenu, nameOf, nameOfSeat, nameOfGroup, noteOf, isTaken, hasLeft, nameField, readMyName, rememberName, typedName,
+  return { start, draw, tend, playComputers, restart, drawMenu, nameOf, nameOfSeat, nameOfGroup, noteOf, isTaken, hasLeft, nameField, readMyName, rememberName, typedName,
     drawInvitation, describeWinners, countWords, score, drawRanking, words };
 })();

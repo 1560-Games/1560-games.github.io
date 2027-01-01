@@ -94,6 +94,7 @@ Object.assign(TEXTS, {
   groupPushAgain: { en: 'A new game has started', nl: 'Er is een nieuw spel begonnen', fr: 'Une nouvelle partie a commencé', de: 'Ein neues Spiel hat begonnen' },
   groupPushJoined: { en: 'Somebody opened your invitation', nl: 'Iemand heeft je uitnodiging geopend', fr: 'Quelqu’un a ouvert votre invitation', de: 'Jemand hat deine Einladung geöffnet' },
   groupPushVote: { en: 'The others are waiting for you. Play within a day, or the computer may take over.', nl: 'De anderen wachten op je. Speel binnen een dag, of misschien neemt de computer het over.', fr: 'Les autres vous attendent. Jouez dans la journée, sinon l’ordinateur peut prendre votre place.', de: 'Die anderen warten auf dich. Spiel innerhalb eines Tages, sonst übernimmt vielleicht der Computer.' },
+  groupPushPoll: { en: 'Somebody has not played for a day. Vote: does the computer take over?', nl: 'Iemand speelde al een dag niet. Stem mee: neemt de computer het over?', fr: 'Quelqu’un n’a pas joué depuis un jour. Votez : l’ordinateur prend-il sa place ?', de: 'Jemand hat seit einem Tag nicht gespielt. Stimm ab: Übernimmt der Computer?' },
 
   // For the options, instead of the promise for two
   groupPromise: {

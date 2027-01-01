@@ -218,10 +218,11 @@ export class Table extends DurableObject {
 
   /* What a phone may say:
        { key, from }   first: who it is, and how many lines it has
-       { n, text, game, note, to }
+       { n, text, game, note, to, also }
                        a new line, which must be number n. If the phone missed a line, it gets that first.
                        The note is one word that goes into the notification for the other players, such as "check".
                        `to` is a list of the seats that get it. Without it, everybody else does.
+                       `also` is another { note, to }, for seats that must read something else.
      What we say:
        { from, lines, now }   the lines from that number on, each { seat, text, luck, at }. Luck is a random number that we
                         add to every line, for games with dice or cards. Nobody can know it before. `at` is when we got the
@@ -243,7 +244,7 @@ export class Table extends DurableObject {
       return this.tellWhoIsHere();
     }
 
-    const { n, text, game, note, to } = sent;
+    const { n, text, game, note, to, also } = sent;
     if (!Number.isInteger(n) || n < 0 || typeof text !== 'string' || !text || text.length > LONGEST_LINE) return phone.close(4400, 'not a line');
     const count = await this.countLines();
     if (n !== count) return phone.send(JSON.stringify({ from: n, lines: await this.linesFrom(n), now: Date.now() }));
@@ -251,10 +252,13 @@ export class Table extends DurableObject {
     const line = { seat, text, luck: drawLuck(), at: Date.now() };
     await this.ctx.storage.put(nameOfLine(n), line);
     this.tell(() => ({ from: n, lines: [line], now: line.at }));
-    if (typeof note !== 'string' || !/^[a-z]{1,12}$/.test(note)) return;
+    const isNote = word => typeof word === 'string' && /^[a-z]{1,12}$/.test(word);
+    if (!isNote(note)) return;
     const { keys } = await this.ctx.storage.get('table');
-    const others = keys.map((_, other) => other).filter(other => other !== seat && (!Array.isArray(to) || to.includes(other)));
-    this.ctx.waitUntil(Promise.all(others.map(other => this.notify(other, note, isGame(game) ? game : undefined))));
+    // Nobody gets two notifications for one line
+    const noteFor = other => (!Array.isArray(to) || to.includes(other) ? note : isNote(also?.note) && Array.isArray(also.to) && also.to.includes(other) ? also.note : null);
+    const others = keys.map((_, other) => other).filter(other => other !== seat && noteFor(other));
+    this.ctx.waitUntil(Promise.all(others.map(other => this.notify(other, noteFor(other), isGame(game) ? game : undefined))));
   }
 
   webSocketClose(phone) { return this.leave(phone); }

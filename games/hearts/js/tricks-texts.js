@@ -17,11 +17,14 @@ Object.assign(TEXTS, {
   gameLength: { en: 'Length', nl: 'Duur', fr: 'Durée', de: 'Länge' },
   toPoints: { en: 'To {n} points', nl: 'Tot {n} punten', fr: '{n} points', de: 'Bis {n} Punkte' },
 
+  start: { en: 'Start', nl: 'Beginnen', fr: 'Commencer', de: 'Starten' },
+
   // On the table
   table: { en: 'Table', nl: 'Tafel', fr: 'Table', de: 'Tisch' },
   yourTurn: { en: 'Your turn: play a card.', nl: 'Jouw beurt: speel een kaart.', fr: 'À vous : jouez une carte.', de: 'Du bist dran: Spiel eine Karte.' },
   yourLead: { en: 'You start this trick.', nl: 'Jij begint deze slag.', fr: 'Vous entamez ce pli.', de: 'Du beginnst diesen Stich.' },
   waitFor: { en: '{name} is thinking...', nl: '{name} denkt na...', fr: '{name} réfléchit...', de: '{name} überlegt...' },
+  playersTurn: { en: 'Waiting for {name}.', nl: 'Wachten op {name}.', fr: 'On attend {name}.', de: 'Warten auf {name}.' },
   youTake: { en: 'You take the trick.', nl: 'Jij wint de slag.', fr: 'Vous remportez le pli.', de: 'Du gewinnst den Stich.' },
   takesTrick: { en: '{name} takes the trick.', nl: '{name} wint de slag.', fr: '{name} remporte le pli.', de: '{name} gewinnt den Stich.' },
   mustFollow: { en: 'You must play {suit} if you can.', nl: 'Je moet {suit} volgen als je kunt.', fr: 'Il faut fournir à {suit} si possible.', de: 'Du musst {suit} bedienen, wenn du kannst.' },
@@ -34,6 +37,8 @@ Object.assign(TEXTS, {
   partner: { en: 'partner', nl: 'partner', fr: 'partenaire', de: 'Partner' },
   us: { en: 'We', nl: 'Wij', fr: 'Nous', de: 'Wir' },
   them: { en: 'They', nl: 'Zij', fr: 'Eux', de: 'Sie' },
+  computer: { en: 'Computer', nl: 'Computer', fr: 'Ordinateur', de: 'Computer' },
+  twoNames: { en: '{one} and {two}', nl: '{one} en {two}', fr: '{one} et {two}', de: '{one} und {two}' },
   tricksWon: { en: ['{n} trick', '{n} tricks'], nl: ['{n} slag', '{n} slagen'], fr: ['{n} pli', '{n} plis'], de: ['{n} Stich', '{n} Stiche'] },
 
   // The score sheet

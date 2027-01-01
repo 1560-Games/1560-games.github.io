@@ -26,7 +26,7 @@
 
 const find = id => document.getElementById(id);
 
-let view = 'home';       // 'home' or the name of a mode, see MODES in tricks-game.js
+let view = 'home';       // 'home', 'online' or the name of a mode, see MODES in tricks-game.js
 let note = '';           // what the line below the table says, if it is not about whose turn it is
 let news = '';           // what somebody just did, such as a bid. It stands before that
 let picked = '';         // the cards you chose to pass
@@ -35,8 +35,10 @@ let busy = false;        // true while a computer player or the hint is thinking
 let resting = null;      // the finished trick that is still on the table: { cards, leader, winner, leaving }
 let run = 0;             // goes up when something else starts, so that everything that still waits can stop
 
-const layer = find('layer'), isMyTurn = () => Boolean(game) && !game.closed && !resting && table.turn === 0;
-const nameOf = seat => playerName(seat);
+const layer = find('layer'), isMyTurn = () => Boolean(game) && !game.closed && !resting && table.turn === 0 && (!game.online || mayActOnline());
+const nameOf = seat => (game.online ? nameOnline(seat) : playerName(seat));
+// For a name that goes into HTML: a player can type any character
+const asHtml = text => text.replace(/[&<>"]/g, sign => `&#${sign.charCodeAt()};`);
 const wait = time => new Promise(resolve => setTimeout(resolve, time));
 const suitSign = suit => `<svg class="${suit % 2 ? 'red' : ''}" role="img" aria-label="${t('suit' + suit)}"><use href="#suit-${suit}"/></svg>`;
 
@@ -50,7 +52,15 @@ function draw() {
   find('game').hidden = view === 'home';
   if (view === 'home') return drawHome();
 
-  find('mode-title').textContent = t(game.mode === 'classic' ? 'gameName' : game.mode);
+  const { online: saved = null } = game;
+  find('mode-title').textContent = (saved && titleOf(saved)) || t(game.mode === 'classic' ? 'gameName' : game.mode);
+  find('new-button').hidden = Boolean(saved) && !game.finished;              // first finish this one, or give up
+  find('undo-button').hidden = find('hint-button').hidden = Boolean(saved);  // no secret help against friends
+  if (hasOnline) {
+    onlineScreen.drawButtons();
+    onlineGroupScreen.draw(saved);
+    if (saved && !saved.group.isStarted) return drawMessage();               // the waiting room takes the place of the table
+  }
   find('mine-text').innerHTML = WORDS.status(table);
   find('score-text-line').textContent = scoreLine();
   layer.classList.toggle('four-colours', settings.fourColours);
@@ -64,8 +74,8 @@ function draw() {
   find('hint-button').setAttribute('aria-pressed', Boolean(hint));
   find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
   // After looking at the table you go on with the same button that also plays the rest of a decided deal
-  const isOver = game.closed && !resting && !RULES.isVoid?.(table);
-  find('finish-button').hidden = !isOver && (!isMyTurn() || table.phase !== 'play' || !WORDS.isDecided?.(table));
+  const isOver = game.isEmpty || (game.closed && !resting && !RULES.isVoid?.(table));
+  find('finish-button').hidden = !isOver && (Boolean(saved) || !isMyTurn() || table.phase !== 'play' || !WORDS.isDecided?.(table));
   find('finish-button').textContent = t(isOver ? 'score' : 'finishRound');
 }
 
@@ -92,9 +102,9 @@ function drawPlayers() {
   const alone = GAME.sides(game.mode) === GAME.seats(game.mode), scores = scoresOf(game), partner = partnerOf(game.mode, 0);
   const seats = Array.from({ length: GAME.seats(game.mode) - 1 }, (_, i) => i + 1);
   drawSeats(find('seats'), seats.map(seat => ({
-    name: nameOf(seat), side: sideOfSeat(seat), dealer: game.dealer === seat, turn: !game.closed && !resting && table.turn === seat,
+    name: (game.online && isHere(seat) ? `<i class="here" role="img" aria-label="${t('onlineNow')}" title="${t('onlineNow')}"></i>` : '') + asHtml(nameOf(seat)), side: sideOfSeat(seat), dealer: game.dealer === seat, turn: !game.closed && !game.finished && !resting && table.turn === seat,
     score: alone ? scores[seat] : undefined,
-    text: [seat === partner ? t('partner') : '', WORDS.seatText(table, seat)].filter(Boolean).join(', ')
+    text: [seat === partner ? t('partner') : '', WORDS.seatText(table, seat), game.online ? seatNote(seat) : ''].filter(Boolean).join(', ')
   })));
   seats.forEach((seat, i) => find('seats').children[i].classList.toggle('away', table.out === seat));
 }
@@ -155,9 +165,9 @@ function placeOfPlayer(seat, w) {
 }
 
 function drawMessage() {
-  let text = note;
+  let text = (game.online && !resting && onlineTrouble()) || note;
   if (!text && isMyTurn()) text = `${news} ${table.phase === 'play' ? t(table.trick ? 'yourTurn' : 'yourLead') : WORDS.ask(table)}`.trim();
-  if (!text && !game.closed && !resting) text = news || t('waitFor', { name: nameOf(table.turn) });
+  if (!text && !game.closed && !resting) text = news || (game.online ? waitingText() : t('waitFor', { name: nameOf(table.turn) }));
   if (find('message').textContent !== text) find('message').textContent = text;
 }
 
@@ -175,7 +185,7 @@ function drawHome() {
     </li>`;
   }).join('');
   const variants = Object.keys(MODES).filter(mode => MODES[mode].variant);
-  find('mode-list').innerHTML = rows(['classic']);
+  find('mode-list').innerHTML = rows(['classic']) + (hasOnline ? onlineRow() : '');
   find('variant-list').innerHTML = rows(variants);
   find('variants-text').textContent = variants.map(mode => t(mode)).join(', ');
 }
@@ -221,11 +231,16 @@ async function goOn() {
 // Does an action and shows it. After a full trick it waits a moment and lets the cards go to the winner.
 // Returns false when something else has started meanwhile.
 async function perform(action, isOutdated) {
-  const seat = table.turn, before = table, wasPlay = table.phase === 'play';
+  const before = table;
   table = copyTable(table);
   doMove(action);
+  return showAction(before, before.turn, action, isOutdated);
+}
+
+async function showAction(before, seat, action, isOutdated) {
+  const wasPlay = before.phase === 'play';
   hint = null;
-  picked = '';
+  if (!seat || table.phase !== before.phase) picked = '';   // online, a friend can pass cards while you still choose yours
   note = '';
   news = wasPlay || !seat ? '' : WORDS.said(before, action, nameOf(seat));
   if (wasPlay && !table.trick) {
@@ -249,6 +264,7 @@ async function perform(action, isOutdated) {
 // You do something
 async function act(action) {
   if (!isMyTurn() || busy || !isLegal(table, action)) return;
+  if (game.online) return actOnline(action);
   const mine = ++run;
   if (await perform(action, () => mine !== run)) goOn();
 }
@@ -274,7 +290,7 @@ function tapCard(card) {
 
 // The first tap on Hint shows a good choice, the second tap does it.
 async function askHint() {
-  if (!isMyTurn() || busy) return;
+  if (!isMyTurn() || busy || game.online) return;
   if (hint) return act(hint);
   const mine = ++run;
   busy = true;
@@ -308,12 +324,13 @@ function finishDeal() {
 
 // After a deal: the score sheet. When everybody passed, the cards are dealt again right away.
 async function endDeal(isOutdated) {
-  if (RULES.isVoid?.(table)) {
+  if (game.closed && RULES.isVoid?.(table)) {
     note = t('everybodyPassed');
     draw();
     await wait(1800);
     if (isOutdated()) return;
     note = '';
+    if (game.online) return;                               // the next cards come by themselves
     nextDeal();
     return goOn();
   }
@@ -324,14 +341,19 @@ async function endDeal(isOutdated) {
 /* ---------- Pop-ups ---------- */
 
 function openScore() {
-  const { mode, length, rounds, closed, finished } = game;
-  find('score-title').textContent = finished ? winnerText() : closed ? t('roundNumber', { n: rounds.length }) : t('score');
+  const { mode, length, rounds, closed, finished, isEmpty } = game;
+  find('score-title').textContent = isEmpty ? t('groupNobody') : finished ? winnerText() : closed ? t('roundNumber', { n: rounds.length }) : t('score');
   const lines = closed ? WORDS.describe(table) : [rounds.length ? '' : t('noRounds')];
   if (!finished) lines.push(t('scoreTarget', { n: GAME.target(mode, length) }));
-  find('score-text').innerHTML = lines.filter(Boolean).map(line => `<p>${line}</p>`).join('');
-  find('score-table').innerHTML = rounds.length ? scoreTable(sideNames(), rounds) : '';
+  find('score-text').innerHTML = lines.filter(Boolean).map(line => `<p>${asHtml(line)}</p>`).join('');
+  find('score-table').innerHTML = rounds.length ? scoreTable(sideNames().map(asHtml), rounds) : '';
   find('next-button').textContent = t(finished ? 'playAnother' : closed ? 'nextRound' : 'backToGame');
-  find('look-button').hidden = !closed;
+  find('look-button').hidden = !closed && !finished;
+  if (hasOnline) {
+    if (finished && game.online) onlineScreen.sawEnd();
+    find('end-online').hidden = !finished || !game.online;
+    find('end-online').textContent = game.online ? onlineScreen.score(game.online) : '';
+  }
   find('score-dialog').showModal();
   // The newest round is at the bottom
   const scroll = find('score-table').firstElementChild;
@@ -364,7 +386,8 @@ function openMenu() {
   find('speed-choice').querySelector(`[value="${settings.speed}"]`).checked = true;
   find('four-colours').checked = settings.fourColours;
   find('rules-title').textContent = `${t('howToPlay')}: ${t(game.mode === 'classic' ? 'gameName' : game.mode)}`;
-  find('rules-list').innerHTML = [...WORDS.help(game.mode), t('scoreTarget', { n: GAME.target(game.mode, game.length) }), t('helpFair')].map(line => `<p>${line}</p>`).join('');
+  find('rules-list').innerHTML = [...WORDS.help(game.mode), t('scoreTarget', { n: GAME.target(game.mode, game.length) }), ...(game.online ? [] : [t('helpFair')])].map(line => `<p>${line}</p>`).join('');
+  if (hasOnline) drawOnlineMenu();
   find('menu-dialog').showModal();
 }
 
@@ -374,8 +397,13 @@ function openMenu() {
 
 let openedFromHome = false; // is there a start screen behind us in the browser's history?
 
+// What stands after the # for a screen. An online game has its own address, and that is also the invitation.
+const addressOf = name => (name === 'home' ? '' : name === 'online' ? `online-${game.online.place.table}` : name);
+
 function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
+  const address = addressOf(name), hash = address && '#' + address;
+  if (hasOnline && name !== 'online') onlineScreen.leave();
+  if (view === name && name === 'online' && location.hash !== hash) location.replace(hash);   // from one table to the next
   if (view !== name) {
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     if (name === 'home') clearPlans();
@@ -390,6 +418,7 @@ function show(name) {
     }
   }
   draw();
+  if (hasOnline && name === 'home') onlineScreen.refresh();
 }
 
 function startNew(mode, level) {
@@ -411,11 +440,17 @@ function continueGame(mode) {
 
 // The browser calls this after Back or Forward.
 window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
-  else show('home');
+  if (location.hash.slice(1) !== addressOf(view)) openAddress();           // otherwise we did this ourselves
 });
+
+// Opens the screen that the address asks for. Normally that is the start screen.
+function openAddress() {
+  const name = location.hash.slice(1), invited = hasOnline ? invitedTable() : null;
+  if (invited) onlineScreen.openTable(invited);
+  else if (isMode(name)) continueGame(name);
+  else show('home');
+  if (hasOnline && name === 'online') onlineScreen.openList();             // a shortcut on the home screen can ask for this
+}
 
 /* ---------- Buttons ---------- */
 
@@ -426,14 +461,12 @@ find('panel').addEventListener('click', event => {
 });
 find('undo-button').addEventListener('click', undoMove);
 find('hint-button').addEventListener('click', askHint);
-find('new-button').addEventListener('click', () => openNewDialog(game.mode));
+find('new-button').addEventListener('click', () => (game.online ? openFriendsDialog(game.online) : openNewDialog(game.mode)));
 find('finish-button').addEventListener('click', finishDeal);
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
 find('score-button').addEventListener('click', openScore);
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
+document.addEventListener('click', ({ target }) => { if (target.closest('[data-close]')) target.closest('dialog').close(); });
 
 find('level-list').addEventListener('click', event => {
   const button = event.target.closest('button');
@@ -448,6 +481,7 @@ find('four-colours').addEventListener('change', event => { changeSetting('fourCo
 // The large button of the score sheet: on to the next round, a new game, or just back
 find('next-button').addEventListener('click', () => {
   find('score-dialog').close();
+  if (game.online) return nextOnline();
   if (game.finished) return openNewDialog(game.mode);
   if (!game.closed) return;
   clearPlans();
@@ -463,6 +497,7 @@ function tapHome(event) {
   if (button.id === 'variants-button') return find('variants-dialog').showModal();
   const mode = button.dataset.play || button.dataset.new;
   if (!mode) return;
+  if (mode === 'online') return onlineScreen.openList();
   const saved = readSavedGame(mode);
   if (button.dataset.play && saved && !saved.finished) continueGame(mode);
   else openNewDialog(mode);
@@ -482,9 +517,6 @@ new ResizeObserver(() => { if (view !== 'home') draw(); }).observe(find('stage')
 /* ---------- Start ---------- */
 
 document.body.insertAdjacentHTML('afterbegin', CARD_SHAPES);
+if (hasOnline) startOnlineScreen();
 useLanguage(draw);
-
-// Normally the start screen, or straight into a game when the address says so
-const wanted = location.hash.slice(1);
-if (isMode(wanted)) continueGame(wanted);
-else draw();
+openAddress();
