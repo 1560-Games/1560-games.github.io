@@ -2683,7 +2683,7 @@ const FILES = {
  "settings.js": "ed7aeae4009e",
  "share.css": "99890e5bacb3",
  "share.js": "1a86eee2a8bf",
- "test-mode.js": "419b6fe474e6"
+ "test-mode.js": "e34947994dc7"
 };
 const ONLY = new URL(self.location).searchParams.get('only');
 if (ONLY) {

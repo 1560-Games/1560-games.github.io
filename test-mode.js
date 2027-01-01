@@ -173,11 +173,15 @@
     button.style.top = 4 + place.y * roomY() + 'px';
   };
 
-  let press = null;      // where the finger went down, and whether it already moved or held
+  // A tap opens the comment only at the click, the very last event of a tap. Opening it earlier hides the
+  // button while the tap is still going on, and then the click lands on the game underneath.
+  let press = null;      // where the finger went down, and whether it already moved
+  let isTap = false;     // false after moving or holding: the click that may still follow is not a tap
   button.addEventListener('pointerdown', event => {
     button.setPointerCapture(event.pointerId);
+    isTap = true;
     press = { x: event.clientX, y: event.clientY, startX: place.x, startY: place.y, moved: false };
-    press.hold = setTimeout(() => { press = null; openMenu(); }, 550);
+    press.hold = setTimeout(() => { press = null; isTap = false; openMenu(); }, 550);
   });
   button.addEventListener('pointermove', event => {
     if (!press) return;
@@ -185,19 +189,20 @@
     if (!press.moved && Math.hypot(x, y) < 10) return;
     clearTimeout(press.hold);
     press.moved = true;
+    isTap = false;
     place.x = Math.max(0, Math.min(1, press.startX + x / roomX()));
     place.y = Math.max(0, Math.min(1, press.startY + y / roomY()));
     showPlace();
   });
-  const release = isTap => {
+  const release = () => {
     if (!press) return;
     clearTimeout(press.hold);
     if (press.moved) save(KEY, place);
-    else if (isTap) startComment();
     press = null;
   };
-  button.addEventListener('pointerup', () => release(true));
-  button.addEventListener('pointercancel', () => release(false));
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('click', () => { if (isTap) startComment(); });
   button.addEventListener('contextmenu', event => event.preventDefault());
   button.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); startComment(); } });
 
