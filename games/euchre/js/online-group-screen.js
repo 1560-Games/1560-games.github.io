@@ -238,7 +238,7 @@ const onlineGroupScreen = (() => {
   function describeWinners({ place }, result) {
     const winners = winnersOf(result), others = winners.filter(seat => seat !== place.seat);
     const name = isGroupTable(place) ? others.map(seat => nameOfSeat(place, seat)).join(', ') : friendName({ place });
-    if (!winners.length) return t('groupComputerWon');
+    if (!winners.length) return t(result.ends.includes('drawn') ? 'onlineDrawn' : 'groupComputerWon');
     if (!winners.includes(place.seat)) return t('onlineFriendWon', { name });
     return others.length ? t('groupYouTogether', { name }) : t('onlineYouWon');
   }

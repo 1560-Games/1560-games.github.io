@@ -135,8 +135,8 @@ function noteOfGroup(saved) {
 function resultOfGroup(saved) {
   const { group, winner, players, mode, place } = saved;
   const winners = group.order.filter((_, player) => winner >= 0 && withGame(saved, () => areTogether(player, winner)));
-  const ends = onlineGroup.outcomes(group, winners), mine = ends[place.seat];
-  const result = seatsOf(saved) === 2 ? onlineGroup.between(ends, place.seat) : mine === 'won' ? 1 : mine === 'lost' || mine === 'left' ? -1 : null;
+  const ends = onlineGroup.outcomes(group, winners, winner < 0 && !saved.table.over?.resigned), mine = ends[place.seat];
+  const result = seatsOf(saved) === 2 ? onlineGroup.between(ends, place.seat) : ({ won: 1, drawn: 0, lost: -1, left: -1 })[mine] ?? null;
   return { result, mode, players, ends };
 }
 

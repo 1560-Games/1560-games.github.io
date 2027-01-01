@@ -158,16 +158,16 @@ const onlineGroup = (() => {
   }
 
   /* ---------- Results ----------
-     How a round ended for every seat of the table: 'won', 'lost', 'left' (gave up, so lost), 'out' (voted out, so not
+     How a round ended for every seat of the table: 'won', 'drawn', 'lost', 'left' (gave up, so lost), 'out' (voted out, so not
      finished) or null for who did not take part. `winners` are the seats that won. */
-  const outcomes = ({ state, seats }, winners) => state.slice(0, seats).map((kind, seat) =>
-    (kind === 'person' ? (winners.includes(seat) ? 'won' : 'lost') : kind === 'computer' ? null : kind));
+  const outcomes = ({ state, seats }, winners, isDrawn = false) => state.slice(0, seats).map((kind, seat) =>
+    (kind === 'person' ? (winners.includes(seat) ? 'won' : isDrawn ? 'drawn' : 'lost') : kind === 'computer' ? null : kind));
 
   // For two friends who played with computer players: 1 when only you won, -1 when only your friend did, and 0 when
   // both of you won or lost. Null when one of you did not finish: that is no result between you.
   function between(ends, mine) {
     const [you, friend] = [ends[mine], ends[1 - mine]];
-    if (![you, friend].every(end => ['won', 'lost', 'left'].includes(end))) return null;
+    if (![you, friend].every(end => ['won', 'drawn', 'lost', 'left'].includes(end))) return null;
     return (you === 'won') - (friend === 'won');
   }
 
