@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!--
+  Corpobellum, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Corpobellum</title>
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <script src="../../look.js"></script>
+  <link rel="stylesheet" href="css/hq.css">
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- A battle that is going on, drawn by drawPicture() in screen.js -->
+    <canvas id="picture" class="picture" width="800" height="480" aria-hidden="true"></canvas>
+    <div class="home-text">
+      <div class="title">
+        <div>
+          <h1 data-text="gameName"></h1>
+          <p data-text="trial"></p>
+        </div>
+        <svg data-owl class="owl" viewBox="12 4 256 256" aria-hidden="true"></svg>
+      </div>
+      <!-- One row per mode, filled by drawHome() in screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <!-- The headquarters in a campaign, filled by hq-screen.js -->
+  <main id="hq" class="hq" hidden>
+    <header class="top">
+      <button id="hq-home" class="round" data-label="backToStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 data-text="headquarters"></h1>
+      <button id="hq-menu" class="round" data-label="optionsAndRules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+    <dl class="meters">
+      <div><dt data-text="week"></dt><dd id="hq-week"></dd></div>
+      <div><dt data-text="cash"></dt><dd id="hq-cash"></dd></div>
+    </dl>
+    <!-- The city is drawn by draw-city.js, and your office in front of it by draw-office.js -->
+    <div class="view">
+      <canvas id="city" aria-hidden="true"></canvas>
+      <div id="office"></div>
+    </div>
+    <div class="advice"><p id="hq-advice" role="status"></p></div>
+  </main>
+
+  <!-- A contract on the map. The class says what you are doing: planning or watching -->
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <span id="top-text"></span>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- The three targets, filled by drawTargets() in screen.js -->
+    <ul id="targets" class="targets"></ul>
+
+    <div id="stage" class="stage"><canvas id="map" role="img" data-label="map" tabindex="0"></canvas></div>
+
+    <div class="controls">
+      <div class="advice">
+        <svg data-owl="alone" viewBox="12 60 140 190" aria-hidden="true"></svg>
+        <p id="note" role="status"></p>
+        <button id="zoom-button" class="round" data-label="zoom">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 1 0 13a6.500 6.500 0 1 1 0-13M15.500 15.500l5 5M7.500 10.500h6M10.500 7.500v6"/></svg>
+        </button>
+      </div>
+
+      <div id="plan-tools">
+        <div id="squads" class="squads"></div>
+        <div class="plan-row">
+          <button id="army-button" class="army" data-label="chooseMachines"></button>
+          <button id="order-button" class="order"><small data-text="order"></small><b id="order-text"></b></button>
+          <button id="undo-button" class="round" data-label="undoRoute">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4 10h10a5.500 5.500 0 0 1 0 11h-4"/></svg>
+          </button>
+        </div>
+        <button id="start-button" class="main-button" data-text="startBattle"></button>
+      </div>
+
+      <div id="watch-tools" class="tools" hidden>
+        <button id="pause-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pause-icon" d=""/></svg><span id="pause-text"></span></button>
+        <button data-speed="1"><b>1×</b><span data-text="normal"></span></button>
+        <button data-speed="2"><b>2×</b><span data-text="fast"></span></button>
+        <button data-speed="4"><b>4×</b><span data-text="faster"></span></button>
+        <button id="skip-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM18 5v14"/></svg><span id="skip-text"></span></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- <dialog> is the browser's own pop-up window. screen.js opens it with showModal(). -->
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p data-text="pickLevel"></p>
+    <p id="new-warning"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <!-- The pop-ups of the headquarters -->
+  <dialog id="page-dialog" class="page-dialog" aria-labelledby="page-title">
+    <h2 id="page-title" tabindex="-1" autofocus></h2>
+    <div id="hq-page" class="hq-page" tabindex="-1"></div>
+    <button id="step-back" class="wide" data-text="stepBack"></button>
+  </dialog>
+  <dialog id="design-dialog" aria-labelledby="design-title">
+    <div class="design-top"><div id="design-picture"></div><div><h2 id="design-title" tabindex="-1" autofocus></h2><p id="design-about"></p></div><output id="design-price"></output></div>
+    <label class="design-name"><span data-text="designName"></span><input id="design-name" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+    <div class="machine-list"><dl id="design-facts"></dl></div>
+    <div id="design-parts"></div>
+    <p class="promise" data-text="lockedParts"></p>
+    <button id="design-save" class="main-button" data-text="saveDesign"></button>
+    <button id="design-plain" class="plain-button" data-text="plainDesign"></button>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="company-dialog" aria-labelledby="company-title">
+    <h2 id="company-title" tabindex="-1" autofocus></h2>
+    <p id="company-about"></p>
+    <dl id="company-facts" class="company-facts"></dl>
+    <p id="chart-text" class="chart-text" role="status"></p>
+    <svg id="company-chart" class="chart" viewBox="0 0 320 120" role="img" tabindex="0"></svg>
+    <p id="company-gain"></p>
+    <div id="company-trade"></div>
+    <h3 data-text="news"></h3>
+    <div id="company-news"></div>
+    <button class="main-button" data-close data-text="done"></button>
+  </dialog>
+
+  <dialog id="moment-dialog" aria-labelledby="moment-title">
+    <svg data-owl class="moment-owl" viewBox="12 4 256 256" aria-hidden="true"></svg>
+    <h2 id="moment-title"></h2>
+    <p id="moment-text"></p>
+    <button id="moment-next" class="main-button"></button>
+  </dialog>
+
+  <dialog id="army-dialog" aria-labelledby="army-title">
+    <h2 id="army-title"></h2>
+    <p id="army-money" class="army-money" role="status"></p>
+    <ul id="machine-list" class="machine-list"></ul>
+    <p id="facts-note" class="promise"></p>
+    <button class="main-button" data-close data-text="done"></button>
+  </dialog>
+
+  <dialog id="order-dialog" aria-labelledby="order-title">
+    <h2 id="order-title"></h2>
+    <div id="order-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <h2 id="report-title"></h2>
+    <p id="report-profit" class="big-score"></p>
+    <ul id="report-targets" class="report-targets"></ul>
+    <h3 data-text="decidingMoment"></h3>
+    <div class="advice">
+      <svg data-owl="alone" viewBox="12 60 140 190" aria-hidden="true"></svg>
+      <p id="report-moment"></p>
+    </div>
+    <button id="moment-button" class="plain-button" data-text="watchMoment"></button>
+    <h3 data-text="money"></h3>
+    <table class="money"><tbody id="report-money"></tbody></table>
+    <p id="report-losses"></p>
+    <button id="again-button" class="main-button" data-text="changePlan"></button>
+    <button id="next-button" class="plain-button" data-text="nextContract"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option"><input type="checkbox" id="sound"><span data-text="sound"></span></label>
+    <h2 data-text="howToPlay"></h2>
+    <p data-text="ruleGoal"></p>
+    <p data-text="rulePlan"></p>
+    <p data-text="ruleRoute"></p>
+    <p data-text="ruleZoom"></p>
+    <p data-text="ruleSame"></p>
+    <p data-text="ruleTargets"></p>
+    <p data-text="ruleWorkshop"></p>
+    <p data-text="ruleVillage"></p>
+    <p data-text="ruleSiege"></p>
+    <p data-text="ruleGround"></p>
+    <p data-text="ruleMoney"></p>
+    <h2 data-text="campaign"></h2>
+    <p data-text="aboutFive"></p>
+    <p data-text="ruleWeek"></p>
+    <p data-text="ruleBills"></p>
+    <p data-text="ruleSites"></p>
+    <p data-text="ruleRivals"></p>
+    <p data-text="ruleUnrest"></p>
+    <p data-text="ruleResearch"></p>
+    <p data-text="ruleShares"></p>
+    <h2 data-text="machines"></h2>
+    <ul id="machine-rules" class="machine-list"></ul>
+    <h2 data-text="weapons"></h2>
+    <p data-text="aboutWeapons"></p>
+    <table id="weapon-table" class="weapon-table"></table>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- The order matters: each file uses things from the ones before it -->
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/owl.js"></script>
+  <script src="js/machines.js"></script>
+  <script src="js/picked.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/designs.js"></script>
+  <script src="js/market.js"></script>
+  <script src="js/world-shapes.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/company.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/draw-map.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/arcade-sound.js"></script>
+  <script src="js/draw-city.js"></script>
+  <script src="js/draw-world.js"></script>
+  <script src="js/draw-office.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="js/hq-screen.js"></script>
+  <script src="js/start-screen.js"></script>
+  <script src="../../credits.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

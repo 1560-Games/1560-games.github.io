@@ -1,0 +1,125 @@
+/*
+  Corpobellum, Copyright (C) 2026 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css. The page loads that first, so a rule here wins. */
+
+/* ---------- Start screen ---------- */
+.home h1 { font-size: clamp(34px, 10.5vw, 48px); }
+.picture { width: 100%; border-radius: 16px; display: block; }
+.title { display: flex; align-items: center; gap: 12px; }
+.title div { flex: 1; }
+.owl { flex: none; width: 76px; height: 76px; }
+
+/* ---------- Around the map ---------- */
+.top h1 { font-size: 24px; }
+#top-text { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.targets { grid-area: status; list-style: none; padding: 6px 0; display: flex; gap: 6px; }
+.targets li { flex: 1 1 auto; position: relative; overflow: hidden; padding: 3px 7px 4px; border-radius: 9px; background: var(--ground-deep); font-size: 14px; line-height: 1.25; font-weight: 700; }
+.targets b, .targets small { position: relative; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.targets small { font-size: 12px; font-weight: 500; color: inherit; opacity: .85; }
+.targets i { position: absolute; inset: 0 auto 0 0; width: var(--part, 0%); background: var(--accent); opacity: .3; }
+.targets .done { background: var(--accent); color: var(--on-accent); }
+.targets .failed { text-decoration: line-through; opacity: .7; }
+
+.stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; }
+#map { display: block; width: 100%; height: 100%; min-height: 0; border-radius: 10px; touch-action: none; }
+
+.advice { display: flex; align-items: center; gap: 10px; }
+.advice > svg { flex: none; width: 24px; height: 34px; }
+.advice p { flex: 1; font-size: 15px; line-height: 1.3; }
+.controls .advice { min-height: 48px; padding: 4px 0; }
+
+/* ---------- Planning ---------- */
+.squads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.squads button { min-height: 44px; padding: 2px; border-radius: 10px; background: var(--ground-deep); font-weight: 700; font-size: 14px; line-height: 1.2; }
+.squads small { display: block; color: inherit; opacity: .85; font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.squads [aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+.plan-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.army, .order { height: 48px; border-radius: 10px; background: var(--paper); color: var(--ink); }
+.army { flex: 1.5; display: flex; align-items: center; justify-content: center; padding: 0 4px; font-weight: 700; }
+.icon { width: 34px; height: 34px; flex: 0 1 34px; object-fit: contain; }
+.order { flex: 1; padding: 0 8px; text-align: left; line-height: 1.15; }
+.order small, .order b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order small { font-size: 12px; }
+.round { flex: none; }
+#start-button:disabled { opacity: .5; }
+
+/* ---------- Watching ---------- */
+.tools button { min-height: 52px; align-content: center; background: var(--ground-deep); }
+.tools b { font-size: 18px; line-height: 24px; }
+.tools span { max-width: 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Pop-ups ---------- */
+.machine-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 6px; }
+.machine-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--peer); }
+/* Machines are drawn for the map, so they get a piece of map behind them */
+.machine-list .icon { width: 42px; height: 42px; flex: none; border-radius: 8px; background: #b9b78f; }
+.army .icon { margin: 0 2px; border-radius: 6px; background: #b9b78f; }
+.machine-list li > div { flex: 1; min-width: 0; }
+.machine-list dl { flex: 0 0 100%; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 10px; }
+.machine-list dl div { position: relative; display: flex; justify-content: space-between; gap: 4px; padding-bottom: 4px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.machine-list dl div::before, .machine-list dl div::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; border-radius: 2px; background: var(--paper); }
+.machine-list dl div::after { width: var(--part); background: var(--own); }
+.machine-list dt { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; }
+.machine-list dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.weapon-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.weapon-table th { font-weight: 600; color: var(--ink-soft); text-align: right; padding: 4px 0 4px 4px; }
+.weapon-table tbody th { text-align: left; color: var(--ink); padding-left: 0; }
+.weapon-table td { text-align: right; padding: 4px 0 4px 4px; }
+.weapon-table tbody tr { border-top: 1px solid var(--peer); }
+.weapon-table .strong { font-weight: 800; color: var(--own); }
+.weapon-table .weak { color: var(--ink-soft); }
+.machine-list b, .machine-list small { display: block; line-height: 1.25; }
+.machine-list small { font-size: 13px; }
+.machine-list button { flex: none; width: 40px; height: 44px; padding: 0; border-radius: 10px; background: var(--paper); font-size: 22px; font-weight: 700; }
+.machine-list button:disabled { opacity: .35; }
+.machine-list output { flex: none; min-width: 12px; text-align: center; font-weight: 800; font-size: 18px; }
+.army-money { position: sticky; top: -22px; z-index: 1; margin: 0 -22px 8px; padding: 8px 22px; background: var(--paper); font-weight: 600; }
+#army-dialog { padding-bottom: 14px; }
+#army-dialog .main-button { position: sticky; bottom: 0; }
+#order-list [aria-pressed="true"] { outline: 3px solid var(--own); outline-offset: -3px; }
+
+.big-score { font-size: 32px; line-height: 1.1; font-weight: 800; }
+#report-dialog h3 { margin: 14px 0 6px; font-size: 17px; }
+#report-dialog .advice { align-items: flex-start; }
+#report-dialog .advice svg { color: var(--own); }
+#report-dialog .advice p { margin: 0; }
+.report-targets { list-style: none; padding: 0; }
+.report-targets li { display: flex; gap: 8px; line-height: 1.5; }
+.report-targets span { flex: 1; }
+.report-targets small { font-size: 15px; }
+.report-targets .done b { color: var(--own); }
+.money { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.money td { padding: 3px 0; }
+.money td:last-child { text-align: right; font-weight: 700; }
+
+/* ---------- Low, narrow and wide screens ---------- */
+@media (max-height: 700px) {
+  .controls .advice { min-height: 40px; padding: 2px 0; }
+  .advice p { font-size: 14px; }
+  .top h1 { font-size: 20px; }
+}
+@media (min-width: 900px) and (min-height: 540px) {
+  .game { max-width: 1000px; grid-template: "top top" auto "stage status" auto "stage controls" minmax(0, 1fr) / minmax(0, 1fr) 360px; column-gap: 24px; }
+  .controls { align-self: end; }
+}
+@media (max-height: 539px) and (orientation: landscape) {
+  .game { min-height: 0; max-width: none; grid-template: "stage top" auto "stage status" auto "stage controls" minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 1fr); column-gap: 14px; }
+  .controls { overflow-y: auto; }
+}
+@media (max-width: 430px) {
+  .machine-list dl { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 350px) {
+  .targets { gap: 4px; }
+  .targets li { padding-inline: 5px; font-size: 12px; }
+  .targets small { font-size: 11px; }
+  #army-dialog, #menu-dialog, #report-dialog { width: calc(100% - 16px); padding-inline: 12px; }
+  .army-money { margin-inline: -12px; padding-inline: 12px; }
+  .machine-list li { padding: 6px; gap: 6px; }
+  .machine-list .icon { width: 32px; height: 32px; }
+  .machine-list button { width: 34px; }
+  .weapon-table { font-size: 11px; letter-spacing: -.02em; }
+  .weapon-table th, .weapon-table td { padding-left: 2px; }
+}

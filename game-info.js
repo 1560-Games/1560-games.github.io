@@ -113,6 +113,7 @@ const RATINGS = {
   'conspirateurs': [2, 3],
   'army': [3, 7, 'soldiers'],
   'action-game': [2, 12, 'fights'],
+  'war-company': [3, 7, 'machines'],
   'belfries': [2, 7, 'soldiers'],
   'waffles': [2, 3],
   'gables': [2, 3],
@@ -150,6 +151,7 @@ Object.assign(TEXTS, {
   shooting: { en: 'You shoot at space jellyfish', nl: 'Je schiet op ruimtekwallen', fr: 'On tire sur des méduses de l’espace', de: 'Du schießt auf Weltraum\u00ADquallen' },
   cannons: { en: 'Ships sink each other with cannons', nl: 'Schepen schieten elkaar tot zinken', fr: 'Des navires se coulent au canon', de: 'Schiffe versenken sich mit Kanonen' },
   knives: { en: 'You throw knives at a wheel', nl: 'Je gooit messen naar een rad', fr: 'On lance des couteaux sur une roue', de: 'Du wirfst Messer auf ein Rad' },
+  machines: { en: 'Machines shoot at each other', nl: 'Machines beschieten elkaar', fr: 'Des machines se tirent dessus', de: 'Maschinen beschießen sich' },
   fights: { en: 'Fights between people, without blood', nl: 'Gevechten tussen mensen, zonder bloed', fr: 'Des combats entre personnes, sans sang', de: 'Kämpfe zwischen Menschen, ohne Blut' },
   ratingsAbout: {
     en: 'Both are our own estimate. The challenge is that of a middle level. The age only says what you see in the game, not how hard it is.',

@@ -49,7 +49,8 @@ const RELEASED = [
   ['2026-12-27', 'pinball'],
   ['2026-12-29', 'paint-by-numbers'],
   ['2026-12-30', 'caravels'],
-  ['2026-12-30', 'conspirateurs']
+  ['2026-12-30', 'conspirateurs'],
+  ['2026-12-31', 'war-company']
 ];
 
 // What others made. For each kind (see CREDIT_TEXTS): the ids of the games, and the makers with their licence and website.
@@ -79,6 +80,8 @@ const MADE_FROM = [
     ] },
   { kind: 'maps', games: 'land-ahoy',
     makers: [['Natural Earth', 'public domain', 'https://www.naturalearthdata.com']] },
+  { kind: 'worldMap', games: 'war-company',
+    makers: [['Natural Earth', 'public domain', 'https://www.naturalearthdata.com']] },
   { kind: 'flags', games: 'land-ahoy',
     makers: [['flag-icons, Panayiotis Lipiridis', 'MIT', 'https://github.com/lipis/flag-icons']] },
   { kind: 'paintings', games: 'paint-by-numbers',
@@ -100,6 +103,7 @@ const CREDIT_TEXTS = {
   idea: { en: 'Idea', nl: 'Idee', fr: 'Idée', de: 'Idee' },
   wordLists: { en: 'Word lists', nl: 'Woordenlijsten', fr: 'Listes de mots', de: 'Wortlisten' },
   maps: { en: 'Maps and cities', nl: 'Kaarten en steden', fr: 'Cartes et villes', de: 'Karten und Städte' },
+  worldMap: { en: 'World map', nl: 'Wereldkaart', fr: 'Carte du monde', de: 'Weltkarte' },
   flags: { en: 'Flags', nl: 'Vlaggen', fr: 'Drapeaux', de: 'Flaggen' },
   paintings: { en: 'Pictures of the paintings', nl: 'Foto’s van de schilderijen', fr: 'Photos des tableaux', de: 'Fotos der Gemälde' },
   titleFont: { en: 'Font of the titles', nl: 'Lettertype van de titels', fr: 'Police des titres', de: 'Schrift der Titel' }
