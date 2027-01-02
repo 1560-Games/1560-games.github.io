@@ -118,6 +118,7 @@ const RATINGS = {
   'waffles': [2, 3],
   'gables': [2, 3],
   'cheese': [2, 3],
+  'guppy': [2, 3],
   'eels': [2, 3],
   'snake': [1, 3],
   'rebound': [1, 3],

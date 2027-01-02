@@ -1,0 +1,32 @@
+{
+ "name": "Guppys et galaxies",
+ "short_name": "Guppys et galaxies",
+ "description": "Mangez et grandissez jusqu’à croquer des planètes",
+ "lang": "fr",
+ "id": "../games/guppy/",
+ "start_url": "../games/guppy/?home-screen",
+ "scope": "../games/guppy/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/guppy-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/guppy-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/guppy-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "name": "Guppys und Galaxien",
+ "short_name": "Guppys und Galaxien",
+ "description": "Friss und wachse, bis Planeten ein Häppchen sind",
+ "lang": "de",
+ "id": "../games/guppy/",
+ "start_url": "../games/guppy/?home-screen",
+ "scope": "../games/guppy/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/guppy-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/guppy-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/guppy-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

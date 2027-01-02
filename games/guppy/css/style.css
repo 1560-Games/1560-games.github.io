@@ -1,0 +1,27 @@
+/*
+  1560 Games Guppies and Galaxies, Copyright (C) 2027 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Nearly everything is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+#status-left { line-height: 1.1; }
+#status-middle { font-size: 24px; white-space: nowrap; }
+
+.pearl { display: inline-block; flex: none; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f3dfe8 45%, #b99ac0); }
+
+/* The button below the board. It lights up when you can buy something */
+.shop-button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 6px 16px; border-radius: 14px; background: var(--ground-deep); font-size: 16px; font-weight: 700; text-align: left; }
+.shop-button > span:first-child { flex: 1; }
+.shop-button.is-ready { background: var(--accent); color: var(--on-accent); }
+.shop-button:disabled { opacity: .5; }
+.arrows:not([hidden]) + .shop-button { margin-top: 10px; }
+
+.shop-have { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; }
+.shop-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.shop-list li { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-radius: 10px; background: var(--peer); }
+.shop-list div { flex: 1; min-width: 0; display: grid; }
+.shop-list b { font-size: 16px; line-height: 1.2; }
+.shop-list small { font-size: 13px; line-height: 1.25; color: var(--ink-soft); }
+.shop-list meter { width: 100%; height: 9px; margin-top: 3px; }
+.shop-list button { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 88px; min-height: 48px; padding: 0 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 800; }
+.shop-list button:disabled { background: none; color: var(--ink-soft); }
+@media (max-width: 340px) { #status-middle { font-size: 20px; } }

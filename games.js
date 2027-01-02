@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['fries', 'conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey'];
+const NEW_GAMES = ['guppy', 'fries', 'conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -51,6 +51,7 @@ const ADDED = RELEASED.map(([, games]) => games.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
+  guppy: 'bigger fish incremental idle grow eat space planets evolution grotere vis groeien eten ruimte planeten poisson grandir manger espace planètes größerer fisch wachsen fressen weltall planeten',
   fries: 'idle clicker incremental tycoon money shops frietkot frituur geld winkels argent boutiques cliquer klicken geld läden',
   conspirateurs: 'conspirators halma race leap jump musical chairs samenzweerders springen stoelendans conjurés sauter chaises musicales verschwörer reise nach jerusalem',
   caravels: 'sea battle naval war ships fleet zeeslag schepen vloot bataille navale touché coulé navires flotte schiffe versenken seeschlacht',
@@ -410,6 +411,9 @@ const GAMES = [
   { id: 'cheese', group: 'action', quick: true, daily: 'cheese.game.daily',
     name: { en: 'Runaway Cheese', nl: 'Kaas op hol', fr: 'Fromage en fuite', de: 'Käse auf der Flucht' },
     about: { en: 'Roll downhill, away from the mice', nl: 'Rol de berg af, weg van de muizen', fr: 'Dévalez la pente, loin des souris', de: 'Roll den Berg hinab, weg von den Mäusen' } },
+  { id: 'guppy', group: 'action', quick: true, daily: 'guppy.game.daily',
+    name: { en: 'Guppies and Galaxies', nl: 'Guppy’s en galaxieën', fr: 'Guppys et galaxies', de: 'Guppys und Galaxien' },
+    about: { en: 'Eat and grow until planets are a snack', nl: 'Eet en groei tot planeten een hapje zijn', fr: 'Mangez et grandissez jusqu’à croquer des planètes', de: 'Friss und wachse, bis Planeten ein Häppchen sind' } },
   { id: 'eels', group: 'action', quick: true, daily: 'eels.game.daily',
     name: { en: 'Eel Pond', nl: 'Palingvijver', fr: 'L’étang aux anguilles', de: 'Aalteich' },
     about: { en: 'Grow, and let the others bump', nl: 'Groei en laat de anderen botsen', fr: 'Grandissez et laissez les autres se cogner', de: 'Wachse und lass die anderen anstoßen' } },
