@@ -1,0 +1,32 @@
+{
+ "name": "Von Pommes zur Rakete",
+ "short_name": "Von Pommes zur Rakete",
+ "description": "Eine Pommesbude, eine ganze Stadt, eine Rakete",
+ "lang": "de",
+ "id": "../games/fries/",
+ "start_url": "../games/fries/?home-screen",
+ "scope": "../games/fries/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/fries-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/fries-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/fries-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

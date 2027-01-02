@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<!--
+  1560 Games Fries to Rockets, Copyright (C) 2027 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fries to Rockets</title>
+  <meta name="claude:search" content="A playable idle clicker game for phones and computers. Start with one fries stand, buy shops, hire helpers, use ideas and build a rocket in five parts. Then fly to a new world of your choice and begin again with more stars. The town works on while you are away, without limits, ads or payments. Also a daily world and a sprint against the clock. In English, Dutch, French and German.">
+  <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#43307a">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../../look.css">
+  <link rel="manifest" href="../../manifests/fries-en.webmanifest">
+  <link rel="icon" href="../../pictures/fries.svg">
+  <link rel="apple-touch-icon" href="../../icons/games/fries-192.png">
+  <script src="../../look.js"></script>
+</head>
+<body>
+
+  <!-- Two screens share this page: home and game. arcade-screen.js shows one and hides the other. -->
+  <main id="home" class="home">
+    <!-- The button to change the language, filled by language.js -->
+    <div data-language-picker></div>
+    <!-- Nearly the same drawing as picture.svg, which the list of games shows -->
+    <svg class="picture" aria-hidden="true" viewBox="0 0 160 120">
+      <rect x="6" y="6" width="148" height="108" rx="12" fill="#33206b"/><circle cx="126" cy="34" r="13" fill="#f59bc0"/><circle cx="121" cy="30" r="3" fill="#dd7ba6"/><circle cx="130" cy="39" r="2" fill="#dd7ba6"/>
+      <g fill="#fff"><circle cx="30" cy="24" r="1.300"/><circle cx="52" cy="40" r="1"/><circle cx="22" cy="46" r="1"/><circle cx="104" cy="18" r="1.200"/><circle cx="142" cy="62" r="1.200"/><circle cx="118" cy="68" r="1"/><circle cx="46" cy="16" r="1"/></g>
+      <path d="M6 100q74-16 148 0v2q0 12-12 12H18q-12 0-12-12z" fill="#58b04a"/>
+      <g transform="rotate(14 84 60)" stroke="#2b1d4a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M77 88q-7 9 2 20 1-5 5-7 4 2 5 7 9-11 2-20z" fill="#ffc93c" stroke="#f2704f"/>
+        <path d="M68 62L52 78l4 12 17-10zM100 62l16 16-4 12-17-10z" fill="#7a4fe0"/>
+        <g fill="#ffc93c"><path d="M64 22l6-1 4 24h-7zM74 12h6v32h-6zM83 17l6-1 1 30h-6zM96 13l6 2-6 32-6-2zM104 24l6 2-10 24-6-3zM57 30l6-2 9 20-6 3z"/></g>
+        <path d="M58 40q26 9 52 0L90 90H78z" fill="#fff"/><path d="M58 40q7 2.500 13 3.500L80 90h-2zM80 44.600h9L86 90h-3zM97 43.500q7-1 13-3.500L90 90h-1z" fill="#e5383b" stroke="none"/><path d="M58 40q26 9 52 0L90 90H78z" fill="none"/>
+        <circle cx="84" cy="59" r="7.500" fill="#8fd0f5"/>
+      </g>
+      <g data-owl class="owl" transform="translate(10 52) scale(.22)"></g>
+    </svg>
+
+    <div class="home-text">
+      <h1 data-text="gameName"></h1>
+      <!-- One row per mode, filled by drawHome() in arcade-screen.js -->
+      <ul id="mode-list" class="mode-list"></ul>
+      <!-- Other rules, all behind one button -->
+      <button id="variants-button" class="variants-button">
+        <span><b data-text="variants"></b><small id="variants-text"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="statistics-button" class="statistics-button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span data-text="statistics"></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="game" class="game" hidden>
+    <header class="top">
+      <button id="home-button" class="round" data-label="backToStart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 id="mode-title"></h1>
+      <button id="pause-button" class="round" hidden data-label="pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+      </button>
+      <button id="menu-button" class="round" data-label="optionsAndRules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <!-- What comes in, what you have, and the stars or the time -->
+    <p class="status">
+      <span id="status-left"></span>
+      <span id="status-middle"></span>
+      <span id="status-right"></span>
+    </p>
+
+    <!-- drawBoard() in draw-screen.js draws the town on the canvas -->
+    <div id="stage" class="stage">
+      <canvas id="board" role="img" data-label="town"></canvas>
+      <p id="wait-text" class="wait-text" role="status"></p>
+    </div>
+
+    <div class="controls">
+      <div class="tabs" role="group" data-label="town">
+        <button data-tab="shops" data-text="shops"></button>
+        <button data-tab="ideas"><span data-text="ideas"></span> <b id="ideas-count"></b></button>
+        <button data-tab="rocket"><span data-text="rocket"></span> <b id="rocket-count"></b></button>
+      </div>
+      <!-- Filled by the functions in screen.js. Only this part scrolls. -->
+      <div id="panel" class="panel"></div>
+      <p id="note" class="note" role="status"></p>
+      <div class="bottom">
+        <button id="mirror-button" aria-pressed="false"><svg class="owl" data-owl viewBox="12 4 256 256" aria-hidden="true"></svg><span data-text="mirror"></span></button>
+        <button id="amount-button"><span data-text="buy"></span> <b id="amount-text"></b></button>
+      </div>
+    </div>
+  </main>
+  <!-- Lets arcade-screen.js ask the browser for the colours of the page -->
+  <i id="colour-probe"></i>
+
+  <!-- <dialog> is the browser's own pop-up window. arcade-screen.js opens it with showModal(). -->
+  <dialog id="variants-dialog" aria-labelledby="variants-title">
+    <h2 id="variants-title" data-text="variants"></h2>
+    <ul id="variant-list" class="mode-list"></ul>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <h2 id="new-title"></h2>
+    <p id="new-pick"></p>
+    <p id="new-warning" data-text="replacesGame"></p>
+    <div id="level-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="cancel"></button>
+  </dialog>
+
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <h2 id="menu-title" data-text="options"></h2>
+    <label class="option">
+      <input type="checkbox" id="sound">
+      <span data-text="sound"></span>
+    </label>
+    <button id="restart-button" class="plain-button"></button>
+    <h2 data-text="howToPlay"></h2>
+    <!-- data-mode: only shown in these ways to play, see arcade-screen.js -->
+    <p data-text="ruleShops"></p>
+    <p data-text="ruleHelpers" data-mode="classic daily sprint"></p>
+    <p data-text="ruleThree" data-mode="three"></p>
+    <p data-text="ruleMilestones"></p>
+    <p data-text="ruleMirror"></p>
+    <p data-text="ruleIdeas"></p>
+    <p data-text="ruleRocket"></p>
+    <p data-text="ruleWorlds" data-mode="classic"></p>
+    <p data-text="ruleAway" data-mode="classic"></p>
+    <p data-text="ruleTime" data-mode="daily sprint three"></p>
+    <p class="promise" data-text="promise"></p>
+    <button class="main-button" data-close data-text="backToGame"></button>
+  </dialog>
+
+  <!-- After you were away for a while -->
+  <dialog id="away-dialog" aria-labelledby="away-title">
+    <svg class="big-owl" data-owl viewBox="12 4 256 256" aria-hidden="true"></svg>
+    <h2 id="away-title" data-text="awayTitle"></h2>
+    <p id="away-text"></p>
+    <p id="away-money" class="big-score"></p>
+    <button class="main-button" data-close data-text="goOn"></button>
+  </dialog>
+
+  <!-- Where the rocket goes. Filled by openWorlds() in screen.js -->
+  <dialog id="worlds-dialog" aria-labelledby="worlds-title">
+    <h2 id="worlds-title" data-text="whereTo"></h2>
+    <p id="worlds-text"></p>
+    <div id="world-list" class="level-list"></div>
+    <button class="plain-button" data-close data-text="stayHere"></button>
+  </dialog>
+
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <h2 id="end-title"></h2>
+    <p id="end-score" class="big-score"></p>
+    <p id="end-text"></p>
+    <button id="again-button" class="main-button"></button>
+    <button id="other-button" class="plain-button"></button>
+    <button id="end-home-button" class="plain-button" data-text="backToStart"></button>
+  </dialog>
+
+  <script src="js/language.js"></script>
+  <script src="js/basics.js"></script>
+  <script src="js/owl.js"></script>
+  <script src="js/statistics-page.js"></script>
+  <script src="js/texts.js"></script>
+  <script src="js/arcade-texts.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/arcade-game.js"></script>
+  <script src="js/arcade-sound.js"></script>
+  <script src="js/arcade-banner.js"></script>
+  <script src="js/arcade-screen.js"></script>
+  <script src="js/pictures.js"></script>
+  <script src="js/draw-screen.js"></script>
+  <script src="js/screen.js"></script>
+  <script src="../../credits.js"></script>
+  <script src="../../all-games.js"></script>
+  <script src="../../share.js"></script>
+  <script src="../../add-to-home.js"></script>
+  <script src="../../feedback.js"></script>
+</body>
+</html>

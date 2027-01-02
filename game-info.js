@@ -135,6 +135,7 @@ const RATINGS = {
   'knock-on': [3, 3],
   'clover': [2, 3],
   'podium': [2, 3],
+  'fries': [1, 3],
   'will-it-hold': [3, 3],
   'button-box': [1, 3],
   'hedgehog': [2, 3]

@@ -1,0 +1,113 @@
+/*
+  1560 Games Fries to Rockets, Copyright (C) 2027 the 1560 Games contributors
+  SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
+*/
+/* Much is in common.css and arcade.css. The page loads those first, so a rule here wins. */
+
+:root {
+  --line: light-dark(#ddd5f0, #443670);
+  --fill: light-dark(#b9f5dd, #1f6b55);         /* the bars that fill up */
+  --light: #ffd966;                             /* the light of the mirror */
+  --good: light-dark(#12704d, #7ff0c4);
+  --bad: light-dark(#a8324a, #ff9db0);
+}
+
+.home h1 { font-size: clamp(30px, 10vw, 46px); }
+.picture .owl { color: var(--on-ground); }
+.owl { color: currentColor; }
+
+/* ---------- While playing: the town on top, the panel takes the rest ---------- */
+.top h1 { font-size: 22px; }
+.game { min-height: 480px; grid-template: "top" auto "status" auto "stage" clamp(84px, 17vh, 150px) "controls" minmax(0, 1fr) / minmax(0, 1fr); }
+@media (min-height: 420px) { .game { touch-action: manipulation; } }     /* the panel has to scroll */
+#status-middle { font-size: 26px; }
+#status-left { font-size: 14px; }
+.wait-text { margin-bottom: 0; align-self: center; }
+
+.controls { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding-top: 8px; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--ground-deep); }
+.tabs button { min-height: 44px; padding: 0 2px; border-radius: 10px; background: none; font-size: 15px; font-weight: 700; }
+.tabs [aria-pressed="true"] { background: var(--on-ground); color: #43307a; }
+#ideas-count:not(:empty), #rocket-count { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; }
+#ideas-count:not(:empty), #rocket-count.can { background: var(--accent); color: var(--on-accent); }
+
+.panel { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 14px; }
+.panel ul { list-style: none; padding: 0; }
+.shops, .cards { display: grid; gap: 8px; }
+.note { min-height: 21px; font-size: 15px; line-height: 1.4; text-align: center; }
+
+.bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bottom button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 8px; border-radius: 14px; background: var(--ground-deep); font-weight: 700; }
+.bottom [aria-pressed="true"] { background: var(--light); color: #231744; }
+.bottom .owl { width: 34px; height: 34px; stroke: none; }
+
+/* ---------- One shop ---------- */
+.shop { display: flex; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 14px; background: var(--paper); color: var(--ink); border: 2px solid transparent; }
+.shop.lit { border-color: var(--light); }
+.aiming .shop:not(.closed) { border-color: var(--light); border-style: dashed; cursor: pointer; }
+.serve { position: relative; flex: none; width: 66px; padding: 0 0 20px; border-radius: 12px; background: var(--peer); }
+.serve svg { display: block; width: 54px; height: 54px; margin: 4px auto 0; stroke: none; }
+.serve .count { position: absolute; inset: auto 0 2px; font-size: 15px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.waits .serve { box-shadow: inset 0 0 0 3px var(--accent); }
+.serve:active { transform: scale(.95); }
+.about { flex: 1; display: grid; gap: 5px; }
+.name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 1.2; }
+.name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name small { flex: none; font-size: 12px; }
+.bar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 8px; border-radius: 8px; background: var(--peer); overflow: hidden; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.bar i { position: absolute; inset: 0; background: var(--fill); transform: scaleX(0); transform-origin: left; }
+.bar span { position: relative; }
+.bar .left { font-weight: 400; }
+.buttons { display: grid; grid-template-columns: 1fr 92px; gap: 6px; }
+.buy, .hire { min-height: 44px; padding: 0 10px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-variant-numeric: tabular-nums; }
+.buy { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; white-space: nowrap; }
+.buy span { font-weight: 600; }
+.buy:disabled, .hire:disabled { background: var(--peer); color: var(--ink-soft); }
+.hire { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px; font-size: 13px; }
+.hire svg { flex: none; width: 20px; height: 20px; }
+.hire.hired { background: var(--fill); color: var(--ink); }
+.hire.hired svg { fill: currentColor; }
+/* Not open yet: only its name and its price */
+.closed .serve svg { opacity: .35; }
+.closed :is(.next, .bar, .hire) { display: none; }
+.closed .serve { padding-bottom: 4px; }
+.closed .buttons { grid-template-columns: 1fr; }
+
+/* ---------- Ideas and the rocket ---------- */
+.cards > li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--paper); color: var(--ink); }
+.cards svg { flex: none; width: 44px; height: 44px; }
+.cards div { flex: 1; }
+.cards b, .cards small { display: block; line-height: 1.3; }
+.cards .buy { flex: none; min-width: 86px; justify-content: center; }
+.cards .done { background: var(--ground-deep); color: var(--on-ground); }
+.cards .text { display: grid; gap: 8px; }
+.cards h2 { font-size: 18px; line-height: 1.2; }
+.check { font-size: 22px; }
+.traits { display: grid; gap: 2px; }
+.traits .good::before { content: "＋ "; font-weight: 800; }
+.traits .bad::before { content: "− "; font-weight: 800; }
+.traits .good { color: var(--good); }
+.traits .bad { color: var(--bad); }
+
+/* ---------- Pop-ups ---------- */
+#away-dialog { text-align: center; }
+#away-money { color: var(--own); }
+.big-owl { width: 96px; height: 96px; color: var(--own); }
+#world-list button { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 4px 12px; }
+#world-list .traits { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; }
+.planet { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, var(--planet), var(--sky)); }
+
+/* ---------- Wide screens: the town on the left, everything else on the right ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .game { min-height: 330px; grid-template: "stage top" auto "stage status" auto "stage controls" minmax(0, 1fr) / minmax(0, 1fr) minmax(330px, 400px); }
+  .controls { align-self: stretch; }
+}
+/* Not enough room for the name and the next milestone on one line */
+@media (max-width: 400px) { .name { display: grid; gap: 1px; } }
+@media (max-width: 340px) {
+  .serve { width: 56px; }
+  .serve svg { width: 46px; height: 46px; }
+  .buttons { grid-template-columns: 1fr 80px; }
+  .buy, .hire { font-size: 13px; }
+  .tabs button { font-size: 13px; }
+}

@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey', 'fountain'];
+const NEW_GAMES = ['fries', 'conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves', 'land-survey'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -51,6 +51,7 @@ const ADDED = RELEASED.map(([, games]) => games.split(' '));
 
 // Other words people may search for. The search already knows the names in all four languages.
 const ALSO = {
+  fries: 'idle clicker incremental tycoon money shops frietkot frituur geld winkels argent boutiques cliquer klicken geld läden',
   conspirateurs: 'conspirators halma race leap jump musical chairs samenzweerders springen stoelendans conjurés sauter chaises musicales verschwörer reise nach jerusalem',
   caravels: 'sea battle naval war ships fleet zeeslag schepen vloot bataille navale touché coulé navires flotte schiffe versenken seeschlacht',
   podium: 'racing manager team cars motorsport race circuit strategy tyres raceteam autosport racen banden strategie course automobile écurie pneus rennsport rennstall reifen',
@@ -454,6 +455,9 @@ const GAMES = [
   { id: 'podium', group: 'action', quick: true, daily: 'podium.game.daily',
     name: { en: 'Pits and Podiums', nl: 'Pits en podium', fr: 'Stands et podiums', de: 'Box und Podium' },
     about: { en: 'Lead a racing team to the title', nl: 'Leid een raceteam naar de titel', fr: 'Menez une écurie de course au titre', de: 'Führe ein Rennteam zum Titel' } },
+  { id: 'fries', group: 'action', quick: false, daily: 'fries.game.daily',
+    name: { en: 'Fries to Rockets', nl: 'Van friet tot raket', fr: 'De la frite à la fusée', de: 'Von Pommes zur Rakete' },
+    about: { en: 'One fries stand, a whole town, a rocket', nl: 'Eén frietkot, een hele stad, een raket', fr: 'Une friterie, toute une ville, une fusée', de: 'Eine Pommesbude, eine ganze Stadt, eine Rakete' } },
   { id: 'clover', group: 'action', quick: false, daily: 'clover.game.daily',
     name: { en: 'Clover and Clay', nl: 'Klei en klaver', fr: 'Trèfle et terre', de: 'Klee und Lehm' },
     about: { en: 'A small farm, through four seasons', nl: 'Een kleine boerderij, vier seizoenen lang', fr: 'Une petite ferme au fil des quatre saisons', de: 'Ein kleiner Hof durch vier Jahreszeiten' } },

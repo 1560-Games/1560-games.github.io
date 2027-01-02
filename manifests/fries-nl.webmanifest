@@ -1,0 +1,32 @@
+{
+ "name": "Van friet tot raket",
+ "short_name": "Van friet tot raket",
+ "description": "Eén frietkot, een hele stad, een raket",
+ "lang": "nl",
+ "id": "../games/fries/",
+ "start_url": "../games/fries/?home-screen",
+ "scope": "../games/fries/",
+ "display": "standalone",
+ "background_color": "#43307a",
+ "theme_color": "#43307a",
+ "icons": [
+  {
+   "src": "../icons/games/fries-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/fries-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../icons/games/fries-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
