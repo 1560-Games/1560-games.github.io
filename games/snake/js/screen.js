@@ -60,15 +60,17 @@ const snakeColours = () => (colours.isDark ? ['#4fd39c', '#a5f7d6'] : ['#16a06f'
 
 function drawBoard(pen, time) {
   const { world } = game, { width, height } = world;
-  pen.fillStyle = colours.paper;
-  pen.fillRect(0, 0, width, height);
-  pen.fillStyle = colours.peer;
-  for (let y = 0; y < height; y++) for (let x = y % 2; x < width; x += 2) pen.fillRect(x, y, 1, 1);
-  if (world.rule !== 'open') {                      // a wall all around
-    pen.strokeStyle = colours.own;
-    pen.lineWidth = .16;
-    pen.strokeRect(.08, .08, width - .16, height - .16);
-  }
+  drawOnce(pen, 'floor', `${width} ${height} ${world.rule}`, sheet => {
+    sheet.fillStyle = colours.paper;
+    sheet.fillRect(0, 0, width, height);
+    sheet.fillStyle = colours.peer;
+    for (let y = 0; y < height; y++) for (let x = y % 2; x < width; x += 2) sheet.fillRect(x, y, 1, 1);
+    if (world.rule !== 'open') {                    // a wall all around
+      sheet.strokeStyle = colours.own;
+      sheet.lineWidth = .16;
+      sheet.strokeRect(.08, .08, width - .16, height - .16);
+    }
+  });
   for (const cell of world.stones) drawStone(pen, xOf(world, cell), yOf(world, cell));
   if (world.food !== null) drawApple(pen, xOf(world, world.food) + .5, yOf(world, world.food) + .5);
   if (world.berry) drawBerry(pen, xOf(world, world.berry.cell) + .5, yOf(world, world.berry.cell) + .5, world.berry.left / (width + height));

@@ -230,9 +230,9 @@ const DARK = '#1a1428', WHITE = '#fffdf6';
 
 function drawBoard(pen, time) {
   const { world } = game, { width, height } = boardSize(), look = LOOKS[colours.isDark ? 'dark' : 'light'];
+  drawOnce(pen, 'table', `${world.table} ${world.pocket}`, sheet => { sheet.translate(RAIL, RAIL); drawTable(sheet, world, look); });
   pen.save();
   pen.translate(RAIL, RAIL);
-  drawTable(pen, world, look);
   const cue = cueBall(world), isReady = canShoot(world) && cue && !isWaiting, isShown = isReady && (game.place ? arcadeOnline.canAct() : !isComputerTurn(world) || showing);
   const aim = showing?.angle ?? angle;
   if (isReady) markTargets(pen, world);

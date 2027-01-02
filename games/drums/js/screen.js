@@ -29,16 +29,6 @@ const isOnlyWatching = () => !game.table.out.some((isOut, player) => !isOut && i
 
 /* ---------- Drawing ---------- */
 
-// Only replaces the HTML when it is different, so that nothing flickers
-function fill(id, html) {
-  const element = find(id);
-  if (element.dataset.shown === html) return false;
-  const focus = element.contains(document.activeElement) ? document.activeElement.dataset : null;
-  element.innerHTML = element.dataset.shown = html;
-  if (focus) for (const name of Object.keys(focus)) [...element.querySelectorAll('button')].find(button => button.dataset[name] === focus[name])?.focus();
-  return true;
-}
-
 function drawTable() {
   const { table } = game, map = rules.mapOf(table), isTurn = canAct();
   // After a walk the soldiers stay chosen when they can still hit something

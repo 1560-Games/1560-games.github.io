@@ -446,9 +446,6 @@ find('new-button').addEventListener('click', () => openNewDialog(game.mode, game
 find('home-button').addEventListener('click', () => show('home'));
 find('statistics-button').addEventListener('click', () => openStatistics(draw));     // in statistics-page.js
 find('menu-button').addEventListener('click', openMenu);
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
 
 // The start screen. Two players have nothing to choose, so that game starts at once.
 connectList('mode-list', 'play', mode => {

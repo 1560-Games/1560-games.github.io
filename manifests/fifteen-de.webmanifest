@@ -1,7 +1,7 @@
 {
  "name": "Schiebepuzzle",
  "short_name": "Schiebepuzzle",
- "description": "Schiebe die Steine in Ordnung",
+ "description": "Ordne die Steine durch Schieben",
  "lang": "de",
  "id": "../games/fifteen/",
  "start_url": "../games/fifteen/?home-screen",

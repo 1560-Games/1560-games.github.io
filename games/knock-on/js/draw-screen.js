@@ -24,25 +24,17 @@ function splash(x, y, isBig) {
 
 /* ---------- The board ---------- */
 
-const backdrop = document.createElement('canvas');         // the background does not move, so it is drawn once
-let backdropKey = '';
 
 function drawBoard(pen, time) {
   const { world } = game, { width, height } = boardSize(), look = LOOKS[colours.isDark ? 'dark' : 'light'];
-  const key = [canvas.width, canvas.height, colours.isDark].join();
-  if (key !== backdropKey) {
-    backdropKey = key;
-    backdrop.width = canvas.width; backdrop.height = canvas.height;
-    const back = backdrop.getContext('2d');
-    back.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+  drawOnce(pen, 'background', 0, back => {
     back.fillStyle = look.frame; back.fillRect(0, 0, width, height);
     back.fillStyle = look.wall; back.beginPath(); back.roundRect(EDGE, EDGE, BOARD.width, BOARD.height, .15); back.fill();
     back.strokeStyle = look.line; back.lineWidth = .04; back.beginPath();
     for (let x = 1; x < BOARD.width; x++) { back.moveTo(EDGE + x, EDGE); back.lineTo(EDGE + x, EDGE + BOARD.height); }
     for (let y = 1; y < BOARD.height; y++) { back.moveTo(EDGE, EDGE + y); back.lineTo(EDGE + BOARD.width, EDGE + y); }
     back.stroke();
-  }
-  pen.drawImage(backdrop, 0, 0, width, height);
+  });
   pen.save();
   pen.translate(EDGE, EDGE);
   pen.lineCap = pen.lineJoin = 'round';

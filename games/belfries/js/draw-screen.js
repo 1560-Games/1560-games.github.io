@@ -21,8 +21,10 @@ const PARCHMENT = '#efe3c4', INK = '#54432a', STONE = '#f8f1de', WATER = '#a9cbd
 function drawMap(pen, world, picked, clock) {
   const ahead = world.over === null ? world.left : 0;        // the rules go in larger steps than the drawing
   pen.save();
+  drawOnce(pen, 'land', world.towers, sheet => { sheet.translate(0, SKY); drawLand(sheet, world); });
+  pen.restore();
+  pen.save();
   pen.translate(0, SKY);
-  drawLand(pen, world);
   for (const road of world.roads) drawRoad(pen, world, road);
   for (const walker of world.walkers) drawWalker(pen, world, walker, ahead);
   drawPicked(pen, world, picked);

@@ -386,10 +386,6 @@ find('home-button').addEventListener('click', () => show('home'));
 find('statistics-button').addEventListener('click', () => openStatistics(draw));     // in statistics-page.js
 find('menu-button').addEventListener('click', openMenu);
 
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
-
 // The buttons on the start screen
 find('mode-list').addEventListener('click', event => {
   const button = event.target.closest('button');

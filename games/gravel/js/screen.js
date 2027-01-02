@@ -151,7 +151,7 @@ function drawAcross(thing, size, drawIt) {
 function drawBoard(pen, time) {
   const { world } = game;
   clock += time;
-  drawSky(pen);
+  drawOnce(pen, 'sky', 0, drawSky);
   if (world.rule === 'star') drawStar(pen);
   if (world.gift) drawGift(pen, world.gift);
   for (const rock of world.rocks) drawAcross(rock, ROCK[rock.size] * 1.2, (x, y) => drawRock(pen, rock, x, y));

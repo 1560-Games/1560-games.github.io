@@ -117,12 +117,15 @@ function drawBoard(pen, time) {
   lean.down += (goal.down - lean.down) * follow;
   leanBoard();
 
-  pen.fillStyle = wood.frame;
-  pen.fillRect(0, 0, width, height);
+  drawOnce(pen, 'floor', world.holes, sheet => {
+    sheet.fillStyle = wood.frame;
+    sheet.fillRect(0, 0, width, height);
+    sheet.translate(EDGE, EDGE);
+    drawFloor(sheet, wood, cols, rows);
+    for (const hole of world.holes) drawHole(sheet, wood, hole);
+  });
   pen.save();
   pen.translate(EDGE, EDGE);
-  drawFloor(pen, wood, cols, rows);
-  for (const hole of world.holes) drawHole(pen, wood, hole);
   world.posts.forEach((post, i) => drawPost(pen, post, i === 0));
   for (const star of world.stars) if (!star.taken) drawStar(pen, star.x, star.y, .24);
   drawFlag(pen, world.goal, world.stars.every(({ taken }) => taken));
@@ -227,23 +230,22 @@ function drawFlag(pen, { x, y }, isOpen) {
 
 // First the shadows, that move when the board leans, then the sides, then the lighter top
 function drawWalls(pen, wood, walls) {
-  const all = () => {
-    pen.beginPath();
-    for (const { x1, y1, x2, y2 } of walls) { pen.moveTo(x1, y1); pen.lineTo(x2, y2); }
-    pen.stroke();
+  const all = (sheet, look, width) => {
+    sheet.lineCap = 'round';
+    sheet.lineWidth = width;
+    sheet.strokeStyle = look;
+    sheet.beginPath();
+    for (const { x1, y1, x2, y2 } of walls) { sheet.moveTo(EDGE + x1, EDGE + y1); sheet.lineTo(EDGE + x2, EDGE + y2); }
+    sheet.stroke();
   };
-  pen.lineCap = 'round';
-  pen.lineWidth = WALL;
+  pen.save();
+  pen.translate(-EDGE, -EDGE);                     // a sheet is as large as the whole board, with the frame
   pen.save();
   pen.translate(.05 - lean.right * .05, .07 - lean.down * .05);
-  pen.strokeStyle = 'rgb(40 20 10 / .3)';
-  all();
+  drawOnce(pen, 'shadows', walls, sheet => all(sheet, 'rgb(40 20 10 / .3)', WALL));
   pen.restore();
-  pen.strokeStyle = wood.wall;
-  all();
-  pen.lineWidth = WALL * .45;
-  pen.strokeStyle = wood.top;
-  all();
+  drawOnce(pen, 'walls', walls, sheet => { all(sheet, wood.wall, WALL); all(sheet, wood.top, WALL * .45); });
+  pen.restore();
 }
 
 function drawMarble(pen, marble, number) {

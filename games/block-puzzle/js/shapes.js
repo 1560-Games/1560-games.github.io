@@ -129,19 +129,6 @@ const ODD_LEVELS = Object.fromEntries(Object.keys(ODD_BOARDS).map(name => [name,
 
 /* ---------- Chance ---------- */
 
-// Dice that always roll the same row of numbers for the same seed (the "mulberry32" recipe).
-// That gives everyone the same Daily game, and gives the same shapes again after an undo.
-function makeSeededRandom(seed) {
-  return () => {
-    seed = (seed + 0x6D2B79F5) | 0;
-    let mix = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    mix = (mix + Math.imul(mix ^ (mix >>> 7), 61 | mix)) ^ mix;
-    return ((mix ^ (mix >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
-const pickFrom = (list, random) => list[Math.floor(random() * list.length)];
-
 // First picks a group, then a shape from that group, then one of its turned versions.
 function randomShape(level, random) {
   const groups = Object.keys(SHAPE_GROUPS);

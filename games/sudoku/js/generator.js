@@ -261,14 +261,14 @@ function withLines(shape, lines) {
 // A cell that is left over joins a cage next to it, or stays alone if its digit is in all of those.
 function findCages(shape, solution) {
   const { size } = shape, cages = [], cageOf = [];
-  const neighbours = cell => shuffled(cellsAt(size, cell, [[0, 1], [1, 0], [0, -1], [-1, 0]]));
+  const neighbours = cell => mixed(cellsAt(size, cell, [[0, 1], [1, 0], [0, -1], [-1, 0]]));
   const canJoin = (cage, cell) => cage.every(other => solution[other] !== solution[cell]);
-  for (const start of shuffled(solution.keys())) {
+  for (const start of mixed(solution.keys())) {
     if (cageOf[start]) continue;
     const cage = [start], wanted = 2 + Math.floor(random() * 3);
     cageOf[start] = cage;
     while (cage.length < wanted) {
-      const next = shuffled(cage).flatMap(neighbours).find(cell => !cageOf[cell] && canJoin(cage, cell));
+      const next = mixed(cage).flatMap(neighbours).find(cell => !cageOf[cell] && canJoin(cage, cell));
       if (next === undefined) break;
       cage.push(next);
       cageOf[next] = cage;
@@ -289,12 +289,12 @@ function findCages(shape, solution) {
 function findLines(shape, solution) {
   const { size } = shape, lines = [], used = new Set();
   const longest = Math.min(size - 1, 6);
-  for (const start of shuffled(solution.keys())) {
+  for (const start of mixed(solution.keys())) {
     if (lines.length >= size - 1) break;
     if (used.has(start)) continue;
     const line = [start];
     while (line.length < longest) {
-      const next = shuffled(cellsAt(size, line.at(-1), [[0, 1], [1, 0], [0, -1], [-1, 0]]))
+      const next = mixed(cellsAt(size, line.at(-1), [[0, 1], [1, 0], [0, -1], [-1, 0]]))
         .filter(cell => !used.has(cell) && solution[cell] > solution[line.at(-1)])
         .sort((a, b) => solution[a] - solution[b])[0];       // the smallest step up gives the longest line
       if (next === undefined) break;
@@ -354,10 +354,10 @@ function makeChaosShape(normal) {
   const allCells = [...boxOf.keys()];
   for (let swaps = 0; swaps < boxOf.length * 1.25;) {
     // Cell `one` moves to a neighbouring box, and cell `two` of that box comes back.
-    const one = shuffled(allCells)[0], from = boxOf[one];
-    const to = boxOf[shuffled(neighbours(one))[0]];
+    const one = mixed(allCells)[0], from = boxOf[one];
+    const to = boxOf[mixed(neighbours(one))[0]];
     if (to === from) continue;
-    const two = shuffled(allCells.filter(cell =>
+    const two = mixed(allCells.filter(cell =>
       boxOf[cell] === to && neighbours(cell).some(next => boxOf[next] === from)))[0];
     boxOf[one] = to;
     boxOf[two] = from;
@@ -378,27 +378,7 @@ function countBits(mask) {
 // All chance in this file comes from this function. Normally it is the browser's own dice.
 // For the Daily puzzle, makePuzzle swaps in dice that roll the same on every device.
 let random = Math.random;
-
-// Makes dice from a starting number (the "seed"). The same seed always gives the same
-// series of numbers between 0 and 1. This recipe is known as "mulberry32".
-function makeSeededRandom(seed) {
-  return () => {
-    seed = (seed + 0x6D2B79F5) | 0;
-    let mix = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    mix = (mix + Math.imul(mix ^ (mix >>> 7), 61 | mix)) ^ mix;
-    return ((mix ^ (mix >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
-// Returns a shuffled copy of a list (the "Fisher-Yates" shuffle)
-function shuffled(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+const mixed = list => shuffled(list, random);     // see shared/random.js
 
 /* ---------- Solving like a person ---------- */
 
@@ -686,7 +666,7 @@ function fillGrid(shape) {
       if (count < fewest) { best = cell; fewest = count; }
     }
     if (best === -1) return grid;
-    for (const digit of shuffled(shape.digits)) {
+    for (const digit of mixed(shape.digits)) {
       if (!(options[best] & bitOf(digit)) || ++tries > 200) continue;
       const nextGrid = [...grid], nextOptions = [...options];
       place(shape, nextGrid, nextOptions, best, digit);
@@ -697,7 +677,7 @@ function fillGrid(shape) {
   };
   // In an empty grid all cells are alike, so a shuffled first row makes a good start
   const grid = emptyGrid(shape), options = [...shape.allowed];
-  shuffled(shape.digits).forEach((digit, cell) => {
+  mixed(shape.digits).forEach((digit, cell) => {
     if (options[cell] & bitOf(digit)) place(shape, grid, options, cell, digit);
   });
   return search(grid, options);
@@ -706,13 +686,13 @@ function fillGrid(shape) {
 // Some rules put marks on the board that follow from the solution. This adds them to the shape.
 function markSolution(shape, rule, solution) {
   if (rule === 'evenodd') {              // shade half of the even digits: 18 of the 36 in a 9 by 9 grid
-    const even = shuffled(solution.keys()).filter(cell => solution[cell] % 2 === 0);
+    const even = mixed(solution.keys()).filter(cell => solution[cell] % 2 === 0);
     return withEvenCells(shape, even.slice(0, even.length / 2));
   }
   if (rule === 'dots' || rule === 'greater') {
     const signs = findSigns(shape, rule, solution);
     // Without boxes there are signs between all cells. Half of them is enough, and gives better hard puzzles.
-    if (rule === 'greater' && shape.noBoxes) return withSigns(shape, shuffled(signs).slice(0, signs.length / 2));
+    if (rule === 'greater' && shape.noBoxes) return withSigns(shape, mixed(signs).slice(0, signs.length / 2));
     return withSigns(shape, signs);
   }
   if (rule === 'killer') return withCages(shape, findCages(shape, solution));
@@ -730,7 +710,7 @@ function digPuzzle(board, { clues, effort }) {
   const shape = markSolution(plain, board.rule, solution);
   const puzzle = [...solution];
   let left = puzzle.length;
-  for (const cell of shuffled(puzzle.keys())) {
+  for (const cell of mixed(puzzle.keys())) {
     if (left <= clues) break;
     puzzle[cell] = 0;
     if (measureEffort(shape, puzzle, effort)) left--;

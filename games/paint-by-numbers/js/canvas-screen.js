@@ -223,6 +223,7 @@ function glideTo(target) {
   cancelAnimationFrame(glide);
   const from = { ...look }, start = performance.now(), time = wantsCalm.matches ? 1 : 450;
   const move = now => {
+    if (!drawing) return;          // you left the picture on the way
     const part = Math.min(1, Math.max(0, (now - start) / time)), eased = part * part * (3 - 2 * part);
     for (const name of ['scale', 'x', 'y']) look[name] = from[name] + (target[name] - from[name]) * eased;
     keepInside();

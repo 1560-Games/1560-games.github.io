@@ -1,7 +1,7 @@
 {
  "name": "Aimants",
  "short_name": "Aimants",
- "description": "Les pôles égaux ne se touchent pas",
+ "description": "Les pôles identiques ne se touchent pas",
  "lang": "fr",
  "id": "../games/magnets/",
  "start_url": "../games/magnets/?home-screen",

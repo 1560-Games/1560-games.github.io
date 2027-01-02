@@ -237,41 +237,21 @@ function makeComputer(rules) {
   return { choose };
 }
 
-/* ---------- Thinking in the background ----------
-   Thinking takes a second or so. On the page itself, everything would freeze meanwhile. A Worker
-   runs beside the page. Normally you give it the address of a file, but browsers refuse that when
-   index.html is opened by double-click. So we make its code from the two functions we already have:
-   writing a function between ${ } gives its source text. */
+/* ---------- Asking the computer ----------
+   See askWorker() in shared/duel.js */
 
-let worker = null;
-
-function makeWorker() {
-  const code = `
+const workerCode = () => `
     const rules = (${makeRules})();
     const computer = (${makeComputer})(rules);
     onmessage = ({ data: { view, settings } }) => postMessage(rules.moveToText(computer.choose(view, settings)));`;
-  return new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
-}
 
 // Asks for a move. Use it with await: the answer is a move as text, such as '40-32'.
 function askComputer(view, settings) {
-  return new Promise(resolve => {
-    // Without a worker the game still works, but the page freezes while the computer thinks
-    const withoutWorker = () => setTimeout(() => resolve(rules.moveToText(makeComputer(rules).choose(view, settings))), 50);
-    try {
-      worker ??= makeWorker();
-      worker.onmessage = ({ data }) => resolve(data);
-      worker.onerror = withoutWorker;
-      worker.postMessage({ view, settings });
-    } catch { withoutWorker(); }
-  });
+  return askWorker({ view, settings });
 }
 
-// Ends the thinking at once. The answer never comes, and the next question starts a new worker.
-function stopComputer() {
-  worker?.terminate();
-  worker = null;
-}
+// Without a worker, see shared/duel.js
+const answerHere = ({ view, settings }) => rules.moveToText(makeComputer(rules).choose(view, settings));
 
 // Only for the tests, which run in Node.js instead of a browser
 if (typeof module !== 'undefined') module.exports = { COMPUTER_LEVELS, makeComputer };

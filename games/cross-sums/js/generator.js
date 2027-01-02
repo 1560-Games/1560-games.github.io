@@ -86,6 +86,19 @@ function groupsFor({ cells: { length }, total, isHidden }, isProduct) {
 // squares before it, and then goes back from the groups that fit the sum.
 const seen = Array.from({ length: 10 }, () => new Uint8Array(ALL + 1));
 function reasonRun(groups, masks) {
+  // Making a puzzle asks the same question about the same run over and over, so the answers are kept
+  let answers = answered.get(groups);
+  if (!answers) answered.set(groups, answers = new Map());
+  const key = masks.join();
+  if (!answers.has(key)) {
+    if (answers.size > 5000) answers.clear();
+    answers.set(key, workOutRun(groups, masks));
+  }
+  return answers.get(key);
+}
+const answered = new Map();        // for each list of groups: { '511,511': [...] }
+
+function workOutRun(groups, masks) {
   const size = masks.length, left = Array(size).fill(0);
   if (masks.every(isSure)) return masks.reduce((all, mask) => all | mask, 0) && groups.includes(masks.reduce((all, mask) => all | mask, 0)) ? masks : left;
   const lists = [[0]];
@@ -165,23 +178,44 @@ function makeShape({ width, height, dark, longest }, random) {
     let toDo = Math.round(inner.length * dark / 100);
     for (let again = 0; again < 3; again++) for (const cell of shuffled(inner, random)) {
       if (!shape[cell]) continue;
-      const isTooLong = () => makeRuns(width, height, shape).runs.some(({ cells }) => cells.length > longest);
-      if (toDo <= 0 && !isTooLong()) return shape;
+      if (toDo <= 0 && !hasLongRun(shape, width, longest)) return shape;
       const next = [...shape];
       next[cell] = next[other(cell)] = 0;
-      if (!isGoodShape(next, width, height)) continue;
+      if (!isGoodShape(next, width)) continue;
       toDo -= cell === other(cell) ? 1 : 2;
       shape[cell] = shape[other(cell)] = 0;
     }
   }
 }
 
-function isGoodShape(shape, width, height) {
-  const { runs, runsOf } = makeRuns(width, height, shape);
-  if (!runs.length || runs.some(({ cells }) => cells.length < 2)) return false;
-  const reached = new Set([shape.indexOf(1)]);
-  for (const cell of reached) for (const number of runsOf[cell]) for (const next of runs[number].cells) reached.add(next);
-  return reached.size === shape.filter(Boolean).length;
+// These two are asked for every square of every shape, so they only look at neighbours. The top row and the left column
+// are always dark, so a run never goes on past the edge.
+function hasLongRun(shape, width, longest) {
+  for (const step of [1, width]) {
+    for (let cell = 0; cell < shape.length; cell++) {
+      if (!shape[cell] || shape[cell - step]) continue;               // not the first square of a run
+      let length = 1;
+      while (shape[cell + length * step]) length++;
+      if (length > longest) return true;
+    }
+  }
+  return false;
+}
+
+function isGoodShape(shape, width) {
+  let white = 0;
+  for (let cell = 0; cell < shape.length; cell++) {
+    if (!shape[cell]) continue;
+    white++;
+    if (!(shape[cell - 1] || shape[cell + 1]) || !(shape[cell - width] || shape[cell + width])) return false;
+  }
+  if (!white) return false;
+  const reached = Array(shape.length).fill(false), list = [shape.indexOf(1)];
+  reached[list[0]] = true;
+  for (const cell of list) for (const next of [cell - 1, cell + 1, cell - width, cell + width]) {
+    if (shape[next] && !reached[next]) { reached[next] = true; list.push(next); }
+  }
+  return list.length === white;
 }
 
 // Puts a digit in every white square, without a digit twice in a run. Returns null if it got stuck.

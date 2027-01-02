@@ -60,16 +60,6 @@ const viewerNow = () => Math.max(viewer, 0);
 // With the phone going round, nobody may see anything until the next player has it
 const isMine = player => !covered && player === viewerNow() && isPerson(player);
 
-// Only replaces the HTML when it is different, so that nothing flickers and the scrolling stays where it is
-function fill(id, html) {
-  const element = find(id);
-  if (element.dataset.shown === html) return false;
-  const focus = element.contains(document.activeElement) ? document.activeElement.dataset : null;
-  element.innerHTML = element.dataset.shown = html;
-  if (focus) for (const name of Object.keys(focus)) [...element.querySelectorAll('button')].find(button => button.dataset[name] === focus[name])?.focus();
-  return true;
-}
-
 function drawTable() {
   const { table } = game, moves = movesNow();
   if (hint !== null) { picked = hint; asked = null; choosing = choiceFor(hint); }

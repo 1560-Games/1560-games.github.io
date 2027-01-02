@@ -11,8 +11,8 @@
   <!-- viewport-fit=cover lets the background run behind the phone's status bar; common.css adds the padding -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#43307a">
-  <link rel="stylesheet" href="css/common.css">
-  <link rel="stylesheet" href="css/word-game.css">
+  <link rel="stylesheet" href="../shared/common.css">
+  <link rel="stylesheet" href="../shared/word-game.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="../../look.css">
   <link rel="manifest" href="../../manifests/crossword-en.webmanifest">
@@ -135,17 +135,17 @@
 
   <!-- The order matters: each file uses functions from the one before it.
        All words are in texts.js, word-texts.js and language.js; data-text and data-label say which one goes where. -->
-  <script src="js/language.js"></script>
-  <script src="js/basics.js"></script>
-  <script src="js/statistics-page.js"></script>
+  <script src="../shared/language.js"></script>
+  <script src="../shared/basics.js"></script>
+  <script src="../shared/statistics-page.js"></script>
   <script src="js/texts.js"></script>
-  <script src="js/word-texts.js"></script>
-  <script src="js/word-tools.js"></script>
+  <script src="../shared/word-texts.js"></script>
+  <script src="../shared/word-tools.js"></script>
   <script src="js/clues.js"></script>
   <script src="js/generator.js"></script>
   <script src="js/game.js"></script>
-  <script src="js/word-game.js"></script>
-  <script src="js/word-screen.js"></script>
+  <script src="../shared/word-game.js"></script>
+  <script src="../shared/word-screen.js"></script>
   <script src="js/screen.js"></script>
   <script src="../../credits.js"></script>
   <script src="../../all-games.js"></script>

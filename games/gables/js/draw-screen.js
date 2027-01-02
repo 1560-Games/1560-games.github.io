@@ -26,9 +26,6 @@ sheet.height = HIGH;
 const ink = sheet.getContext('2d');
 const block = (pen, colour, x, y, w, h) => { pen.fillStyle = colour; pen.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-// Always the same "random" number for the same place
-const speckle = (a, b) => { const mixed = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return mixed - Math.floor(mixed); };
-
 /* ---------- The houses, drawn once per piece ---------- */
 
 const facades = new Map();         // the look, the name and which house it is -> a picture
@@ -266,16 +263,6 @@ function drawDark(pen, world, left, wide) {
     for (let row = -size; row < size; row += 2) { const half = Math.round(Math.sqrt(size * size - row * row) / 2) * 2; dark.fillRect(Math.round(x) - half, Math.round(y) + row, half * 2, 2); }
   }
   pen.drawImage(darkness, 0, 0);
-}
-
-function pixelText(pen, text, x, y, colour) {
-  const letters = String(text), left = Math.round(x - letters.length * 2);
-  for (const [paint, moves] of [[INKS.K, [[-1, 0], [1, 0], [0, -1], [0, 1]]], [colour, [[0, 0]]]]) {
-    pen.fillStyle = paint;
-    [...letters].forEach((letter, i) => [...DIGITS[letter]].forEach((dot, at) => {
-      if (dot === 'X') for (const [a, b] of moves) pen.fillRect(left + i * 4 + at % 3 + a, Math.round(y) + Math.floor(at / 3) + b, 1, 1);
-    }));
-  }
 }
 
 /* ---------- Things that show for a moment ----------

@@ -42,6 +42,7 @@
    screen.js sets --width and --height (in squares) and --cell, the size of one square.
    A big board can be enlarged, see zoom.js. */
 .stage { grid-area: stage; container-type: size; display: grid; place-items: center; }
+.board[hidden] { display: none; }                 /* a drawing does not listen to hidden by itself */
 .stage.zoomed { place-items: safe center; }     /* a big board starts at the edge */
 .board, .cover { grid-area: 1 / 1; border-radius: 12px; }
 .cover { width: min(100cqw, 100cqh * .85); aspect-ratio: .85; }

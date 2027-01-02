@@ -22,18 +22,6 @@ function readStatistics() {
 const addToStatistics = finished => save(STATISTICS_KEY, [...readStatistics(), finished]);
 const clearStatistics = () => save(STATISTICS_KEY, []);
 
-// Counts a list of games as won, drawn and lost, seen from one side.
-// `sideOf` tells which side that is: the player, or simply black.
-function countResults(games, sideOf = finished => finished.human) {
-  const count = { won: 0, drawn: 0, lost: 0 };
-  for (const finished of games) {
-    if (!finished.winner) count.drawn++;
-    else if (finished.winner === sideOf(finished)) count.won++;
-    else count.lost++;
-  }
-  return count;
-}
-
 // `which` is 'all', 'normal' (8 by 8 with the usual rules) or 'variants'.
 function makeStatistics(which = 'all', list = readStatistics()) {
   const games = list.filter(({ variant }) => which === 'all' || isNormal(variant) === (which === 'normal'));

@@ -1,7 +1,7 @@
 {
  "name": "Réseau glissant",
  "short_name": "Réseau glissant",
- "description": "Glissez les câbles pour les relier",
+ "description": "Faites glisser les câbles pour les relier",
  "lang": "fr",
  "id": "../games/net-slide/",
  "start_url": "../games/net-slide/?home-screen",

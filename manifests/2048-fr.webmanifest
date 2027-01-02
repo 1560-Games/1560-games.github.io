@@ -1,7 +1,7 @@
 {
  "name": "2048",
  "short_name": "2048",
- "description": "Glissez et doublez les nombres",
+ "description": "Faites glisser et doublez les nombres",
  "lang": "fr",
  "id": "../games/2048/",
  "start_url": "../games/2048/?home-screen",

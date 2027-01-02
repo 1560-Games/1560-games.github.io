@@ -70,22 +70,6 @@ function writeOnTable(pen, text, x, y, size, look, weight = 800) {
 
 /* ---------- What never moves ---------- */
 
-const sheet = document.createElement('canvas');
-let sheetKey = '';
-
-function drawSheet(pen, world) {
-  const key = [canvas.width, canvas.height, JSON.stringify(world.plan)].join();
-  if (sheetKey !== key) {
-    sheetKey = key;
-    sheet.width = canvas.width;
-    sheet.height = canvas.height;
-    const sheetPen = sheet.getContext('2d');
-    sheetPen.scale(canvas.width / TABLE.width, canvas.height / TABLE.height);
-    drawTable(sheetPen, world);
-  }
-  pen.drawImage(sheet, 0, 0, TABLE.width, TABLE.height);
-}
-
 function drawTable(pen, { plan }) {
   const [top, bottom, line] = TABLE_LOOKS[plan.look], table = tableOf({ plan }), { width, height } = TABLE;
   pen.fillStyle = DARK;

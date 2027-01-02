@@ -45,16 +45,6 @@ const isOnlyWatching = () => !game.table.score.some((n, player) => n > 0 && isPe
 
 /* ---------- Drawing ---------- */
 
-// Only replaces the HTML when it is different, so that nothing flickers
-function fill(id, html) {
-  const element = find(id);
-  if (element.dataset.shown === html) return false;
-  const focus = element.contains(document.activeElement) ? document.activeElement.dataset : null;
-  element.innerHTML = element.dataset.shown = html;
-  if (focus) for (const name of Object.keys(focus)) [...element.querySelectorAll('button')].find(button => button.dataset[name] === focus[name])?.focus();
-  return true;
-}
-
 function drawTable() {
   const { table } = game, { regions, lands, frame: [left, top, right, bottom] } = rules.mapOf(table), isTurn = canAct(), { owner, army, capitals, walls, phase } = table;
   if (chooseNext && (isTurn || !isPersonsTurn())) {

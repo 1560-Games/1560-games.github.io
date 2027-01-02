@@ -250,5 +250,6 @@
 .test-cash { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .test-cash input { flex: 1; min-width: 0; min-height: 44px; padding: 4px 10px; background: #0a0f14; border: 1px solid var(--accent); border-radius: 3px; color: var(--glow); font: 700 19px/1 var(--screen); }
 .test-page .choices { margin-top: 9px; }
+.page-dialog .test-page .wide { margin-top: 7px; }
 .test-page .stepper + .stepper { margin-top: 6px; }
 .test-page .stepper button:disabled { opacity: .35; }

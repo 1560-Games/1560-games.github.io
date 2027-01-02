@@ -1,7 +1,7 @@
 # Land Ahoy
 
 A geography game with 197 countries, in English, Dutch, French and German ("Land in zicht", "Terre en vue", "Land in Sicht").
-No ads, no purchases, no tracking, no internet needed. Hints are free.
+No ads, no purchases, no tracking, no internet needed except to play online. Hints are free.
 
 To play, open `index.html` in a browser. There is nothing to install or build.
 
@@ -10,7 +10,7 @@ To play, open `index.html` in a browser. There is nothing to install or build.
 For every country there are three questions: which country has this **shape**, which **flag** belongs to it, and **where on the
 map** is this city or monument.
 
-- **Daily:** five countries, the same for everyone and in every language, from easy to hard.
+- **Daily:** five countries, the same for everyone and in every language, from easy to medium.
 - **Journey:** five countries, at four levels. Expert has the smallest countries of the world.
 - **One continent:** five countries in one of six parts of the world.
 - **With friends:** two to four players on one phone, three countries each.
@@ -18,6 +18,8 @@ map** is this city or monument.
 - **Three rounds:** two minutes of shapes, two minutes of flags and two minutes on the map.
 - **Timed flags:** as many flags as you can in two minutes.
 - **Three mistakes:** harder and harder, until your third mistake.
+- **Friend online:** all of these except Daily and With friends, against a friend on another phone. You both get the same
+  countries and play whenever you like. No hints.
 
 A question gives at most 100 points. A pin gives everything within 100 km, then fewer, and always half in the right country.
 A hint costs half of the points. After the game you see how many answers were right; a pin counts as right from 50 points.
@@ -41,8 +43,14 @@ land-ahoy/
 ├── js/screen.js         draws the questions, and turns taps and keys into an answer
 ├── data/                makes the four files above; not needed for playing
 ├── tests/               node land-ahoy/tests/test-land-ahoy.js, in the folder that holds the games
-└── all other files      copies from ../shared
+└── all other files      stand in ../shared
 ```
+
+## Playing online
+
+Both phones make the same questions from a number of the server. An answer is a line such as `be`, or a pin with its
+distance and points, so that a rounding difference between two phones changes nothing. The part of this game is `onlineWords` at the end of `js/game.js`. The rest is in shared files, start at the top of
+`../shared/word-online.js`. To test it with two emulated phones: `node shared/test-online-turns.js land-ahoy`.
 
 ## Choices
 

@@ -134,10 +134,7 @@ function drawBoard(pen, time) {
   const { world } = game, { height } = fieldOf(world);
   clock += time;
   placeWaitTexts(world);
-  pen.save();
-  pen.scale(1, height / FIELD.height);
-  drawSky(pen);
-  pen.restore();
+  drawOnce(pen, 'sky', height, sheet => { sheet.scale(1, height / FIELD.height); drawSky(sheet); });
 
   pen.fillStyle = CLOUD;
   for (const { x, y } of world.clouds) disc(pen, x, y, 1.75);

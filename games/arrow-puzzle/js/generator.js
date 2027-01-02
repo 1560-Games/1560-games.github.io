@@ -61,19 +61,6 @@ const SHAPES = {
 
 /* ---------- Dice ---------- */
 
-// Dice that always give the same throws for the same starting number (the "seed").
-// The Daily puzzle uses the date as seed, so everyone gets the same puzzle without a server.
-function makeSeededRandom(seed) {
-  return () => {
-    seed = (seed + 0x6D2B79F5) | 0;
-    let mix = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    mix = (mix + Math.imul(mix ^ (mix >>> 7), 61 | mix)) ^ mix;
-    return ((mix ^ (mix >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
-const pickFrom = (list, random) => list[Math.floor(random() * list.length)];
-
 /* ---------- The board ---------- */
 
 // The square next to `cell` in a direction, or -1 at the edge of the board

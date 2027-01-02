@@ -370,15 +370,6 @@ function openMenu() {
   find('resign-button').textContent = t(game.human ? 'giveUp' : position.turn === BLACK ? 'blackGivesUp' : 'whiteGivesUp');
   find('menu-dialog').showModal();
 }
-
-// For buttons that cannot be undone: they ask for a second tap.
-function connectTwoTaps(id, question, action) {
-  find(id).addEventListener('click', () => {
-    const button = find(id);
-    if (button.textContent !== t(question)) { button.textContent = t(question); return; }
-    action();
-  });
-}
 connectTwoTaps('resign-button', 'tapAgain', () => {
   find('menu-dialog').close();
   if (result) return;                                      // the computer just finished the game
@@ -416,10 +407,6 @@ find('new-button').addEventListener('click', () => openNewDialog(game.mode, game
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
 
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
-
 // The buttons on the start screen
 find('statistics-button').addEventListener('click', openStatistics);
 find('statistics-choice').addEventListener('change', event => drawStatistics(event.target.value));
@@ -455,16 +442,6 @@ find('again-button').addEventListener('click', () => {
   if (game.place) find('rematch-button').click();
   else openNewDialog(game.mode);
 });
-
-// Connects a checkbox to a setting.
-function connectOption(id, name) {
-  find(id).checked = settings[name];
-  find(id).addEventListener('change', () => {
-    settings[name] = find(id).checked;
-    save(SETTINGS_KEY, settings);
-    draw();
-  });
-}
 connectOption('show-moves', 'showMoves');
 connectOption('face-each-other', 'faceEachOther');
 

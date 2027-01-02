@@ -15,9 +15,6 @@ const EELS = [
   ['#8a8f9c', '#d5d9e2'], ['#c4493f', '#f5a59d'], ['#2f4f6a', '#86aac8'], ['#8c6d2f', '#d9bf82'], ['#9b4fc0', '#dba9f2'], ['#35707a', '#8fd0d8'], ['#6b3b33', '#c08f86']
 ];
 
-// Always the same "random" number for the same place
-const speckle = (a, b) => { const mixed = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return mixed - Math.floor(mixed); };
-
 function dot(pen, colour, x, y, radius) {
   pen.fillStyle = colour;
   pen.beginPath();

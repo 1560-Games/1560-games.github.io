@@ -164,11 +164,9 @@ function drawBoard(pen, time) {
   pen.stroke();
   pen.setLineDash([]);
 
-  for (const [row, places] of world.rows.entries()) for (const [column, colour] of places.entries()) {
-    if (colour === null) continue;
-    const { x, y } = placeOf(world, row, column);
-    if (y - slide * ROW > -.5) drawBubble(pen, x, y - slide * ROW, colour);
-  }
+  // Hanging bubbles stay the same most of the time
+  if (slide) drawHanging(pen);
+  else drawOnce(pen, 'hanging', world.rows.map((places, row) => placeOf(world, row, 0).x + places.join()).join('/'), drawHanging);
   if (aim !== null && !world.ball && !world.over && !isWaiting) drawAim(pen);
 
   for (const bubble of falling) {
@@ -210,6 +208,15 @@ function write(pen, text, x, y, size) {
   pen.strokeText(text, x, y);
   pen.fillStyle = colours.ink;
   pen.fillText(text, x, y);
+}
+
+function drawHanging(pen) {
+  const { world } = game;
+  for (const [row, places] of world.rows.entries()) for (const [column, colour] of places.entries()) {
+    if (colour === null) continue;
+    const { x, y } = placeOf(world, row, column);
+    if (y - slide * ROW > -.5) drawBubble(pen, x, y - slide * ROW, colour);
+  }
 }
 
 // The dots show the way. On Easy you also see the place where the bubble will hang.

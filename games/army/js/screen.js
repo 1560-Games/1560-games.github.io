@@ -775,14 +775,6 @@ function showEnd() {
 
 const drawScore = () => { find('end-online').textContent = onlineScreen.score(game); };
 
-// For buttons that cannot be undone: they ask for a second tap.
-function connectTwoTaps(id, question, action) {
-  find(id).addEventListener('click', () => {
-    if (find(id).textContent !== t(question)) { find(id).textContent = t(question); return; }
-    action();
-  });
-}
-
 /* ---------- Going from screen to screen ----------
    show() and openAddress() are in online-mode.js, because the address can also be that of an online game. */
 
@@ -827,9 +819,6 @@ find('shuffle-button').addEventListener('click', () => { chosen = notice = null;
 find('save-button').addEventListener('click', saveCurrentSetup);
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
 
 // The start screen
 connectList('mode-list', 'play', mode => {

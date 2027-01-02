@@ -197,7 +197,7 @@ function drawBoard(pen, time) {
   if (isMirrored) { pen.translate(TABLE.width, 0); pen.scale(-1, 1); }
   shake = Math.max(0, shake - time * 4);
   if (shake && !isCalm.matches) pen.translate(Math.sin(shake * 22) * shake * .8, -shake * .8);
-  drawSheet(pen, world);
+  drawOnce(pen, 'table', JSON.stringify(world.plan), sheet => drawTable(sheet, world));
   for (const [name, glow] of glows) { if (glow - time * 5 > 0) glows.set(name, glow - time * 5); else glows.delete(name); }
   drawLights(pen, world);
   drawParts(pen, world, (part, spot) => glows.get(`${part}-${spot}`) ?? 0);

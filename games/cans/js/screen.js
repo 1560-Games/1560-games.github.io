@@ -60,41 +60,9 @@ const onTap = () => {};
 
 /* ---------- Aiming ----------
    Pull back anywhere on the screen and let go: the ball goes the other way.
-   Pull further for a harder shot. Go back to where you began to change your mind.
-   Close to the edge of the screen there is less room to pull. There a shorter pull is full power already. */
+   Pull further for a harder shot. Go back to where you began to change your mind (arcade-pull.js). */
 
-const FULL_PULL = 140, SHORTEST_FULL = 26, LEAST_PULL = 12, EDGE = 14;      // pixels
-let aim = null;                    // { angle, power }, or null
-let pull = null;                   // { pointer, x, y }
 let barrel = -.7;                  // where the cannon points now
-
-// How far the finger can go from here in this direction, before it reaches the edge of the screen
-function roomFrom({ x, y }, right, down) {
-  const far = Math.hypot(right, down), along = (place, way, size) => (Math.abs(way) < 1e-6 ? Infinity : ((way < 0 ? place : size - place) - EDGE) / Math.abs(way / far));
-  return Math.min(along(x, right, innerWidth), along(y, down, innerHeight));
-}
-const fullPull = (from, right, down) => Math.max(SHORTEST_FULL, Math.min(FULL_PULL, roomFrom(from, right, down)));
-
-const letGoOfAim = () => { aim = pull = null; };
-
-find('game').addEventListener('pointerdown', event => {
-  if (event.button !== 0 || !event.isPrimary || event.target.closest('button') || !canPlay()) return;
-  goOn();
-  pull = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
-});
-window.addEventListener('pointermove', event => {
-  if (pull?.pointer !== event.pointerId) return;
-  const right = pull.x - event.clientX, down = pull.y - event.clientY, far = Math.hypot(right, down);
-  aim = far < LEAST_PULL ? null : { angle: turnedRight(Math.atan2(down, right)), power: Math.min(1, (far - LEAST_PULL) / (fullPull(pull, -right, -down) - LEAST_PULL)) };
-});
-window.addEventListener('pointerup', event => {
-  if (pull?.pointer !== event.pointerId) return;
-  const wanted = aim;
-  letGoOfAim();
-  if (wanted && canPlay() && !isWaiting) doShot(wanted);
-});
-window.addEventListener('pointercancel', letGoOfAim);
-window.addEventListener('blur', letGoOfAim);
 
 // A finger that goes to the wrong side aims straight up or straight ahead, whichever is closer
 const turnedRight = angle => (angle > Math.PI / 2 ? .25 : allowedAngle(angle));
@@ -103,6 +71,7 @@ function doShot({ angle, power }) {
   if (game.place) arcadeOnline.say(shotLine(angle, power));
   else shoot(game.world, angle, power).forEach(react);
 }
+const pulling = makePull({ aimOf: (right, down) => turnedRight(Math.atan2(down, right)), shoot: doShot });
 
 // With the keyboard: left and right turn, up and down change the power, Enter shoots
 const keys = new Set();
@@ -128,14 +97,13 @@ function playStep(seconds) {
 
 /* ---------- Small effects ---------- */
 
-let bits = [], smoke = [], lastDots = null;     // glass and stars, clouds, and the way of the shot before
+let lastDots = null;               // the way of the shot before
 
 function onShow() {
-  bits = [];
-  smoke = [];
+  clearBits();
   lastDots = keyAim = null;
   keys.clear();
-  letGoOfAim();
+  pulling.letGo();
   hideBanner();
   lastPushes = new Map();
   if (isWithFriends() && !game.seconds) showBanner(nameOf(game.world.player));
@@ -147,13 +115,13 @@ function onEvent({ type, x, y, angle, balls, par }) {
     const { x: fromX, y: fromY } = CANNON;
     barrel = angle;
     lastDots = [];
-    if (!isCalm.matches) for (let i = 0; i < 7; i++) smoke.push({ x, y, right: Math.cos(angle + (Math.random() - .5)) * 2, down: Math.sin(angle + (Math.random() - .5)) * 2, size: .2 + Math.random() * .25, age: 0 });
+    smokeAt(x, y, { amount: 7, right: Math.cos(angle) * 2, down: Math.sin(angle) * 2 });
     lastDots.push({ x: fromX, y: fromY });
   }
-  if (type === 'puff') for (let i = 0; i < 5; i++) smoke.push({ x, y, right: Math.random() * 2 - 1, down: -Math.random(), size: .25, age: 0 });
+  if (type === 'puff') smokeAt(x, y, { amount: 5 });
   if (type === 'can' || type === 'glass' || type === 'wood') {
     const looks = { can: ['#ffe27a', '#ffffff', '#ff8aa5'], glass: ['#d9f4ff', '#a8def5', '#ffffff'], wood: ['#d9a05f', '#b87a3d', '#8a5a2b'] }[type];
-    if (!isCalm.matches) for (let i = 0; i < 12; i++) bits.push({ x: x + Math.random() * .6 - .3, y: y + Math.random() - .5, right: Math.random() * 6 - 3, down: -Math.random() * 5, look: looks[i % 3], age: 0 });
+    bitsAt(x, y, looks);
   }
   if (type === 'cleared') showBanner(t(balls === 1 ? 'oneBall' : 'allDown'), world.stock !== null ? t('moreBalls', { n: REWARD }) : balls === 1 ? '' : t('balls', { n: balls }) + (par ? `  \u00B7  ${t('par', { n: par })}` : ''));
   if (type === 'enough' && !world.rule.single) showBanner(t('nextOne'), t('balls', { n: balls }));
@@ -175,30 +143,20 @@ const DARK = '#241a36';
 const PIECES = { wood: ['#d9a05f', '#b87a3d', '#6b421d'], stone: ['#a9aebb', '#868c9c', '#4b5060'], glass: ['rgb(190 235 255 / .55)', 'rgb(255 255 255 / .7)', '#5aa5c9'], steel: ['#5b6480', '#7d88a8', '#2b3044'] };
 const CANS = [['#e5486d', '#ffd866'], ['#2f8fe0', '#ffffff'], ['#f0a323', '#ffffff'], ['#2fa866', '#ffe27a'], ['#9458d6', '#ffffff']];
 
-const sheet = document.createElement('canvas');            // the background does not move, so it is drawn once
-let sheetKey = '';
 
 function drawBoard(pen, time) {
   const { world } = game, { width, height, ground } = VIEW, isMoon = world.rule.pull < GRAVITY;
-  const key = [canvas.width, canvas.height, colours.isDark, isMoon].join();
-  if (key !== sheetKey) {
-    sheetKey = key;
-    sheet.width = canvas.width; sheet.height = canvas.height;
-    const back = sheet.getContext('2d');
-    back.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    drawBackground(back, isMoon ? MOON : LOOKS[colours.isDark ? 'dark' : 'light'], isMoon);
-  }
-  pen.drawImage(sheet, 0, 0, width, height);
+  drawOnce(pen, 'background', isMoon, sheet => drawBackground(sheet, isMoon ? MOON : LOOKS[colours.isDark ? 'dark' : 'light'], isMoon));
   pen.save();
   pen.translate(0, height - ground);
-  const now = canShoot(world) && !isWaiting && (!game.place || arcadeOnline.canAct()) ? aim ?? keyAim : null;
+  const now = canShoot(world) && !isWaiting && (!game.place || arcadeOnline.canAct()) ? pulling.aim() ?? keyAim : null;
   if (now) { barrel = allowedAngle(now.angle); drawDots(pen, world, now); }
   trackBall(world, time);
   drawTrail(pen);
   for (const body of world.bodies) drawBody(pen, body);
   drawCannon(pen, now);
   if (world.rule.wind) drawWind(pen, world);
-  moveBits(pen, time);
+  drawBits(pen, time);
   pen.restore();
   drawBanner(pen, time, width, height, .3);
 }
@@ -332,21 +290,6 @@ function drawWind(pen, world) {
   pen.strokeStyle = '#7ff0c4'; pen.lineWidth = .16; pen.lineCap = pen.lineJoin = 'round';
   pen.beginPath(); pen.moveTo(middle, y); pen.lineTo(middle + long, y);
   pen.moveTo(middle + long - way * .22, y - .2); pen.lineTo(middle + long, y); pen.lineTo(middle + long - way * .22, y + .2); pen.stroke();
-}
-
-function moveBits(pen, time) {
-  for (const cloud of smoke) {
-    cloud.age += time; cloud.x += cloud.right * time; cloud.y += cloud.down * time;
-    disc(pen, `rgb(255 255 255 / ${Math.max(0, .7 - cloud.age * 1.1)})`, cloud.x, cloud.y, cloud.size * (1 + cloud.age * 2));
-  }
-  smoke = smoke.filter(({ age }) => age < .6);
-  for (const bit of bits) {
-    bit.age += time; bit.down += 12 * time; bit.x += bit.right * time; bit.y += bit.down * time;
-    pen.globalAlpha = Math.max(0, 1 - bit.age * 1.4);
-    pen.fillStyle = bit.look; pen.fillRect(bit.x - .06, bit.y - .06, .13, .13);
-  }
-  pen.globalAlpha = 1;
-  bits = bits.filter(({ age }) => age < .7);
 }
 
 startArcade();

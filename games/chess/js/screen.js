@@ -527,15 +527,6 @@ function drawWords() {
   if (!game.place) return t('agreeDraw');
   return t(game.offer === -game.human ? 'acceptDraw' : 'offerDraw');
 }
-
-// For buttons that cannot be undone: they ask for a second tap.
-function connectTwoTaps(id, question, action) {
-  find(id).addEventListener('click', () => {
-    const button = find(id);
-    if (button.textContent !== t(question)) { button.textContent = t(question); return; }
-    action();
-  });
-}
 connectTwoTaps('resign-button', 'tapAgain', () => { endGame(game.human ? -game.human : -position.turn, 'resign'); finish(); });
 connectTwoTaps('draw-button', 'tapAgain', () => { endGame(0, 'agreed'); finish(); });   // online this may also be only an offer
 connectTwoTaps('clear-button', 'tapAgainClear', () => { clearStatistics(); openStatistics(); });
@@ -744,10 +735,6 @@ find('accept-button').addEventListener('click', () => { endGame(0, 'agreed'); fi
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
 
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
-
 // The buttons on the start screen
 find('statistics-button').addEventListener('click', openStatistics);
 find('statistics-choice').addEventListener('change', event => drawStatistics(event.target.value));
@@ -792,16 +779,6 @@ find('promote-list').addEventListener('click', event => {
   find('promote-dialog').close();
   play(button.dataset.move, Boolean(find('promote-list').dataset.animate));
 });
-
-// Connects a checkbox to a setting.
-function connectOption(id, name) {
-  find(id).checked = settings[name];
-  find(id).addEventListener('change', () => {
-    settings[name] = find(id).checked;
-    save(SETTINGS_KEY, settings);
-    draw();
-  });
-}
 connectOption('show-moves', 'showMoves');
 connectOption('warn-check', 'warnCheck');
 connectOption('turn-board', 'turnBoard');

@@ -129,9 +129,6 @@ function resizeCanvas() {
 const SIDE = 5;                                // metres of houses around the street
 let ground = null, groundOf = null;           // the picture, and the map it shows
 
-// Always the same "random" number for the same place
-const speckle = (a, b) => { const mixed = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return mixed - Math.floor(mixed); };
-
 function makeGround(map) {
   if (groundOf === map.groups) return;
   groundOf = map.groups;

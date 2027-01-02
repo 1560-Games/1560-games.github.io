@@ -38,7 +38,7 @@ belongs to it, so dark mode and the themes of the app just work.
 4. Copy the folder of a game that looks like it, and change `index.html`, `css/style.css`, `js/levels.js` and
    `js/texts.js`. The order of the colours is the list with `COL_BACKGROUND` in the `.c` file, and the notation of the
    levels is in `decode_params()`. Check in the manual (`puzzles.but`) at which level you must guess, and leave that out.
-5. Run `node shared/check-texts.js --copy`. Add the game to `shared/test-logic.js` and `shared/test-statistics.js`,
+5. Run `node shared/check-texts.js`. Add the game to `shared/test-logic.js` and `shared/test-statistics.js`,
    and run both.
 6. Follow `../playfield-app/README.md` to put it in the app.
 

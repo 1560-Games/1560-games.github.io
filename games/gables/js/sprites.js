@@ -62,19 +62,6 @@ const DIGITS = { ...['XXXX.XX.XX.XXXX', '.X.XX..X..X.XXX', 'XXX..XXXXX..XXX', 'X
 
 /* ---------- From letters to a picture that can be copied quickly ---------- */
 
-function makeSprite(rows, inks = INKS) {
-  const sheet = document.createElement('canvas');
-  sheet.width = Math.max(...rows.map(row => row.length));
-  sheet.height = rows.length;
-  const ink = sheet.getContext('2d');
-  rows.forEach((row, y) => [...row].forEach((letter, x) => {
-    if (letter === '.') return;
-    ink.fillStyle = inks[letter];
-    ink.fillRect(x, y, 1, 1);
-  }));
-  return sheet;
-}
-
 // The coat of a breed on a picture of the cat
 function wearCoat(rows, { marks = '', where }) {
   return rows.map((row, y) => [...row].map((letter, x) => (marks.includes(letter) && where(x, y) ? 'o' : letter)).join(''));

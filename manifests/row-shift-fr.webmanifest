@@ -1,7 +1,7 @@
 {
  "name": "Lignes glissantes",
  "short_name": "Lignes glissantes",
- "description": "Glissez les lignes pour tout remettre en ordre",
+ "description": "Faites glisser les lignes pour tout remettre en ordre",
  "lang": "fr",
  "id": "../games/row-shift/",
  "start_url": "../games/row-shift/?home-screen",

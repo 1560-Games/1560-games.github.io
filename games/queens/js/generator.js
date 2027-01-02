@@ -88,29 +88,6 @@ function findGuarded(shape, queenCells) {
 
 /* ---------- Dice ---------- */
 
-// Dice that always give the same throws for the same starting number (the "seed").
-// The Daily puzzle uses the date as seed, so everyone gets the same puzzle without a server.
-function makeSeededRandom(seed) {
-  return () => {
-    seed = (seed + 0x6D2B79F5) | 0;
-    let mix = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    mix = (mix + Math.imul(mix ^ (mix >>> 7), 61 | mix)) ^ mix;
-    return ((mix ^ (mix >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
-const pickFrom = (list, random) => list[Math.floor(random() * list.length)];
-
-// Returns a shuffled copy of a list (the "Fisher-Yates" shuffle)
-function shuffled(list, random) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 /* ---------- Finding solutions ---------- */
 
 // Would a queen in this row and column be guarded by one that is already in `queens`?

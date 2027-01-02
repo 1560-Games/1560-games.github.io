@@ -164,23 +164,11 @@ const disc = (pen, look, x, y, radius) => {
   pen.fill();
 };
 
-// The ground does not change during a hole, so it is drawn once on a second sheet, and then copied for every picture
-const groundSheet = document.createElement('canvas');
-let groundKey = '';
-
 function drawBoard(pen, time) {
   const { world } = game, { width, height } = boardSize(), hole = holeOf(world), look = LOOKS[colours.isDark ? 'dark' : 'light'];
   const left = (width - hole.wide) / 2, top = (height - hole.high) / 2;
-  const key = [world.course, world.seed, world.number, canvas.width, canvas.height, colours.isDark].join();
-  if (groundKey !== key) {
-    groundKey = key;
-    groundSheet.width = canvas.width;
-    groundSheet.height = canvas.height;
-    const groundPen = groundSheet.getContext('2d');
-    groundPen.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    drawGround(groundPen, hole, look, left, top, width, height);
-  }
-  pen.drawImage(groundSheet, 0, 0, width, height);
+  // The ground does not change during a hole
+  drawOnce(pen, 'ground', [world.course, world.seed, world.number].join(), sheet => drawGround(sheet, hole, look, left, top, width, height));
 
   pen.save();
   pen.translate(left, top);

@@ -1,7 +1,7 @@
 {
  "name": "Wortsalat",
  "short_name": "Wortsalat",
- "description": "Bring die Buchstaben in Ordnung",
+ "description": "Ordne die Buchstaben",
  "lang": "de",
  "id": "../games/word-scramble/",
  "start_url": "../games/word-scramble/?home-screen",

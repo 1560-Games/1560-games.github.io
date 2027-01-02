@@ -22,18 +22,6 @@ function readStatistics() {
 const addToStatistics = finished => save(STATISTICS_KEY, [...readStatistics(), finished]);
 const clearStatistics = () => save(STATISTICS_KEY, []);
 
-// Counts a list of games as won, drawn and lost, seen from one side.
-// `sideOf` tells which side that is: the player, or simply white.
-function countResults(games, sideOf = finished => finished.human) {
-  const count = { won: 0, drawn: 0, lost: 0 };
-  for (const finished of games) {
-    if (!finished.winner) count.drawn++;
-    else if (finished.winner === sideOf(finished)) count.won++;
-    else count.lost++;
-  }
-  return count;
-}
-
 // Everything for the statistics screen. `wanted` says which games to count, for example
 // { rules: 'russian' }, or {} for all games.
 function makeStatistics(wanted = {}, list = readStatistics()) {
@@ -61,4 +49,4 @@ function makeStatistics(wanted = {}, list = readStatistics()) {
 }
 
 // Only for the tests, which run in Node.js instead of a browser
-if (typeof module !== 'undefined') module.exports = { countResults, makeStatistics };
+if (typeof module !== 'undefined') module.exports = { makeStatistics };

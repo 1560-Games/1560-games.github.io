@@ -34,19 +34,6 @@ const MAKE24_WITHOUT = { age14: ['plus', 'minus'], age16: ['plus', 'minus', 'tim
 
 /* ---------- Dice ---------- */
 
-// Dice that always give the same throws for the same starting number (the "seed").
-// The Daily puzzle uses the date and the age as seed, so everyone gets the same puzzle without a server.
-function makeSeededRandom(seed) {
-  return () => {
-    seed = (seed + 0x6D2B79F5) | 0;
-    let mix = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    mix = (mix + Math.imul(mix ^ (mix >>> 7), 61 | mix)) ^ mix;
-    return ((mix ^ (mix >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
-
-const pickFrom = (list, random) => list[Math.floor(random() * list.length)];
-
 // Takes some things from a list, never the same place twice
 function takeFrom(list, amount, random) {
   const left = [...list];

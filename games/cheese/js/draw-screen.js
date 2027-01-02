@@ -25,9 +25,6 @@ const LANDS = [
 const LAND_LONG = 450;             // metres
 const RIND = '#f3b33d', RIND_DARK = '#d98f22', RIND_LIGHT = '#ffd673', INSIDE = '#ffe08a', WAX = '#d8343f', GRAPE = '#7a3fa8', INKY = '#33224a';
 
-// Always the same "random" number for the same place
-const speckle = (a, b) => { const mixed = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return mixed - Math.floor(mixed); };
-
 let eye = { x: 0, z: 0, wide: 9, bend: 0, dip: 0 };
 
 // size: how long one lane is at that distance

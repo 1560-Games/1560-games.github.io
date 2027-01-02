@@ -30,18 +30,6 @@ function clearStatistics() {
   try { localStorage.removeItem(STATISTICS_KEY); } catch { /* no storage */ }
 }
 
-// Counts a list of games as won, drawn and lost, seen from one side.
-// `sideOf` tells which side that is: the player, or simply white.
-function countResults(games, sideOf = finished => finished.human) {
-  const count = { won: 0, drawn: 0, lost: 0 };
-  for (const finished of games) {
-    if (!finished.winner) count.drawn++;
-    else if (finished.winner === sideOf(finished)) count.won++;
-    else count.lost++;
-  }
-  return count;
-}
-
 // Everything for the statistics screen. `clock` is 'all', 'with' or 'without'.
 function makeStatistics(clock = 'all') {
   const games = readStatistics().filter(finished => clock === 'all' || (clock === 'with') === Boolean(finished.clock));
@@ -118,4 +106,4 @@ function estimateRating(list = readStatistics()) {
 }
 
 // Only for the tests, which run in Node.js instead of a browser
-if (typeof module !== 'undefined') module.exports = { countResults, expectedPoints, estimateRating };
+if (typeof module !== 'undefined') module.exports = { expectedPoints, estimateRating };

@@ -33,16 +33,6 @@ function personNow() {
 
 /* ---------- Drawing ---------- */
 
-// Only replaces the HTML when it is different, so that nothing flickers
-function fill(id, html) {
-  const element = find(id);
-  if (element.dataset.shown === html) return false;
-  const focus = element.contains(document.activeElement) ? document.activeElement.dataset : null;
-  element.innerHTML = element.dataset.shown = html;
-  if (focus) for (const name of Object.keys(focus)) [...element.querySelectorAll('button')].find(button => button.dataset[name] === focus[name])?.focus();
-  return true;
-}
-
 // The part of the island that is on the screen, in the measures of draw.js
 function frameOf(table) {
   const { fields } = rules.islandOf(table), xs = fields.map(({ x }) => x), ys = fields.map(({ y }) => y), room = 72, aside = 92;

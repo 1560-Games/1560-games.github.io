@@ -79,10 +79,15 @@ const rise = (name, x, y, text) => bits.push({ x, y, right: 0, down: -1, name, t
 
 function drawBoard(pen, time) {
   const { world } = game, { width, height } = boardSize(), season = seasonOf(world, world.day), look = LOOKS[season];
-  drawSky(pen, world, look, width, time);
+  // The farm only changes when you do something
+  drawOnce(pen, 'farm', JSON.stringify([world.seed, world.rule, world.day, world.tiles, world.animals, document.documentElement.lang]), sheet => {
+    drawSky(sheet, world, look, width);
+    sheet.translate(SIDE, TOP);
+    world.tiles.forEach((tile, place) => drawTile(sheet, world, tile, place % world.rule.wide, Math.floor(place / world.rule.wide), look));
+  });
+  pen.lineCap = pen.lineJoin = 'round';
   pen.save();
   pen.translate(SIDE, TOP);
-  world.tiles.forEach((tile, place) => drawTile(pen, world, tile, place % world.rule.wide, Math.floor(place / world.rule.wide), look));
   if (cursor !== null) { pen.strokeStyle = '#ffffff'; pen.lineWidth = .08; pen.strokeRect(cursor % world.rule.wide + .06, Math.floor(cursor / world.rule.wide) + .06, .88, .88); }
   pen.restore();
   if (weatherOf(world, world.day) === 'rain') drawRain(pen, width, height, colours.clock += time);
@@ -104,7 +109,7 @@ function drawBoard(pen, time) {
   drawBanner(pen, time, width, height, .35);
 }
 
-function drawSky(pen, world, look, width, time) {
+function drawSky(pen, world, look, width) {
   const weather = weatherOf(world, world.day), isGrey = weather !== 'sun', sky = pen.createLinearGradient(0, 0, 0, TOP - .8);
   sky.addColorStop(0, isGrey ? '#a9b4c4' : look.sky[0]); sky.addColorStop(1, look.sky[1]);
   pen.lineCap = pen.lineJoin = 'round';

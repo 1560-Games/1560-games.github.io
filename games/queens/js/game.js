@@ -30,7 +30,6 @@ const MODES = {
   knight:  { about: 'aboutKnight', levels: KNIGHT_LEVELS, rules: { knight: true }, variant: true },
   two:     { about: 'aboutTwo', levels: TWO_LEVELS, rules: { perGroup: 2 }, variant: true }
 };
-const isMode = name => Object.hasOwn(MODES, name);
 
 // Everything about the current game. It stays null until a game is loaded or made.
 let game = null;
@@ -132,12 +131,6 @@ function undo() {
   return move[0][0];
 }
 
-// One second of playing has passed.
-function tick() {
-  game.seconds++;
-  if (game.seconds % 10 === 0) saveGame();
-}
-
 /* ---------- Hints ---------- */
 
 // Finds out what the player could do next, and why. Returns:
@@ -191,18 +184,6 @@ function explainTwo({ reason, groups, into, remove, queens }) {
 
 /* ---------- Best times ---------- */
 
-// Stores the time if it is the fastest for this level. Games with hints do not count.
-// Returns the best time so far in seconds, or undefined.
-function updateBest() {
-  const best = load(BEST_KEY) || {};
-  const key = `${game.mode}-${game.level}`;
-  if (!game.hints && !(best[key] <= game.seconds)) {
-    best[key] = game.seconds;
-    save(BEST_KEY, best);
-  }
-  return best[key];
-}
-
 /* ---------- Statistics ----------
    What the statistics page shows, see statistics-page.js. Clearing it also forgets the best times,
    because they are on that page too. */
@@ -211,8 +192,3 @@ const makeStatistics = () => ({
   facts: puzzleFacts(),
   tables: modeTables({ columnsOf: () => ['solved', 'bestTime', 'averageTime'], bestOf: bestTimeOf })
 });
-
-function clearStatistics() {
-  save(STATISTICS_KEY, []);
-  save(BEST_KEY, {});
-}

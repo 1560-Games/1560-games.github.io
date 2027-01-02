@@ -522,15 +522,6 @@ function drawRules() {
   find('how-list').innerHTML = parts.filter(Boolean).map(key => `<li>${t(key)}</li>`).join('');
 }
 
-// For buttons that cannot be undone: they ask for a second tap.
-function connectTwoTaps(id, question, action) {
-  find(id).addEventListener('click', () => {
-    const button = find(id);
-    if (button.textContent !== t(question)) { button.textContent = t(question); return; }
-    action();
-  });
-}
-
 function stopGame(winner, reason) {
   find('menu-dialog').close();
   clearPlans();
@@ -640,10 +631,6 @@ find('accept-button').addEventListener('click', () => stopGame(0, 'agreed'));
 find('home-button').addEventListener('click', () => show('home'));
 find('menu-button').addEventListener('click', openMenu);
 
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
-
 // The buttons on the start screen
 find('statistics-button').addEventListener('click', openStatistics);
 find('statistics-choice').addEventListener('change', event => drawStatistics(event.target.value));
@@ -680,16 +667,6 @@ find('again-button').addEventListener('click', () => {
   if (game.place) find('rematch-button').click();
   else openNewDialog(game.mode);
 });
-
-// Connects a checkbox to a setting.
-function connectOption(id, name) {
-  find(id).checked = settings[name];
-  find(id).addEventListener('change', () => {
-    settings[name] = find(id).checked;
-    save(SETTINGS_KEY, settings);
-    draw();
-  });
-}
 connectOption('show-moves', 'showMoves');
 connectOption('show-numbers', 'showNumbers');
 connectOption('turn-board', 'turnBoard');

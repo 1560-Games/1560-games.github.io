@@ -2,20 +2,12 @@
   Test Tubes, Copyright (C) 2026 the 1560 Games contributors
   SPDX-License-Identifier: GPL-3.0-or-later (free software, see LICENSE.txt)
 
-  screen.js: everything you see and touch.
-  The pattern is always the same: a tap calls a function in game.js,
-  then draw() brings the whole screen up to date. So there is one place
-  that decides how the screen looks.
+  screen.js: everything you see and touch on the board. What this game shares with our other first puzzles is in
+  shared/puzzle-screen.js: the start screen, the clock, the pop-ups, and draw(), which calls drawPuzzle() here.
 */
-
-const find = id => document.getElementById(id);
 
 let selected = null;     // the tube to pour from, after the first tap
 let focused = 0;         // the tube for the keyboard
-let hint = null;         // the hint on the screen, see findHint() in game.js
-let making = false;      // true while a new puzzle is being made
-let makeNumber = 0;      // goes up with every request, so an outdated puzzle can be ignored
-let view = 'home';       // 'home' or the name of a mode, see MODES in game.js
 
 /* ---------- Building the tubes ---------- */
 
@@ -63,22 +55,14 @@ function describeTube(tube, hidden) {
 
 /* ---------- Drawing ---------- */
 
-function draw() {
+const INFO_TEXTS = ['level-text', 'pours-text', 'time-text'];
+
+// A new drawing ends the film of the pouring, see stopPour()
+function beforeDraw() {
   stopPour();
-  find('home').hidden = view !== 'home';
-  find('game').hidden = view === 'home';
-  if (view === 'home') return drawHome();
+}
 
-  find('mode-title').textContent = t(view);
-  find('cover').hidden = !making;
-  find('board').hidden = making;
-  for (const id of ['undo-button', 'hint-button', 'new-button', 'menu-button']) find(id).disabled = making;
-  find('new-button').hidden = Boolean(MODES[view].daily);
-  if (making) {
-    for (const id of ['level-text', 'pours-text', 'time-text']) find(id).textContent = '';
-    return;
-  }
-
+function drawPuzzle() {
   buildBoard(game.tubes.length);
   find('board').style.setProperty('--layers', heightNow());
   const [from, to] = hint?.pour ?? [];
@@ -106,72 +90,10 @@ function draw() {
       (i === from ? ', ' + t('pourFrom') : i === to ? ', ' + t('pourInto') : ''));
   });
 
-  find('board').classList.toggle('solved', game.finished);
-  find('undo-button').disabled = game.finished || !game.history.length;
-  find('hint-button').disabled = game.finished;
-  find('hint-button').setAttribute('aria-pressed', Boolean(hint));
-  find('hint-text').textContent = t(hint ? 'doIt' : 'hint');
-  find('level-text').textContent = t(game.level);
   find('pours-text').textContent = t('pours', { n: game.history.length });
-  drawTime();
-}
-
-function drawTime() {
-  find('time-text').textContent = formatTime(game.seconds);
-  find('time-text').setAttribute('aria-label', t('timePlayed', { time: formatTime(game.seconds) }));
-}
-
-// The start screen: one row per mode, with a play button that continues or starts.
-// The variants get the same rows in a pop-up, so that the start screen stays short.
-// "New" is only there when a saved game would be replaced.
-function drawHome() {
-  const rows = modes => modes.map(mode => {
-    const { about, daily } = MODES[mode];
-    const name = t(mode);
-    const saved = readSavedGame(mode), goesOn = Boolean(saved) && !saved.finished;
-    const text = daily ? describeDaily(saved) : goesOn ? describeSaved(saved) : t(about);
-    return `<li class="mode">
-      <div><h2>${name}</h2><p>${text}</p></div>
-      ${goesOn && !daily ? `<button class="new" data-new="${mode}" aria-label="${t('newGameIn', { name })}">${t('new')}</button>` : ''}
-      <button class="play" data-play="${mode}" aria-label="${t(goesOn ? 'continueMode' : 'playMode', { name })}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
-      </button>
-    </li>`;
-  }).join('');
-
-  const variants = Object.keys(MODES).filter(mode => MODES[mode].variant);
-  find('mode-list').innerHTML = rows(Object.keys(MODES).filter(mode => !MODES[mode].variant));
-  find('variant-list').innerHTML = rows(variants);
-  find('variants-text').textContent = variants.map(mode => t(mode)).join(', ');
-}
-
-// Where you were, for example "Medium, 3:12"
-const describeSaved = saved => `${t(saved.level)}, ${formatTime(saved.seconds)}`;
-
-// For example "Wednesday, Medium" or "Solved in 6:40, next one tomorrow"
-function describeDaily(saved) {
-  if (saved?.finished) return t('solvedNextTomorrow', { time: formatTime(saved.seconds) });
-  return `${weekdayName()}, ${saved ? describeSaved(saved) : t(dailyLevel())}`;
-}
-
-let messageTimer;
-// Shows a short message below the board. It goes away after a few seconds, unless `stay` is true.
-function say(text, stay = false) {
-  find('message').textContent = text;
-  clearTimeout(messageTimer);
-  if (!stay) messageTimer = setTimeout(() => { find('message').textContent = ''; }, 5000);
 }
 
 /* ---------- Actions ---------- */
-
-const canPlay = () => view !== 'home' && !making && Boolean(game) && !game.finished;
-
-// Takes the hint off the screen
-function dropHint() {
-  if (!hint) return;
-  hint = null;
-  say('');
-}
 
 // The first tap picks a tube, the second tap pours. A second tap on water that
 // cannot be poured picks that tube instead.
@@ -313,37 +235,6 @@ async function showPour(from, to, amount) {
   await main.finished.then(() => { if (film.includes(main)) stopPour(); }, () => {});
 }
 
-// Makes a puzzle and starts it.
-async function makeAndStart(mode, level, date) {
-  const myNumber = ++makeNumber;
-  making = true;
-  hint = null;
-  say('');
-  show(mode);
-  // A short wait gives the browser time to show "Making your puzzle" first.
-  await new Promise(resolve => setTimeout(resolve, 50));
-  const puzzle = await makePuzzle(MODES[mode].levels[level], date);
-  if (myNumber !== makeNumber) return;  // the player went back in the meantime
-  startGame(puzzle, mode, level, date);
-  making = false;
-  selected = null;
-  focused = 0;
-  draw();
-}
-
-let dialogMode;  // the mode the New game pop-up is open for
-
-function openNewDialog(mode) {
-  dialogMode = mode;
-  find('new-title').textContent = t('newGameIn', { name: t(mode) });
-  find('level-list').innerHTML = Object.entries(MODES[mode].levels).map(([id, level]) =>
-    `<button data-level="${id}"><b>${t(id)}</b><small>${level.height ? t('layersHigh', { n: level.height }) + ', ' : ''}${t(level.about, { n: level.colours })}</small></button>`).join('');
-  // Only warn when there is something to lose
-  const old = readSavedGame(mode);
-  find('new-warning').hidden = !old || old.finished || !old.history.length;
-  find('new-dialog').showModal();
-}
-
 // Adds the least possible number of pours to the pop-up. Working that out can take a few seconds on a phone.
 async function showFewest(text) {
   const solved = game;
@@ -353,68 +244,6 @@ async function showFewest(text) {
   if (solved.fewest === null || find('win-text').textContent !== text) return;
   find('win-text').textContent = text + ' ' + (solved.history.length <= solved.fewest ? t('fewestReached') : t('fewestPours', { n: solved.fewest }));
 }
-
-function showResult() {
-  const best = updateBest(), { daily } = MODES[game.mode];
-  let text = t('levelInTime', { level: t(game.level), time: formatTime(game.seconds) }) +
-    `, ${t('pours', { n: game.history.length })}` + (game.hints ? `, ${t('hints', { n: game.hints })}.` : '.') + (daily ? ' ' + t('newPuzzleTomorrow') : '');
-  if (best === game.seconds && !game.hints) text += ' ' + t('yourBestTime');
-  else if (best !== undefined) text += ' ' + t('yourBest', { time: formatTime(best) });
-  find('win-text').textContent = text;
-  showFewest(text);
-  find('again-button').textContent = t(daily ? 'backToStart' : 'playAnother');
-  find('win-dialog').showModal();
-}
-
-/* ---------- Going from screen to screen ----------
-   The part of the address after # holds the screen, for example index.html#classic.
-   That makes the Back button of the phone go to the start screen instead of
-   closing the game. */
-
-let openedFromHome = false; // is there a start screen behind us in the browser's history?
-
-function show(name) {
-  const hash = name === 'home' ? '' : '#' + name;
-  if (view !== name) {
-    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-    dropHint();
-    if (name === 'home') {                      // leaving a game: save it, forget unfinished work
-      if (!making) saveGame();
-      making = false;
-      makeNumber++;
-    }
-    const cameFromHome = view === 'home';
-    view = name;
-    scrollTo(0, 0);
-    if (location.hash !== hash) {
-      if (name === 'home' && openedFromHome) history.back();
-      else if (name === 'home') location.replace('#');
-      else location.hash = hash;
-      openedFromHome = name !== 'home' && cameFromHome;
-    }
-  }
-  draw();
-}
-
-// Opens the saved game of a mode.
-function continueGame(mode) {
-  const saved = readSavedGame(mode);
-  if (!saved) return show('home');
-  making = false;
-  makeNumber++;
-  game = saved;
-  selected = null;
-  focused = 0;
-  show(mode);
-}
-
-// The browser calls this after Back or Forward.
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === view || (!name && view === 'home')) return; // we did this ourselves
-  if (isMode(name)) continueGame(name);
-  else show('home');
-});
 
 /* ---------- Taps on the tubes ---------- */
 
@@ -427,65 +256,6 @@ find('board').addEventListener('click', event => {
 /* ---------- Buttons ---------- */
 
 find('undo-button').addEventListener('click', () => undoPours());
-find('hint-button').addEventListener('click', askHint);
-find('new-button').addEventListener('click', () => openNewDialog(game.mode));
-find('home-button').addEventListener('click', () => show('home'));
-find('menu-button').addEventListener('click', () => {
-  find('restart-button').textContent = t('restartPuzzle');
-  find('restart-button').disabled = game.finished || !game.history.length;
-  find('mystery-rule').hidden = !MODES[view].mystery;
-  find('menu-dialog').showModal();
-});
-
-find('level-list').addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  find('new-dialog').close();
-  makeAndStart(dialogMode, button.dataset.level);
-});
-
-for (const button of document.querySelectorAll('[data-close]')) {
-  button.addEventListener('click', () => button.closest('dialog').close());
-}
-
-find('again-button').addEventListener('click', () => {
-  find('win-dialog').close();
-  if (MODES[game.mode].daily) show('home');
-  else openNewDialog(game.mode);
-});
-
-// The buttons on the start screen and in the Variants pop-up
-function tapHome(event) {
-  const button = event.target.closest('button');
-  if (!button) return;
-  if (button.id === 'statistics-button') return openStatistics(draw);     // in statistics-page.js
-  if (button.id === 'variants-button') return find('variants-dialog').showModal();
-  const mode = button.dataset.play || button.dataset.new;
-  const saved = readSavedGame(mode);
-  if (button.dataset.play && saved && (MODES[mode].daily || !saved.finished)) continueGame(mode);
-  else if (MODES[mode].daily) makeAndStart(mode, dailyLevel(), today());
-  else openNewDialog(mode);
-}
-find('home').addEventListener('click', tapHome);
-find('variant-list').addEventListener('click', tapHome);
-
-// This throws work away, so it asks for a second tap. The clock goes on, so it is no trick for a best time.
-find('restart-button').addEventListener('click', () => {
-  const button = find('restart-button'), question = t('restartSure');
-  if (button.textContent !== question) { button.textContent = question; return; }
-  find('menu-dialog').close();
-  undoPours(game.history.length);
-});
-
-// Connects a checkbox to a setting.
-function connectOption(id, name) {
-  find(id).checked = settings[name];
-  find(id).addEventListener('change', () => {
-    settings[name] = find(id).checked;
-    save(SETTINGS_KEY, settings);
-    draw();
-  });
-}
 connectOption('show-signs', 'showSigns');
 
 /* ---------- Keyboard, for playing on a computer ---------- */
@@ -512,25 +282,30 @@ document.addEventListener('keydown', event => {
   }
 });
 
-/* ---------- The clock ---------- */
+/* ---------- What puzzle-screen.js asks for ---------- */
 
-// Counts only while you can really play: no pop-up open and the page visible.
-setInterval(() => {
-  if (!canPlay() || document.hidden || document.querySelector('dialog[open]')) return;
-  tick();
-  drawTime();
-}, 1000);
+const makeFor = (mode, level, date) => makePuzzle(MODES[mode].levels[level], date);
+const describeLevel = ({ about, height, colours }) => (height ? t('layersHigh', { n: height }) + ', ' : '') + t(about, { n: colours });
+function resultParts() {
+  return [t('pours', { n: game.history.length }), ...(game.hints ? [t('hints', { n: game.hints })] : [])];
+}
 
-// Save when the player switches to another app. Android may close us after that.
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && view !== 'home' && !making) saveGame();
-  if (!document.hidden && view === 'home') draw();   // there may be a new Daily puzzle
-});
+function resetScreen() {
+  selected = null;
+  focused = 0;
+}
 
-/* ---------- Start ---------- */
+function restart() {
+  undoPours(game.history.length);
+}
 
-// Normally the start screen, or straight into a game when the address says so
-useLanguage(draw);      // see language.js; every text is ready after this
-const wanted = location.hash.slice(1);
-if (isMode(wanted)) continueGame(wanted);
-else draw();
+// The pop-up is open already while the phone counts the fewest pours
+function afterResult(text) {
+  showFewest(text);
+}
+
+function prepareMenu() {
+  find('mystery-rule').hidden = !MODES[view].mystery;
+}
+
+startPuzzleScreen();

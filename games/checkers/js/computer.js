@@ -235,21 +235,13 @@ function makeComputer(rules) {
   return { choose, evaluate, positionsLooked: () => looked };
 }
 
-/* ---------- Thinking in the background ----------
-   Thinking takes a second or two. On the page itself, everything would freeze meanwhile. A Worker
-   runs beside the page. Normally you give it the address of a file, but browsers refuse that when
-   index.html is opened by double-click. So we make its code from the functions we already have:
-   writing a function between ${ } gives its source text. */
+/* ---------- Asking the computer ----------
+   See askWorker() in shared/duel.js */
 
-let worker = null;
-
-function makeWorker() {
-  const code = `
+const workerCode = () => `
     const rules = (${makeRules})();
     const computer = (${makeComputer})(rules);
     onmessage = ({ data }) => postMessage((${answer})(rules, computer, data));`;
-  return new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
-}
 
 // Replays the game, so that the computer knows the position and its history, and chooses a move.
 function answer(rules, computer, { game, settings }) {
@@ -261,24 +253,11 @@ function answer(rules, computer, { game, settings }) {
 // Asks for a move. `game` holds the rules, the goal and the moves so far, see game.js.
 // Use it with await: the answer is a move like '32-28'.
 function askComputer({ rules: name, goal, moves }, settings) {
-  const question = { game: { rules: name, goal, moves }, settings };
-  return new Promise(resolve => {
-    // Without a worker the game still works, but the page freezes while the computer thinks
-    const withoutWorker = () => setTimeout(() => resolve(answer(rules, makeComputer(rules), question)), 50);
-    try {
-      worker ??= makeWorker();
-      worker.onmessage = ({ data }) => resolve(data);
-      worker.onerror = withoutWorker;
-      worker.postMessage(question);
-    } catch { withoutWorker(); }
-  });
+  return askWorker({ game: { rules: name, goal, moves }, settings });
 }
 
-// Ends the thinking at once. The answer never comes, and the next question starts a new worker.
-function stopComputer() {
-  worker?.terminate();
-  worker = null;
-}
+// Without a worker, see shared/duel.js
+const answerHere = question => answer(rules, makeComputer(rules), question);
 
 // Only for the tests, which run in Node.js instead of a browser
 if (typeof module !== 'undefined') module.exports = { COMPUTER_LEVELS, makeComputer };

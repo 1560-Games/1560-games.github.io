@@ -29,7 +29,6 @@ const MODES = {
   shapes:  { about: 'aboutShapes', levels: SHAPE_LEVELS, withShape: true },
   mistakes: { about: 'aboutMistakes', levels: LEVELS, mistakes: 3 }
 };
-const isMode = name => Object.hasOwn(MODES, name);
 
 // Everything about the current game. It stays null until a game is loaded or made.
 let game = null;
@@ -81,7 +80,7 @@ function startGame({ cols, rows, inside, arrows }, mode, level, date) {
 
 // Puts all arrows back. The clock and the hints stay, so it is no trick for a best time.
 // The wrong taps stay too, except where they are counted: there you get all your chances back.
-function restart() {
+function putAllBack() {
   game.gone = [];
   if (mistakesAllowed()) game.bumps = 0;
   game.lost = false;
@@ -127,12 +126,6 @@ function tapArrow(number) {
   return ahead;
 }
 
-// One second of playing has passed.
-function tick() {
-  game.seconds++;
-  if (game.seconds % 10 === 0) saveGame();
-}
-
 // The number of an arrow that can leave now. We pick the one that most others are waiting for.
 function findHint() {
   const left = arrowsLeft(), ahead = left.map(lookAhead);
@@ -141,18 +134,6 @@ function findHint() {
 }
 
 /* ---------- Best times ---------- */
-
-// Stores the time if it is the fastest for this level. Games with hints do not count.
-// Returns the best time so far in seconds, or undefined.
-function updateBest() {
-  const best = load(BEST_KEY) || {};
-  const key = `${game.mode}-${game.level}`;
-  if (!game.hints && !(best[key] <= game.seconds)) {
-    best[key] = game.seconds;
-    save(BEST_KEY, best);
-  }
-  return best[key];
-}
 
 /* ---------- Statistics ----------
    What the statistics page shows, see statistics-page.js. Clearing it also forgets the best times,
@@ -166,8 +147,3 @@ const makeStatistics = () => ({
     bestOf: bestTimeOf
   })
 });
-
-function clearStatistics() {
-  save(STATISTICS_KEY, []);
-  save(BEST_KEY, {});
-}

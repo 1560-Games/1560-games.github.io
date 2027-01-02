@@ -34,8 +34,9 @@
 .mark6 { stroke: var(--mark6); --mark: var(--mark6); }
 #marks line { opacity: .85; }
 #marks .now { stroke: var(--own); opacity: .4; }
-#ring { r: .46px; fill: none; stroke: var(--own); stroke-width: .09; animation: breathe .8s ease-in-out infinite alternate; }
-@keyframes breathe { to { r: .38px; } }
+/* It gets smaller with scale and not with r: then the browser does not have to lay out the whole grid again for every picture */
+#ring { r: .46px; fill: none; stroke: var(--own); stroke-width: .09; transform-box: fill-box; transform-origin: center; will-change: transform; animation: breathe .8s ease-in-out infinite alternate; }
+@keyframes breathe { to { transform: scale(.83); } }
 #grid .left { fill: var(--on-accent); paint-order: stroke; stroke: var(--accent); stroke-width: .42px; stroke-linejoin: round; animation: glow .6s ease-out backwards; }
 @keyframes glow { from { stroke-width: 0; } }
 @media (prefers-reduced-motion: reduce) { #ring, #grid .left { animation: none; } }

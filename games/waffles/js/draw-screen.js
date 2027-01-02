@@ -25,9 +25,6 @@ sheet.height = HIGH;
 const ink = sheet.getContext('2d');
 const block = (pen, colour, x, y, w, h) => { pen.fillStyle = colour; pen.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-// Always the same "random" number for the same place
-const speckle = (a, b) => { const mixed = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return mixed - Math.floor(mixed); };
-
 // The middle of a tile, in pixels
 const middle = tiles => tiles * TILE + TILE / 2;
 
@@ -89,16 +86,6 @@ function groundFor(world) {
 }
 
 /* ---------- Everything that moves ---------- */
-
-function pixelText(pen, text, x, y, colour) {
-  const letters = String(text), left = Math.round(x - letters.length * 2);
-  for (const [paint, moves] of [[INKS.K, [[-1, 0], [1, 0], [0, -1], [0, 1]]], [colour, [[0, 0]]]]) {
-    pen.fillStyle = paint;
-    [...letters].forEach((letter, i) => [...DIGITS[letter]].forEach((dot, at) => {
-      if (dot === 'X') for (const [a, b] of moves) pen.fillRect(left + i * 4 + at % 3 + a, Math.round(y) + Math.floor(at / 3) + b, 1, 1);
-    }));
-  }
-}
 
 function pixelCircle(pen, x, y, radius, colour, dotted) {
   const dots = Math.ceil(radius * 6.3);
