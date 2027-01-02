@@ -50,11 +50,11 @@
 .office [data-go] { cursor: pointer; outline: none; }
 .office [data-go]:focus-visible { filter: brightness(1.5) drop-shadow(0 0 3px var(--accent)); }
 .office-owl { color: #05070c; filter: drop-shadow(0 0 1px #ff8f4a) drop-shadow(0 0 3px rgb(255 110 60 / .9)); }
-.tape { animation: tape 70s linear infinite; }
+.tape { animation: tape 70s steps(1050) infinite; }
 @keyframes tape { to { transform: translateX(-1700px); } }
-.pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.8s ease-out infinite; }
+.pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.8s steps(27) infinite; }
 @keyframes pulse { from { transform: scale(.3); } to { transform: scale(1.5); opacity: 0; } }
-.busy-part { animation: busy 1.4s ease-in-out infinite alternate; }
+.busy-part { animation: busy 1.4s steps(21) infinite alternate; }
 @keyframes busy { to { opacity: .45; } }
 
 /* What you tapped, close by */
@@ -114,7 +114,13 @@
 
 /* The world map */
 .world-panel { padding: 6px 4px 8px; border-left: 0; }
-.world { display: block; width: 100%; touch-action: manipulation; }
+.world-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+/* Twice as large as the phone is wide: you swipe through the world, and the signs stay easy to tap */
+.world { display: block; height: clamp(230px, 44vh, 360px); width: auto; aspect-ratio: 364 / 184; touch-action: manipulation; }
+.whole .world { width: 100%; height: auto; }
+.hq-look .world-size { float: right; margin: 4px 8px 0; min-height: 44px; padding: 4px 12px; background: var(--peer); border: 1px solid var(--accent); border-radius: 3px; color: var(--accent); font-size: 13px; font-weight: 700; }
+.world-panel summary { margin: 4px 8px 0; display: list-item; line-height: 44px; font-size: 14px; color: var(--ink-soft); cursor: pointer; }
+
 .region { cursor: pointer; outline: none; }
 .region path { fill: #26313e; stroke: #05080f; stroke-width: .7; stroke-linejoin: round; }
 .region.half path { fill: #33504f; }
@@ -222,6 +228,12 @@
 #moment-dialog { text-align: center; }
 .moment-owl { width: 110px; height: 110px; margin: 0 auto 8px; display: block; color: var(--glow); filter: drop-shadow(0 0 8px rgb(70 240 208 / .5)); }
 
+/* Room enough for the whole world */
+@media (min-width: 600px) {
+  .world { width: 100%; height: auto; }
+  .hq-look .world-size { display: none; }
+}
+
 /* ---------- Low and narrow screens ---------- */
 @media (max-height: 539px) {
   .hq { height: auto; min-height: 100%; grid-template-rows: auto auto 420px auto; }
@@ -232,3 +244,11 @@
   .trade { grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 3px; font-size: 13px; }
   .row-chart { width: 44px; }
 }
+
+/* The test controls */
+.test-page { display: grid; gap: 10px; }
+.test-cash { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.test-cash input { flex: 1; min-width: 0; min-height: 44px; padding: 4px 10px; background: #0a0f14; border: 1px solid var(--accent); border-radius: 3px; color: var(--glow); font: 700 19px/1 var(--screen); }
+.test-page .choices { margin-top: 9px; }
+.test-page .stepper + .stepper { margin-top: 6px; }
+.test-page .stepper button:disabled { opacity: .35; }

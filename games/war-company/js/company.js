@@ -132,12 +132,15 @@ function trade(company, id, count) {
   pay(company, -count * price);
   if (!holding.count) delete company.shares[id];
   if (COMPANIES[id].type !== 'rival' || sharesOf(company, id) <= 50) return false;
+  // The offers on the table stay until the end of the week: that is when the better clients hear about it
+  takeOver(company, id);
+  return true;
+}
+function takeOver(company, id) {
   delete company.shares[id];
   company.taken.push(id);
   takeSites(company, id);
-  // The offers on the table stay until the end of the week: that is when the better clients hear about it
   if (company.taken.length === RIVALS.length) company.hasWon = true;
-  return true;
 }
 
 // For who mainly wants the battles: what is left above a reserve goes into the cheapest rival

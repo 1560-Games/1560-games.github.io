@@ -120,24 +120,30 @@ function fightMission() {
   const { company } = game, report = makeReport(playAll(currentMap(), game.plan), { ...dealOf(company), pays: game.pays });
   game.report = report;
   settle(company, report);
-  countGame({ mode: 'mission', level: game.level }, lineOf(report));
+  if (!company.isTested) countGame({ mode: 'mission', level: game.level }, lineOf(report));
   saveGame();
+}
+
+// There are new contracts on the table: the first one is ready, and the old routes are gone
+function planAnew() {
+  for (const squad of game.plan) squad.route = [];
+  Object.assign(game, { ...game.company.offers[0], found: [], past: [], report: null });
+  callUpArmy();
 }
 
 function endWeek() {
   const { company } = game, had = company.taken.length;
   closeWeek(company, game.report);
-  for (const squad of game.plan) squad.route = [];
-  Object.assign(game, { ...company.offers[0], found: [], past: [], report: null });
-  callUpArmy();
+  planAnew();
   if (company.isOver || company.taken.length > had) countCampaign();
   saveGame();
 }
 
 // Won or broke: that is one line in the statistics. After you have won you can play on, and that does not count again.
+// Nor does a campaign in which you used the test controls, see test-controls.js.
 function countCampaign() {
   const { company } = game;
-  if (game.finished || !(company.hasWon || company.isOver)) return;
+  if (game.finished || company.isTested || !(company.hasWon || company.isOver)) return;
   game.finished = true;
   countGame(game, { level: company.level, won: company.hasWon, weeks: company.week, missions: company.missions, lost: company.lost });
 }

@@ -8,7 +8,7 @@
 */
 
 const PAGES = { overview: overviewPage, offers: offersPage, research: researchPage, design: designPage, shares: sharesPage };
-const titlesOf = () => ({ overview: t('overview'), offers: t(hasMap(game.company) ? 'worldMap' : 'tab_office'), research: t('tab_research'), design: t('tab_design'), shares: t('tab_shares') });
+const titlesOf = () => ({ overview: t('overview'), offers: t(hasMap(game.company) ? 'worldMap' : 'tab_office'), research: t('tab_research'), design: t('tab_design'), shares: t('tab_shares'), test: t('testControls') });
 let openPage = null;               // the name of the page you are looking at, or null in the office
 
 /* ---------- Small helpers ---------- */
@@ -34,9 +34,11 @@ function drawPage() {
   const { company } = game, page = find('hq-page');
   if (!openPage) return;
   find('page-title').textContent = titlesOf()[openPage];
+  const mapAt = page.querySelector('.world-scroll')?.scrollLeft;
   page.innerHTML = isLockedPage(openPage) ? `<section class="panel"><div class="closed">${LOCK}<p>${t('locked', { n: OPENS_AFTER, done: company.missions })}</p></div></section>` : PAGES[openPage](company);
   for (const place of page.querySelectorAll('[data-icon]')) place.replaceWith(makeIcon(place.dataset.icon));
   for (const place of page.querySelectorAll('[data-map]')) place.replaceWith(offerPictures(company)[place.dataset.map]);
+  moveWorld(mapAt);
 }
 function drawHq() {
   const { company } = game;
@@ -78,6 +80,7 @@ function goToPage(name) {
   chosenRegion = null;
   drawPage();
   if (!find('page-dialog').open) find('page-dialog').showModal();
+  moveWorld();                               // only now the map has a width
   find('hq-page').scrollTop = 0;
   find('page-title').focus({ preventScroll: true });
 }
@@ -192,9 +195,19 @@ function regionAloud(company, region) {
   return [regionName(region), t('stand_' + standIn(company, region)), ...own, ...rivals].join(', ');
 }
 function worldPanel(company) {
-  const key = Object.entries({ office: 'site_office', centre: 'site_centre', rivalHome: 'rivalHome', rival: 'rivalBranch', unrest: 'unrest', contract: 'contractHere' });
-  return `<section class="panel world-panel">${drawWorld(company, chosenRegion, Object.fromEntries(REGIONS.map(region => [region, regionAloud(company, region)])))}
-    <ul class="world-key">${key.map(([name, text]) => `<li>${signIcon(name)}${t(text)}</li>`).join('')}</ul></section>`;
+  const key = Object.entries({ both: 'site_both', office: 'site_office', centre: 'site_centre', rivalHome: 'rivalHome', rival: 'rivalBranch', unrest: 'unrest', contract: 'contractHere' });
+  return `<section class="panel world-panel ${isWholeWorld ? 'whole' : ''}"><div class="world-scroll">${drawWorld(company, chosenRegion, Object.fromEntries(REGIONS.map(region => [region, regionAloud(company, region)])))}</div>
+    <button class="world-size" data-do="worldSize">${t(isWholeWorld ? 'closeBy' : 'wholeWorld')}</button>
+    <details><summary>${t('signsMean')}</summary><ul class="world-key">${key.map(([name, text]) => `<li>${signIcon(name)}${t(text)}</li>`).join('')}</ul></details></section>`;
+}
+// On a phone you see half of the world at a time. It stays where you left it, but the region you chose is always in sight.
+let isWholeWorld = false;
+function moveWorld(before) {
+  const scroller = find('hq-page').querySelector('.world-scroll');
+  if (!scroller) return;
+  const { clientWidth: seen, scrollWidth: all } = scroller, at = WORLD_SHAPES[chosenRegion ?? HOME].mark[0] / WORLD_SIZE.wide * all, edge = seen * .15;
+  scroller.scrollLeft = before ?? at - seen / 2;
+  if (chosenRegion && (at < scroller.scrollLeft + edge || at > scroller.scrollLeft + seen - edge)) scroller.scrollLeft = at - seen / 2;
 }
 
 // What there is in a region, and what you can do there
@@ -439,6 +452,7 @@ function showBroke() {
 
 const ACTIONS = {
   borrow, payBack,
+  worldSize: () => { isWholeWorld = !isWholeWorld; find('hq-page').querySelector('.world-scroll').remove(); },
   fewer: company => { company.scientists = Math.max(0, company.scientists - 1); },
   more: company => { company.scientists = Math.min(mostScientists(company), company.scientists + 1); }
 };
@@ -451,7 +465,7 @@ find('hq-page').addEventListener('click', event => {
   }
   const button = event.target.closest('button');
   if (!button) return;
-  const { go, offer, field, design, company: id } = button.dataset, action = button.dataset.do, { company } = game;
+  const { go, offer, field, design, company: id } = button.dataset, { do: action, value } = button.dataset, { company } = game;
   if (go) return goToPage(go);
   if (offer) return openMission(company.offers[offer]);
   if (design) return openDesign(Number(design));
@@ -459,10 +473,10 @@ find('hq-page').addEventListener('click', event => {
   const { open, sell } = button.dataset;
   if (open) openSite(company, open, chosenRegion);
   else if (sell) sellSite(company, sell, chosenRegion);
-  else if (action) ACTIONS[action](company);
+  else if (action) ACTIONS[action](company, value);
   else if (field) company.focus = field;
   changeCompany();
-  (find('hq-page').querySelector(action ? `[data-do="${action}"]:enabled` : open || sell ? `[data-${open ? 'sell' : 'open'}="${open ?? sell}"]:enabled` : '.chosen') ?? find('hq-page')).focus?.({ preventScroll: true });
+  (find('hq-page').querySelector(action ? `[data-do="${action}"]${value ? `[data-value="${value}"]` : ''}:enabled` : open || sell ? `[data-${open ? 'sell' : 'open'}="${open ?? sell}"]:enabled` : '.chosen') ?? find('hq-page')).focus?.({ preventScroll: true });
 });
 find('hq-page').addEventListener('keydown', event => {
   const place = event.target.closest('.world [data-region]');
