@@ -43,7 +43,7 @@ const PARTS = {
 };
 
 // The games in the row "New", the newest first. Whoever adds a game puts it in front and takes the last one out.
-const NEW_GAMES = ['guppy', 'fries', 'conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle', 'sine-waves'];
+const NEW_GAMES = ['cannons', 'guppy', 'fries', 'conspirateurs', 'caravels', 'paint-by-numbers', 'pinball', 'podium', 'land-ahoy', 'unit-circle'];
 
 // When the games came, for sorting on new and old: the first line came first. The list itself, with the dates, is
 // RELEASED in credits.js. A game that is missing there counts as the newest.
@@ -53,6 +53,7 @@ const ADDED = RELEASED.map(([, games]) => games.split(' '));
 const ALSO = {
   guppy: 'bigger fish incremental idle grow eat space planets evolution grotere vis groeien eten ruimte planeten poisson grandir manger espace planètes größerer fisch wachsen fressen weltall planeten',
   fries: 'idle clicker incremental tycoon money shops frietkot frituur geld winkels argent boutiques cliquer klicken geld läden',
+  cannons: 'cannon artillery duel castle siege shoot tower turns kanon kanonnen kasteel schieten beurt canon château siège tirer kanone burg schießen belagerung',
   conspirateurs: 'conspirators halma race leap jump musical chairs samenzweerders springen stoelendans conjurés sauter chaises musicales verschwörer reise nach jerusalem',
   caravels: 'sea battle naval war ships fleet zeeslag schepen vloot bataille navale touché coulé navires flotte schiffe versenken seeschlacht',
   podium: 'racing manager team cars motorsport race circuit strategy tyres raceteam autosport racen banden strategie course automobile écurie pneus rennsport rennstall reifen',
@@ -399,6 +400,9 @@ const GAMES = [
   { id: 'war-company', group: 'action', trial: true,
     name: { en: 'Corpobellum', nl: 'Corpobellum', fr: 'Corpobellum', de: 'Corpobellum' },
     about: { en: 'Plan a battle of machines, then watch it', nl: 'Plan een gevecht van machines en kijk toe', fr: 'Planifiez une bataille de machines et regardez', de: 'Plane ein Gefecht der Maschinen und sieh zu' } },
+  { id: 'cannons', group: 'action', quick: true, friend: true, daily: 'cannons.game.daily',
+    name: { en: 'Tower for Tower', nl: 'Toren om toren', fr: 'Tour à tour', de: 'Turm um Turm' },
+    about: { en: 'Take turns to shoot down each other’s tower', nl: 'Schiet om de beurt elkaars toren kapot', fr: 'Abattez à tour de rôle la tour de l’autre', de: 'Schießt abwechselnd den Turm des anderen um' } },
   { id: 'belfries', group: 'action', quick: true, friend: true, daily: 'belfries.game.daily',
     name: { en: 'Belfries and Bastions', nl: 'Belfort en bolwerk', fr: 'Beffrois et bastions', de: 'Belfriede und Bastionen' },
     about: { en: 'Link towers and take the whole map', nl: 'Verbind torens en verover de kaart', fr: 'Reliez des tours et prenez toute la carte', de: 'Verbinde Türme und erobere die Karte' } },

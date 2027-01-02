@@ -52,7 +52,8 @@ const RELEASED = [
   ['2026-12-30', 'conspirateurs'],
   ['2026-12-31', 'war-company'],
   ['2027-01-02', 'fries'],
-  ['2027-01-02', 'guppy']
+  ['2027-01-02', 'guppy'],
+  ['2027-01-02', 'cannons']
 ];
 
 // What others made. For each kind (see CREDIT_TEXTS): the ids of the games, and the makers with their licence and website.
